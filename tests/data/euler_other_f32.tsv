@@ -3,6 +3,7 @@
 # o: theta;phi;lambda;phase; args: row-major re;im; error: InvalidInput:u or -.
 # O: max |y-o| <= k*eps*scale; scale=max(1,max|o|,max|args|).
 # k: smallest power of two >= 8*worst mirror error/(eps*scale) per basis/case, at least 32.
+# P: rebuild max complex-entry error <= 128*max(eps,2^-23), for rounded inputs.
 # x: scipy SO(3) theta; |y.theta-x| <= k*eps*scale+|o.theta-x|; - at poles.
 function	case	args	error	o	scale	k	x
 xyx_angles	I	1.0;0.0;0.0;0.0;0.0;0.0;1.0;0.0	-	0.0;0.0;0.0;0.0	1	32	-
