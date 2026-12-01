@@ -38,7 +38,13 @@ fn distances<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> [T; 2] {
 
 fn identity<T: Float>(d: usize) -> Vec<Complex<T>> {
     (0..d * d)
-        .map(|k| if k / d == k % d { Complex::one() } else { Complex::zero() })
+        .map(|k| {
+            if k / d == k % d {
+                Complex::one()
+            } else {
+                Complex::zero()
+            }
+        })
         .collect()
 }
 
@@ -55,9 +61,21 @@ fn metric_properties<T: Float>() {
             assert!(phase_invariant_distance(d, &u, &v).unwrap() <= T::from_f64(64.0) * eps);
         }
     }
-    let u: Vec<_> = rx(T::from_f64(0.8)).unwrap().into_iter().flatten().collect();
-    let v: Vec<_> = ry(T::from_f64(-1.2)).unwrap().into_iter().flatten().collect();
-    let z: Vec<_> = rz(T::from_f64(2.4)).unwrap().into_iter().flatten().collect();
+    let u: Vec<_> = rx(T::from_f64(0.8))
+        .unwrap()
+        .into_iter()
+        .flatten()
+        .collect();
+    let v: Vec<_> = ry(T::from_f64(-1.2))
+        .unwrap()
+        .into_iter()
+        .flatten()
+        .collect();
+    let z: Vec<_> = rz(T::from_f64(2.4))
+        .unwrap()
+        .into_iter()
+        .flatten()
+        .collect();
     for (a, b, c) in [(&u, &v, &z), (&v, &z, &u), (&z, &u, &v)] {
         let ab = distances(2, a, b);
         let ba = distances(2, b, a);
@@ -71,7 +89,12 @@ fn metric_properties<T: Float>() {
     }
     // Orthogonal operators exercise the phase choice when the overlap is zero.
     let u = identity::<T>(2);
-    let v = [Complex::one(), Complex::zero(), Complex::zero(), -Complex::one()];
+    let v = [
+        Complex::one(),
+        Complex::zero(),
+        Complex::zero(),
+        -Complex::one(),
+    ];
     for x in distances(2, &u, &v) {
         assert!((x - T::TWO).abs() <= T::from_f64(16.0) * eps);
     }
@@ -105,7 +128,10 @@ fn invalid_inputs<T: Float>() {
         (2, &u[..3], &u[..], "u"),
         (2, &u[..], &u[..3], "v"),
     ] {
-        for result in [frobenius_distance(d, a, b), phase_invariant_distance(d, a, b)] {
+        for result in [
+            frobenius_distance(d, a, b),
+            phase_invariant_distance(d, a, b),
+        ] {
             assert!(matches!(result, Err(Error::InvalidInput { name: n, .. }) if n == name));
         }
     }
@@ -145,8 +171,16 @@ fn f32_agrees_with_f64() {
     for (a, b) in [(0.8, -1.2), (1e-6, 0.0), (0.0, 0.0)] {
         let u: Vec<_> = rx(a).unwrap().into_iter().flatten().collect();
         let v: Vec<_> = ry(b).unwrap().into_iter().flatten().collect();
-        let uf: Vec<_> = rx(f32::from_f64(a)).unwrap().into_iter().flatten().collect();
-        let vf: Vec<_> = ry(f32::from_f64(b)).unwrap().into_iter().flatten().collect();
+        let uf: Vec<_> = rx(f32::from_f64(a))
+            .unwrap()
+            .into_iter()
+            .flatten()
+            .collect();
+        let vf: Vec<_> = ry(f32::from_f64(b))
+            .unwrap()
+            .into_iter()
+            .flatten()
+            .collect();
         for (x, y) in distances(2, &u, &v).into_iter().zip(distances(2, &uf, &vf)) {
             assert!((x - f64::from(y)).abs() <= 256.0 * f64::from(f32::EPSILON));
         }
