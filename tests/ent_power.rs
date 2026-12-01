@@ -6,7 +6,7 @@ use ricemath_unitary::invariants::{
 };
 use ricemath_unitary::{Complex, Error, Float};
 
-fn replay<T: Float>(text: &str) {
+fn replay_and_properties<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let r: Vec<_> = line.split('\t').collect();
@@ -40,13 +40,8 @@ fn replay<T: Float>(text: &str) {
         count += 1;
     }
     assert!(count > 100);
-}
-#[test]
-fn oracle_rows() {
-    replay::<f64>(include_str!("data/ent_power.tsv"));
-    replay::<f32>(include_str!("data/ent_power_f32.tsv"));
-}
-fn properties<T: Float>() {
+
+    // Exercise the independent gate identities for each replayed precision.
     for a in [1e-7, 1e-9, 1e-12] {
         let got = entangling_power_from_weyl([T::from_f64(a), T::ZERO, T::ZERO])
             .unwrap()
@@ -85,13 +80,10 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn route_p() {
-    properties::<f64>();
-    properties::<f32>();
-}
+fn oracle_rows_properties_and_tolerance_boundaries() {
+    replay_and_properties::<f64>(include_str!("data/ent_power.tsv"));
+    replay_and_properties::<f32>(include_str!("data/ent_power_f32.tsv"));
 
-#[test]
-fn tolerance_boundaries() {
     let u = ricemath_unitary::canonical_gate(0.2_f64, 0.1, 0.0).unwrap();
     let v = ricemath_unitary::canonical_gate(0.5_f64, 0.3, 0.1).unwrap();
     let a = ricemath_unitary::invariants::makhlin_invariants(&u).unwrap();
