@@ -1,0 +1,31 @@
+name: ent_power
+module: invariants
+status: implemented
+row: ENTANGLING-POWER-AND-LOCAL-EQUIVALENCE
+functions: [entangling_power, entangling_power_from_weyl, locally_equivalent]
+signatures: |
+  pub fn entangling_power<T: Float>(u: &Mat4<T>) -> Result<T, Error>
+  pub fn entangling_power_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error>
+  pub fn locally_equivalent<T: Float>(u: &Mat4<T>, v: &Mat4<T>, tol: T) -> Result<bool, Error>
+summary: "two-qubit entangling power and local equivalence"
+fixture: ../data/ent_power.tsv entangling_power
+formula: "ep=(2/9)(1-|G1|); s_i=sin(2c_i)^2, ep=(2/9)(sum s_i-sum s_i s_j); equivalence iff max invariant difference <= tol"
+range_note: "u and v satisfy C4; c finite; tol finite and nonnegative; invariant calculation uses supplied entries"
+citations:
+  - source: "Zanardi (2001)"
+    locator: missing
+    read: none
+  - source: "Balakrishnan and Sankaranarayanan (2010)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60 digit invariant and sine definitions; S operator linear entropy; generated error rows"
+    test: tests/ent_power.rs
+  - route: X
+    what: "numpy cosine form; eigenphases of the polar factor for rounded operators"
+    test: tests/ent_power.rs
+  - route: P
+    what: "named gates, Weyl agreement, CNOT/CZ equivalence and CNOT/SWAP inequivalence, both precisions"
+    test: tests/ent_power.rs
+types: [f32, f64]
