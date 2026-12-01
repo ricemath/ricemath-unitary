@@ -72,7 +72,7 @@ pub fn kron_factor<T: Float>(u: &Mat4<T>) -> Result<LocalFactors<T>, Error> {
     check_unitary("u", u)?;
     let x = polish(u)?;
     let mx = x.iter().flatten().fold(T::ZERO, |m, z| m.max(z.abs()));
-    let threshold = mx * T::from_f64(0.99609375);
+    let threshold = mx * T::from_f64(0.996_093_75);
     let (i, j) = (0..4)
         .flat_map(|i| (0..4).map(move |j| (i, j)))
         .find(|&(i, j)| at(&x, i, j).abs() >= threshold)
