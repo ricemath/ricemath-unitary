@@ -94,3 +94,19 @@ fn route_p() {
     properties::<f64>();
     properties::<f32>();
 }
+
+#[test]
+fn tolerance_boundaries() {
+    let u = ricemath_unitary::canonical_gate(0.2_f64, 0.1, 0.0).unwrap();
+    let v = ricemath_unitary::canonical_gate(0.5_f64, 0.3, 0.1).unwrap();
+    let a = ricemath_unitary::invariants::makhlin_invariants(&u).unwrap();
+    let b = ricemath_unitary::invariants::makhlin_invariants(&v).unwrap();
+    let delta = a
+        .into_iter()
+        .zip(b)
+        .map(|(x, y)| (x - y).abs())
+        .fold(0.0, f64::max);
+    assert!(locally_equivalent(&u, &v, delta).unwrap());
+    assert!(!locally_equivalent(&u, &v, delta * 0.99).unwrap());
+    assert!(locally_equivalent(&u, &u, -0.0).unwrap());
+}
