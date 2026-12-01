@@ -1,78 +1,158 @@
-# ricemath-unitary
+# ricemath-unitary: quantum gate decomposition and gate fidelity in Rust
 
-Unitary gate math in Rust for `f32` and `f64`: one-qubit Euler decompositions (ZYZ, ZXZ, U3) with
-stable angle extraction; two-qubit Weyl chamber coordinates, Makhlin local invariants and the KAK
-decomposition; the process fidelity, the average gate fidelity and infidelity; the Frobenius distance
-and the distance up to a global phase. Gates (`Rx`, `Ry`, `Rz`, `U3`, the canonical gate) and the
-Kronecker product are in the crate. `no_std`, no allocation, no unsafe code, complex numbers inside
-the crate, results bit-identical on every platform (all math through `libm`).
+Compute Euler angles (ZYZ, ZXZ, U3) of a qubit gate, the KAK (Cartan) decomposition, Weyl chamber
+coordinates and Makhlin invariants of a two-qubit gate, and average gate fidelity, for engineers and
+scientists who work with quantum computing control and compilation.
 
-## Status: 0.1.0, not yet published
+The crate is `no_std`, allocates nothing, has no unsafe code and works with `f32` and `f64`. All
+transcendental math goes through `libm`, so results are the same bits on every platform.
 
-All 26 functions of release 0.1 are written (`PLAN.md`). Nothing is on crates.io; the crate has
-`publish = false` until the owner publishes (`docs/release-checklist-0.1.md`).
+## What you can compute
 
-Every function is checked against an mpmath oracle at 60 digits (two independent calculations that must
-agree), against numpy and scipy in float64 where they have the function, and by properties. Each
-tolerance is measured for the stated method and is tight enough that the naive forms (`theta` by
-`acos`, the infidelity as `1 - F`) fail the hard cases.
+- [Euler angles of a single-qubit gate](docs/guide/euler-angles-of-a-single-qubit-gate.md): ZYZ, ZXZ and `U3` angles with the global phase.
+- [Build quantum gate matrices](docs/guide/build-quantum-gate-matrices.md): `Rx`, `Ry`, `Rz`, `U3`, the canonical gate and the Kronecker (tensor) product.
+- [KAK decomposition of a two-qubit gate](docs/guide/kak-decomposition-of-a-two-qubit-gate.md): Cartan decomposition into local gates and a canonical gate.
+- [Weyl chamber coordinates and Makhlin invariants](docs/guide/weyl-chamber-coordinates-and-makhlin-invariants.md): local equivalence class of a two-qubit gate.
+- [Average gate fidelity and unitary distance](docs/guide/average-gate-fidelity-and-unitary-distance.md): process fidelity, infidelity, Frobenius and phase-invariant distance.
 
-```rust
-use ricemath_unitary::{canonical_gate, rx, trace_overlap};
+## Install the crate and compute ZYZ Euler angles
 
-let x = rx(core::f64::consts::PI).unwrap(); // -i X
-let cnot_class = canonical_gate(core::f64::consts::FRAC_PI_4, 0.0, 0.0).unwrap();
-let flat = x.concat();
-let t = trace_overlap(2, &flat, &flat).unwrap(); // Tr(U^dagger U) = 2
-assert!((t.re - 2.0).abs() < 1e-15 && cnot_class[0][0].abs() > 0.7);
+The crate is not yet on crates.io (`publish = false`). Use a local copy as a path dependency:
+
+```toml
+[dependencies]
+ricemath-unitary = { version = "0.1.0", path = "../ricemath-unitary" }
 ```
 
-One-qubit operators are `Mat2` and two-qubit operators `Mat4` (row-major arrays of `Complex<T>`, the
-first qubit most significant); the fidelity and distance functions take row-major slices of `d x d`
-entries, `d` up to `MAX_DIM = 16`. Angles are in radians. Inputs within `2^-10` of unitary are accepted
-and treated as their unitary polar factor.
+Quick start: the ZYZ Euler angles of a one-qubit gate. Angles are in radians.
 
-## Functions
+```rust
+use ricemath_unitary::{ry, zyz_angles};
 
-The values come from `docs/validation-report.json` (written by `examples/validation_report.rs`; the gate
-checks that it is current). The stated range is the `range_note` of the spec in `spec/`. In the last two
-columns, `e / k` means: the largest error against the 60-digit oracle over the fixture rows of the
-function is `e`, and the bound is `k`, both in units of `eps * scale` (`eps = 2^-52` for f64, `2^-23` for
-f32; the scale rule is C9 of `PLAN.md`). `k` is the largest bound of any row of the function; each row is
-tested against its own bound. For `kak_decompose` the measured values are the coordinates `c`, and for
-`kron_factor` the magnitudes of four factor entries; the rebuilds of `u` are tested as properties.
+// Any 2 x 2 unitary matrix; here the rotation Ry(0.3).
+let u = ry(0.3_f64).unwrap();
+let e = zyz_angles(&u).unwrap();
+// u = e^(i phase) Rz(phi) Ry(theta) Rz(lambda)
+println!("theta {} phi {}", e.theta, e.phi);
+println!("lambda {} phase {}", e.lambda, e.phase);
+assert!((e.theta - 0.3).abs() < 1e-14);
+```
 
-| Function | What it gives | Stated range | f64 error / bound | f32 error / bound |
-|---|---|---|---|---|
-| `average_gate_fidelity` | average gate fidelity | `d` in 1..=16; `u`, `v` of `d*d` finite entries inside the unitarity rule | 1.000 / 32 | 1.408 / 32 |
-| `average_gate_infidelity` | 1 - average gate fidelity, stable form | `d` in 1..=16; `u`, `v` of `d*d` finite entries inside the unitarity rule | 25290843.838 / 268435456 | 59.856 / 512 |
-| `canonical_gate` | `exp(i (a XX + b YY + c ZZ))` | each angle finite | 0.500 / 32 | 0.386 / 32 |
-| `frobenius_distance` | Frobenius norm of `U - V` | `d` in 1..=16; `u`, `v` of `d*d` finite entries inside the unitarity rule | 0.826 / 32 | 0.364 / 32 |
-| `from_magic_basis` | `Q y Q^dagger` | finite entries | 0.000 / 32 | 0.342 / 32 |
-| `kak_decompose` | KAK factors, coordinates and phase | `u` finite, inside the unitarity rule; `NoValue` when an iteration does not converge | 1.000 / 32 | 1.008 / 32 |
-| `kron` | Kronecker product of two one-qubit operators | finite entries | 0.000 / 32 | 0.403 / 32 |
-| `kron_factor` | the `SU(2)` factors and phase of a product operator | `u` finite, inside the unitarity rule; `NoValue` when `u` is not a product within `2^-10` | 2.000 / 32 | 1.021 / 32 |
-| `magic_basis` | `Q^dagger u Q` | finite entries | 0.000 / 32 | 0.375 / 32 |
-| `makhlin_from_weyl` | Makhlin invariants of Weyl coordinates | `c` finite | 1.077 / 32 | 1.350 / 32 |
-| `makhlin_invariants` | Makhlin local invariants of a two-qubit operator | `u` finite, inside the unitarity rule | 0.617 / 32 | 2.060 / 32 |
-| `phase_invariant_distance` | Frobenius distance up to a global phase | `d` in 1..=16; `u`, `v` of `d*d` finite entries inside the unitarity rule | 0.726 / 32 | 0.797 / 32 |
-| `process_fidelity` | process fidelity | `d` in 1..=16; `u`, `v` of `d*d` finite entries inside the unitarity rule | 1.000 / 32 | 1.604 / 32 |
-| `rx` | rotation about X | angle finite | 0.000 / 32 | 0.170 / 32 |
-| `ry` | rotation about Y | angle finite | 0.000 / 32 | 0.170 / 32 |
-| `rz` | rotation about Z | angle finite | 0.000 / 32 | 0.170 / 32 |
-| `special_unitary` | special unitary part and its phase | `u` finite, inside the unitarity rule; `NoValue` when the polish does not converge | 5.250 / 64 | 0.552 / 32 |
-| `symmetric_unitary_eigen` | real orthogonal eigenvectors and phases | `m` finite, inside the unitarity rule, symmetric within `2^-10`; `NoValue` when the polish or the sweeps do not converge | 1.000 / 32 | 0.831 / 32 |
-| `trace_overlap` | `Tr(U^dagger V)` | `d` in 1..=16; `d*d` finite entries inside the unitarity rule | 0.981 / 32 | 1.722 / 32 |
-| `u3` | the `U3` gate | each angle finite | 0.043 / 32 | 0.155 / 32 |
-| `u3_angles` | `U3` angles and phase | `u` finite, inside the unitarity rule; `theta` in [0, pi]; `phi`, `lambda`, `phase` in (-pi, pi] | 0.958 / 32 | 1.200 / 32 |
-| `unitarity_defect` | largest part of `U^dagger U - I` | `d` in 1..=16; `d*d` finite entries | 0.266 / 32 | 0.670 / 32 |
-| `weyl_chamber` | Weyl chamber point and the list of steps | phases finite, half sum within `2^-10` of a multiple of pi | 0.318 / 32 | 0.233 / 32 |
-| `weyl_coordinates` | Weyl chamber coordinates `pi/4 >= c0 >= c1 >= \|c2\|` | `u` finite, inside the unitarity rule; `NoValue` when an iteration does not converge | 1.000 / 32 | 0.920 / 32 |
-| `zxz_angles` | ZXZ Euler angles and phase | `u` finite, inside the unitarity rule; `theta` in [0, pi]; `phi`, `lambda`, `phase` in (-pi, pi] | 0.902 / 32 | 0.724 / 32 |
-| `zyz_angles` | ZYZ Euler angles and phase | `u` finite, inside the unitarity rule; `theta` in [0, pi]; `phi`, `lambda`, `phase` in (-pi, pi] | 2.162 / 32 | 1.049 / 32 |
+## Function index
 
-The unitarity rule: every entry of `U^dagger U - I` has real and imaginary parts of at most `2^-10`.
+All public functions at the crate root. Matrices are row-major arrays of `Complex<T>`: `Mat2` is a
+one-qubit operator, `Mat4` a two-qubit operator (basis index `2 q0 + q1`). Angles, phases and Weyl
+coordinates are in radians; fidelities, distances, invariants and matrix entries are dimensionless.
+`d` is a dimension from 1 to `MAX_DIM = 16`, and `u`, `v` are then slices of `d * d` entries. Each
+function returns `Result<_, Error>`.
 
-## Licence
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `rx` | `Mat2`, dimensionless | `theta` (rad) | rotation about X |
+| `ry` | `Mat2`, dimensionless | `theta` (rad) | rotation about Y |
+| `rz` | `Mat2`, dimensionless | `theta` (rad) | rotation about Z |
+| `u3` | `Mat2`, dimensionless | `theta`, `phi`, `lambda` (rad) | the `U3` gate |
+| `canonical_gate` | `Mat4`, dimensionless | `a`, `b`, `c` (rad) | `exp(i (a XX + b YY + c ZZ))` |
+| `kron` | `Mat4`, dimensionless | two `Mat2`, dimensionless | Kronecker (tensor) product |
+| `zyz_angles` | `EulerAngles`: angles and phase (rad) | unitary `Mat2` | ZYZ Euler decomposition |
+| `zxz_angles` | `EulerAngles`: angles and phase (rad) | unitary `Mat2` | ZXZ Euler decomposition |
+| `u3_angles` | `EulerAngles`: angles and phase (rad) | unitary `Mat2` | parameters of `U3` |
+| `kak_decompose` | `KakDecomposition`: phase and `c` (rad), four `Mat2` | unitary `Mat4` | KAK (Cartan) decomposition |
+| `weyl_coordinates` | `[T; 3]` (rad) | unitary `Mat4` | `pi/4 >= c0 >= c1 >= \|c2\|` |
+| `weyl_chamber` | `ChamberReduction`: coordinates (rad) and steps | four magic-basis phases (rad) | reduction to the Weyl chamber |
+| `makhlin_invariants` | `[T; 3]`, dimensionless | unitary `Mat4` | Makhlin local invariants |
+| `makhlin_from_weyl` | `[T; 3]`, dimensionless | `c`: three Weyl coordinates (rad) | invariants from coordinates |
+| `kron_factor` | `LocalFactors`: phase (rad), two `Mat2` | unitary `Mat4` that is a product | factors of a tensor product |
+| `special_unitary` | `(Mat4, T)`: matrix and phase (rad) | unitary `Mat4` | determinant-1 part |
+| `magic_basis` | `Mat4`, dimensionless | `Mat4` | `Q^dagger u Q` |
+| `from_magic_basis` | `Mat4`, dimensionless | `Mat4` | `Q y Q^dagger` |
+| `symmetric_unitary_eigen` | `SymmetricEigen`: phases (rad), real matrix | symmetric unitary `Mat4` | joint Jacobi method |
+| `process_fidelity` | `T`, dimensionless | `d`, unitary `u`, `v` | process (entanglement) fidelity |
+| `average_gate_fidelity` | `T`, dimensionless | `d`, unitary `u`, `v` | average gate fidelity |
+| `average_gate_infidelity` | `T`, dimensionless | `d`, unitary `u`, `v` | 1 minus the fidelity, stable form |
+| `frobenius_distance` | `T`, dimensionless | `d`, unitary `u`, `v` | Frobenius norm of `U - V` |
+| `phase_invariant_distance` | `T`, dimensionless | `d`, unitary `u`, `v` | distance up to a global phase |
+| `trace_overlap` | `Complex<T>`, dimensionless | `d`, unitary `u`, `v` | `Tr(U^dagger V)` |
+| `unitarity_defect` | `T`, dimensionless | `d`, `u` (any finite entries) | largest part of `U^dagger U - I` |
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+The module `ricemath_unitary::euler_zxz` also has `xyx_angles`, `xzx_angles` and `yzy_angles` (XYX,
+XZX and YZY Euler angles in radians of a unitary `Mat2`). The crate root does not re-export them.
+
+## Handle errors and input rules
+
+Every function returns `ricemath_unitary::Error` when it has no value:
+
+- `Error::InvalidInput { name, reason }`: a NaN or infinite angle or entry, a matrix that is not
+  unitary, a matrix that is not symmetric (`symmetric_unitary_eigen`), `d` outside 1 to 16, a slice
+  of the wrong length, or phases that do not belong to a determinant-1 matrix (`weyl_chamber`).
+  `name` is the name of the first argument that fails.
+- `Error::NoValue { reason }`: `kron_factor` for a gate that is not a product of one-qubit gates;
+  `kak_decompose`, `weyl_coordinates`, `special_unitary`, `symmetric_unitary_eigen` and `kron_factor`
+  when an iteration does not converge.
+
+A matrix counts as unitary when every entry of `U^dagger U - I` has real and imaginary parts of at
+most `2^-10`.
+
+```rust
+use ricemath_unitary::{Error, canonical_gate, kron_factor, rx};
+
+let bad = rx(f64::NAN);
+assert!(matches!(
+    bad,
+    Err(Error::InvalidInput { name: "theta", .. })
+));
+let entangling = canonical_gate(0.5_f64, 0.25, 0.125).unwrap();
+assert!(matches!(
+    kron_factor(&entangling),
+    Err(Error::NoValue { .. })
+));
+```
+
+## Use f32 or f64
+
+The functions are generic over the sealed trait `Float`, implemented for `f32` and `f64` only. The
+type of the inputs selects the precision.
+
+```rust
+use ricemath_unitary::{canonical_gate, weyl_coordinates};
+
+let u = canonical_gate(0.5_f32, 0.25, 0.125).unwrap();
+let c = weyl_coordinates(&u).unwrap();
+assert!((c[0] - 0.5).abs() < 1e-5 && (c[1] - 0.25).abs() < 1e-5);
+assert!((c[2] - 0.125).abs() < 1e-5);
+```
+
+## Use without std (no_std, embedded)
+
+Turn off the default feature `std`. The crate then builds as `no_std`. The only dependency is `libm`.
+
+```toml
+[dependencies]
+ricemath-unitary = { version = "0.1.0", path = "../ricemath-unitary", default-features = false }
+```
+
+## Accuracy and validation
+
+`docs/validation-report.json` covers the 26 root functions, in `f32` and in `f64`: 369 fixture rows
+per type, of which 70 must give an error and 137 also have a numpy or scipy value (route X, 12
+functions). Route O is mpmath at 60 digits, cross-checked by an independent calculation (route S);
+route P tests properties. The largest bound per function is 32 `eps * scale`, except
+`special_unitary` in `f64` (64) and `average_gate_infidelity` (512 in `f32`, 268435456 in `f64`).
+The XYX, XZX and YZY functions are tested in `tests/euler_other.rs` and are not in the report.
+
+## Citations and licence
+
+The specs in `spec/` cite these sources. All are recorded as `read: none` (the text was not read):
+
+- Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book).
+- Nielsen, M. A., A simple formula for the average gate fidelity of a quantum dynamical operation (2002).
+- Tucci, R. R., An introduction to Cartan's KAK decomposition for QC programmers (2005).
+- Vatan, F. and Williams, C., Optimal quantum circuits for general two-qubit gates (2004).
+- Zhang, J., Vala, J., Sastry, S. and Whaley, K. B., Geometric theory of nonlocal two-qubit operations (2003).
+- Makhlin, Y., Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations (2002).
+- Higham, N. J., Functions of Matrices (book; the Newton-Schulz polar iteration).
+- Cardoso, J.-F. and Souloumiac, A., Jacobi angles for simultaneous diagonalization (1996).
+- mpmath 1.4.1 (BSD-3-Clause), the oracle package; also recorded as `read: none`.
+
+Licence: `MIT OR Apache-2.0`. See `NOTICE` for the third-party material used to design and check the
+crate.
