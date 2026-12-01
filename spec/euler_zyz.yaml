@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: euler_zyz
 module: euler_zyz
-status: planned
+status: implemented
 row: EULER-ZYZ-AND-U3-ANGLES
 functions: [zyz_angles, u3_angles]
 signatures: |
