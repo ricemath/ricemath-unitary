@@ -1,0 +1,28 @@
+name: euler_other
+module: euler_zxz
+status: implemented
+row: UNITARY-EULER-XYX-XZX-YZY-ANGLES
+functions: [xyx_angles, xzx_angles, yzy_angles]
+signatures: |
+  pub fn xyx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error>
+  pub fn xzx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error>
+  pub fn yzy_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error>
+summary: "XYX, XZX and YZY Euler angles of one-qubit operators"
+fixture: ../data/euler_other.tsv xyx_angles
+formula: "u = exp(i phase) Ra(phi) Rb(theta) Ra(lambda); (a,b) = (X,Y), (X,Z), (Y,Z); fixed Clifford W and sign/phase conventions are documented in the module"
+range_note: "C4 on original u first; no polish; theta in [0,pi], others in (-pi,pi]; rotated u10=0 gives phi=lambda, rotated u11=0 gives phi=-lambda modulo wrapping and phase adjustment"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath Clifford conjugation and ZXZ; route S log/asin cross-check; both generated tables and InvalidInput rows; replay_f64 and replay_f32"
+    test: tests/euler_other.rs
+  - route: X
+    what: "scipy Rotation.as_euler on the SO(3) image, theta away from poles; replay_f64 and replay_f32"
+    test: tests/euler_other.rs
+  - route: P
+    what: "rebuild every valid row with rx/ry/rz; ranges, endpoints, free-angle convention and f32/f64 agreement; endpoints_and_f32_agreement"
+    test: tests/euler_other.rs
+types: [f32, f64]
