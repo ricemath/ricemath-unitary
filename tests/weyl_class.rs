@@ -71,9 +71,7 @@ fn permutation<T: Float>(p: [usize; 4]) -> Mat4<T> {
     u
 }
 fn named<T: Float>() {
-    let can = |a: f64, b: f64| {
-        canonical_gate(T::from_f64(a), T::from_f64(b), T::ZERO).unwrap()
-    };
+    let can = |a: f64, b: f64| canonical_gate(T::from_f64(a), T::from_f64(b), T::ZERO).unwrap();
     let identity = permutation::<T>([0, 1, 2, 3]);
     let cnot = permutation::<T>([0, 1, 3, 2]);
     let swap = permutation::<T>([0, 2, 1, 3]);
@@ -106,7 +104,12 @@ fn named<T: Float>() {
         (identity, false),
     ] {
         let c = weyl_coordinates(&u).unwrap();
-        assert_eq!(is_perfect_entangler(c), Ok(perfect), "{:?}", c.map(T::to_f64));
+        assert_eq!(
+            is_perfect_entangler(c),
+            Ok(perfect),
+            "{:?}",
+            c.map(T::to_f64)
+        );
     }
 }
 #[test]
