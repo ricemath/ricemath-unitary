@@ -26,7 +26,14 @@ fn arg<T: Copy + Default>(a: &[T], index: usize) -> T {
     a.get(index).copied().unwrap_or_default()
 }
 
-fn reports<T: Float>() -> [(&'static str, common::Report); 26] {
+fn reports<T: Float>() -> impl Iterator<Item = (&'static str, common::Report)> {
+    first::<T>()
+        .into_iter()
+        .chain(second::<T>())
+        .chain(third::<T>())
+}
+
+fn first<T: Float>() -> [(&'static str, common::Report); 9] {
     [
         (
             "average_gate_fidelity",
@@ -90,6 +97,11 @@ fn reports<T: Float>() -> [(&'static str, common::Report); 26] {
                 magic_basis(&common::m4(a)).map(|m| common::flat4(&m))
             }),
         ),
+    ]
+}
+
+fn second<T: Float>() -> [(&'static str, common::Report); 9] {
+    [
         (
             "makhlin_from_weyl",
             common::replay::<T, _>("makhlin_from_weyl", |_, _, a| {
@@ -144,6 +156,11 @@ fn reports<T: Float>() -> [(&'static str, common::Report); 26] {
                 symmetric_unitary_eigen(&common::m4(a)).map(|e| e.phases.to_vec())
             }),
         ),
+    ]
+}
+
+fn third<T: Float>() -> [(&'static str, common::Report); 8] {
+    [
         (
             "trace_overlap",
             common::replay::<T, _>("trace_overlap", |_, i, a| {
@@ -201,7 +218,7 @@ fn write_type<T: Float>(out: &mut impl Write, name: &str) -> io::Result<()> {
     let cf = table.col("function");
     let ck = table.col("k");
     writeln!(out, "  \"{name}\": {{")?;
-    for (index, (function, report)) in reports::<T>().into_iter().enumerate() {
+    for (index, (function, report)) in reports::<T>().enumerate() {
         let k = table
             .rows
             .iter()
