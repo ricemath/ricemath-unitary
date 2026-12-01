@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: fidelity
 module: fidelity
-status: planned
+status: implemented
 row: GATE-FIDELITIES
 functions: [process_fidelity, average_gate_fidelity, average_gate_infidelity]
 signatures: |
