@@ -46,7 +46,7 @@ use crate::linalg::sat;
 /// # Usage
 ///
 /// Compare operators when global phase matters; use
-/// [`phase_invariant_distance`](crate::phase_invariant_distance) to ignore it.
+/// [`phase_invariant_distance`] to ignore it.
 /// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` are row-major slices of
 /// exactly `d * d` finite entries. Each real and imaginary component of
 /// `U^dagger U - I` and `V^dagger V - I` must have magnitude at most `2^-10`.
@@ -72,7 +72,7 @@ use crate::linalg::sat;
 ///
 /// # See also
 ///
-/// - [`phase_invariant_distance`](crate::phase_invariant_distance) — ignore global phase.
+/// - [`phase_invariant_distance`] — ignore global phase.
 /// - [`average_gate_infidelity`](crate::average_gate_infidelity) — measure a dimensionless gate error.
 pub fn frobenius_distance<T: Float>(
     d: usize,
@@ -94,7 +94,7 @@ pub fn frobenius_distance<T: Float>(
 /// # Usage
 ///
 /// Compare gates while ignoring global phase; use
-/// [`frobenius_distance`](crate::frobenius_distance) when phase differences matter.
+/// [`frobenius_distance`] when phase differences matter.
 /// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` are row-major slices of
 /// exactly `d * d` finite entries. Each real and imaginary component of
 /// `U^dagger U - I` and `V^dagger V - I` must have magnitude at most `2^-10`.
@@ -120,7 +120,7 @@ pub fn frobenius_distance<T: Float>(
 ///
 /// # See also
 ///
-/// - [`frobenius_distance`](crate::frobenius_distance) — retain global phase differences.
+/// - [`frobenius_distance`] — retain global phase differences.
 /// - [`average_gate_infidelity`](crate::average_gate_infidelity) — convert agreement into a gate error.
 pub fn phase_invariant_distance<T: Float>(
     d: usize,

@@ -87,7 +87,7 @@ use crate::types::{ChamberMove, KakDecomposition, Mat2, Mat4, RealMat4};
 /// - [`weyl_coordinates`](crate::weyl_coordinates) — extract only chamber coordinates.
 /// - [`kron_factor`](crate::kron_factor) — factor a product operator.
 /// - [`canonical_gate`](crate::canonical_gate) — build the nonlocal factor.
-/// - [`kron`](crate::kron) — combine the local factors.
+/// - [`kron`] — combine the local factors.
 pub fn kak_decompose<T: Float>(u: &Mat4<T>) -> Result<KakDecomposition<T>, Error> {
     let (x, g) = crate::special::special_unitary(u)?;
     factor(&x, g).map_err(|_| no_value("KAK decomposition failed"))

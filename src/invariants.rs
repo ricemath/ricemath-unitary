@@ -80,7 +80,7 @@ use crate::types::Mat4;
 ///
 /// # See also
 ///
-/// - [`makhlin_from_weyl`](crate::makhlin_from_weyl) — compute the same invariants from coordinates.
+/// - [`makhlin_from_weyl`] — compute the same invariants from coordinates.
 /// - [`weyl_coordinates`](crate::weyl_coordinates) — describe the gate by chamber coordinates.
 /// - [`kak_decompose`](crate::kak_decompose) — recover local factors as well.
 pub fn makhlin_invariants<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
@@ -141,7 +141,7 @@ pub fn makhlin_invariants<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
 ///
 /// # See also
 ///
-/// - [`makhlin_invariants`](crate::makhlin_invariants) — compute the same invariants from a matrix.
+/// - [`makhlin_invariants`] — compute the same invariants from a matrix.
 /// - [`canonical_gate`](crate::canonical_gate) — build the corresponding matrix.
 /// - [`weyl_chamber`](crate::weyl_chamber) — reduce eigenvalue phases to chamber coordinates.
 pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {

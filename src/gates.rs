@@ -48,8 +48,8 @@ fn half<T: Float>(t: T) -> (T, T) {
 ///
 /// # See also
 ///
-/// - [`ry`](crate::ry) — rotate about Y.
-/// - [`rz`](crate::rz) — rotate about Z.
+/// - [`ry`] — rotate about Y.
+/// - [`rz`] — rotate about Z.
 /// - [`zxz_angles`](crate::zxz_angles) — extract a sequence using X rotations.
 pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
@@ -83,8 +83,8 @@ pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 ///
 /// # See also
 ///
-/// - [`rx`](crate::rx) — rotate about X.
-/// - [`rz`](crate::rz) — rotate about Z.
+/// - [`rx`] — rotate about X.
+/// - [`rz`] — rotate about Z.
 /// - [`zyz_angles`](crate::zyz_angles) — extract a sequence using Y rotations.
 pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
@@ -119,9 +119,9 @@ pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 ///
 /// # See also
 ///
-/// - [`rx`](crate::rx) — rotate about X.
-/// - [`ry`](crate::ry) — rotate about Y.
-/// - [`u3`](crate::u3) — build a gate with two outer phases.
+/// - [`rx`] — rotate about X.
+/// - [`ry`] — rotate about Y.
+/// - [`u3`] — build a gate with two outer phases.
 pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     let (c, s) = half(theta);
@@ -159,7 +159,7 @@ pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// # See also
 ///
 /// - [`u3_angles`](crate::u3_angles) — extract the parameters and global phase.
-/// - [`ry`](crate::ry) — build a Y rotation without outer phases.
+/// - [`ry`] — build a Y rotation without outer phases.
 pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     check_finite("phi", phi)?;
@@ -202,7 +202,7 @@ pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
 ///
 /// - [`kak_decompose`](crate::kak_decompose) — extract canonical and local factors.
 /// - [`weyl_coordinates`](crate::weyl_coordinates) — extract chamber coordinates.
-/// - [`kron`](crate::kron) — combine independent one-qubit operators.
+/// - [`kron`] — combine independent one-qubit operators.
 pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
     check_finite("a", a)?;
     check_finite("b", b)?;
@@ -257,7 +257,7 @@ pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
 /// # See also
 ///
 /// - [`kron_factor`](crate::kron_factor) — recover one-qubit factors.
-/// - [`canonical_gate`](crate::canonical_gate) — build a nonlocal two-qubit gate.
+/// - [`canonical_gate`] — build a nonlocal two-qubit gate.
 pub fn kron<T: Float>(a: &Mat2<T>, b: &Mat2<T>) -> Result<Mat4<T>, Error> {
     check_entries("a", a)?;
     check_entries("b", b)?;
