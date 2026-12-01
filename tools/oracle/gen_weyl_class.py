@@ -107,7 +107,7 @@ def points() -> list:
     """Return (case, c): named points, points 1e-6 from the entangler faces, random points."""
     out = [(n, [mp.mpf(x) for x in c]) for n, c in NAMED.items()]
     d = mp.mpf("1e-6")
-    for a, c2, sign in itertools.product((0.5, 0.65), (0.1, -0.15), (1, -1)):
+    for a, c2, sign in itertools.product((0.5, 0.65), (0.1, -0.12), (1, -1)):
         out.append(("face_sum01", [mp.mpf(a), Q - a + sign*d, mp.mpf(c2)]))
     for b, s2, sign in itertools.product((0.45, 0.6), (1, -1), (1, -1)):
         out.append(("face_sum12", [mp.mpf(b + 0.1), mp.mpf(b), s2 * (Q - b + sign*d)]))
@@ -154,6 +154,7 @@ def rows_of(dtype: type) -> list:
     for case, point in points():
         c = [float(dtype(float(v))) for v in point]
         mc = [mp.mpf(v) for v in c]
+        assert Q + FACE > mc[0] >= mc[1] >= abs(mc[2]), (case, c)
         eig = eig_s(f.g_can(*mc))
         eigx = eig_x(np.array(f.g_can(*mc), dtype=complex))
         margin = gap_margin([2 * v for v in phases(mc)])
