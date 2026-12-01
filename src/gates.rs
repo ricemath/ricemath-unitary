@@ -38,7 +38,6 @@ fn half<T: Float>(t: T) -> (T, T) {
 ///
 /// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
 ///
-///
 /// # Examples
 ///
 /// ```
@@ -73,7 +72,6 @@ pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
-///
 ///
 /// # Examples
 ///
@@ -110,7 +108,6 @@ pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
-///
 ///
 /// # Examples
 ///
@@ -149,7 +146,6 @@ pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"`, `"phi"` or `"lambda"` for a NaN or infinite angle.
-///
 ///
 /// # Examples
 ///
@@ -192,7 +188,6 @@ pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"a"`, `"b"` or `"c"` for a NaN or infinite angle.
-///
 ///
 /// # Examples
 ///
@@ -246,7 +241,6 @@ pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"a"` or `"b"` for a NaN or infinite entry.
-///
 ///
 /// # Examples
 ///

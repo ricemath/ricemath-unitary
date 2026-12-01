@@ -59,7 +59,6 @@ use crate::linalg::sat;
 /// for a wrong length, a nonfinite entry, or an operator outside the unitarity rule.
 /// Inputs are checked in that order.
 ///
-///
 /// # Examples
 ///
 /// ```
@@ -107,7 +106,6 @@ pub fn frobenius_distance<T: Float>(
 /// [`Error::InvalidInput`] names `"d"` for an unsupported dimension, or `"u"` or `"v"`
 /// for a wrong length, a nonfinite entry, or an operator outside the unitarity rule.
 /// Inputs are checked in that order by [`crate::overlap::trace_overlap`].
-///
 ///
 /// # Examples
 ///

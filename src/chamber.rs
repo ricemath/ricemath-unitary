@@ -164,7 +164,6 @@ fn flip<T: Float>(c: &mut [T; 3], i: usize, j: usize, moves: &mut Moves) {
 /// [`Error::InvalidInput`] `"phases"` for a NaN or infinite phase, or for phases whose half
 /// sum is not within `2^-10` of a multiple of `pi`.
 ///
-///
 /// # Examples
 ///
 /// ```

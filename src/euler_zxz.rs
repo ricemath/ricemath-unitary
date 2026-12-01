@@ -20,16 +20,16 @@ use crate::{Complex, Error, EulerAngles, Float, Mat2};
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
-///
+/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a matrix
+/// outside the unitarity rule stated above.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_unitary::zxz_angles;
-/// let u = ricemath_unitary::gates::rz(0.0_f64).unwrap();
-/// let e = zxz_angles::<f64>(&u).unwrap();
-/// assert!(e.theta.abs() <= 0.0);
+/// use ricemath_unitary::{rx, zxz_angles};
+/// let u = rx(0.8_f64).unwrap();
+/// let e = zxz_angles(&u).unwrap();
+/// assert!((e.theta - 0.8).abs() <= 64.0 * f64::EPSILON);
 /// ```
 ///
 /// # See also

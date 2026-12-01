@@ -91,20 +91,15 @@ fn wrap_outer<T: Float>(mut angle: T, phase: &mut T) -> T {
 /// [`Error::InvalidInput`] `"u"` for a NaN or infinite entry, or a matrix outside the
 /// unitarity rule.
 ///
-///
 /// # Examples
 ///
 /// ```
-/// use ricemath_unitary::zyz_angles;
-/// use ricemath_unitary::{Complex, Mat2};
-/// // The identity. Every angle is 0.
-/// let u: Mat2<f64> = [
-///     [Complex::one(), Complex::zero()],
-///     [Complex::zero(), Complex::one()],
-/// ];
+/// use ricemath_unitary::{ry, zyz_angles};
+/// let u = ry(0.3_f64).unwrap();
 /// let e = zyz_angles(&u).unwrap();
-/// assert!(e.theta.abs() <= 0.0 && e.phi.abs() <= 0.0);
-/// assert!(e.lambda.abs() <= 0.0 && e.phase.abs() <= 0.0);
+/// assert!((e.theta - 0.3).abs() <= 64.0 * f64::EPSILON);
+/// assert!(e.phi.abs() <= 64.0 * f64::EPSILON);
+/// assert!(e.lambda.abs() <= 64.0 * f64::EPSILON);
 /// ```
 ///
 /// # See also
@@ -154,20 +149,16 @@ pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// [`Error::InvalidInput`] `"u"` for a NaN or infinite entry, or a matrix outside the
 /// unitarity rule.
 ///
-///
 /// # Examples
 ///
 /// ```
-/// use ricemath_unitary::u3_angles;
-/// use ricemath_unitary::{Complex, Mat2};
-/// // `U3(0, 0, 0)` is the identity, so every angle is 0.
-/// let u: Mat2<f64> = [
-///     [Complex::one(), Complex::zero()],
-///     [Complex::zero(), Complex::one()],
-/// ];
+/// use ricemath_unitary::{u3, u3_angles};
+/// let u = u3(0.7_f64, 0.2, -0.4).unwrap();
 /// let e = u3_angles(&u).unwrap();
-/// assert!(e.theta.abs() <= 0.0 && e.phi.abs() <= 0.0);
-/// assert!(e.lambda.abs() <= 0.0 && e.phase.abs() <= 0.0);
+/// assert!((e.theta - 0.7).abs() <= 64.0 * f64::EPSILON);
+/// assert!((e.phi - 0.2).abs() <= 64.0 * f64::EPSILON);
+/// assert!((e.lambda + 0.4).abs() <= 64.0 * f64::EPSILON);
+/// assert!(e.phase.abs() <= 64.0 * f64::EPSILON);
 /// ```
 ///
 /// # See also

@@ -63,7 +63,6 @@ use crate::types::Mat4;
 /// Returns [`Error::InvalidInput`] with name `"u"` for a nonfinite entry or
 /// a matrix outside the unitarity rule.
 ///
-///
 /// # Examples
 ///
 /// ```
@@ -128,7 +127,6 @@ pub fn makhlin_invariants<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `"c"` if any coordinate is nonfinite.
-///
 ///
 /// # Examples
 ///
