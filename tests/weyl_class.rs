@@ -71,45 +71,23 @@ fn permutation<T: Float>(p: [usize; 4]) -> Mat4<T> {
     u
 }
 fn named<T: Float>() {
-    let can = |a: f64, b: f64| canonical_gate(T::from_f64(a), T::from_f64(b), T::ZERO).unwrap();
+    let f = T::from_f64;
+    let can = |a, b| canonical_gate(f(a), f(b), T::ZERO).unwrap();
     let identity = permutation::<T>([0, 1, 2, 3]);
-    let cnot = permutation::<T>([0, 1, 3, 2]);
-    let swap = permutation::<T>([0, 2, 1, 3]);
+    let (cnot, swap) = (permutation([0, 1, 3, 2]), permutation([0, 2, 1, 3]));
     let mut cz = identity;
     cz[3][3] = -Complex::one();
-    let local = kron(
-        &rx(T::from_f64(0.7)).unwrap(),
-        &common::mul2(
-            &ry(T::from_f64(-1.1)).unwrap(),
-            &rz(T::from_f64(0.4)).unwrap(),
-        ),
-    )
-    .unwrap();
-    let tol = T::from_f64(1024.0) * T::EPSILON;
-    for (u, n) in [
-        (identity, 0),
-        (local, 0),
-        (cnot, 1),
-        (cz, 1),
-        (can(Q, Q), 2),
-        (swap, 3),
-    ] {
-        assert_eq!(cnot_count(&u, tol), Ok(n));
+    let y = common::mul2(&ry(f(-1.1)).unwrap(), &rz(f(0.4)).unwrap());
+    let local = kron(&rx(f(0.7)).unwrap(), &y).unwrap();
+    let tol = f(1024.0) * T::EPSILON;
+    let counts = [identity, local, cnot, cz, can(Q, Q), swap];
+    for (u, n) in counts.iter().zip([0, 0, 1, 1, 2, 3]) {
+        assert_eq!(cnot_count(u, tol), Ok(n));
     }
-    for (u, perfect) in [
-        (cnot, true),
-        (can(Q, Q), true),
-        (can(Q, Q / 2.0), true),
-        (swap, false),
-        (identity, false),
-    ] {
-        let c = weyl_coordinates(&u).unwrap();
-        assert_eq!(
-            is_perfect_entangler(c),
-            Ok(perfect),
-            "{:?}",
-            c.map(T::to_f64)
-        );
+    let entanglers = [cnot, can(Q, Q), can(Q, Q / 2.0), swap, identity];
+    for (u, perfect) in entanglers.iter().zip([true, true, true, false, false]) {
+        let c = weyl_coordinates(u).unwrap();
+        assert_eq!(is_perfect_entangler(c), Ok(perfect));
     }
 }
 #[test]

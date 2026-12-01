@@ -1,4 +1,3 @@
-# Spec of public functions; checked by tools/check_specs.py.
 name: weyl_class
 module: weyl
 status: implemented
