@@ -6,7 +6,7 @@
 //! and the Kronecker product; the special unitary part of a two-qubit operator and the
 //! magic basis; the eigen decomposition of a symmetric unitary matrix (a joint Jacobi
 //! method); the reduction to the Weyl chamber; the unitarity defect and the trace overlap
-//! `Tr(U^dagger V)`. Rows of `PLAN.md` add the ZYZ, ZXZ and `U3` Euler angles, the Weyl
+//! `Tr(U^dagger V)`, the ZYZ, ZXZ and `U3` Euler angles, the Weyl
 //! chamber coordinates, the Makhlin invariants, the KAK decomposition, the process and
 //! average gate fidelities and the distances. Every function returns a value or an
 //! [`Error`]. The functions are generic over the sealed trait [`Float`].
@@ -15,11 +15,30 @@
 //! entries, row-major; the fidelity and distance functions take row-major slices of
 //! `d * d` entries, `d` up to [`MAX_DIM`]. Angles are in radians.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`gates`], [`special`], [`symunitary`], [`chamber`] and [`overlap`] are
-//! written. Each other function module holds the description of the functions that a row
-//! writes; functions are called by their module path, for example
-//! `ricemath_unitary::gates::rx`.
+//! All functions are available at the crate root and through their public modules.
+//!
+//! ```
+//! use ricemath_unitary as unitary;
+//! let u = unitary::ry(0.3_f64)?;
+//! unitary::zyz_angles(&u)?;
+//! unitary::zxz_angles(&u)?;
+//! unitary::u3_angles(&u)?;
+//! let local = unitary::kron(&u, &u)?;
+//! unitary::weyl_coordinates(&local)?;
+//! unitary::makhlin_invariants(&local)?;
+//! unitary::makhlin_from_weyl([0.0_f64; 3])?;
+//! unitary::kron_factor(&local)?;
+//! unitary::kak_decompose(&local)?;
+//! let entries: [unitary::Complex<f64>; 4] = core::array::from_fn(|i| {
+//!     *u.iter().flatten().nth(i).unwrap()
+//! });
+//! unitary::process_fidelity(2, &entries, &entries)?;
+//! unitary::average_gate_fidelity(2, &entries, &entries)?;
+//! unitary::average_gate_infidelity(2, &entries, &entries)?;
+//! unitary::frobenius_distance(2, &entries, &entries)?;
+//! unitary::phase_invariant_distance(2, &entries, &entries)?;
+//! # Ok::<(), unitary::Error>(())
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -74,13 +93,20 @@ pub use types::{
     Mat2, Mat4, RealMat4, SymmetricEigen,
 };
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of all public functions.
 pub use chamber::weyl_chamber;
+pub use distance::{frobenius_distance, phase_invariant_distance};
+pub use euler_zxz::zxz_angles;
+pub use euler_zyz::{u3_angles, zyz_angles};
+pub use fidelity::{average_gate_fidelity, average_gate_infidelity, process_fidelity};
 pub use gates::{canonical_gate, kron, rx, ry, rz, u3};
+pub use invariants::{makhlin_from_weyl, makhlin_invariants};
+pub use kak::kak_decompose;
+pub use local::kron_factor;
 pub use overlap::{trace_overlap, unitarity_defect};
 pub use special::{from_magic_basis, magic_basis, special_unitary};
 pub use symunitary::symmetric_unitary_eigen;
+pub use weyl::weyl_coordinates;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
