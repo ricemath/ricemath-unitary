@@ -124,6 +124,9 @@ fn check_chamber<T: Float>(c: [T; 3]) -> Result<(), Error> {
 /// 0 when every `|c_i| <= tol`; else 1 when `|c0 - pi/4|, |c1|, |c2| <= tol`; else 2 when
 /// `|c2| <= tol`; else 3. Computed coordinates have rounding errors: use a positive `tol`.
 ///
+/// # Usage
+/// Pass chamber coordinates and a nonnegative tolerance to estimate CNOT cost.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"c"` when `c` is not finite or is outside the chamber by more
@@ -135,6 +138,9 @@ fn check_chamber<T: Float>(c: [T; 3]) -> Result<(), Error> {
 /// use ricemath_unitary::weyl::cnot_count_from_weyl;
 /// assert_eq!(cnot_count_from_weyl([0.5, 0.3, 0.0], 1e-9), Ok(2));
 /// ```
+///
+/// # See also
+/// [`cnot_count`].
 pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
     check_chamber(c)?;
     check_finite("tol", tol)?;
@@ -156,6 +162,9 @@ pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
 
 /// [`cnot_count_from_weyl`] of the [`weyl_coordinates`] of the two-qubit operator `u`.
 ///
+/// # Usage
+/// Pass a two-qubit unitary and a nonnegative coordinate tolerance.
+///
 /// # Errors
 ///
 /// Those of [`weyl_coordinates`] (`"u"`), then [`Error::InvalidInput`] `"tol"`.
@@ -167,6 +176,9 @@ pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
 /// let u = canonical_gate(0.5, 0.3, 0.1).unwrap();
 /// assert_eq!(cnot_count::<f64>(&u, 1e-9), Ok(3));
 /// ```
+///
+/// # See also
+/// [`cnot_count_from_weyl`].
 pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
     cnot_count_from_weyl(weyl_coordinates(u)?, tol)
 }
@@ -175,6 +187,9 @@ pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
 /// `e^(2 i l_k)` of `U_B^T U_B` of `Can(c)`, `l = (c0 - c1 + c2, c0 + c1 - c2,
 /// -c0 - c1 - c2, -c0 + c1 + c2)`. That is: the largest gap of the sorted angles is at most
 /// `pi` (plus `16 eps` for rounding, so that CNOT and iSWAP, on a face, are included).
+///
+/// # Usage
+/// Pass chamber coordinates to test whether the class can maximally entangle a product state.
 ///
 /// # Errors
 ///
@@ -186,6 +201,9 @@ pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
 /// use ricemath_unitary::weyl::is_perfect_entangler;
 /// assert_eq!(is_perfect_entangler([0.0_f64; 3]), Ok(false)); // identity
 /// ```
+///
+/// # See also
+/// [`weyl_coordinates`].
 pub fn is_perfect_entangler<T: Float>(c: [T; 3]) -> Result<bool, Error> {
     check_chamber(c)?;
     let [c0, c1, c2] = c;
