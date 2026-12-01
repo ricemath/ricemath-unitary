@@ -70,6 +70,10 @@ use crate::{Complex, Error, EulerAngles, Float, Mat2};
 /// ```
 pub fn zxz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     check_unitary("u", u)?;
+    Ok(extract_zxz(u))
+}
+
+fn extract_zxz<T: Float>(u: &Mat2<T>) -> EulerAngles<T> {
     let det = at(u, 0, 0) * at(u, 1, 1) - at(u, 0, 1) * at(u, 1, 0);
     let a0 = det.arg() * T::HALF;
     let w = Complex::cis(-a0);
@@ -95,10 +99,91 @@ pub fn zxz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     if phase > T::PI {
         phase = phase - T::TAU;
     }
-    Ok(EulerAngles {
+    EulerAngles {
         theta,
         phi,
         lambda,
         phase,
-    })
+    }
+}
+
+/// Extracts `u = e^(i phase) Rx(phi) Ry(theta) Rx(lambda)`.
+///
+/// Conjugates to ZXZ with `W = (I + i(X+Y+Z))/2`: X maps to Z,
+/// Y to X, Z to Y, all with positive signs. Conjugation preserves global phase.
+/// See [`xzx_angles`] for ranges and the free-angle convention.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::gates::rx(0.8_f64).unwrap();
+/// let e = ricemath_unitary::euler_zxz::xyx_angles(&u).unwrap();
+/// assert!(e.theta.abs() < 1e-15);
+/// ```
+pub fn xyx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
+    other_angles(u, 0)
+}
+
+/// Extracts `u = e^(i phase) Rx(phi) Rz(theta) Rx(lambda)`.
+///
+/// Conjugates with the Hadamard `W = (X+Z)/sqrt(2)`: X maps to Z,
+/// Z to X, Y to -Y. Global phase is unchanged; no angle sign changes are needed.
+/// `theta` lies in `[0, pi]`; other angles lie in `(-pi, pi]`.
+/// Extraction uses the rotated entries directly, without polishing. At exactly
+/// zero rotated off-diagonal entry, `phi = lambda`; at exactly zero rotated
+/// diagonal entry, `phi = -lambda`, modulo wrapping with the phase adjustment
+/// of [`zxz_angles`]. Near a pole the free angles may be discontinuous.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
+/// The original input is checked before conjugation.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::gates::rx(0.8_f64).unwrap();
+/// let e = ricemath_unitary::euler_zxz::xzx_angles(&u).unwrap();
+/// assert!((e.phi - 0.4).abs() < 1e-15);
+/// ```
+pub fn xzx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
+    other_angles(u, 1)
+}
+
+/// Extracts `u = e^(i phase) Ry(phi) Rz(theta) Ry(lambda)`.
+///
+/// Conjugates to ZXZ with `W = (I - i(X+Y+Z))/2`: Y maps to Z,
+/// Z to X, X to Y, all with positive signs. Global phase is unchanged.
+/// See [`xzx_angles`] for ranges and the free-angle convention.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::gates::ry(0.8_f64).unwrap();
+/// let e = ricemath_unitary::euler_zxz::yzy_angles(&u).unwrap();
+/// assert!((e.lambda - 0.4).abs() < 1e-15);
+/// ```
+pub fn yzy_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
+    other_angles(u, 2)
+}
+
+fn other_angles<T: Float>(u: &Mat2<T>, basis: u8) -> Result<EulerAngles<T>, Error> {
+    check_unitary("u", u)?;
+    let (a, b, c, d) = (at(u, 0, 0), at(u, 0, 1), at(u, 1, 0), at(u, 1, 1));
+    // u = t I + x X + y Y + z Z; conjugation permutes the Pauli coefficients.
+    let t = (a + d).scale(T::HALF);
+    let x = (b + c).scale(T::HALF);
+    let y = (b - c).mul_i().scale(T::HALF);
+    let z = (a - d).scale(T::HALF);
+    let (outer, middle, third) = match basis {
+        0 => (x, y, z),
+        1 => (x, z, -y),
+        _ => (y, z, x),
+    };
+    Ok(extract_zxz(&[
+        [t + outer, middle - third.mul_i()],
+        [middle + third.mul_i(), t - outer],
+    ]))
 }
