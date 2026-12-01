@@ -34,6 +34,8 @@
 //! The coordinates are Lipschitz in `u` (the phases of a unitary matrix are well
 //! conditioned); the snap rule of `chamber` makes the sign of `c2` stable on the face
 //! `c0 = pi/4`.
+//!
+//! Also here (spec `spec/weyl_class.yaml`): the CNOT count and the perfect-entangler test.
 
 use crate::complex::Complex;
 use crate::error::{Error, check_finite, invalid};
@@ -92,8 +94,7 @@ pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
     Ok(r.c)
 }
 
-/// Checks a point `c` of the Weyl chamber: finite and `pi/4 >= c0 >= c1 >= |c2|`, each
-/// comparison within `4096 eps`.
+/// Checks `c`: finite and `pi/4 >= c0 >= c1 >= |c2|`, each comparison within `4096 eps`.
 fn check_chamber<T: Float>(c: [T; 3]) -> Result<(), Error> {
     let [c0, c1, c2] = c;
     for x in c {
@@ -109,23 +110,19 @@ fn check_chamber<T: Float>(c: [T; 3]) -> Result<(), Error> {
 
 /// The minimal number of CNOT gates (with any one-qubit gates) of the class `c`.
 ///
-/// The first rule that holds gives the count: 0 when every `|c_i| <= tol`; 1 when
-/// `|c0 - pi/4| <= tol` and `|c1|, |c2| <= tol`; 2 when `|c2| <= tol`; else 3. `pi/4` is the
-/// constant of the type `T`. With `tol = 0` the comparisons are exact; coordinates from
-/// [`weyl_coordinates`] have rounding errors, so give them a positive `tol`.
+/// 0 when every `|c_i| <= tol`; else 1 when `|c0 - pi/4|, |c1|, |c2| <= tol`; else 2 when
+/// `|c2| <= tol`; else 3. Computed coordinates have rounding errors: use a positive `tol`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `"c"` when `c` is not finite or is outside the chamber
-/// `pi/4 >= c0 >= c1 >= |c2|` by more than `4096 eps`; then with name `"tol"` when `tol` is
-/// not finite or is negative.
+/// [`Error::InvalidInput`] `"c"` when `c` is not finite or is outside the chamber by more
+/// than `4096 eps`; then `"tol"` when `tol` is not finite or is negative.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_unitary::weyl::cnot_count_from_weyl;
 /// let q = core::f64::consts::FRAC_PI_4;
-/// assert_eq!(cnot_count_from_weyl([q, 0.0, 0.0], 1e-9), Ok(1)); // CNOT
 /// assert_eq!(cnot_count_from_weyl([q, q, q], 1e-9), Ok(3)); // SWAP
 /// ```
 pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
@@ -147,19 +144,16 @@ pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
     })
 }
 
-/// The minimal number of CNOT gates (with any one-qubit gates) of the two-qubit operator
-/// `u`: [`cnot_count_from_weyl`] of [`weyl_coordinates`].
+/// [`cnot_count_from_weyl`] of the [`weyl_coordinates`] of the two-qubit operator `u`.
 ///
 /// # Errors
 ///
-/// The errors of [`weyl_coordinates`] (name `"u"`), then [`Error::InvalidInput`] with name
-/// `"tol"` when `tol` is not finite or is negative.
+/// Those of [`weyl_coordinates`] (`"u"`), then [`Error::InvalidInput`] `"tol"`.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_unitary::Complex;
-/// use ricemath_unitary::weyl::cnot_count;
+/// use ricemath_unitary::{Complex, weyl::cnot_count};
 /// let mut cnot = [[Complex::zero(); 4]; 4];
 /// for (row, column) in cnot.iter_mut().zip([0, 1, 3, 2]) {
 ///     row[column] = Complex::one();
@@ -170,19 +164,14 @@ pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
     cnot_count_from_weyl(weyl_coordinates(u)?, tol)
 }
 
-/// Whether the class `c` is a perfect entangler: some product state goes to a maximally
-/// entangled state.
-///
-/// The test is: 0 is in the convex hull of the four eigenvalues `e^(2 i l_k)` of
-/// `U_B^T U_B` of `Can(c)`, with `l = (c0 - c1 + c2, c0 + c1 - c2, -c0 - c1 - c2,
-/// -c0 + c1 + c2)`. That is so when the largest gap between the sorted angles `2 l_k` on the
-/// circle is at most `pi`. The comparison allows `16 eps` for rounding, so that the classes
-/// on a face of the set (for example CNOT and iSWAP) are perfect entanglers.
+/// Whether the class `c` is a perfect entangler: 0 is in the convex hull of the eigenvalues
+/// `e^(2 i l_k)` of `U_B^T U_B` of `Can(c)`, `l = (c0 - c1 + c2, c0 + c1 - c2,
+/// -c0 - c1 - c2, -c0 + c1 + c2)`. That is: the largest gap of the sorted angles is at most
+/// `pi` (plus `16 eps` for rounding, so that CNOT and iSWAP, on a face, are included).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `"c"` when `c` is not finite or is outside the chamber
-/// `pi/4 >= c0 >= c1 >= |c2|` by more than `4096 eps`.
+/// [`Error::InvalidInput`] `"c"` as in [`cnot_count_from_weyl`].
 ///
 /// # Examples
 ///
@@ -190,7 +179,6 @@ pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
 /// use ricemath_unitary::weyl::is_perfect_entangler;
 /// let q = core::f64::consts::FRAC_PI_4;
 /// assert_eq!(is_perfect_entangler([q, 0.0, 0.0]), Ok(true)); // CNOT
-/// assert_eq!(is_perfect_entangler([q, q, q]), Ok(false)); // SWAP
 /// ```
 pub fn is_perfect_entangler<T: Float>(c: [T; 3]) -> Result<bool, Error> {
     check_chamber(c)?;

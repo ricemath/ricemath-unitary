@@ -1,8 +1,7 @@
 """Generate the CNOT count and perfect-entangler rows, independently of the Rust code.
 
-Route O (mpmath, 60 digits): the stated rules on the inputs; the hull test by the largest gap
-of the sorted angles. Route S: the distance of 0 to the hull by its edges and triangles; the
-Makhlin invariants for the count. Route X: numpy eigvals of U_B^T U_B (float64).
+Route O: the stated rules in mpmath (hull by the largest angle gap). Route S: distance of 0 to
+the hull by edges and triangles; Makhlin invariants (count). Route X: numpy eigvals.
 """
 import argparse
 import itertools
@@ -188,20 +187,15 @@ def rows_of(dtype: type) -> list:
 
 def error_rows(dtype: type) -> list:
     """Return the error rows."""
-    eps = float(np.finfo(dtype).eps)
     q, nan, inf = float(np.pi / 4), float("nan"), float("inf")
-    out_c = ([nan, 0, 0], [inf, 0, 0], [q + 8192*eps, 0, 0], [0.2, 0.3, 0], [0.3, 0.2, -0.25],
-             [0.3, -0.1, 0])
-    rows = []
-    for c in out_c:
-        rows.append(("cnot_count_from_weyl", join(c), "0.0", "c"))
-        rows.append(("is_perfect_entangler", join(c), "-", "c"))
+    bad_c = ([nan, 0, 0], [inf, 0, 0], [q + 8192*float(np.finfo(dtype).eps), 0, 0],
+             [0.2, 0.3, 0], [0.3, 0.2, -0.25], [0.3, -0.1, 0])
     identity = f.flat(f.eye(4))
-    bad_u = [[nan, *identity[1:]], [1.01, *identity[1:]]]
-    rows.extend(("cnot_count", join(u), "0.0", "u") for u in bad_u)
-    for tol in (-1e-9, nan, inf):
-        rows.append(("cnot_count_from_weyl", join([0.3, 0.2, 0.1]), repr(tol), "tol"))
-        rows.append(("cnot_count", join(identity), repr(tol), "tol"))
+    rows = [(fn, join(c), t, "c") for c in bad_c
+            for fn, t in (("cnot_count_from_weyl", "0.0"), ("is_perfect_entangler", "-"))]
+    rows += [("cnot_count", join([v, *identity[1:]]), "0.0", "u") for v in (nan, 1.01)]
+    rows += [(fn, join(a), repr(t), "tol") for t in (-1e-9, nan, inf) for fn, a in
+             (("cnot_count_from_weyl", [0.3, 0.2, 0.1]), ("cnot_count", identity))]
     return [(fn, "error", a, t, "InvalidInput:" + n, "-", "-", "-", "-") for fn, a, t, n in rows]
 
 
@@ -213,13 +207,10 @@ def main() -> None:
     root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     root.mkdir(parents=True, exist_ok=True)
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [(f"# generator: tools/oracle/gen_weyl_class.py v1; date {date}; "
-                  f"python {platform.python_version()}; mpmath {mp.__version__}; "
-                  f"numpy {np.__version__}; scipy {scipy.__version__}"),
-                 f"# precision: {mp.mp.dps} digits; eps {np.finfo(dtype).eps}.",
-                 "# args: c0;c1;c2, or a row-major re;im matrix (cnot_count); tol: - if none.",
-                 "# o: the exact count, or 0/1 for the perfect entangler; error: kind:name or -.",
-                 "# scale 1 and k 32 are not used: every value is exact. x: route X value.",
+        lines = [(f"# generator: tools/oracle/gen_weyl_class.py v1; date {date}; python "
+                  f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; "
+                  f"scipy {scipy.__version__}; {mp.mp.dps} digits; eps {np.finfo(dtype).eps}."),
+                 "# args: c0;c1;c2 or row-major re;im matrix. o: exact count or 0/1 (k unused).",
                  "function\tcase\targs\ttol\terror\to\tscale\tk\tx"]
         lines.extend("\t".join(r) for r in rows_of(dtype) + error_rows(dtype))
         (root / f"weyl_class{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
