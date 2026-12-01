@@ -97,7 +97,8 @@ def oracle(fn: str, a: list, route: str) -> list:
         m[1, 1] = m[2, 2] = c
         m[1, 2] = m[2, 1] = -1j * s
         return flat(m)
-    u = mpm([[complex(a[0], a[1]), complex(a[2], a[3])], [complex(a[4], a[5]), complex(a[6], a[7])]])
+    u = mpm([[complex(a[0], a[1]), complex(a[2], a[3])],
+             [complex(a[4], a[5]), complex(a[6], a[7])]])
     p0, p1 = mpm([[1, 0], [0, 0]]), mpm([[0, 0], [0, 1]])
     return flat(mkron(p0, mp.eye(2)) + mkron(p1, u))
 
@@ -126,42 +127,60 @@ def flat_np(m: np.ndarray) -> list:
     return [float(w) for z in m.ravel() for w in (z.real, z.imag)]
 
 
+def bad(name: str) -> ValueError:
+    """Return the error of the argument `name`."""
+    return ValueError(name)
+
+
+def check_angles(names: tuple, a: list, t: type) -> None:
+    """Raise bad(name) for the first angle that is not finite."""
+    for name, v in zip(names, a, strict=False):
+        if not np.isfinite(t(v)):
+            raise bad(name)
+
+
+def mirror_pauli(fn: str, a: list, t: type, m: np.ndarray) -> None:
+    """Fill m with c I - i s P P (the stated method, in the type t)."""
+    h = t(a[0]) * t(0.5)
+    c, s = np.cos(h), np.sin(h)
+    sg = {"rxx": [1, 1, 1, 1], "ryy": [-1, 1, 1, -1], "rzz": [1, -1, -1, 1]}[fn]
+    for i in range(4):
+        if fn == "rzz":
+            m[i, i] = (c, -s * t(sg[i]))
+        else:
+            m[i, i] = (c, t(0))
+            m[i, 3 - i] = (t(0), -s * t(sg[i]))
+
+
+def mirror_fsim(a: list, t: type, m: np.ndarray) -> None:
+    """Fill m with fSim (the stated method, in the type t)."""
+    z = t(0)
+    c, s = np.cos(t(a[0])), np.sin(t(a[0]))
+    m[0, 0] = (t(1), z)
+    m[1, 1] = m[2, 2] = (c, z)
+    m[1, 2] = m[2, 1] = (z, -s)
+    m[3, 3] = (np.cos(-t(a[1])), np.sin(-t(a[1])))
+
+
 def mirror(fn: str, a: list, t: type) -> list:
     """Return the values of the stated method in the float type t, or raise ValueError(name)."""
     z, one = t(0), t(1)
     m = np.zeros((4, 4, 2), dtype=t)
     if fn in ("rxx", "ryy", "rzz"):
-        if not np.isfinite(t(a[0])):
-            raise ValueError("theta")
-        h = t(a[0]) * t(0.5)
-        c, s = np.cos(h), np.sin(h)
-        sg = {"rxx": [1, 1, 1, 1], "ryy": [-1, 1, 1, -1], "rzz": [1, -1, -1, 1]}[fn]
-        for i in range(4):
-            if fn == "rzz":
-                m[i, i] = (c, -s * t(sg[i]))
-            else:
-                m[i, i] = (c, z)
-                m[i, 3 - i] = (z, -s * t(sg[i]))
+        check_angles(("theta",), a, t)
+        mirror_pauli(fn, a, t, m)
     elif fn == "cphase":
-        if not np.isfinite(t(a[0])):
-            raise ValueError("phi")
+        check_angles(("phi",), a, t)
         m[0, 0] = m[1, 1] = m[2, 2] = (one, z)
         m[3, 3] = (np.cos(t(a[0])), np.sin(t(a[0])))
     elif fn == "fsim":
-        for name, v in zip(("theta", "phi"), a, strict=True):
-            if not np.isfinite(t(v)):
-                raise ValueError(name)
-        c, s = np.cos(t(a[0])), np.sin(t(a[0]))
-        m[0, 0] = (one, z)
-        m[1, 1] = m[2, 2] = (c, z)
-        m[1, 2] = m[2, 1] = (z, -s)
-        m[3, 3] = (np.cos(-t(a[1])), np.sin(-t(a[1])))
+        check_angles(("theta", "phi"), a, t)
+        mirror_fsim(a, t, m)
     else:
         v = np.array([t(w) for w in a])
         u = (v[0::2] + 1j * v[1::2]).reshape(2, 2)
-        err = unitary_error(u.astype(np.complex128), "u")
-        if err != "-":
-            raise ValueError("u")
+        if unitary_error(u.astype(np.complex128), "u") != "-":
+            raise bad("u")
         m[0, 0] = m[1, 1] = (one, z)
         for p in range(2):
             for q in range(2):
@@ -208,49 +227,53 @@ def pow2_at_least(v: float) -> int:
     return k
 
 
-def build(ty: str, rows: list) -> list:
-    """Return the data lines of one type."""
+def checked(ty: str, row: tuple) -> tuple:
+    """Run the mirror and routes O and S of one row; return (row, None or (o, scale, error))."""
+    fn, case, a, error = row
     t = TYPES[ty]
     eps = float(np.finfo(t).eps)
-    done = []
-    for fn, case, a, error in rows:
-        try:
-            y = mirror(fn, a, t)
-            err = "-"
-        except ValueError as e:
-            y, err = None, f"InvalidInput:{e}"
-        if err != error:
-            sys.exit(f"{ty} {fn} {case} {a}: mirror says {err}, the row says {error}")
-        if err != "-":
-            done.append((fn, case, a, error, None))
-            continue
-        o, s = oracle(fn, a, "O"), oracle(fn, a, "S")
-        gap = max(abs(p - q) for p, q in zip(o, s, strict=True))
-        if gap > S_TOL * max(1, *(abs(v) for v in o)):
-            sys.exit(f"{ty} {fn} {case} {a}: routes O and S differ by {mp.nstr(gap, 5)}")
-        of = [float(v) for v in o]
-        sc = max(1.0, *(abs(v) for v in of), *(abs(v) for v in a))
-        diff = max(abs(p - q) for p, q in zip(y, of, strict=True))
-        done.append((fn, case, a, error, (of, sc, diff / (eps * sc))))
-    kmax = {}
-    for fn, case, _, _, v in done:
+    try:
+        y, err = mirror(fn, a, t), "-"
+    except ValueError as e:
+        y, err = None, f"InvalidInput:{e}"
+    if err != error:
+        sys.exit(f"{ty} {fn} {case} {a}: mirror says {err}, the row says {error}")
+    if err != "-":
+        return row, None
+    o, s = oracle(fn, a, "O"), oracle(fn, a, "S")
+    gap = max(abs(p - q) for p, q in zip(o, s, strict=True))
+    if gap > S_TOL * max(1, *(abs(v) for v in o)):
+        sys.exit(f"{ty} {fn} {case} {a}: routes O and S differ by {mp.nstr(gap, 5)}")
+    of = [float(v) for v in o]
+    sc = max(1.0, *(abs(v) for v in of), *(abs(v) for v in a))
+    diff = max(abs(p - q) for p, q in zip(y, of, strict=True))
+    return row, (of, sc, diff / (eps * sc))
+
+
+def line_of(ty: str, row: tuple, v: tuple | None, k: int) -> str:
+    """Return the data line of one row."""
+    fn, case, a, error = row
+    args = ";".join(fmt(w) for w in a)
+    if v is None:
+        return f"{fn}\t-\t{case}\t-\t{args}\t{error}\t-\t-\t-\t-"
+    of, sc, _ = v
+    xv = x_route(fn, a) if ty == "f64" else None
+    xt = "-"
+    if xv and max(abs(p - q) for p, q in zip(xv, of, strict=True)) <= X_TOL * sc:
+        xt = ";".join(fmt(w) for w in xv)
+    return "\t".join([fn, "-", case, "-", args, "-", ";".join(fmt(w) for w in of), fmt(sc),
+                      str(k), xt])
+
+
+def build(ty: str, rows: list) -> list:
+    """Return the data lines of one type."""
+    done = [checked(ty, r) for r in rows]
+    kmax: dict = {}
+    for row, v in done:
         if v:
-            kmax[(fn, case)] = max(kmax.get((fn, case), 0.0), v[2])
-    lines = []
-    for fn, case, a, error, v in done:
-        args = ";".join(fmt(w) for w in a)
-        if v is None:
-            lines.append(f"{fn}\t-\t{case}\t-\t{args}\t{error}\t-\t-\t-\t-")
-            continue
-        of, sc, _ = v
-        k = max(K_FLOOR, pow2_at_least(8 * kmax[(fn, case)]))
-        xv = x_route(fn, a) if ty == "f64" else None
-        xt = "-"
-        if xv and max(abs(p - q) for p, q in zip(xv, of, strict=True)) <= X_TOL * sc:
-            xt = ";".join(fmt(w) for w in xv)
-        lines.append("\t".join([fn, "-", case, "-", args, "-",
-                                ";".join(fmt(w) for w in of), fmt(sc), str(k), xt]))
-    return lines
+            kmax[row[:2]] = max(kmax.get(row[:2], 0.0), v[2])
+    return [line_of(ty, row, v, max(K_FLOOR, pow2_at_least(8 * kmax.get(row[:2], 0.0))))
+            for row, v in done]
 
 
 def header(ty: str, n: int, date: str) -> list:
@@ -284,7 +307,7 @@ def main() -> int:
     rows = cases()
     DATA.mkdir(parents=True, exist_ok=True)
     for ty, name in (("f64", "gates2.tsv"), ("f32", "gates2_f32.tsv")):
-        lines = header(ty, len(rows), date) + ["\t".join(COLUMNS)] + build(ty, rows)
+        lines = [*header(ty, len(rows), date), "\t".join(COLUMNS), *build(ty, rows)]
         (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(rows)} rows per file")
     return 0
