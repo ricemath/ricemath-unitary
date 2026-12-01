@@ -1,9 +1,0 @@
-UNITARY-KAK-DECOMPOSITION: KAK decomposition of a two-qubit operator
-
-Add kak_decompose in src/kak.rs, its replay and rebuild tests in
-tests/kak.rs, and set spec/kak.yaml to implemented.
-
-Not compiled and not tested: cargo was not available to this session.
-tools/check_specs.py and tools/lint/check_lints.py pass.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
