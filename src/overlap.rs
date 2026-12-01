@@ -17,19 +17,33 @@ use crate::linalg::{defect_slice, sat};
 ///
 /// The unitarity rule of every other function (design point C4) is `defect <= 2^-10`.
 ///
+/// # Usage
+///
+/// Use it to see how far a matrix is from unitary, for example before a call that rejects it.
+/// To compare two operators use [`trace_overlap`] or a distance function instead.
+/// `d` is the matrix dimension (`1..=MAX_DIM`), not the number of qubits.
+/// `u` holds `d * d` finite entries, row-major; it need not be unitary. The result has no unit.
+/// Do not read it as a norm of `U^dagger U - I`: it is the largest single real or imaginary part.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"d"` for `d` outside `1..=MAX_DIM`; `"u"` for a length other than
 /// `d * d` or a NaN or infinite entry.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::Complex;
-/// use ricemath_unitary::overlap::unitarity_defect;
+/// use ricemath_unitary::{Complex, unitarity_defect};
 /// let half = [Complex::new(0.5_f64, 0.0), Complex::zero(), Complex::zero(), Complex::one()];
 /// assert!((unitarity_defect(2, &half).unwrap() - 0.75).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`trace_overlap`]: compares two operators that pass the unitarity rule.
+/// - [`frobenius_distance`](crate::frobenius_distance): distance between two operators.
+/// - [`special_unitary`](crate::special_unitary): replaces a nearly unitary matrix by its
+///   special unitary polar factor.
 pub fn unitarity_defect<T: Float>(d: usize, u: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_slice("u", d, u)?;
@@ -42,22 +56,37 @@ pub fn unitarity_defect<T: Float>(d: usize, u: &[Complex<T>]) -> Result<T, Error
 /// `|Tr(U^dagger V)| = d` exactly when `V = e^(i g) U`; the fidelity and distance functions
 /// are built on it.
 ///
+/// # Usage
+///
+/// Use it when you need the complex number itself, with its phase. For a score or a metric
+/// use a fidelity or distance function instead.
+/// `d` is the dimension (`1..=MAX_DIM`), not the number of qubits.
+/// `u` and `v` hold `d * d` entries, row-major, each with defect at most `2^-10`.
+/// The result is not divided by `d`. The first argument is the conjugated one: do not swap them.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"d"` for `d` outside `1..=MAX_DIM`; `"u"` or `"v"` for a length
 /// other than `d * d`, a NaN or infinite entry, or an operator outside the unitarity rule
 /// (design point C4).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::Complex;
-/// use ricemath_unitary::overlap::trace_overlap;
+/// use ricemath_unitary::{Complex, trace_overlap};
 /// let x = [Complex::zero(), Complex::one(), Complex::one(), Complex::<f64>::zero()];
 /// let z = [Complex::one(), Complex::zero(), Complex::zero(), Complex::new(-1.0, 0.0)];
 /// assert_eq!(trace_overlap(2, &x, &x).unwrap(), Complex::new(2.0, 0.0));
 /// assert_eq!(trace_overlap(2, &x, &z).unwrap(), Complex::zero());
 /// ```
+///
+/// # See also
+///
+/// - [`process_fidelity`](crate::process_fidelity): a phase-free score built on this overlap.
+/// - [`average_gate_fidelity`](crate::average_gate_fidelity): the fidelity averaged over states.
+/// - [`phase_invariant_distance`](crate::phase_invariant_distance): a distance that ignores
+///   the global phase.
+/// - [`unitarity_defect`]: checks one operator against the unitarity rule.
 pub fn trace_overlap<T: Float>(
     d: usize,
     u: &[Complex<T>],
