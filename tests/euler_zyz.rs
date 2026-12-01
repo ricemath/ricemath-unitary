@@ -193,6 +193,19 @@ fn agrees(tag: &str, a: &EulerAngles<f64>, b: &EulerAngles<f32>, bound: f64) {
     }
 }
 
+fn promote(m: &Mat2<f32>) -> Mat2<f64> {
+    [
+        [
+            Complex::new(f64::from(m[0][0].re), f64::from(m[0][0].im)),
+            Complex::new(f64::from(m[0][1].re), f64::from(m[0][1].im)),
+        ],
+        [
+            Complex::new(f64::from(m[1][0].re), f64::from(m[1][0].im)),
+            Complex::new(f64::from(m[1][1].re), f64::from(m[1][1].im)),
+        ],
+    ]
+}
+
 /// Route P: `f32` angles agree with `f64` within 256 eps of `f32`.
 #[test]
 fn f32_agrees_with_f64() {
@@ -218,10 +231,18 @@ fn f32_agrees_with_f64() {
             bound,
         );
     }
+    let h32 = hadamard::<f32>();
+    let h64_same = promote(&h32);
     agrees(
-        "hadamard zyz",
+        "hadamard same zyz",
+        &zyz_angles(&h64_same).unwrap(),
+        &zyz_angles(&h32).unwrap(),
+        bound,
+    );
+    agrees(
+        "hadamard built zyz",
         &zyz_angles(&hadamard::<f64>()).unwrap(),
-        &zyz_angles(&hadamard::<f32>()).unwrap(),
+        &zyz_angles(&h32).unwrap(),
         bound,
     );
     agrees(
