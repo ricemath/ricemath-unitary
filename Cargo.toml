@@ -3,11 +3,11 @@ name = "ricemath-unitary"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Unitary gate math for f32 and f64: one-qubit Euler decompositions (ZYZ, ZXZ, U3), two-qubit Weyl chamber coordinates, Makhlin invariants and the KAK decomposition, average gate fidelity and unitary distances; no_std, no allocation, bit-identical on every platform through libm."
+description = "Quantum gate decomposition: Euler angles (ZYZ, ZXZ, U3), two-qubit KAK (Cartan), Weyl chamber coordinates, Makhlin invariants, average gate fidelity, unitary distance. no_std, f32/f64."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["quantum", "unitary", "kak", "euler-angles", "no-std"]
-categories = ["science", "mathematics", "no-std"]
+keywords = ["quantum-computing", "qubit", "kak-decomposition", "euler-angles", "gate-fidelity"]
+categories = ["science", "mathematics", "no-std", "embedded", "algorithms"]
 repository = "https://github.com/ricemath/ricemath-unitary-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
