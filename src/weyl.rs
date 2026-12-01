@@ -52,17 +52,24 @@ use crate::types::Mat4;
 /// `2^-10` per real and imaginary component). Accepted rounded inputs are polished
 /// to their unitary polar factor before extracting coordinates.
 ///
+/// # Usage
+///
+/// Use it to find which two-qubit gates are equal up to one-qubit gates and a global phase.
+/// If you also need the one-qubit gates, use the KAK decomposition instead.
+/// `u` is a row-major `4 x 4` unitary: finite, defect at most `2^-10`.
+/// The result is in radians for `exp(i (c0 XX + c1 YY + c2 ZZ))`, with no factor of 1/2 and
+/// not in units of pi. `c2` can be negative. Compare coordinates with a tolerance.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"u"` for nonfinite entries or a matrix outside
 /// the unitarity rule. [`Error::NoValue`] if polishing, the eigen decomposition or
 /// chamber reduction fails.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::Complex;
-/// use ricemath_unitary::weyl::weyl_coordinates;
+/// use ricemath_unitary::{Complex, weyl_coordinates};
 /// let mut identity = [[Complex::zero(); 4]; 4];
 /// for (k, row) in identity.iter_mut().enumerate() {
 ///     row[k] = Complex::one();
@@ -71,6 +78,13 @@ use crate::types::Mat4;
 /// // The identity has coordinates (0, 0, 0), within 64 machine epsilons.
 /// assert!(c.into_iter().all(|x| x.abs() <= 64.0 * f64::EPSILON));
 /// ```
+///
+/// # See also
+///
+/// - [`kak_decompose`](crate::kak_decompose): the coordinates plus the local gates.
+/// - [`makhlin_invariants`](crate::makhlin_invariants): the same class as polynomial invariants.
+/// - [`canonical_gate`](crate::canonical_gate): builds the gate from coordinates.
+/// - [`cnot_count`]: the number of CNOT gates that the class needs.
 pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
     let (x, _) = crate::special::special_unitary(u)?;
     let y = crate::special::magic_basis(&x)?;

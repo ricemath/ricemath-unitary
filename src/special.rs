@@ -108,19 +108,30 @@ pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
 ///
 /// Method: `(P (y P^dagger)) * 1/2`.
 ///
+/// # Usage
+///
+/// Use it to bring a magic-basis operator back to the computational basis; for the forward
+/// direction use [`magic_basis`].
+/// `y` is a row-major `4 x 4` matrix of finite entries; unitarity is not checked.
+/// Do not pass a computational-basis operator: the call succeeds but the result is wrong.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"y"` for a NaN or infinite entry.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::special::{from_magic_basis, magic_basis};
-/// use ricemath_unitary::gates::canonical_gate;
+/// use ricemath_unitary::{canonical_gate, from_magic_basis, magic_basis};
 /// let can = canonical_gate(0.3_f64, 0.2, 0.1).unwrap();
 /// let back = from_magic_basis(&magic_basis(&can).unwrap()).unwrap();
 /// assert!((back[0][3] - can[0][3]).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`magic_basis`]: the inverse change of basis.
+/// - [`canonical_gate`](crate::canonical_gate): a gate that is diagonal in the magic basis.
 pub fn from_magic_basis<T: Float>(y: &Mat4<T>) -> Result<Mat4<T>, Error> {
     check_entries("y", y)?;
     Ok(from_magic(y))
