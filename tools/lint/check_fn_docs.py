@@ -86,10 +86,15 @@ def check_source(path: str, source: str) -> list[str]:
     code = mask_noncode(source)
     errors = []
     for function in FUNCTION.finditer(code):
-        signature = re.split(r"[;{]", code[function.end():], maxsplit=1)[0]
+        # Find the end of the parameter list, including array and callback types.
+        cursor = code.index("(", function.end()) + 1
+        depth = 1
+        while depth and cursor < len(code):
+            depth += (code[cursor] == "(") - (code[cursor] == ")")
+            cursor += 1
         required = ["# Usage", "# Examples", "# See also"]
         # Anchor Result to the return type, not an argument or a where bound.
-        if re.search(r"->\s*(?:[\w]+\s*::\s*)*Result\s*<", signature):
+        if re.match(r"\s*->\s*(?:\w+\s*::\s*)*Result\s*<", code[cursor:]):
             required.append("# Errors")
         present = headings(attached_docs(source, code, function.start()))
         missing = [section for section in required if section not in present]
