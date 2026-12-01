@@ -42,14 +42,6 @@ fn replay_and_properties<T: Float>(text: &str) {
     assert!(count > 100);
 
     // Exercise the independent gate identities for each replayed precision.
-    for a in [1e-7, 1e-9, 1e-12] {
-        let got = entangling_power_from_weyl([T::from_f64(a), T::ZERO, T::ZERO])
-            .unwrap()
-            .to_f64();
-        let leading = (8.0 / 9.0) * a * a;
-        let relative = (got / leading - 1.0).abs();
-        assert!(relative <= 16.0 * common::eps::<T>() + 2.0 * a * a);
-    }
     let perm = |cols: [usize; 4]| {
         core::array::from_fn(|i| {
             core::array::from_fn(|j| Complex::real(T::from_usize(usize::from(cols[i] == j))))
@@ -83,6 +75,22 @@ fn replay_and_properties<T: Float>(text: &str) {
 fn oracle_rows_properties_and_tolerance_boundaries() {
     replay_and_properties::<f64>(include_str!("data/ent_power.tsv"));
     replay_and_properties::<f32>(include_str!("data/ent_power_f32.tsv"));
+
+    for a in [1e-7, 1e-9, 1e-12] {
+        let leading = (8.0 / 9.0) * a * a;
+        for (got, eps) in [
+            (
+                entangling_power_from_weyl([a, 0.0, 0.0]).unwrap(),
+                f64::EPSILON,
+            ),
+            (
+                f64::from(entangling_power_from_weyl([f32::from_f64(a), 0.0, 0.0]).unwrap()),
+                f64::from(f32::EPSILON),
+            ),
+        ] {
+            assert!((got / leading - 1.0).abs() <= 16.0 * eps + 2.0 * a * a);
+        }
+    }
 
     let u = ricemath_unitary::canonical_gate(0.2_f64, 0.1, 0.0).unwrap();
     let v = ricemath_unitary::canonical_gate(0.5_f64, 0.3, 0.1).unwrap();
