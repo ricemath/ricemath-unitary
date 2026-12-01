@@ -168,12 +168,22 @@ pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
 /// The dimensionless linear-entropy measure ranges from zero to `2/9` for unitary gates.
 /// Uses `s_i = sin(2 c_i)^2` and `(2/9)(sum s_i - sum s_i s_j)`.
 ///
+/// # Usage
+///
+/// Compute the entangling power when canonical coordinates `c` are already known,
+/// without building a matrix. Use [`entangling_power`] when starting from a matrix.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `c` for nonfinite coordinates.
 ///
+/// # See also
+///
+/// - [`entangling_power`] — compute the same measure from a matrix.
+/// - [`makhlin_from_weyl`] — local invariants from the same coordinates.
+///
 /// # Examples
 /// ```
-/// let p = ricemath_unitary::invariants::entangling_power_from_weyl([0.0_f64; 3])?;
+/// let p =ricemath_unitary::invariants::entangling_power_from_weyl([0.0_f64; 3])?;
 /// assert!(p.abs() <= f64::EPSILON);
 /// # Ok::<(), ricemath_unitary::Error>(())
 /// ```
@@ -194,9 +204,19 @@ pub fn entangling_power_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
 /// Like [`makhlin_invariants`], this uses the supplied entries without polishing them;
 /// accepted rounded matrices can give a result slightly outside the unitary range.
 ///
+/// # Usage
+///
+/// Measure how strongly a two-qubit gate `u` entangles product states; `u` is a
+/// finite row-major `4 x 4` matrix. Use [`entangling_power_from_weyl`] for coordinates.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `u` for inputs outside unitarity rule C4,
 /// including nonfinite entries.
+///
+/// # See also
+///
+/// - [`entangling_power_from_weyl`] — compute the same measure from coordinates.
+/// - [`makhlin_invariants`] — the invariants this measure is built from.
 ///
 /// # Examples
 /// ```
@@ -215,9 +235,19 @@ pub fn entangling_power<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
 /// a gate. `tol` is an absolute tolerance on the dimensionless invariants; zero requires
 /// exact agreement of the computed values.
 ///
+/// # Usage
+///
+/// Decide whether two two-qubit gates differ only by local operations and global phase.
+/// `u` and `v` are unitary row-major `4 x 4` matrices; `tol` is the absolute tolerance.
+///
 /// # Errors
 /// Checks `u`, then `v` against unitarity rule C4, then requires finite, nonnegative `tol`.
 /// Returns [`Error::InvalidInput`] with the offending argument name.
+///
+/// # See also
+///
+/// - [`makhlin_invariants`] — compute the invariants that this function compares.
+/// - [`entangling_power`] — a scalar measure that local equivalence preserves.
 ///
 /// # Examples
 /// ```
