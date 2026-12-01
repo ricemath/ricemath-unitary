@@ -1,8 +1,8 @@
-# generator: tools/oracle/gen_euler_other.py v1; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
-# precision: 60 digits; inputs f32-rounded; eps 1.1920928955078125e-07; O and S checked at 1e-50.
+# generator: tools/oracle/gen_euler_other.py v1; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
+# precision: 60 digits; inputs f32; eps 1.1920928955078125e-07; O/S agree at 1e-50.
 # o: theta;phi;lambda;phase; args: row-major re;im; error: InvalidInput:u or -.
 # O: max |y-o| <= k*eps*scale; scale=max(1,max|o|,max|args|).
-# k: smallest power of two >= 8*worst mirror error/(eps*scale) per basis/case, at least 32.
+# k: power of two >= 8*worst mirror error/(eps*scale) per basis/case; floor 32.
 # P: rebuild max complex-entry error <= 128*max(eps,2^-23), for rounded inputs.
 # x: scipy SO(3) theta; |y.theta-x| <= k*eps*scale+|o.theta-x|; - at poles.
 function	case	args	error	o	scale	k	x
