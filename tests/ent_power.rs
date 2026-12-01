@@ -31,6 +31,7 @@ fn replay<T: Float>(text: &str) {
         let bound = common::num(r[5]) * common::num(r[6]) * common::eps::<T>();
         if r[0] == "locally_equivalent" {
             assert_eq!(y.to_bits(), o.to_bits());
+            assert_eq!(y.to_bits(), common::num(r[7]).to_bits());
         } else {
             assert!((y - o).abs() <= bound, "{line}: {y}");
             let x: f64 = common::num(r[7]);
@@ -98,4 +99,20 @@ fn tolerance_boundaries() {
     assert!(locally_equivalent(&u, &v, delta).unwrap());
     assert!(!locally_equivalent(&u, &v, delta * 0.99).unwrap());
     assert!(locally_equivalent(&u, &u, -0.0).unwrap());
+}
+
+#[test]
+fn small_weyl_power_keeps_relative_accuracy() {
+    fn check<T: Float>() {
+        for a in [1e-7, 1e-9, 1e-12] {
+            let got = entangling_power_from_weyl([T::from_f64(a), T::ZERO, T::ZERO])
+                .unwrap()
+                .to_f64();
+            let leading = (8.0 / 9.0) * a * a;
+            let relative = (got / leading - 1.0).abs();
+            assert!(relative <= 16.0 * common::eps::<T>() + 2.0 * a * a);
+        }
+    }
+    check::<f64>();
+    check::<f32>();
 }

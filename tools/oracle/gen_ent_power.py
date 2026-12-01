@@ -29,6 +29,18 @@ def zanardi(u: list) -> mp.mpf:
     return mp.re(4*(entropy(u)+entropy(f.mul(u, swap))-entropy(swap))/9)
 
 
+def numpy_invariants(args: list) -> np.ndarray:
+    """Independent float64 matrix algebra for local-equivalence route X."""
+    u = np.array(args[::2]) + 1j*np.array(args[1::2])
+    q = np.array(f.magic_q(), dtype=complex)
+    v = q.conj().T @ u.reshape(4, 4) @ q
+    m = v.T @ v
+    d = np.linalg.det(u.reshape(4, 4))
+    t = np.trace(m)**2
+    g1 = t/(16*d)
+    return np.array([g1.real, g1.imag, ((t-np.trace(m @ m))/(4*d)).real])
+
+
 def row(fn: str, name: str, args: list, dtype: type) -> str:
     """Evaluate O, X and a separate float mirror and measure the bound."""
     k = mirror.M(dtype)
@@ -65,8 +77,11 @@ def row(fn: str, name: str, args: list, dtype: type) -> str:
             o = int(max(abs(p-q) for p, q in zip(g, h, strict=True)) <= args[64])
             y = int(max(abs(p-q) for p, q in zip(mg, mh, strict=True)) <= dtype(args[64]))
             assert y == o
-            x = o
+            x = int(np.max(np.abs(numpy_invariants(args[:32])-
+                                     numpy_invariants(args[32:64]))) <= args[64])
+            assert x == o
     scale = max(1, abs(float(o)), *map(abs, args))
+    assert abs(float(x)-float(o)) <= 1e-6*scale
     units = abs(float(y)-float(o))/(float(np.finfo(dtype).eps)*scale)
     bound = max(32, 2**math.ceil(math.log2(max(1, 8*units))))
     return "\t".join((fn, name, ";".join(map(str, args)), "-", str(float(o)),

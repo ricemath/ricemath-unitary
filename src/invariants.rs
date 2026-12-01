@@ -164,6 +164,10 @@ pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
 
 /// Returns the entangling power from finite Weyl coordinates, without cancellation near zero.
 ///
+/// Coordinates are canonical-gate angles in radians and need not lie in the Weyl chamber.
+/// The dimensionless linear-entropy measure ranges from zero to `2/9` for unitary gates.
+/// Uses `s_i = sin(2 c_i)^2` and `(2/9)(sum s_i - sum s_i s_j)`.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `c` for nonfinite coordinates.
 ///
@@ -186,6 +190,10 @@ pub fn entangling_power_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
 
 /// Returns `(2/9)(1 - |G1|)` from the Makhlin invariants of the supplied entries.
 ///
+/// The dimensionless linear-entropy measure ranges from zero to `2/9` for unitary gates.
+/// Like [`makhlin_invariants`], this uses the supplied entries without polishing them;
+/// accepted rounded matrices can give a result slightly outside the unitary range.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `u` for inputs outside unitarity rule C4,
 /// including nonfinite entries.
@@ -202,6 +210,10 @@ pub fn entangling_power<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
 }
 
 /// Tests whether the maximum absolute difference of the three Makhlin invariants is at most `tol`.
+///
+/// Local equivalence ignores global phase and single-qubit operations before and after
+/// a gate. `tol` is an absolute tolerance on the dimensionless invariants; zero requires
+/// exact agreement of the computed values.
 ///
 /// # Errors
 /// Checks `u`, then `v` against unitarity rule C4, then requires finite, nonnegative `tol`.
