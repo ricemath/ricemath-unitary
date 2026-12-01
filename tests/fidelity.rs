@@ -79,8 +79,18 @@ fn pauli_z<T: Float>() -> Vec<Complex<T>> {
     ]
 }
 
+struct GatePair<T: Float> {
+    d: usize,
+    u: Vec<Complex<T>>,
+    v: Vec<Complex<T>>,
+}
+
+fn gate_pair<T: Float>(d: usize, u: Vec<Complex<T>>, v: Vec<Complex<T>>) -> GatePair<T> {
+    GatePair { d, u, v }
+}
+
 /// Four pairs: a near match, a moderate angle, an orthogonal pair, and two 4 by 4 gates.
-fn pairs<T: Float>() -> [(usize, Vec<Complex<T>>, Vec<Complex<T>>); 4] {
+fn pairs<T: Float>() -> [GatePair<T>; 4] {
     let near = row_major(&rz(T::from_f64(1e-6)).unwrap());
     let mid = row_major(&rz(T::from_f64(0.5)).unwrap());
     let left = {
@@ -94,10 +104,10 @@ fn pairs<T: Float>() -> [(usize, Vec<Complex<T>>, Vec<Complex<T>>); 4] {
         row_major(&kron(&p, &q).unwrap())
     };
     [
-        (2, eye::<T>(2), near),
-        (2, eye::<T>(2), mid),
-        (2, pauli_x(), pauli_z()),
-        (4, left, right),
+        gate_pair(2, eye::<T>(2), near),
+        gate_pair(2, eye::<T>(2), mid),
+        gate_pair(2, pauli_x(), pauli_z()),
+        gate_pair(4, left, right),
     ]
 }
 
@@ -142,19 +152,20 @@ fn global_phase_fidelity_is_one() {
 /// Route P: each fidelity is symmetric in the two operators, within `16 eps`.
 fn symmetric<T: Float>() {
     let lim = ticks::<T>(16.0);
-    for (d, u, v) in pairs::<T>() {
+    for pair in pairs::<T>() {
+        let (d, u, v) = (pair.d, &pair.u, &pair.v);
         let checks = [
             (
-                process_fidelity(d, &u, &v).unwrap(),
-                process_fidelity(d, &v, &u).unwrap(),
+                process_fidelity(d, u, v).unwrap(),
+                process_fidelity(d, v, u).unwrap(),
             ),
             (
-                average_gate_fidelity(d, &u, &v).unwrap(),
-                average_gate_fidelity(d, &v, &u).unwrap(),
+                average_gate_fidelity(d, u, v).unwrap(),
+                average_gate_fidelity(d, v, u).unwrap(),
             ),
             (
-                average_gate_infidelity(d, &u, &v).unwrap(),
-                average_gate_infidelity(d, &v, &u).unwrap(),
+                average_gate_infidelity(d, u, v).unwrap(),
+                average_gate_infidelity(d, v, u).unwrap(),
             ),
         ];
         for (left, right) in checks {
@@ -175,12 +186,13 @@ fn fidelity_is_symmetric() {
 /// Route P: `F_avg + infidelity` is within `64 eps` of 1.
 fn sums_to_one<T: Float>() {
     let lim = ticks::<T>(64.0);
-    for (d, u, v) in pairs::<T>() {
-        let avg = average_gate_fidelity(d, &u, &v).unwrap();
-        let inf = average_gate_infidelity(d, &u, &v).unwrap();
+    for pair in pairs::<T>() {
+        let avg = average_gate_fidelity(pair.d, &pair.u, &pair.v).unwrap();
+        let inf = average_gate_infidelity(pair.d, &pair.u, &pair.v).unwrap();
         assert!(
             common::within(((avg + inf).to_f64() - 1.0).abs(), lim),
-            "d={d} average={avg} infidelity={inf}"
+            "d={} average={avg} infidelity={inf}",
+            pair.d
         );
     }
 }
@@ -193,12 +205,14 @@ fn average_fidelity_and_infidelity_sum_to_one() {
 
 /// Route P: `0 <= F_pro <= F_avg <= 1`.
 fn ordered<T: Float>() {
-    for (d, u, v) in pairs::<T>() {
-        let pro = process_fidelity(d, &u, &v).unwrap().to_f64();
-        let avg = average_gate_fidelity(d, &u, &v).unwrap().to_f64();
-        assert!(pro >= 0.0, "d={d} process={pro}");
-        assert!(pro <= avg, "d={d} process={pro} average={avg}");
-        assert!(avg <= 1.0, "d={d} average={avg}");
+    for pair in pairs::<T>() {
+        let pro = process_fidelity(pair.d, &pair.u, &pair.v).unwrap().to_f64();
+        let avg = average_gate_fidelity(pair.d, &pair.u, &pair.v)
+            .unwrap()
+            .to_f64();
+        assert!(pro >= 0.0, "d={} process={pro}", pair.d);
+        assert!(pro <= avg, "d={} process={pro} average={avg}", pair.d);
+        assert!(avg <= 1.0, "d={} average={avg}", pair.d);
     }
 }
 
@@ -276,23 +290,26 @@ fn down(z: &[Complex<f64>]) -> Vec<Complex<f32>> {
 #[test]
 fn f32_matches_f64() {
     let lim = 256.0 * <f32 as Float>::EPSILON.to_f64();
-    for (d, u, v) in pairs::<f64>() {
-        let u32 = down(&u);
-        let v32 = down(&v);
+    for pair in pairs::<f64>() {
+        let u32 = down(&pair.u);
+        let v32 = down(&pair.v);
         let wide = [
-            process_fidelity(d, &u, &v).unwrap(),
-            average_gate_fidelity(d, &u, &v).unwrap(),
-            average_gate_infidelity(d, &u, &v).unwrap(),
+            process_fidelity(pair.d, &pair.u, &pair.v).unwrap(),
+            average_gate_fidelity(pair.d, &pair.u, &pair.v).unwrap(),
+            average_gate_infidelity(pair.d, &pair.u, &pair.v).unwrap(),
         ];
         let narrow = [
-            process_fidelity(d, &u32, &v32).unwrap().to_f64(),
-            average_gate_fidelity(d, &u32, &v32).unwrap().to_f64(),
-            average_gate_infidelity(d, &u32, &v32).unwrap().to_f64(),
+            process_fidelity(pair.d, &u32, &v32).unwrap().to_f64(),
+            average_gate_fidelity(pair.d, &u32, &v32).unwrap().to_f64(),
+            average_gate_infidelity(pair.d, &u32, &v32)
+                .unwrap()
+                .to_f64(),
         ];
         for (a, b) in wide.into_iter().zip(narrow) {
             assert!(
                 common::within((a - b).abs(), lim),
-                "d={d} f64={a} f32={b} bound={lim}"
+                "d={} f64={a} f32={b} bound={lim}",
+                pair.d
             );
         }
     }
