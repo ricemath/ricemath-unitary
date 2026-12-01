@@ -59,10 +59,9 @@ fn named<T: Float>() {
     cz[3][3] = -Complex::one();
     let y = common::mul2(&ry(f(-1.1)).unwrap(), &rz(f(0.4)).unwrap());
     let local = kron(&rx(f(0.7)).unwrap(), &y).unwrap();
-    let tol = f(1024.0) * T::EPSILON;
     let counts = [identity, local, cnot, cz, can(Q, Q), swap];
     for (u, n) in counts.iter().zip([0, 0, 1, 1, 2, 3]) {
-        assert_eq!(cnot_count(u, tol), Ok(n));
+        assert_eq!(cnot_count(u, f(1024.0) * T::EPSILON), Ok(n));
     }
     let entanglers = [cnot, can(Q, Q), can(Q, Q / 2.0), swap, identity];
     for (u, perfect) in entanglers.iter().zip([true, true, true, false, false]) {
