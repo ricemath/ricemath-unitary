@@ -30,10 +30,13 @@ fn replay_f32() {
 
 fn agree<T: Float>(a: [T; 3], b: [T; 3], factor: usize) {
     for (x, y) in a.into_iter().zip(b) {
-        assert!(common::within(
-            (x - y).abs().to_f64(),
-            (T::from_usize(factor) * T::EPSILON).to_f64()
-        ), "{a:?} != {b:?}");
+        assert!(
+            common::within(
+                (x - y).abs().to_f64(),
+                (T::from_usize(factor) * T::EPSILON).to_f64()
+            ),
+            "{a:?} != {b:?}"
+        );
     }
 }
 
@@ -149,8 +152,14 @@ fn precisions_agree() {
         let u = canonical_gate(c[0], c[1], c[2]).unwrap();
         let wide_u = u.map(|row| row.map(|z| Complex::new(f64::from(z.re), f64::from(z.im))));
         for (narrow, wide) in [
-            (makhlin_from_weyl(c).unwrap(), makhlin_from_weyl(wide_c).unwrap()),
-            (makhlin_invariants(&u).unwrap(), makhlin_invariants(&wide_u).unwrap()),
+            (
+                makhlin_from_weyl(c).unwrap(),
+                makhlin_from_weyl(wide_c).unwrap(),
+            ),
+            (
+                makhlin_invariants(&u).unwrap(),
+                makhlin_invariants(&wide_u).unwrap(),
+            ),
         ] {
             for (a, b) in narrow.into_iter().zip(wide) {
                 assert!(common::within(
