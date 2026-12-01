@@ -9,3 +9,4 @@ Why: PLAN.md Later row. Edit only the named file set.
 - using seed Makhlin helpers and common parser to cut lines; rows identical.
 - trimmed lines; regenerated; gate run done.
 Done: gate GREEN; added lines outside tests/data per numstat checked. Rows identical through refactor.
+Final: 400 added lines outside tests/data (notes aside); gate rerun.
