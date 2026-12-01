@@ -64,7 +64,7 @@ def main() -> None:
             named = [mp.eye(2), mp.matrix([[z, o], [o, z]]), mp.matrix([[z, -1j], [1j, z]]),
                      mp.matrix([[o, z], [z, -o]]), mp.matrix([[h, h], [h, -h]]),
                      mp.matrix([[o, z], [z, 1j]]), mp.matrix([[o, z], [z, f.cis(mp.pi/4)]])]
-            rows = list(zip(("I", "X", "Y", "Z", "H", "S", "T"), named, strict=True))
+            rows: list = list(zip(("I", "X", "Y", "Z", "H", "S", "T"), named, strict=True))
             a, b = GATES[basis[0]], GATES[basis[1]]
             rows.extend(("endpoint", mp.matrix(a(mp.mpf(-0.7))) * mp.matrix(b(t))
                          * mp.matrix(a(mp.mpf(1.2))) * f.cis(mp.mpf(0.4)))
