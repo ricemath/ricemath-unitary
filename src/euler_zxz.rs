@@ -82,6 +82,9 @@ fn extract_zxz<T: Float>(u: &Mat2<T>) -> EulerAngles<T> {
 /// Y to X, Z to Y, all with positive signs. Conjugation preserves global phase.
 /// See [`xzx_angles`] for ranges and the free-angle convention.
 ///
+/// # Usage
+/// Pass a one-qubit matrix to extract angles for an X-Y-X pulse sequence.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
 ///
@@ -91,6 +94,9 @@ fn extract_zxz<T: Float>(u: &Mat2<T>) -> EulerAngles<T> {
 /// let e = ricemath_unitary::euler_zxz::xyx_angles(&u).unwrap();
 /// assert!(e.theta.abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`xzx_angles`].
 pub fn xyx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     other_angles(u, 0)
 }
@@ -103,6 +109,9 @@ pub fn xyx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// zero rotated `u11` gives `phi = -lambda`, modulo wrapping and phase adjustment
 /// as in [`zxz_angles`]. Free angles may jump near poles.
 ///
+/// # Usage
+/// Pass a one-qubit matrix to extract angles for an X-Z-X pulse sequence.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
 ///
@@ -112,6 +121,9 @@ pub fn xyx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// let e = ricemath_unitary::euler_zxz::xzx_angles(&u).unwrap();
 /// assert!((e.phi - 0.4).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`zxz_angles`].
 pub fn xzx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     other_angles(u, 1)
 }
@@ -122,6 +134,9 @@ pub fn xzx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// Z to X, X to Y, all with positive signs. Global phase is unchanged.
 /// See [`xzx_angles`] for ranges and the free-angle convention.
 ///
+/// # Usage
+/// Pass a one-qubit matrix to extract angles for a Y-Z-Y pulse sequence.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
 ///
@@ -131,6 +146,9 @@ pub fn xzx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// let e = ricemath_unitary::euler_zxz::yzy_angles(&u).unwrap();
 /// assert!((e.lambda - 0.4).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`xyx_angles`].
 pub fn yzy_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     other_angles(u, 2)
 }
