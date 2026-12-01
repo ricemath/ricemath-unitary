@@ -48,7 +48,10 @@ fn check<T: Float>(u: &Mat4<T>, product_k: f64, what: &str) -> KakDecomposition<
     let k = kak_decompose(u).unwrap_or_else(|e| panic!("{what}: {e:?}"));
     let bound = product_k * eps + 2.0 * common::defect4(u);
     let err = common::max_diff4(&rebuild(&k), u);
-    assert!(err <= bound, "{what}: product error {err:e}, bound {bound:e}");
+    assert!(
+        err <= bound,
+        "{what}: product error {err:e}, bound {bound:e}"
+    );
     for m in [&k.a0, &k.a1, &k.b0, &k.b1] {
         let d = det2(m) - Complex::one();
         let size = d.re.to_f64().hypot(d.im.to_f64());
