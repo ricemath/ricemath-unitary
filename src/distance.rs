@@ -43,10 +43,15 @@ use crate::linalg::sat;
 
 /// The Frobenius distance `||U - V||_F = sqrt(sum_k |u_k - v_k|^2)`.
 ///
-/// Inputs are row-major slices of `d * d` finite entries, with `d` in `1..=MAX_DIM`.
-/// Both operators must satisfy the unitarity rule: the real and imaginary parts of each
-/// entry of `U^dagger U - I` have magnitude at most `2^-10` (and likewise for `V`).
-/// The residual squares are summed in row-major order.
+/// # Usage
+///
+/// Compare operators when global phase matters; use
+/// [`phase_invariant_distance`] to ignore it.
+/// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` are row-major slices of
+/// exactly `d * d` finite entries. Each real and imaginary component of
+/// `U^dagger U - I` and `V^dagger V - I` must have magnitude at most `2^-10`.
+/// The distance is dimensionless. Pass the matrix dimension, not the qubit count;
+/// a global phase difference can give a nonzero distance.
 ///
 /// # Errors
 ///
@@ -54,15 +59,21 @@ use crate::linalg::sat;
 /// for a wrong length, a nonfinite entry, or an operator outside the unitarity rule.
 /// Inputs are checked in that order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_unitary::frobenius_distance;
 /// use ricemath_unitary::Complex;
 /// let u = [Complex::one()];
 /// let v = [Complex::real(-1.0_f64)];
-/// let distance = ricemath_unitary::distance::frobenius_distance(1, &u, &v).unwrap();
+/// let distance = frobenius_distance(1, &u, &v).unwrap();
 /// assert!((distance - 2.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`phase_invariant_distance`] — ignore global phase.
+/// - [`average_gate_infidelity`](crate::average_gate_infidelity) — measure a dimensionless gate error.
 pub fn frobenius_distance<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -80,11 +91,15 @@ pub fn frobenius_distance<T: Float>(
 
 /// The distance up to a global phase, `min_g ||U - e^(i g) V||_F`.
 ///
-/// With `t = Tr(U^dagger V)` and `w = conj(t) / |t|` (or `1` when `t = 0`), this
-/// computes `sqrt(sum_k |u_k - w v_k|^2)` in row-major order to retain accuracy near zero.
-/// Inputs are row-major slices of `d * d` finite entries, with `d` in `1..=MAX_DIM`.
-/// Both operators must satisfy the unitarity rule: each real and imaginary part of
-/// `U^dagger U - I` and `V^dagger V - I` has magnitude at most `2^-10`.
+/// # Usage
+///
+/// Compare gates while ignoring global phase; use
+/// [`frobenius_distance`] when phase differences matter.
+/// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` are row-major slices of
+/// exactly `d * d` finite entries. Each real and imaginary component of
+/// `U^dagger U - I` and `V^dagger V - I` must have magnitude at most `2^-10`.
+/// The distance is dimensionless. Pass the matrix dimension, not the qubit count.
+/// Residuals retain accuracy near zero; avoid substituting `sqrt(2 (d - |t|))`.
 ///
 /// # Errors
 ///
@@ -92,15 +107,21 @@ pub fn frobenius_distance<T: Float>(
 /// for a wrong length, a nonfinite entry, or an operator outside the unitarity rule.
 /// Inputs are checked in that order by [`crate::overlap::trace_overlap`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_unitary::phase_invariant_distance;
 /// use ricemath_unitary::Complex;
 /// let u = [Complex::one()];
 /// let v = [Complex::new(0.0_f64, 1.0)];
-/// let distance = ricemath_unitary::distance::phase_invariant_distance(1, &u, &v).unwrap();
+/// let distance = phase_invariant_distance(1, &u, &v).unwrap();
 /// assert!(distance.abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`frobenius_distance`] — retain global phase differences.
+/// - [`average_gate_infidelity`](crate::average_gate_infidelity) — convert agreement into a gate error.
 pub fn phase_invariant_distance<T: Float>(
     d: usize,
     u: &[Complex<T>],

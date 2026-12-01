@@ -27,17 +27,30 @@ fn half<T: Float>(t: T) -> (T, T) {
 /// The rotation `Rx(theta) = exp(-i theta X / 2) = [[c, -i s], [-i s, c]]`, with
 /// `c = cos(theta/2)`, `s = sin(theta/2)`.
 ///
+/// # Usage
+///
+/// Build a one-qubit X rotation; use [`ry`] or [`rz`] for the other axes.
+/// `theta` is any finite angle in radians, with no interval restriction.
+/// The convention is `exp(-i theta X / 2)`: pass the full rotation angle, not
+/// its half angle or a value in degrees. A pi rotation is `-i X`, not `X`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::gates::rx;
+/// use ricemath_unitary::rx;
 /// let x = rx(core::f64::consts::PI).unwrap(); // -i X
 /// assert!(x[0][0].re.abs() < 1e-16 && (x[0][1].im + 1.0).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`ry`] — rotate about Y.
+/// - [`rz`] — rotate about Z.
+/// - [`zxz_angles`](crate::zxz_angles) — extract a sequence using X rotations.
 pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     let (c, s) = half(theta);
@@ -49,17 +62,30 @@ pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// The rotation `Ry(theta) = exp(-i theta Y / 2) = [[c, -s], [s, c]]`, with
 /// `c = cos(theta/2)`, `s = sin(theta/2)`.
 ///
+/// # Usage
+///
+/// Build a one-qubit Y rotation; use [`rx`] or [`rz`] for the other axes.
+/// `theta` is any finite angle in radians, with no interval restriction.
+/// The convention is `exp(-i theta Y / 2)`: pass the full rotation angle, not
+/// its half angle or a value in degrees. Use [`u3`] when outer phases are needed.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::gates::ry;
+/// use ricemath_unitary::ry;
 /// let y = ry(0.0_f32).unwrap();
 /// assert!((y[0][0].re - 1.0).abs() <= 0.0 && y[1][0].re.abs() <= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`rx`] — rotate about X.
+/// - [`rz`] — rotate about Z.
+/// - [`zyz_angles`](crate::zyz_angles) — extract a sequence using Y rotations.
 pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     let (c, s) = half(theta);
@@ -72,17 +98,30 @@ pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// The rotation `Rz(theta) = exp(-i theta Z / 2) = diag(e^(-i theta/2), e^(i theta/2))`, as
 /// `diag((c, -s), (c, s))` with `c = cos(theta/2)`, `s = sin(theta/2)`.
 ///
+/// # Usage
+///
+/// Build a one-qubit Z rotation; use [`rx`] or [`ry`] for the other axes.
+/// `theta` is any finite angle in radians, with no interval restriction.
+/// The convention is `exp(-i theta Z / 2)`: pass the full rotation angle, not
+/// its half angle or a value in degrees. A pi rotation is `-i Z`, not `Z`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::gates::rz;
+/// use ricemath_unitary::rz;
 /// let z = rz(core::f64::consts::PI).unwrap(); // -i Z
 /// assert!((z[0][0].im + 1.0).abs() < 1e-16 && (z[1][1].im - 1.0).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`rx`] — rotate about X.
+/// - [`ry`] — rotate about Y.
+/// - [`u3`] — build a gate with two outer phases.
 pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     let (c, s) = half(theta);
@@ -96,20 +135,31 @@ pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// with `c = cos(theta/2)`, `s = sin(theta/2)`; it equals
 /// `e^(i (phi + lambda) / 2) Rz(phi) Ry(theta) Rz(lambda)`.
 ///
-/// Entry `(1, 1)` is `cis(phi + lambda) * c` with the sum `phi + lambda` rounded to `T`.
+/// # Usage
+///
+/// Build a general one-qubit gate from `theta`, `phi`, and `lambda`, each any finite
+/// angle in radians with no interval restriction. Use [`ry`] for a lone Y rotation.
+/// U3 equals `e^(i (phi + lambda)/2) Rz(phi) Ry(theta) Rz(lambda)`; do not discard
+/// that phase when comparing matrices. Supply angles in radians, not degrees.
+/// The sum `phi + lambda` is rounded to the chosen float type.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"`, `"phi"` or `"lambda"` for a NaN or infinite angle.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::gates::u3;
+/// use ricemath_unitary::u3;
 /// let pi = core::f64::consts::PI;
 /// let h = u3(pi / 2.0, 0.0, pi).unwrap(); // the Hadamard gate
 /// assert!((h[1][1].re + 0.5_f64.sqrt()).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`u3_angles`](crate::u3_angles) — extract the parameters and global phase.
+/// - [`ry`] — build a Y rotation without outer phases.
 pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     check_finite("phi", phi)?;
@@ -126,22 +176,33 @@ pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
 
 /// The canonical gate `Can(a, b, c) = exp(i (a XX + b YY + c ZZ))`.
 ///
-/// With `p = cis(c)`, `d = a - b` and `s = a + b` (rounded to `T`): entries `(0, 0)` and
-/// `(3, 3)` are `p cos d`; `(0, 3)` and `(3, 0)` are `(i p) sin d`; `(1, 1)` and `(2, 2)` are
-/// `conj(p) cos s`; `(1, 2)` and `(2, 1)` are `(i conj(p)) sin s`; the other entries are 0.
+/// # Usage
+///
+/// Build the nonlocal two-qubit factor of a KAK decomposition; use [`kron`]
+/// for a product of independent one-qubit gates.
+/// `a`, `b`, and `c` are any finite angles in radians; no chamber restriction applies.
+/// The exponent is `+i (a XX + b YY + c ZZ)`, with neither the minus sign nor
+/// half-angle factor of [`rx`]. The sums `a - b` and `a + b` are rounded to the
+/// chosen float type; coordinates outside the chamber are accepted.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"a"`, `"b"` or `"c"` for a NaN or infinite angle.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::gates::canonical_gate;
+/// use ricemath_unitary::canonical_gate;
 /// let q = core::f64::consts::FRAC_PI_4;
 /// let swap_like = canonical_gate(q, q, q).unwrap(); // e^(i pi/4) SWAP
 /// assert!((swap_like[1][2].abs() - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`kak_decompose`](crate::kak_decompose) — extract canonical and local factors.
+/// - [`weyl_coordinates`](crate::weyl_coordinates) — extract chamber coordinates.
+/// - [`kron`] — combine independent one-qubit operators.
 pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
     check_finite("a", a)?;
     check_finite("b", b)?;
@@ -169,21 +230,34 @@ pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
 /// The Kronecker product `kron(a, b)[2p + r][2q + s] = a[p][q] b[r][s]` (the first factor acts
 /// on the first, most significant qubit).
 ///
+/// # Usage
+///
+/// Combine two one-qubit matrices into a two-qubit operator; use
+/// [`kron_factor`](crate::kron_factor) to recover factors from a product operator.
+/// `a` and `b` are row-major `2 x 2` matrices with finite entries; they need not
+/// be unitary. The result uses basis index `2 q0 + q1`: `a` acts on the most
+/// significant qubit. Reversing the factors changes which qubit each acts on.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"a"` or `"b"` for a NaN or infinite entry.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_unitary::Complex;
-/// use ricemath_unitary::gates::kron;
+/// use ricemath_unitary::kron;
 /// let x = [[Complex::zero(), Complex::one()], [Complex::one(), Complex::zero()]];
 /// let id = [[Complex::one(), Complex::zero()], [Complex::zero(), Complex::one()]];
-/// let xi = kron(&x, &id).unwrap();
-/// assert_eq!(xi[2][0], Complex::one()); // |00> -> |10>
-/// assert_eq!(xi[0][0], Complex::<f64>::zero());
+/// let xi = kron::<f64>(&x, &id).unwrap();
+/// assert!((xi[2][0] - Complex::one()).abs() <= 0.0); // |00> -> |10>
+/// assert!(xi[0][0].abs() <= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`kron_factor`](crate::kron_factor) — recover one-qubit factors.
+/// - [`canonical_gate`] — build a nonlocal two-qubit gate.
 pub fn kron<T: Float>(a: &Mat2<T>, b: &Mat2<T>) -> Result<Mat4<T>, Error> {
     check_entries("a", a)?;
     check_entries("b", b)?;
