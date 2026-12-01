@@ -97,9 +97,15 @@ most `2^-10`.
 use ricemath_unitary::{Error, canonical_gate, kron_factor, rx};
 
 let bad = rx(f64::NAN);
-assert!(matches!(bad, Err(Error::InvalidInput { name: "theta", .. })));
+assert!(matches!(
+    bad,
+    Err(Error::InvalidInput { name: "theta", .. })
+));
 let entangling = canonical_gate(0.5_f64, 0.25, 0.125).unwrap();
-assert!(matches!(kron_factor(&entangling), Err(Error::NoValue { .. })));
+assert!(matches!(
+    kron_factor(&entangling),
+    Err(Error::NoValue { .. })
+));
 ```
 
 ## Use f32 or f64
