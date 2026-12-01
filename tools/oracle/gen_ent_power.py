@@ -14,12 +14,18 @@ import mirror
 mp = f.mp
 
 
+def unpack(a: list) -> list:
+    """Decode row-major real/imaginary pairs."""
+    return [[mp.mpc(a[8*i+2*j], a[8*i+2*j+1]) for j in range(4)] for i in range(4)]
+
+
 def entropy(u: list) -> object:
     """Operator linear entropy from the reshuffled matrix (Zanardi definition)."""
-    r = mp.matrix([[u[2*i+j][2*k+l] for j in range(2) for l in range(2)]
+    r = mp.matrix([[u[2*i+j][2*k+ell] for j in range(2) for ell in range(2)]
                    for i in range(2) for k in range(2)])
     q = r * r.H
-    return 1 - mp.trace(q*q)/16
+    q = q*q
+    return 1 - sum(q[i, i] for i in range(4))/16
 
 
 def zanardi(u: list) -> object:
@@ -36,23 +42,23 @@ def power(g: list) -> object:
 def row(fn: str, name: str, args: list, dtype: type) -> str:
     """Evaluate O, X and a separate float mirror and measure the bound."""
     k = mirror.M(dtype)
-    if fn == 'entangling_power_from_weyl':
+    if fn == "entangling_power_from_weyl":
         a = list(map(mp.mpf, args))
         s = [mp.sin(2*v)**2 for v in a]
         o = 2*(sum(s)-s[0]*s[1]-s[1]*s[2]-s[2]*s[0])/9
-        assert abs(o-zanardi(f.g_can(*a))) < mp.mpf('1e-50')
+        assert abs(o-zanardi(f.g_can(*a))) < mp.mpf("1e-50")
         t = [dtype(np.sin(dtype(2)*dtype(v)))**dtype(2) for v in args]
         y = dtype(2/9)*((t[0]+t[1]+t[2])-(t[0]*t[1]+t[1]*t[2]+t[2]*t[0]))
         cs = np.cos(4*np.array(args))
         x = (3-cs[0]*cs[1]-cs[1]*cs[2]-cs[2]*cs[0])/18
     else:
-        u = f.unflat(args[:32], 4)
+        u = unpack(args[:32])
         g = f.makhlin_of(u)
         mg = mirror.makhlin(k, args[:32])
-        if fn == 'entangling_power':
+        if fn == "entangling_power":
             o = power(g)
             # Rounded entries need not be exactly unitary; S agrees to their rounding error.
-            assert abs(o-zanardi(u)) < mp.mpf('1e-6')
+            assert abs(o-zanardi(u)) < mp.mpf("1e-6")
             y = dtype(2/9)*dtype(dtype(1)-np.hypot(mg[0], mg[1]))
             # Independent cosine form from eigenphases in the magic basis.
             q = np.array(f.magic_q(), dtype=complex)
@@ -64,7 +70,7 @@ def row(fn: str, name: str, args: list, dtype: type) -> str:
             cs = np.cos(4*np.array([a, b, c]))
             x = (3-cs[0]*cs[1]-cs[1]*cs[2]-cs[2]*cs[0])/18
         else:
-            h = f.makhlin_of(f.unflat(args[32:64], 4))
+            h = f.makhlin_of(unpack(args[32:64]))
             mh = mirror.makhlin(k, args[32:64])
             o = int(max(abs(p-q) for p, q in zip(g, h, strict=True)) <= args[64])
             y = int(max(abs(p-q) for p, q in zip(mg, mh, strict=True)) <= dtype(args[64]))
@@ -73,14 +79,14 @@ def row(fn: str, name: str, args: list, dtype: type) -> str:
     scale = max(1, abs(float(o)), *map(abs, args))
     units = abs(float(y)-float(o))/(float(np.finfo(dtype).eps)*scale)
     bound = max(32, 2**math.ceil(math.log2(max(1, 8*units))))
-    return '\t'.join((fn, name, ';'.join(map(str, args)), '-', str(float(o)),
+    return "\t".join((fn, name, ";".join(map(str, args)), "-", str(float(o)),
                       str(scale), str(bound), str(float(x))))
 
 
 def main() -> None:
     """Write deterministic float32 and float64 fixture tables."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--date', required=True)
+    parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     mp.mp.dps = 60
     rng = np.random.default_rng(1907)
@@ -88,44 +94,44 @@ def main() -> None:
               [mp.pi/4, mp.pi/4, 0], [mp.pi/8]*3]
     points += [[v, 0, 0] for v in (1e-7, 1e-5, 0.01)]
     points += rng.uniform(-0.7, 0.7, (25, 3)).tolist()
-    for dtype, suffix in ((np.float64, ''), (np.float32, '_f32')):
-        lines = [f'# generator: gen_ent_power.py v1; date {date}; Python {platform.python_version()};'
-                 f' mpmath {mp.__version__}; numpy {np.__version__}; scipy {f.scipy.__version__}',
-                 '# precision: 60 digits; arguments rounded to f32; bool rows exact.',
-                 '# O: |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|).',
-                 '# k: power of two >=8*mirror error/(eps*scale), floor 32 (C9).',
-                 '# X: |y-x| <= k*eps*scale+|o-x|; S: operator linear entropy.',
-                 'function\tcase\targs\terror\to\tscale\tk\tx']
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+        lines = [f"# generator: gen_ent_power.py v1; date {date}; Python {platform.python_version()};"
+                 f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {f.scipy.__version__}",
+                 "# precision: 60 digits; arguments rounded to f32; bool rows exact.",
+                 "# O: |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|).",
+                 "# k: power of two >=8*mirror error/(eps*scale), floor 32 (C9).",
+                 "# X: |y-x| <= k*eps*scale+|o-x|; S: operator linear entropy.",
+                 "function\tcase\targs\terror\to\tscale\tk\tx"]
         for i, c in enumerate(points):
             args = [float(np.float32(v)) for v in c]
-            lines.append(row('entangling_power_from_weyl', str(i), args, dtype))
+            lines.append(row("entangling_power_from_weyl", str(i), args, dtype))
             u = f.g_can(*map(mp.mpf, c))
             a = [float(np.float32(v)) for v in f.flat(u)]
-            lines.append(row('entangling_power', str(i), a, dtype))
-            phase = f.cis(mp.mpf('0.37'))
-            local = f.kron(f.g_rx(mp.mpf('0.3')), f.g_rz(mp.mpf('-0.8')))
+            lines.append(row("entangling_power", str(i), a, dtype))
+            phase = f.cis(mp.mpf("0.37"))
+            local = f.kron(f.g_rx(mp.mpf("0.3")), f.g_rz(mp.mpf("-0.8")))
             v = [[phase*z for z in r] for r in f.mul(local, u)]
             b = [float(np.float32(z)) for z in f.flat(v)]
-            lines.append(row('locally_equivalent', 'local', a+b+[1e-4], dtype))
-            other = f.g_can(mp.mpf('0.13'), mp.mpf('0.21'), mp.mpf('0.32'))
+            lines.append(row("locally_equivalent", "local", a+b+[1e-4], dtype))
+            other = f.g_can(mp.mpf("0.13"), mp.mpf("0.21"), mp.mpf("0.32"))
             b = [float(np.float32(z)) for z in f.flat(other)]
-            lines.append(row('locally_equivalent', 'different', a+b+[1e-4], dtype))
+            lines.append(row("locally_equivalent", "different", a+b+[1e-4], dtype))
         identity = [float(z) for z in f.flat(f.g_can(0, 0, 0))]
         bad = [0.0]*32
-        errors = [('entangling_power', bad, 'u'),
-                  ('locally_equivalent', bad+bad+[-1], 'u'),
-                  ('locally_equivalent', identity+bad+[-1], 'v')]
-        for value in (float('nan'), float('inf'), -1.0):
-            errors.append(('locally_equivalent', identity+identity+[value], 'tol'))
-        for value in (float('nan'), float('inf'), -float('inf')):
-            errors.append(('entangling_power_from_weyl', [value, 0, 0], 'c'))
-            errors.append(('entangling_power', [value]+identity[1:], 'u'))
-        lines += ['\t'.join((fn, 'error', ';'.join(map(str, a)), 'InvalidInput:'+name,
-                             '-', '-', '-', '-')) for fn, a, name in errors]
-        path = pathlib.Path(__file__).resolve().parents[2]/'tests'/'data'
+        errors = [("entangling_power", bad, "u"),
+                  ("locally_equivalent", bad+bad+[-1], "u"),
+                  ("locally_equivalent", identity+bad+[-1], "v")]
+        for value in (float("nan"), float("inf"), -1.0):
+            errors.append(("locally_equivalent", identity+identity+[value], "tol"))
+        for value in (float("nan"), float("inf"), -float("inf")):
+            errors.append(("entangling_power_from_weyl", [value, 0, 0], "c"))
+            errors.append(("entangling_power", [value]+identity[1:], "u"))
+        lines += ["\t".join((fn, "error", ";".join(map(str, a)), "InvalidInput:"+name,
+                             "-", "-", "-", "-")) for fn, a, name in errors]
+        path = pathlib.Path(__file__).resolve().parents[2]/"tests"/"data"
         path.mkdir(exist_ok=True)
-        (path/f'ent_power{suffix}.tsv').write_text('\n'.join(lines)+'\n', encoding='utf-8')
+        (path/f"ent_power{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

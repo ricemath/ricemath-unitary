@@ -153,7 +153,9 @@ pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
 /// # Ok::<(), ricemath_unitary::Error>(())
 /// ```
 pub fn entangling_power_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
-    for x in c { check_finite("c", x)?; }
+    for x in c {
+        check_finite("c", x)?;
+    }
     let [a, b, d] = c.map(|x| {
         let s = (T::TWO * x).sin();
         s * s
@@ -194,8 +196,10 @@ pub fn locally_equivalent<T: Float>(u: &Mat4<T>, v: &Mat4<T>, tol: T) -> Result<
     check_unitary("u", u)?;
     check_unitary("v", v)?;
     check_finite("tol", tol)?;
-    if tol < T::ZERO { return Err(crate::error::invalid("tol", "must be nonnegative")); }
+    if tol < T::ZERO {
+        return Err(crate::error::invalid("tol", "must be nonnegative"));
+    }
     let a = makhlin_invariants(u)?;
     let b = makhlin_invariants(v)?;
-    Ok(a.into_iter().zip(b).all(|(x,y)| (x-y).abs() <= tol))
+    Ok(a.into_iter().zip(b).all(|(x, y)| (x - y).abs() <= tol))
 }
