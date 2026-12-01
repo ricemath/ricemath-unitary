@@ -146,8 +146,9 @@ def rows_of(dtype: type) -> list:
     quarter = mp.mpf(float(dtype(np.pi / 4)))
     out = []
 
-    def add(fn: str, case: str, args: list, tol: str, o: int, x: int) -> None:
-        assert o == x, (fn, case, args, tol, o, x)
+    def add(key: tuple, args: list, o: int, x: int) -> None:
+        fn, case, tol = key
+        assert o == x, (key, args, o, x)
         out.append((fn, case, join(args), tol, "-", str(o), "1", "32", str(x)))
 
     for case, point in points():
@@ -161,27 +162,26 @@ def rows_of(dtype: type) -> list:
         o = int(face or margin > 0)
         assert o == int(hull_distance([f.cis(2 * v) for v in phases(mc)]) < FACE), (case, c)
         x = float(gap_margin([mp.mpf(float(np.angle(z))) for z in eigx]))
-        add("is_perfect_entangler", case, c, "-", o, int(x > -float(FACE)))
+        add(("is_perfect_entangler", case, "-"), c, o, int(x > -float(FACE)))
         for tol in (0.0, 1e-9) if case in NAMED else ((0.0,) if len(out) % 2 else (1e-9,)):
             t = float(dtype(tol))
             o = count(mc, mp.mpf(t), quarter)
             assert o == count_invariants(eig, thr), (case, c, o)
-            add("cnot_count_from_weyl", case, c, repr(t), o, count_invariants(eigx, thr))
+            add(("cnot_count_from_weyl", case, repr(t)), c, o, count_invariants(eigx, thr))
     for i, (case, m) in enumerate(matrices()):
         args = [float(dtype(float(v))) for v in f.flat(m)]
         u = f.to_mat(args, 4)
-        generic3 = case not in NAMED and count(points()[-24:][i % 24][1], 0, Q) == 3
-        tol = 0.0 if generic3 and i % 2 else float(dtype(1e-9 if eps < 1e-10 else 1024 * eps))
         coords = f.weyl_of(u, eps)
+        generic3 = case not in NAMED and count(coords, 0, Q) == 3 and abs(coords[2]) > FACE
+        tol = 0.0 if generic3 and i % 2 else float(dtype(1e-9 if eps < 1e-10 else 1024 * eps))
         o = count(coords, mp.mpf(tol), Q)
         if tol:
             assert o == count(coords, mp.mpf(tol) / 4, Q) == count(coords, mp.mpf(tol) * 4, Q)
         polar = f.polar(u)
         root = mp.root(f.det(polar), 4)
-        es = eig_s([[z / root for z in r] for r in polar])
-        assert o == count_invariants(es, thr), (case, i, o, eps, sum(es), coords)
+        assert o == count_invariants(eig_s([[z / root for z in r] for r in polar]), thr), case
         xm = (np.array(args).reshape(16, 2) @ np.array([1, 1j])).reshape(4, 4)
-        add("cnot_count", case, args, repr(tol), o, count_invariants(eig_x(xm), thr))
+        add(("cnot_count", case, repr(tol)), args, o, count_invariants(eig_x(xm), thr))
     return out
 
 

@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: weyl_class
+module: weyl
+status: implemented
+row: UNITARY-CNOT-COUNT-AND-PERFECT-ENTANGLER
+functions: [cnot_count_from_weyl, cnot_count, is_perfect_entangler]
+signatures: |
+  pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error>
+  pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error>
+  pub fn is_perfect_entangler<T: Float>(c: [T; 3]) -> Result<bool, Error>
+summary: "the minimal CNOT count and the perfect-entangler test of a two-qubit class"
+fixture: ../data/weyl_class.tsv cnot_count
+formula: "count: 0 when all |c_i| <= tol; 1 when |c0 - pi/4|, |c1|, |c2| <= tol; 2 when |c2| <= tol; else 3. Perfect entangler: 0 in the convex hull of e^(2 i l_k), l = (c0-c1+c2, c0+c1-c2, -c0-c1-c2, -c0+c1+c2), that is largest angle gap <= pi (16 eps allowed for rounding)"
+range_note: "c finite and in the chamber within 4096 eps (else InvalidInput c); tol finite and >= 0 (else InvalidInput tol); cnot_count has the input rules of weyl_coordinates (name u)"
+citations:
+  - source: "Zhang, J., Vala, J., Sastry, S. and Whaley, K. B., Geometric theory of nonlocal two-qubit operations (2003; not read)"
+    locator: "missing"
+    read: none
+  - source: "Vatan, F. and Williams, C., Optimal quantum circuits for general two-qubit gates (2004; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated rules, weyl_class.tsv and its _f32 twin; the error rows (route S of the generator: distance of 0 to the hull; Makhlin invariants for the count)"
+    test: tests/weyl_class.rs
+  - route: X
+    what: "numpy eigvals of U_B^T U_B (scipy polar for matrices), float64"
+    test: tests/weyl_class.rs
+  - route: P
+    what: "counts: CNOT 1, CZ 1, iSWAP 2, SWAP 3, local gates 0; CNOT, iSWAP and B are perfect entanglers, SWAP and identity are not"
+    test: tests/weyl_class.rs
+types: [f32, f64]
