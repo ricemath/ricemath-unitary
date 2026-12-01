@@ -100,7 +100,7 @@ fn factor<T: Float>(x: &Mat4<T>, g: T) -> Result<KakDecomposition<T>, Error> {
 
     let (k1, k2) = orthogonal_factors(&y, &e.o, r.theta)?;
 
-    let one = identity2();
+    let one = identity2::<T>();
     let mut left_chain = kron(&one, &one)?;
     let mut right_chain = left_chain;
     for &step in r.moves.iter().take(r.count) {
@@ -171,13 +171,17 @@ fn pauli<T: Float>(axis: usize) -> Mat2<T> {
 }
 
 /// Step 5 of the module doc for one chamber step: updates `L1` (`left`) and `L2` (`right`).
-fn apply<T: Float>(step: ChamberMove, left: &mut Mat4<T>, right: &mut Mat4<T>) -> Result<(), Error> {
+fn apply<T: Float>(
+    step: ChamberMove,
+    left: &mut Mat4<T>,
+    right: &mut Mat4<T>,
+) -> Result<(), Error> {
     match step {
         ChamberMove::None => {}
         ChamberMove::Shift { axis, k } => {
-            let one = identity2();
+            let one = identity2::<T>();
             let id = kron(&one, &one)?;
-            let p = pauli(axis);
+            let p = pauli::<T>(axis);
             let pp = kron(&p, &p)?;
             let r = match k.rem_euclid(4) {
                 0 => id,
