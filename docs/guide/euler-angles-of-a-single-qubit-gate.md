@@ -1,7 +1,6 @@
 # Compute Euler angles of a single-qubit gate
 
-Compute ZYZ, ZXZ or U3 Euler angles and global phase in radians from a one-qubit unitary matrix.
-Use `zyz_angles`, `zxz_angles` or `u3_angles` with a row-major `Mat2`.
+Compute ZYZ, ZXZ or U3 Euler angles and global phase in radians from a one-qubit unitary matrix. Use `zyz_angles`, `zxz_angles` or `u3_angles` with a row-major `Mat2`.
 
 ## Extract angles and print the result
 
@@ -17,8 +16,7 @@ println!("U3 (rad): {angles:?}");
 assert!((angles.theta - 0.5).abs() <= 32.0 * f64::EPSILON);
 ```
 
-ZYZ rebuilds `u = exp(i phase) Rz(phi) Ry(theta) Rz(lambda)`; ZXZ replaces `Ry` with `Rx`.
-U3 rebuilds `u = exp(i phase) U3(theta, phi, lambda)`. Keep the returned phase.
+ZYZ rebuilds `u = exp(i phase) Rz(phi) Ry(theta) Rz(lambda)`; ZXZ replaces `Ry` with `Rx`. U3 rebuilds `u = exp(i phase) U3(theta, phi, lambda)`. Keep the returned phase.
 
 ## Inputs
 
@@ -30,14 +28,11 @@ Outputs: `theta` in `[0, pi]`; `phi`, `lambda`, `phase` in `(-pi, pi]`, all radi
 
 ## Errors
 
-`Error::InvalidInput { name, reason }` identifies a nonfinite entry or failed unitarity check.
-Handle the returned `Result` in application code; the example unwraps a constructed gate.
+`Error::InvalidInput { name, reason }` identifies a nonfinite entry or failed unitarity check. Handle the returned `Result` in application code; the example unwraps a constructed gate.
 
 ## Accuracy
 
-The [validation report](../validation-report.json) has 22 rows per function per type, including
-2 error rows, with bound `32 eps scale` for `f32` and `f64`. Here `eps` is the type's machine
-epsilon and `scale = max(1, max |oracle output|, max |input|)`. This is a fixture bound.
+The [validation report](../validation-report.json) has 22 rows per function per type, including 2 error rows, with bound `32 eps scale` for `f32` and `f64`. Here `eps` is the type's machine epsilon and `scale = max(1, max |oracle output|, max |input|)`. This is a fixture bound.
 See the [ZYZ/U3 spec](../../spec/euler_zyz.yaml) and [ZXZ spec](../../spec/euler_zxz.yaml).
 
 ## Pitfalls

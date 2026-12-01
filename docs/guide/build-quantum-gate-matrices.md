@@ -1,7 +1,6 @@
 # Build quantum gate matrices
 
-Build quantum rotation matrices Rx, Ry, Rz, a U3 gate, a canonical two-qubit gate or a
-Kronecker (tensor) product from angles in radians. Matrix entries are dimensionless.
+Build quantum rotation matrices Rx, Ry, Rz, a U3 gate, a canonical two-qubit gate or a Kronecker (tensor) product from angles in radians. Matrix entries are dimensionless.
 
 ## Construct rotations and tensor products
 
@@ -19,9 +18,7 @@ println!("tensor product: {pair:?}; canonical gate: {can:?}");
 assert!(rx(f64::NAN).is_err());
 ```
 
-`Rk(t) = exp(-i t P/2)` for the Pauli axis `P`.
-`U3(t, p, l) = exp(i (p+l)/2) Rz(p) Ry(t) Rz(l)`.
-`canonical_gate(a, b, c) = exp(i (a XX + b YY + c ZZ))`.
+`Rk(t) = exp(-i t P/2)` for the Pauli axis `P`. `U3(t, p, l) = exp(i (p+l)/2) Rz(p) Ry(t) Rz(l)`. `canonical_gate(a, b, c) = exp(i (a XX + b YY + c ZZ))`.
 
 ## Inputs
 
@@ -30,13 +27,11 @@ assert!(rx(f64::NAN).is_err());
 | rotation `theta`; U3 `theta`, `phi`, `lambda`; canonical `a`, `b`, `c` | rad | finite, no chamber restriction | `InvalidInput` with argument name |
 | `kron` matrices `a`, `b` | dimensionless | finite 2 × 2 entries; need not be unitary | `InvalidInput`, name `a` or `b` |
 
-Outputs are row-major `Mat2` or `Mat4`. For `kron(a, b)`, the first qubit is most significant:
-basis index `2 q0 + q1`. Finite inputs alone do not guarantee a finite product if arithmetic overflows.
+Outputs are row-major `Mat2` or `Mat4`. For `kron(a, b)`, the first qubit is most significant: basis index `2 q0 + q1`. Finite inputs alone do not guarantee a finite product if arithmetic overflows.
 
 ## Errors
 
-Handle `Error::InvalidInput { name, reason }` by checking the named angle or matrix.
-These constructors reject NaN and infinity. The example unwraps ordinary finite inputs.
+Handle `Error::InvalidInput { name, reason }` by checking the named angle or matrix. These constructors reject NaN and infinity. The example unwraps ordinary finite inputs.
 
 ## Accuracy
 

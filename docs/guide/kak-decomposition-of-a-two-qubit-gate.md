@@ -1,7 +1,6 @@
 # Compute the KAK decomposition of a two-qubit gate
 
-Compute a KAK (Cartan) decomposition of a two-qubit unitary into four local SU(2) gates,
-a canonical gate and a global phase. Coordinates and phase are in radians.
+Compute a KAK (Cartan) decomposition of a two-qubit unitary into four local SU(2) gates, a canonical gate and a global phase. Coordinates and phase are in radians.
 
 ## Extract local gates and canonical coordinates
 
@@ -18,10 +17,7 @@ for (got, want) in k.c.into_iter().zip([0.5, 0.25, -0.125]) {
 }
 ```
 
-The result satisfies `u = exp(i phase) kron(a0, a1) Can(c0, c1, c2) kron(b0, b1)`
-for exactly unitary inputs. Each local gate has determinant 1. Matrix products act right to left.
-This uses the magic-basis method recorded with Tucci, Vatan and Williams, and Zhang et al.
-in the [KAK spec](../../spec/kak.yaml); those source texts are marked `read: none`.
+The result satisfies `u = exp(i phase) kron(a0, a1) Can(c0, c1, c2) kron(b0, b1)` for exactly unitary inputs. Each local gate has determinant 1. Matrix products act right to left. This uses the magic-basis method recorded with Tucci, Vatan and Williams, and Zhang et al. in the [KAK spec](../../spec/kak.yaml); those source texts are marked `read: none`.
 
 ## Inputs
 
@@ -29,8 +25,7 @@ in the [KAK spec](../../spec/kak.yaml); those source texts are marked `read: non
 |---|---|---|---|
 | `u` | dimensionless | finite row-major 4 × 4; each real and imaginary part of `u†u - I` has magnitude ≤ `2^-10` | `InvalidInput`, name `u` |
 
-The basis index is `2 q0 + q1`. Output `phase` is in `(-pi, pi]`;
-`pi/4 >= c0 >= c1 >= |c2|`, with the chamber face tolerance described below.
+The basis index is `2 q0 + q1`. Output `phase` is in `(-pi, pi]`; `pi/4 >= c0 >= c1 >= |c2|`, with the chamber face tolerance described below.
 
 ## Errors
 
