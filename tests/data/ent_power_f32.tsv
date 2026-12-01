@@ -1,4 +1,4 @@
-# generator: gen_ent_power.py v1; date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
+# generator: gen_ent_power.py v2; date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # precision: 60 digits; arguments rounded to f32; bool rows exact.
 # O: |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|).
 # k: power of two >=8*mirror error/(eps*scale), floor 32 (C9).

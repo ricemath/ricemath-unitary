@@ -99,7 +99,7 @@ def main() -> None:
     points += [[v, 0, 0] for v in (1e-7, 1e-5, 0.01)]
     points += rng.uniform(-0.7, 0.7, (25, 3)).tolist()
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [(f"# generator: gen_ent_power.py v1; date {date}; "
+        lines = [(f"# generator: gen_ent_power.py v2; date {date}; "
                   f"Python {platform.python_version()};"
                  f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {f.scipy.__version__}"),
                  "# precision: 60 digits; arguments rounded to f32; bool rows exact.",

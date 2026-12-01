@@ -23,9 +23,9 @@ validation:
     what: "60 digit invariant and sine definitions; S operator linear entropy; generated error rows"
     test: tests/ent_power.rs
   - route: X
-    what: "numpy cosine form; eigenphases of the polar factor for rounded operators"
+    what: "numpy cosine form; eigenphases of the polar factor for rounded operators; independent matrix invariants for exact boolean comparisons"
     test: tests/ent_power.rs
   - route: P
-    what: "named gates, Weyl agreement, CNOT/CZ equivalence and CNOT/SWAP inequivalence, both precisions"
+    what: "named gates, Weyl agreement, CNOT/CZ equivalence and CNOT/SWAP inequivalence, both precisions; near-zero relative accuracy and inclusive tolerance boundaries"
     test: tests/ent_power.rs
 types: [f32, f64]
