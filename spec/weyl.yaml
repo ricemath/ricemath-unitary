@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: weyl
 module: weyl
-status: planned
+status: implemented
 row: WEYL-CHAMBER-COORDINATES
 functions: [weyl_coordinates]
 signatures: |
