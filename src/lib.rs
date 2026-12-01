@@ -15,11 +15,30 @@
 //! entries, row-major; the fidelity and distance functions take row-major slices of
 //! `d * d` entries, `d` up to [`MAX_DIM`]. Angles are in radians.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`gates`], [`special`], [`symunitary`], [`chamber`] and [`overlap`] are
-//! written. Each other function module holds the description of the functions that a row
-//! writes; functions are called by their module path, for example
-//! `ricemath_unitary::gates::rx`.
+//! All functions are available at the crate root and through their public modules.
+//!
+//! ```
+//! use ricemath_unitary as unitary;
+//! let u = unitary::ry(0.3_f64)?;
+//! unitary::zyz_angles(&u)?;
+//! unitary::zxz_angles(&u)?;
+//! unitary::u3_angles(&u)?;
+//! let local = unitary::kron(&u, &u)?;
+//! unitary::weyl_coordinates(&local)?;
+//! unitary::makhlin_invariants(&local)?;
+//! unitary::makhlin_from_weyl([0.0_f64; 3])?;
+//! unitary::kron_factor(&local)?;
+//! unitary::kak_decompose(&local)?;
+//! let entries: [unitary::Complex<f64>; 4] = core::array::from_fn(|i| {
+//!     *u.iter().flatten().nth(i).unwrap()
+//! });
+//! unitary::process_fidelity(2, &entries, &entries)?;
+//! unitary::average_gate_fidelity(2, &entries, &entries)?;
+//! unitary::average_gate_infidelity(2, &entries, &entries)?;
+//! unitary::frobenius_distance(2, &entries, &entries)?;
+//! unitary::phase_invariant_distance(2, &entries, &entries)?;
+//! # Ok::<(), unitary::Error>(())
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
