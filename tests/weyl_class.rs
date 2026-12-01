@@ -8,22 +8,11 @@ use ricemath_unitary::weyl::{
 };
 use ricemath_unitary::{Complex, Error, Float, Mat4};
 
-fn list<T: Float>(s: &str) -> Vec<T> {
-    s.split(';')
-        .map(|v| T::from_f64(v.parse().unwrap()))
-        .collect()
-}
 fn call<T: Float>(function: &str, args: &str, tol: &str) -> Result<u32, Error> {
-    let a = list::<T>(args);
-    let tol = || list::<T>(tol)[0];
+    let a = common::args::<T>(args);
+    let tol = || common::args::<T>(tol)[0];
     match function {
-        "cnot_count" => {
-            let mut u = [[Complex::zero(); 4]; 4];
-            for (z, p) in u.iter_mut().flatten().zip(a.chunks(2)) {
-                *z = Complex::new(p[0], p[1]);
-            }
-            cnot_count(&u, tol())
-        }
+        "cnot_count" => cnot_count(&common::m4(&a), tol()),
         "cnot_count_from_weyl" => cnot_count_from_weyl([a[0], a[1], a[2]], tol()),
         _ => is_perfect_entangler([a[0], a[1], a[2]]).map(u32::from),
     }
