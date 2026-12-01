@@ -41,10 +41,7 @@ fn replay<T: Float>(text: &str) {
         let u = common::m2(&common::args::<T>(f[2]));
         let got = angles(f[0], &u);
         if f[3] != "-" {
-            assert!(
-                matches!(got, Err(Error::InvalidInput { name: "u", .. })),
-                "{line}"
-            );
+            assert!(matches!(got, Err(Error::InvalidInput { name: "u", .. })));
             errors += 1;
             continue;
         }
