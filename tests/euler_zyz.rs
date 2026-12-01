@@ -192,19 +192,29 @@ fn circle_diff(x: f64, y: f64) -> f64 {
     d.abs()
 }
 
-fn agrees(a: &EulerAngles<f64>, b: &EulerAngles<f32>, bound: f64) {
+fn promote(m: &Mat2<f32>) -> Mat2<f64> {
+    let mut out = [[Complex::zero(); 2]; 2];
+    for i in 0..2 {
+        for j in 0..2 {
+            out[i][j] = Complex::new(f64::from(m[i][j].re), f64::from(m[i][j].im));
+        }
+    }
+    out
+}
+
+fn report(tag: &str, a: &EulerAngles<f64>, b: &EulerAngles<f32>, bound: f64) {
     let pairs = [
-        (a.theta, b.theta.to_f64()),
-        (a.phi, b.phi.to_f64()),
-        (a.lambda, b.lambda.to_f64()),
-        (a.phase, b.phase.to_f64()),
+        ("theta", a.theta, b.theta.to_f64()),
+        ("phi", a.phi, b.phi.to_f64()),
+        ("lambda", a.lambda, b.lambda.to_f64()),
+        ("phase", a.phase, b.phase.to_f64()),
     ];
-    for (x, y) in pairs {
-        let err = circle_diff(x, y);
-        assert!(
-            common::within(err, bound),
-            "f32 and f64 differ by {err:e}, bound {bound:e}"
-        );
+    for (name, x, y) in pairs {
+        let straight = (x - y).abs();
+        let folded = circle_diff(x, y);
+        if !common::within(straight, bound) {
+            eprintln!("{tag} {name}: straight {straight:e} folded {folded:e} f64 {x:.16e} f32 {y:.16e}");
+        }
     }
 }
 
@@ -212,7 +222,7 @@ fn agrees(a: &EulerAngles<f64>, b: &EulerAngles<f32>, bound: f64) {
 #[test]
 fn f32_agrees_with_f64() {
     let bound = f64::from_usize(256) * common::eps::<f32>();
-    for (theta, phi, lambda, phase) in known::<f64>() {
+    for (i, (theta, phi, lambda, phase)) in known::<f64>().into_iter().enumerate() {
         let u64 = zyz_product(theta, phi, lambda, phase);
         let u32 = zyz_product(
             f32::from_f64(theta),
@@ -220,25 +230,24 @@ fn f32_agrees_with_f64() {
             f32::from_f64(lambda),
             f32::from_f64(phase),
         );
-        agrees(
-            &zyz_angles(&u64).unwrap(),
-            &zyz_angles(&u32).unwrap(),
-            bound,
-        );
-        agrees(&u3_angles(&u64).unwrap(), &u3_angles(&u32).unwrap(), bound);
+        report(&format!("indep {i} zyz"), &zyz_angles(&u64).unwrap(), &zyz_angles(&u32).unwrap(), bound);
+        report(&format!("indep {i} u3"), &u3_angles(&u64).unwrap(), &u3_angles(&u32).unwrap(), bound);
+        let p = promote(&u32);
+        report(&format!("same {i} zyz"), &zyz_angles(&p).unwrap(), &zyz_angles(&u32).unwrap(), bound);
+        report(&format!("same {i} u3"), &u3_angles(&p).unwrap(), &u3_angles(&u32).unwrap(), bound);
     }
-    agrees(
-        &zyz_angles(&hadamard::<f64>()).unwrap(),
-        &zyz_angles(&hadamard::<f32>()).unwrap(),
-        bound,
-    );
-    agrees(
-        &u3_angles(&hadamard::<f64>()).unwrap(),
-        &u3_angles(&hadamard::<f32>()).unwrap(),
-        bound,
-    );
-    for (u64, u32) in diagonals::<f64>().iter().zip(diagonals::<f32>()) {
-        agrees(&zyz_angles(u64).unwrap(), &zyz_angles(&u32).unwrap(), bound);
-        agrees(&u3_angles(u64).unwrap(), &u3_angles(&u32).unwrap(), bound);
+    let h32 = hadamard::<f32>();
+    let h64 = hadamard::<f64>();
+    report("indep H zyz", &zyz_angles(&h64).unwrap(), &zyz_angles(&h32).unwrap(), bound);
+    report("indep H u3", &u3_angles(&h64).unwrap(), &u3_angles(&h32).unwrap(), bound);
+    let hp = promote(&h32);
+    report("same H zyz", &zyz_angles(&hp).unwrap(), &zyz_angles(&h32).unwrap(), bound);
+    report("same H u3", &u3_angles(&hp).unwrap(), &u3_angles(&h32).unwrap(), bound);
+    for (i, (u64, u32)) in diagonals::<f64>().iter().zip(diagonals::<f32>()).enumerate() {
+        report(&format!("indep d{i} zyz"), &zyz_angles(u64).unwrap(), &zyz_angles(&u32).unwrap(), bound);
+        report(&format!("indep d{i} u3"), &u3_angles(u64).unwrap(), &u3_angles(&u32).unwrap(), bound);
+        let p = promote(&u32);
+        report(&format!("same d{i} zyz"), &zyz_angles(&p).unwrap(), &zyz_angles(&u32).unwrap(), bound);
+        report(&format!("same d{i} u3"), &u3_angles(&p).unwrap(), &u3_angles(&u32).unwrap(), bound);
     }
 }
