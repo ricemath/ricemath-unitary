@@ -1,8 +1,5 @@
-# generator: tools/oracle/gen_weyl_class.py v1; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# precision: 60 digits; eps 1.1920928955078125e-07.
-# args: c0;c1;c2, or a row-major re;im matrix (cnot_count); tol: - if none.
-# o: the exact count, or 0/1 for the perfect entangler; error: kind:name or -.
-# scale 1 and k 32 are not used: every value is exact. x: route X value.
+# generator: tools/oracle/gen_weyl_class.py v1; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; 60 digits; eps 1.1920928955078125e-07.
+# args: c0;c1;c2 or row-major re;im matrix. o: exact count or 0/1 (k unused).
 function	case	args	tol	error	o	scale	k	x
 is_perfect_entangler	I	0.0;0.0;0.0	-	-	0	1	32	0
 cnot_count_from_weyl	I	0.0;0.0;0.0	0.0	-	0	1	32	0
