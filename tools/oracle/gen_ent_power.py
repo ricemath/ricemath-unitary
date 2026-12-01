@@ -14,7 +14,7 @@ import mirror
 mp = f.mp
 
 
-def entropy(u: list) -> mp.mpf:
+def entropy(u: list) -> mp.mpc:
     """Operator linear entropy from the reshuffled matrix (Zanardi definition)."""
     r = mp.matrix([[u[2*i+j][2*k+ell] for j in range(2) for ell in range(2)]
                    for i in range(2) for k in range(2)])
