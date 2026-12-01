@@ -51,10 +51,15 @@ fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result
 /// The process fidelity `F_pro = |t|^2 / d^2` of two unitary `d x d` operators, with
 /// `t = Tr(U^dagger V)`.
 ///
-/// The value is `(a / n) * (a / n)`, where `a = |t|` (by `hypot`) and `n` is `d`.
+/// # Usage
 ///
-/// `d` is in `1..=MAX_DIM`. `u` and `v` each have `d * d` finite entries and pass the
-/// unitarity rule. Those checks are the checks of [`trace_overlap`](crate::overlap::trace_overlap).
+/// Measure dimensionless process overlap, ignoring global phase; use
+/// [`average_gate_fidelity`](crate::average_gate_fidelity) for the average gate score.
+/// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` contain exactly `d * d`
+/// finite row-major entries. Each real and imaginary component of `U^dagger U - I`
+/// and `V^dagger V - I` must have magnitude at most `2^-10`.
+/// Pass the matrix dimension, not the qubit count. For a small error, use
+/// [`average_gate_infidelity`](crate::average_gate_infidelity) rather than subtracting a fidelity.
 ///
 /// # Errors
 ///
@@ -62,17 +67,24 @@ fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result
 /// length is not `d * d`, an entry is NaN or infinite, or the operator is outside the
 /// unitarity rule.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// Pauli `X` and `Z` are orthogonal, so the process fidelity is 0.
 ///
 /// ```
+/// use ricemath_unitary::process_fidelity;
 /// use ricemath_unitary::Complex;
 /// let x = [Complex::zero(), Complex::one(), Complex::one(), Complex::<f64>::zero()];
 /// let z = [Complex::one(), Complex::zero(), Complex::zero(), Complex::new(-1.0, 0.0)];
-/// let f = ricemath_unitary::fidelity::process_fidelity(2, &x, &z).unwrap();
+/// let f = process_fidelity(2, &x, &z).unwrap();
 /// assert!(f.abs() <= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`average_gate_fidelity`](crate::average_gate_fidelity) — measure average gate agreement.
+/// - [`average_gate_infidelity`](crate::average_gate_infidelity) — retain accuracy for small errors.
 pub fn process_fidelity<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -85,11 +97,15 @@ pub fn process_fidelity<T: Float>(
 /// The average gate fidelity `F_avg = (d F_pro + 1) / (d + 1)` of two unitary `d x d`
 /// operators, with `F_pro = |t|^2 / d^2` and `t = Tr(U^dagger V)`.
 ///
-/// The value is `(n * ((a / n) * (a / n)) + 1) / (n + 1)`, where `a = |t|` (by `hypot`) and
-/// `n` is `d`.
+/// # Usage
 ///
-/// `d` is in `1..=MAX_DIM`. `u` and `v` each have `d * d` finite entries and pass the
-/// unitarity rule. Those checks are the checks of [`trace_overlap`](crate::overlap::trace_overlap).
+/// Measure dimensionless average gate agreement, ignoring global phase; use
+/// [`process_fidelity`](crate::process_fidelity) for the process overlap instead.
+/// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` contain exactly `d * d`
+/// finite row-major entries. Each real and imaginary component of `U^dagger U - I`
+/// and `V^dagger V - I` must have magnitude at most `2^-10`.
+/// Pass the matrix dimension, not the qubit count. For nearly equal gates, use
+/// [`average_gate_infidelity`](crate::average_gate_infidelity) instead of `1 - F_avg`.
 ///
 /// # Errors
 ///
@@ -97,17 +113,24 @@ pub fn process_fidelity<T: Float>(
 /// length is not `d * d`, an entry is NaN or infinite, or the operator is outside the
 /// unitarity rule.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// For Pauli `X` and `Z`, `|t| = 0`, so the average gate fidelity is `1/3`.
 ///
 /// ```
+/// use ricemath_unitary::average_gate_fidelity;
 /// use ricemath_unitary::Complex;
 /// let x = [Complex::zero(), Complex::one(), Complex::one(), Complex::<f64>::zero()];
 /// let z = [Complex::one(), Complex::zero(), Complex::zero(), Complex::new(-1.0, 0.0)];
-/// let f = ricemath_unitary::fidelity::average_gate_fidelity(2, &x, &z).unwrap();
+/// let f = average_gate_fidelity(2, &x, &z).unwrap();
 /// assert!((f - 1.0 / 3.0).abs() <= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`process_fidelity`](crate::process_fidelity) — measure process overlap.
+/// - [`average_gate_infidelity`](crate::average_gate_infidelity) — retain accuracy for small errors.
 pub fn average_gate_fidelity<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -120,13 +143,15 @@ pub fn average_gate_fidelity<T: Float>(
 /// The average gate infidelity of two unitary `d x d` operators, in the stable form
 /// `(D2 / 2) * (d + |t|) / (d * (d + 1))`.
 ///
-/// `t = Tr(U^dagger V)` and `a = |t|`. `w` is `conj(t) / a`, or `1` when `a = 0`.
-/// `D2 = sum_k |u_k - w v_k|^2` over the `d * d` entries in row-major order. The result is
-/// not computed as `1 - F_avg`: that difference loses every digit when the operators nearly
-/// agree. For unitary operators the stable form equals `1 - F_avg`.
+/// # Usage
 ///
-/// `d` is in `1..=MAX_DIM`. `u` and `v` each have `d * d` finite entries and pass the
-/// unitarity rule. Those checks are the checks of [`trace_overlap`](crate::overlap::trace_overlap).
+/// Measure a small dimensionless gate error, ignoring global phase; use
+/// [`average_gate_fidelity`](crate::average_gate_fidelity) for the agreement score.
+/// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` contain exactly `d * d`
+/// finite row-major entries. Each real and imaginary component of `U^dagger U - I`
+/// and `V^dagger V - I` must have magnitude at most `2^-10`.
+/// Pass the matrix dimension, not the qubit count. This uses phase-aligned residuals;
+/// subtracting the average fidelity from one loses accuracy for nearly equal gates.
 ///
 /// # Errors
 ///
@@ -134,17 +159,24 @@ pub fn average_gate_fidelity<T: Float>(
 /// length is not `d * d`, an entry is NaN or infinite, or the operator is outside the
 /// unitarity rule.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// For Pauli `X` and `Z`, the infidelity is `2/3`.
 ///
 /// ```
+/// use ricemath_unitary::average_gate_infidelity;
 /// use ricemath_unitary::Complex;
 /// let x = [Complex::zero(), Complex::one(), Complex::one(), Complex::<f64>::zero()];
 /// let z = [Complex::one(), Complex::zero(), Complex::zero(), Complex::new(-1.0, 0.0)];
-/// let f = ricemath_unitary::fidelity::average_gate_infidelity(2, &x, &z).unwrap();
+/// let f = average_gate_infidelity(2, &x, &z).unwrap();
 /// assert!((f - 2.0 / 3.0).abs() <= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`average_gate_fidelity`](crate::average_gate_fidelity) — measure agreement instead of error.
+/// - [`phase_invariant_distance`](crate::phase_invariant_distance) — measure the phase-aligned residual norm.
 pub fn average_gate_infidelity<T: Float>(
     d: usize,
     u: &[Complex<T>],

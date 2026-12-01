@@ -149,26 +149,37 @@ fn flip<T: Float>(c: &mut [T; 3], i: usize, j: usize, moves: &mut Moves) {
 
 /// The reduction of magic-basis phases to the Weyl chamber, with the list of steps.
 ///
-/// `phases` are the eigenvalue phases of `U_B^T U_B` for an operator `u` of determinant 1
-/// (any order; [`symmetric_unitary_eigen`](crate::symunitary::symmetric_unitary_eigen)
-/// gives them ascending). The result holds the adjusted half phases, the raw coordinates, the
-/// Weyl chamber coordinates `c` and the steps (the module doc gives the method and the gate
-/// identity of each step).
+/// # Usage
+///
+/// Reduce eigenvalue phases of `U_B^T U_B` for a determinant-one operator; use
+/// [`weyl_coordinates`](crate::weyl_coordinates) when starting from a matrix instead.
+/// Supply four finite phases in radians, in any order. Their half sum must be within
+/// `2^-10` of a multiple of `pi`; these are eigenvalue phases, not Weyl coordinates.
+/// The result includes the reduction steps and `pi/4 >= c0 >= c1 >= |c2|` coordinates.
+/// Near the `c0 = pi/4` face, snapping may put `c0` up to `4096` machine epsilons above it;
+/// this tolerance is wider for `f32` than `f64`.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"phases"` for a NaN or infinite phase, or for phases whose half
 /// sum is not within `2^-10` of a multiple of `pi`.
 ///
-/// # Example
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::chamber::weyl_chamber;
+/// use ricemath_unitary::weyl_chamber;
 /// let q = core::f64::consts::FRAC_PI_4;
 /// // The phases of CNOT: 2 t = (pi/2, pi/2, -pi/2, -pi/2) in some order.
 /// let r = weyl_chamber([-2.0 * q, -2.0 * q, 2.0 * q, 2.0 * q]).unwrap();
 /// assert!((r.c[0] - q).abs() < 1e-15 && r.c[1].abs() < 1e-15 && r.c[2].abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`weyl_coordinates`](crate::weyl_coordinates) — extract coordinates directly from a matrix.
+/// - [`symmetric_unitary_eigen`](crate::symmetric_unitary_eigen) — obtain the eigenvalue phases.
+/// - [`canonical_gate`](crate::canonical_gate) — construct a gate from canonical coordinates.
 pub fn weyl_chamber<T: Float>(phases: [T; 4]) -> Result<ChamberReduction<T>, Error> {
     for p in phases {
         check_finite("phases", p)?;
