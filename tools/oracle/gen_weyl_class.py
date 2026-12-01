@@ -70,8 +70,7 @@ def eig_x(u: np.ndarray) -> tuple:
 
 def points() -> list:
     """Return (case, c): named points, points 1e-6 from the entangler faces, random points."""
-    out = [(n, [mp.mpf(x) for x in c]) for n, c in NAMED.items()]
-    d = mp.mpf("1e-6")
+    out, d = [(n, [mp.mpf(x) for x in c]) for n, c in NAMED.items()], mp.mpf("1e-6")
     out += [("face_sum01", [mp.mpf(a), Q - a + s*d, mp.mpf(c)])
             for a, c, s in it.product((0.5, 0.65), (0.1, -0.12), (1, -1))]
     out += [("face_sum12", [mp.mpf(b + 0.1), mp.mpf(b), m * (Q - b + s*d)])
@@ -107,15 +106,14 @@ def join(vals: list) -> str:
 
 def rows_of(dtype: type) -> list:
     """Return the rows of one table, with the three routes checked against each other."""
-    eps = float(np.finfo(dtype).eps)
+    eps, out = float(np.finfo(dtype).eps), []
     thr = 1e-12 if dtype is np.float64 else 1e-6
-    out = []
     for case, point in points():
         c = [float(dtype(float(v))) for v in point]
         mc = [mp.mpf(v) for v in c]
-        a, b, d = mc
-        assert Q + FACE > a >= b >= abs(d), (case, c)
-        angles = [2*v for v in (a - b + d, a + b - d, -a - b - d, -a + b + d)]
+        assert Q + FACE > mc[0] >= mc[1] >= abs(mc[2]), (case, c)
+        a, b, d = (2*v for v in mc)
+        angles = [a - b + d, a + b - d, -a - b - d, -a + b + d]
         exact = f.makhlin_weyl(mc)
         eig, inv = eig_x(np.array(f.g_can(*mc), dtype=complex))
         margin = margin_of(angles)
@@ -136,12 +134,11 @@ def rows_of(dtype: type) -> list:
         coords = f.weyl_of(u, eps)
         generic = case not in NAMED and count(coords, 0, Q) == 3 and abs(coords[2]) > FACE
         tol = 0.0 if generic and i % 2 else float(dtype(1e-9 if eps < 1e-10 else 1024 * eps))
-        o = count(coords, mp.mpf(tol), Q)
-        if tol:
-            assert o == count(coords, mp.mpf(tol) / 4, Q) == count(coords, mp.mpf(tol) * 4, Q)
+        o, wide = count(coords, mp.mpf(tol), Q), mp.mpf(tol) * 4
+        assert not tol or o == count(coords, wide / 16, Q) == count(coords, wide, Q)
         assert o == count_invariants(f.makhlin_s(f.polar(u)), thr), case
-        xm = (np.array(args).reshape(16, 2) @ np.array([1, 1j])).reshape(4, 4)
-        results = (o, count_invariants(eig_x(xm)[1], thr))
+        inv = eig_x((np.array(args).reshape(16, 2) @ np.array([1, 1j])).reshape(4, 4))[1]
+        results = (o, count_invariants(inv, thr))
         out.append(row("cnot_count", case, args, repr(tol), results))
     return out
 
