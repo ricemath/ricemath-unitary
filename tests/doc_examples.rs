@@ -133,3 +133,30 @@ fn package_metadata_is_within_limits() {
     let phrases = strings(METADATA, "search_phrases", "]");
     assert!((10..=20).contains(&phrases.len()));
 }
+
+#[cfg(test)]
+mod common;
+
+#[test]
+fn every_guide_has_sections_and_a_test_for_each_rust_block() {
+    // Given the README guide links, when each page is read, then its sections and runnable blocks exist.
+    let tests = flat(THIS);
+    let mut pages = 0;
+    for link in README.split("(docs/guide/").skip(1) {
+        let name = link.split(')').next().unwrap();
+        let path = format!("{}/docs/guide/{name}", env!("CARGO_MANIFEST_DIR"));
+        let page = std::fs::read_to_string(&path).unwrap();
+        for section in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(page.contains(section), "{name}: missing {section}");
+        }
+        let mut blocks = 0;
+        for block in page.split("```rust\n").skip(1) {
+            let body = flat(block.split("```").next().unwrap());
+            assert!(tests.contains(&body), "{name}: block without a test:\n{body}");
+            blocks += 1;
+        }
+        assert!(blocks > 0, "{name}: no runnable example");
+        pages += 1;
+    }
+    assert!((4..=6).contains(&pages));
+}
