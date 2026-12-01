@@ -34,7 +34,7 @@
 //! The coordinates are Lipschitz in `u` (the phases of a unitary matrix are well
 //! conditioned); the snap rule of `chamber` makes the sign of `c2` stable on the face
 //! `c0 = pi/4`.
-//! Also here (spec `spec/weyl_class.yaml`): the CNOT count and the perfect-entangler test.
+//! Also: the CNOT count and the perfect-entangler test (`spec/weyl_class.yaml`).
 
 use crate::complex::Complex;
 use crate::error::{Error, check_finite, invalid};
@@ -96,9 +96,7 @@ pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
 /// Checks `c`: finite and `pi/4 >= c0 >= c1 >= |c2|`, each comparison within `4096 eps`.
 fn check_chamber<T: Float>(c: [T; 3]) -> Result<(), Error> {
     let [c0, c1, c2] = c;
-    for x in c {
-        check_finite("c", x)?;
-    }
+    c.into_iter().try_for_each(|x| check_finite("c", x))?;
     let e = T::from_f64(4096.0) * T::EPSILON;
     if c0 <= T::FRAC_PI_4 + e && c1 <= c0 + e && c2.abs() <= c1 + e {
         Ok(())

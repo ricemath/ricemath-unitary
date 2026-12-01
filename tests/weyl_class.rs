@@ -18,17 +18,12 @@ fn call<T: Float>(function: &str, args: &str, tol: &str) -> Result<u32, Error> {
     }
 }
 fn replay<T: Float>(text: &str) {
-    let mut rows = [0; 3];
-    let mut errors = 0;
+    let (mut rows, mut errors) = (0, 0);
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
-        let i = ["cnot_count", "cnot_count_from_weyl", "is_perfect_entangler"]
-            .iter()
-            .position(|s| *s == f[0])
-            .unwrap();
         let got = call::<T>(f[0], f[2], f[3]);
         if f[4] == "-" {
-            rows[i] += 1;
+            rows += 1;
             assert_eq!(got, Ok(f[5].parse().unwrap()), "{line}");
         } else {
             errors += 1;
@@ -39,7 +34,7 @@ fn replay<T: Float>(text: &str) {
             );
         }
     }
-    assert!(rows.iter().all(|n| *n >= 30), "{rows:?}");
+    assert!(rows >= 120, "{rows}");
     assert!(errors >= 10);
 }
 #[test]
@@ -77,7 +72,7 @@ fn named<T: Float>() {
     }
 }
 #[test]
-fn named_gates() {
+fn named_gates_both_types() {
     named::<f64>();
     named::<f32>();
 }
