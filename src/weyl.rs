@@ -36,7 +36,7 @@
 //! `c0 = pi/4`.
 
 use crate::complex::Complex;
-use crate::error::Error;
+use crate::error::{Error, check_finite, invalid};
 use crate::float::Float;
 use crate::linalg::{at, put};
 use crate::types::Mat4;
@@ -90,4 +90,131 @@ pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
         reason: "Weyl chamber reduction failed",
     })?;
     Ok(r.c)
+}
+
+/// Checks a point `c` of the Weyl chamber: finite and `pi/4 >= c0 >= c1 >= |c2|`, each
+/// comparison within `4096 eps`.
+fn check_chamber<T: Float>(c: [T; 3]) -> Result<(), Error> {
+    let [c0, c1, c2] = c;
+    for x in c {
+        check_finite("c", x)?;
+    }
+    let e = T::from_f64(4096.0) * T::EPSILON;
+    if c0 <= T::FRAC_PI_4 + e && c1 <= c0 + e && c2.abs() <= c1 + e {
+        Ok(())
+    } else {
+        Err(invalid("c", "must be inside the Weyl chamber"))
+    }
+}
+
+/// The minimal number of CNOT gates (with any one-qubit gates) of the class `c`.
+///
+/// The first rule that holds gives the count: 0 when every `|c_i| <= tol`; 1 when
+/// `|c0 - pi/4| <= tol` and `|c1|, |c2| <= tol`; 2 when `|c2| <= tol`; else 3. `pi/4` is the
+/// constant of the type `T`. With `tol = 0` the comparisons are exact; coordinates from
+/// [`weyl_coordinates`] have rounding errors, so give them a positive `tol`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"c"` when `c` is not finite or is outside the chamber
+/// `pi/4 >= c0 >= c1 >= |c2|` by more than `4096 eps`; then with name `"tol"` when `tol` is
+/// not finite or is negative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::weyl::cnot_count_from_weyl;
+/// let q = core::f64::consts::FRAC_PI_4;
+/// assert_eq!(cnot_count_from_weyl([q, 0.0, 0.0], 1e-9), Ok(1)); // CNOT
+/// assert_eq!(cnot_count_from_weyl([q, q, q], 1e-9), Ok(3)); // SWAP
+/// ```
+pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
+    check_chamber(c)?;
+    check_finite("tol", tol)?;
+    if tol < T::ZERO {
+        return Err(invalid("tol", "must not be negative"));
+    }
+    let [c0, c1, c2] = c;
+    let small = |x: T| x.abs() <= tol;
+    Ok(if small(c0) && small(c1) && small(c2) {
+        0
+    } else if small(c0 - T::FRAC_PI_4) && small(c1) && small(c2) {
+        1
+    } else if small(c2) {
+        2
+    } else {
+        3
+    })
+}
+
+/// The minimal number of CNOT gates (with any one-qubit gates) of the two-qubit operator
+/// `u`: [`cnot_count_from_weyl`] of [`weyl_coordinates`].
+///
+/// # Errors
+///
+/// The errors of [`weyl_coordinates`] (name `"u"`), then [`Error::InvalidInput`] with name
+/// `"tol"` when `tol` is not finite or is negative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::Complex;
+/// use ricemath_unitary::weyl::cnot_count;
+/// let mut cnot = [[Complex::zero(); 4]; 4];
+/// for (row, column) in cnot.iter_mut().zip([0, 1, 3, 2]) {
+///     row[column] = Complex::one();
+/// }
+/// assert_eq!(cnot_count::<f64>(&cnot, 1e-9), Ok(1));
+/// ```
+pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
+    cnot_count_from_weyl(weyl_coordinates(u)?, tol)
+}
+
+/// Whether the class `c` is a perfect entangler: some product state goes to a maximally
+/// entangled state.
+///
+/// The test is: 0 is in the convex hull of the four eigenvalues `e^(2 i l_k)` of
+/// `U_B^T U_B` of `Can(c)`, with `l = (c0 - c1 + c2, c0 + c1 - c2, -c0 - c1 - c2,
+/// -c0 + c1 + c2)`. That is so when the largest gap between the sorted angles `2 l_k` on the
+/// circle is at most `pi`. The comparison allows `16 eps` for rounding, so that the classes
+/// on a face of the set (for example CNOT and iSWAP) are perfect entanglers.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"c"` when `c` is not finite or is outside the chamber
+/// `pi/4 >= c0 >= c1 >= |c2|` by more than `4096 eps`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::weyl::is_perfect_entangler;
+/// let q = core::f64::consts::FRAC_PI_4;
+/// assert_eq!(is_perfect_entangler([q, 0.0, 0.0]), Ok(true)); // CNOT
+/// assert_eq!(is_perfect_entangler([q, q, q]), Ok(false)); // SWAP
+/// ```
+pub fn is_perfect_entangler<T: Float>(c: [T; 3]) -> Result<bool, Error> {
+    check_chamber(c)?;
+    let [c0, c1, c2] = c;
+    let angle = |l: T| {
+        let t = T::TWO * l;
+        if t > T::PI {
+            t - T::TAU
+        } else if t <= -T::PI {
+            t + T::TAU
+        } else {
+            t
+        }
+    };
+    let order = |x: T, y: T| if x <= y { (x, y) } else { (y, x) };
+    // A sorting network of five compare steps.
+    let (a, b) = order(angle(c0 - c1 + c2), angle(c0 + c1 - c2));
+    let (d, e) = order(angle(-c0 - c1 - c2), angle(-c0 + c1 + c2));
+    let (first, p) = order(a, d);
+    let (q, last) = order(b, e);
+    let (second, third) = order(p, q);
+    let limit = T::PI + T::from_f64(16.0) * T::EPSILON;
+    Ok(second - first <= limit
+        && third - second <= limit
+        && last - third <= limit
+        && first - last + T::TAU <= limit)
 }
