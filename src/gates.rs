@@ -300,6 +300,9 @@ fn pauli_pair<T: Float>(
 
 /// The gate `Rxx(theta) = exp(-i theta XX / 2) = cos(theta/2) I - i sin(theta/2) kron(X, X)`.
 ///
+/// # Usage
+/// Pass an angle in radians to construct an XX interaction.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
@@ -311,11 +314,17 @@ fn pauli_pair<T: Float>(
 /// let m = rxx(core::f64::consts::PI).unwrap(); // -i kron(X, X)
 /// assert!((m[0][3].im + 1.0).abs() < 1e-15 && m[0][0].re.abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`ryy`].
 pub fn rxx<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
     pauli_pair("theta", theta, true, [T::ONE; 4])
 }
 
 /// The gate `Ryy(theta) = exp(-i theta YY / 2) = cos(theta/2) I - i sin(theta/2) kron(Y, Y)`.
+///
+/// # Usage
+/// Pass an angle in radians to construct a YY interaction.
 ///
 /// # Errors
 ///
@@ -328,12 +337,18 @@ pub fn rxx<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
 /// let m = ryy(core::f64::consts::PI).unwrap(); // -i kron(Y, Y)
 /// assert!((m[0][3].im - 1.0).abs() < 1e-15 && (m[1][2].im + 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`rxx`].
 pub fn ryy<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
     pauli_pair("theta", theta, true, [-T::ONE, T::ONE, T::ONE, -T::ONE])
 }
 
 /// The gate `Rzz(theta) = exp(-i theta ZZ / 2) = cos(theta/2) I - i sin(theta/2) kron(Z, Z)`,
 /// the diagonal `(c - i s, c + i s, c + i s, c - i s)`.
+///
+/// # Usage
+/// Pass an angle in radians to construct a ZZ interaction.
 ///
 /// # Errors
 ///
@@ -346,11 +361,17 @@ pub fn ryy<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
 /// let m = rzz(0.0_f64).unwrap();
 /// assert!((m[3][3].re - 1.0).abs() < 1e-15 && m[1][1].im.abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`canonical_gate`].
 pub fn rzz<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
     pauli_pair("theta", theta, false, [T::ONE, -T::ONE, -T::ONE, T::ONE])
 }
 
 /// The controlled phase `CPhase(phi) = diag(1, 1, 1, e^(i phi))`.
+///
+/// # Usage
+/// Pass the phase in radians to construct a controlled phase gate.
 ///
 /// # Errors
 ///
@@ -363,6 +384,9 @@ pub fn rzz<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
 /// let m = cphase(core::f64::consts::PI).unwrap(); // CZ
 /// assert!((m[3][3].re + 1.0).abs() < 1e-15 && (m[0][0].re - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`controlled`].
 pub fn cphase<T: Float>(phi: T) -> Result<Mat4<T>, Error> {
     check_finite("phi", phi)?;
     let mut m = [[Complex::zero(); 4]; 4];
@@ -376,6 +400,9 @@ pub fn cphase<T: Float>(phi: T) -> Result<Mat4<T>, Error> {
 /// The gate `fSim(theta, phi)` with the rows `[1, 0, 0, 0]`, `[0, cos t, -i sin t, 0]`,
 /// `[0, -i sin t, cos t, 0]`, `[0, 0, 0, e^(-i phi)]` (`t = theta`, no halving).
 ///
+/// # Usage
+/// Pass the exchange angle and conditional phase in radians.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"` or `"phi"` for a NaN or infinite angle.
@@ -387,6 +414,9 @@ pub fn cphase<T: Float>(phi: T) -> Result<Mat4<T>, Error> {
 /// let m = fsim(-core::f64::consts::FRAC_PI_2, 0.0).unwrap(); // iSWAP
 /// assert!((m[1][2].im - 1.0).abs() < 1e-15 && m[1][1].re.abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`cphase`].
 pub fn fsim<T: Float>(theta: T, phi: T) -> Result<Mat4<T>, Error> {
     check_finite("theta", theta)?;
     check_finite("phi", phi)?;
@@ -404,6 +434,9 @@ pub fn fsim<T: Float>(theta: T, phi: T) -> Result<Mat4<T>, Error> {
 
 /// The controlled gate `diag(I, u)` of a one-qubit operator: qubit 0 is the control.
 ///
+/// # Usage
+/// Pass a one-qubit unitary to construct its controlled two-qubit gate.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"u"` for a NaN or infinite entry or an operator that breaks the
@@ -419,6 +452,9 @@ pub fn fsim<T: Float>(theta: T, phi: T) -> Result<Mat4<T>, Error> {
 /// assert_eq!(cnot[2][3], Complex::one());
 /// assert_eq!(cnot[3][3], Complex::<f64>::zero());
 /// ```
+///
+/// # See also
+/// [`cphase`].
 pub fn controlled<T: Float>(u: &Mat2<T>) -> Result<Mat4<T>, Error> {
     check_unitary("u", u)?;
     let mut m = [[Complex::zero(); 4]; 4];

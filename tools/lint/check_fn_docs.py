@@ -11,7 +11,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LEXEME = re.compile(r'//[^\n]*|/\*|r(\#*)"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])\'', re.DOTALL)
-FUNCTION = re.compile(r'\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)')
+FUNCTION = re.compile(r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)")
 
 
 def mask_noncode(source: str) -> str:
