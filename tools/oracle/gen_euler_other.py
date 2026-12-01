@@ -96,6 +96,7 @@ def main() -> None:
                  "# o: theta;phi;lambda;phase; args: row-major re;im; error: InvalidInput:u or -.",
                  "# O: max |y-o| <= k*eps*scale; scale=max(1,max|o|,max|args|).",
                  "# k: smallest power of two >= 8*worst mirror error/(eps*scale) per basis/case, at least 32.",
+                 "# P: rebuild max complex-entry error <= 128*max(eps,2^-23), for rounded inputs.",
                  "# x: scipy SO(3) theta; |y.theta-x| <= k*eps*scale+|o.theta-x|; - at poles.",
                  "function\tcase\targs\terror\to\tscale\tk\tx"]
         for basis in BASES:
@@ -105,6 +106,9 @@ def main() -> None:
                 o, s = F.euler("zxz_angles", v), F.euler("zxz_angles", v, "S")
                 if max(abs(p-q) for p, q in zip(o, s, strict=True)) > mp.mpf("1e-50"):
                     raise ValueError("O/S disagreement")
+                back = F.euler_rebuild("zxz_angles", o)
+                if max(abs(p-q) for p, q in zip(F.flat(back), v, strict=True)) > mp.mpf("1e-6"):
+                    raise ValueError("Oracle rebuild disagrees")
                 expected = [float(p) for p in o]
                 scale = max(1, *map(abs, expected), *map(abs, args))
                 err = max(abs(float(p)-q) for p, q in zip(mirrored(basis, args, dtype), expected, strict=True))

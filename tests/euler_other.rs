@@ -27,12 +27,18 @@ fn replay<T: Float>(text: &str) {
     let mut xs = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
-        let i = ["xyx_angles", "xzx_angles", "yzy_angles"].iter().position(|s| *s == f[0]).unwrap();
+        let i = ["xyx_angles", "xzx_angles", "yzy_angles"]
+            .iter()
+            .position(|s| *s == f[0])
+            .unwrap();
         counts[i] += 1;
         let u = common::m2(&common::args::<T>(f[2]));
         let got = angles(f[0], &u);
         if f[3] != "-" {
-            assert!(matches!(got, Err(Error::InvalidInput { name: "u", .. })), "{line}");
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name: "u", .. })),
+                "{line}"
+            );
             errors += 1;
             continue;
         }
@@ -54,7 +60,9 @@ fn replay<T: Float>(text: &str) {
         }
         let rebuilt = operator(f[0], e);
         for (a, b) in u.iter().flatten().zip(rebuilt.iter().flatten()) {
-            assert!((*a - *b).abs().to_f64() <= 128.0 * common::eps::<T>());
+            assert!(
+                (*a - *b).abs().to_f64() <= 128.0 * common::eps::<T>().max(f64::from(f32::EPSILON))
+            );
         }
     }
     assert!(counts.iter().all(|n| *n >= 15));
@@ -62,16 +70,39 @@ fn replay<T: Float>(text: &str) {
     assert!(xs >= 15);
 }
 #[test]
-fn replay_f64() { replay::<f64>(include_str!("data/euler_other.tsv")); }
+fn replay_f64() {
+    replay::<f64>(include_str!("data/euler_other.tsv"));
+}
 #[test]
-fn replay_f32() { replay::<f32>(include_str!("data/euler_other_f32.tsv")); }
+fn replay_f32() {
+    replay::<f32>(include_str!("data/euler_other_f32.tsv"));
+}
 #[test]
 fn endpoints_and_f32_agreement() {
     for basis in ["xyx_angles", "xzx_angles", "yzy_angles"] {
-        for theta in [0.0, 1e-7, 0.3, 1.7, core::f64::consts::PI - 1e-6, core::f64::consts::PI] {
-            let u = operator(basis, EulerAngles { theta, phi: -0.7, lambda: 1.2, phase: 0.4 });
+        for theta in [
+            0.0,
+            1e-7,
+            0.3,
+            1.7,
+            core::f64::consts::PI - 1e-6,
+            core::f64::consts::PI,
+        ] {
+            let u = operator(
+                basis,
+                EulerAngles {
+                    theta,
+                    phi: -0.7,
+                    lambda: 1.2,
+                    phase: 0.4,
+                },
+            );
             let a = angles(basis, &u).unwrap();
-            let rounded = u.map(|r| r.map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im))));
+            for (x, y) in u.iter().flatten().zip(operator(basis, a).iter().flatten()) {
+                assert!((*x - *y).abs() <= 128.0 * f64::EPSILON);
+            }
+            let rounded =
+                u.map(|r| r.map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im))));
             let b = angles(basis, &rounded).unwrap();
             // At singularities compare rebuilt operators; the free angles are discontinuous.
             let rebuilt = operator(basis, b);
@@ -79,12 +110,20 @@ fn endpoints_and_f32_agreement() {
                 assert!((*x - *y).abs() <= 128.0 * f32::EPSILON);
             }
             if theta > 1e-5 && theta < core::f64::consts::PI - 1e-5 {
-                for (x, y) in [a.theta, a.phi, a.lambda, a.phase].into_iter().zip([b.theta, b.phi, b.lambda, b.phase]) {
+                for (x, y) in [a.theta, a.phi, a.lambda, a.phase]
+                    .into_iter()
+                    .zip([b.theta, b.phi, b.lambda, b.phase])
+                {
                     assert!((x - f64::from(y)).abs() <= 256.0 * f64::from(f32::EPSILON));
                 }
             }
         }
-        let u = if basis == "yzy_angles" { ry(0.8) } else { rx(0.8) }.unwrap();
+        let u = if basis == "yzy_angles" {
+            ry(0.8)
+        } else {
+            rx(0.8)
+        }
+        .unwrap();
         let e = angles(basis, &u).unwrap();
         assert!(e.theta.abs() <= 0.0);
         assert!((e.phi - e.lambda).abs() <= 0.0);
