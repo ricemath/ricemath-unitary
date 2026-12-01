@@ -23,16 +23,23 @@ use crate::types::Mat4;
 /// defect is at most `16 eps`); `det = det4(x0)` (the Laplace expansion of `src/linalg.rs`);
 /// `g = arg(det) * 1/4` in `[-pi/4, pi/4]`; `x = cis(-g) x0` (each entry).
 ///
+/// # Usage
+///
+/// Use it to remove the global phase before work that needs `det = 1`. To only change the
+/// basis use [`magic_basis`]; for the local equivalence class use the Weyl coordinates.
+/// `u` is a row-major `4 x 4` matrix: finite, defect at most `2^-10`. `g` is in radians.
+/// `g` is only fixed up to the choice of fourth root: it lies in `[-pi/4, pi/4]`, so do not
+/// expect to get back a phase you applied outside that range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"u"` for a NaN or infinite entry or a matrix outside the
 /// unitarity rule (design point C4). [`Error::NoValue`] when the polish does not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::Complex;
-/// use ricemath_unitary::special::special_unitary;
+/// use ricemath_unitary::{Complex, special_unitary};
 /// // i times the identity: det = 1, so g = 0 and x = i I.
 /// let mut u = [[Complex::zero(); 4]; 4];
 /// for k in 0..4 {
@@ -41,6 +48,12 @@ use crate::types::Mat4;
 /// let (x, g) = special_unitary(&u).unwrap();
 /// assert!(g.abs() < 1e-16 && (x[0][0].im - 1.0).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`magic_basis`]: the usual next step, a change of basis.
+/// - [`weyl_coordinates`](crate::weyl_coordinates): the local class, which uses this function.
+/// - [`unitarity_defect`](crate::unitarity_defect): tells how far an input is from unitary.
 pub fn special_unitary<T: Float>(u: &Mat4<T>) -> Result<(Mat4<T>, T), Error> {
     check_unitary("u", u)?;
     let mut x = polish(u)?;
@@ -59,19 +72,33 @@ pub fn special_unitary<T: Float>(u: &Mat4<T>) -> Result<(Mat4<T>, T), Error> {
 /// Method: `(P^dagger (u P)) * 1/2` with the matrix `P = sqrt(2) Q` of entries 0, 1, -1, `i`,
 /// `-i` (each product entry is a sum over `k` ascending).
 ///
+/// # Usage
+///
+/// Use it to move a computational-basis operator to the magic basis, where local `SU(2)`
+/// pairs are real orthogonal; go back with [`from_magic_basis`].
+/// `u` is a row-major `4 x 4` matrix of finite entries; unitarity is not checked.
+/// It does not remove the global phase: call [`special_unitary`] first when you need that.
+/// Do not pass an operator that is already in the magic basis.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"u"` for a NaN or infinite entry.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::special::magic_basis;
-/// use ricemath_unitary::gates::canonical_gate;
+/// use ricemath_unitary::{canonical_gate, magic_basis};
 /// let m = magic_basis(&canonical_gate(0.3_f64, 0.0, 0.0).unwrap()).unwrap();
 /// // Diagonal: e^(i 0.3), e^(i 0.3), e^(-i 0.3), e^(-i 0.3).
 /// assert!((m[2][2].im + 0.3_f64.sin()).abs() < 1e-15 && m[0][1].abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`from_magic_basis`]: the inverse change of basis.
+/// - [`special_unitary`]: removes the global phase first.
+/// - [`symmetric_unitary_eigen`](crate::symmetric_unitary_eigen): decomposes `y^T y` of the
+///   result.
 pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
     check_entries("u", u)?;
     Ok(to_magic(u))
@@ -81,19 +108,30 @@ pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
 ///
 /// Method: `(P (y P^dagger)) * 1/2`.
 ///
+/// # Usage
+///
+/// Use it to bring a magic-basis operator back to the computational basis; for the forward
+/// direction use [`magic_basis`].
+/// `y` is a row-major `4 x 4` matrix of finite entries; unitarity is not checked.
+/// Do not pass a computational-basis operator: the call succeeds but the result is wrong.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"y"` for a NaN or infinite entry.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::special::{from_magic_basis, magic_basis};
-/// use ricemath_unitary::gates::canonical_gate;
+/// use ricemath_unitary::{canonical_gate, from_magic_basis, magic_basis};
 /// let can = canonical_gate(0.3_f64, 0.2, 0.1).unwrap();
 /// let back = from_magic_basis(&magic_basis(&can).unwrap()).unwrap();
 /// assert!((back[0][3] - can[0][3]).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`magic_basis`]: the inverse change of basis.
+/// - [`canonical_gate`](crate::canonical_gate): a gate that is diagonal in the magic basis.
 pub fn from_magic_basis<T: Float>(y: &Mat4<T>) -> Result<Mat4<T>, Error> {
     check_entries("y", y)?;
     Ok(from_magic(y))

@@ -43,17 +43,24 @@ const MAX_SWEEPS: usize = 32;
 /// Jacobi method of the module doc. The phases are those of the polar factor of the
 /// symmetric matrix of the lower triangle.
 ///
+/// # Usage
+///
+/// Use it for a matrix that is both unitary and symmetric (`m = m^T`, not Hermitian), such as
+/// `y^T y` of a magic-basis operator `y`. For a two-qubit gate's class use the Weyl
+/// coordinates instead.
+/// `m` is row-major `4 x 4`: finite, defect and asymmetry at most `2^-10`.
+/// Phases are in radians. Columns of `O` for equal phases are not unique: do not compare them.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"m"` for a NaN or infinite entry, a matrix outside the unitarity
 /// rule, or a matrix that is not symmetric (design point C4). [`Error::NoValue`] when the
 /// polish or the Jacobi sweeps do not converge.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::Complex;
-/// use ricemath_unitary::symunitary::symmetric_unitary_eigen;
+/// use ricemath_unitary::{Complex, symmetric_unitary_eigen};
 /// let mut m = [[Complex::zero(); 4]; 4];
 /// m[0][0] = Complex::new(0.0_f64, 1.0);
 /// m[1][1] = Complex::one();
@@ -65,6 +72,12 @@ const MAX_SWEEPS: usize = 32;
 /// assert!((e.phases[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
 /// assert!((e.phases[3] - core::f64::consts::PI).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`magic_basis`](crate::magic_basis): gives the `y` from which `y^T y` is built.
+/// - [`weyl_chamber`](crate::weyl_chamber): reduces the four phases to chamber coordinates.
+/// - [`weyl_coordinates`](crate::weyl_coordinates): does all these steps from the gate.
 pub fn symmetric_unitary_eigen<T: Float>(m: &Mat4<T>) -> Result<SymmetricEigen<T>, Error> {
     check_unitary("m", m)?;
     check_symmetric("m", m)?;

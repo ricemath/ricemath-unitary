@@ -1,0 +1,36 @@
+# Repository metadata, for use when the repository becomes public.
+description = "Rust quantum gate decomposition: Euler angles (ZYZ, ZXZ, U3), two-qubit KAK (Cartan) decomposition, Weyl chamber coordinates, Makhlin invariants, average gate fidelity and unitary distance. no_std, no allocation, f32 and f64."
+topics = [
+    "quantum-computing",
+    "quantum-gates",
+    "qubit",
+    "unitary-matrix",
+    "gate-decomposition",
+    "euler-angles",
+    "kak-decomposition",
+    "cartan-decomposition",
+    "weyl-chamber",
+    "makhlin-invariants",
+    "two-qubit-gates",
+    "gate-fidelity",
+    "average-gate-fidelity",
+    "quantum-information",
+    "rust",
+    "no-std",
+]
+search_phrases = [
+    "kak decomposition rust",
+    "cartan decomposition of a two-qubit gate",
+    "zyz euler angles of a unitary matrix",
+    "zxz decomposition single qubit gate",
+    "u3 angles from unitary matrix",
+    "weyl chamber coordinates of a two-qubit gate",
+    "makhlin local invariants",
+    "average gate fidelity of two unitaries",
+    "process fidelity calculation",
+    "unitary distance up to global phase",
+    "factor a tensor product of single qubit gates",
+    "quantum gate matrices rust crate",
+    "no_std quantum gate math",
+    "local equivalence of two-qubit gates",
+]

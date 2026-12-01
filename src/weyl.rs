@@ -34,9 +34,10 @@
 //! The coordinates are Lipschitz in `u` (the phases of a unitary matrix are well
 //! conditioned); the snap rule of `chamber` makes the sign of `c2` stable on the face
 //! `c0 = pi/4`.
+//! Also: the CNOT count and the perfect-entangler test (`spec/weyl_class.yaml`).
 
 use crate::complex::Complex;
-use crate::error::Error;
+use crate::error::{Error, check_finite, invalid};
 use crate::float::Float;
 use crate::linalg::{at, put};
 use crate::types::Mat4;
@@ -51,17 +52,24 @@ use crate::types::Mat4;
 /// `2^-10` per real and imaginary component). Accepted rounded inputs are polished
 /// to their unitary polar factor before extracting coordinates.
 ///
+/// # Usage
+///
+/// Use it to find which two-qubit gates are equal up to one-qubit gates and a global phase.
+/// If you also need the one-qubit gates, use the KAK decomposition instead.
+/// `u` is a row-major `4 x 4` unitary: finite, defect at most `2^-10`.
+/// The result is in radians for `exp(i (c0 XX + c1 YY + c2 ZZ))`, with no factor of 1/2 and
+/// not in units of pi. `c2` can be negative. Compare coordinates with a tolerance.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"u"` for nonfinite entries or a matrix outside
 /// the unitarity rule. [`Error::NoValue`] if polishing, the eigen decomposition or
 /// chamber reduction fails.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::Complex;
-/// use ricemath_unitary::weyl::weyl_coordinates;
+/// use ricemath_unitary::{Complex, weyl_coordinates};
 /// let mut identity = [[Complex::zero(); 4]; 4];
 /// for (k, row) in identity.iter_mut().enumerate() {
 ///     row[k] = Complex::one();
@@ -70,6 +78,13 @@ use crate::types::Mat4;
 /// // The identity has coordinates (0, 0, 0), within 64 machine epsilons.
 /// assert!(c.into_iter().all(|x| x.abs() <= 64.0 * f64::EPSILON));
 /// ```
+///
+/// # See also
+///
+/// - [`kak_decompose`](crate::kak_decompose): the coordinates plus the local gates.
+/// - [`makhlin_invariants`](crate::makhlin_invariants): the same class as polynomial invariants.
+/// - [`canonical_gate`](crate::canonical_gate): builds the gate from coordinates.
+/// - [`cnot_count`]: the number of CNOT gates that the class needs.
 pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
     let (x, _) = crate::special::special_unitary(u)?;
     let y = crate::special::magic_basis(&x)?;
@@ -90,4 +105,109 @@ pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
         reason: "Weyl chamber reduction failed",
     })?;
     Ok(r.c)
+}
+
+/// Checks `c`: finite and `pi/4 >= c0 >= c1 >= |c2|`, each comparison within `4096 eps`.
+fn check_chamber<T: Float>(c: [T; 3]) -> Result<(), Error> {
+    let [c0, c1, c2] = c;
+    c.into_iter().try_for_each(|x| check_finite("c", x))?;
+    let e = T::from_f64(4096.0) * T::EPSILON;
+    if c0 <= T::FRAC_PI_4 + e && c1 <= c0 + e && c2.abs() <= c1 + e {
+        Ok(())
+    } else {
+        Err(invalid("c", "must be inside the Weyl chamber"))
+    }
+}
+
+/// The minimal number of CNOT gates (with any one-qubit gates) of the class `c`.
+///
+/// 0 when every `|c_i| <= tol`; else 1 when `|c0 - pi/4|, |c1|, |c2| <= tol`; else 2 when
+/// `|c2| <= tol`; else 3. Computed coordinates have rounding errors: use a positive `tol`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"c"` when `c` is not finite or is outside the chamber by more
+/// than `4096 eps`; then `"tol"` when `tol` is not finite or is negative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::weyl::cnot_count_from_weyl;
+/// assert_eq!(cnot_count_from_weyl([0.5, 0.3, 0.0], 1e-9), Ok(2));
+/// ```
+pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
+    check_chamber(c)?;
+    check_finite("tol", tol)?;
+    if tol < T::ZERO {
+        return Err(invalid("tol", "must not be negative"));
+    }
+    let [c0, c1, c2] = c;
+    let small = |x: T| x.abs() <= tol;
+    Ok(if small(c0) && small(c1) && small(c2) {
+        0
+    } else if small(c0 - T::FRAC_PI_4) && small(c1) && small(c2) {
+        1
+    } else if small(c2) {
+        2
+    } else {
+        3
+    })
+}
+
+/// [`cnot_count_from_weyl`] of the [`weyl_coordinates`] of the two-qubit operator `u`.
+///
+/// # Errors
+///
+/// Those of [`weyl_coordinates`] (`"u"`), then [`Error::InvalidInput`] `"tol"`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::{gates::canonical_gate, weyl::cnot_count};
+/// let u = canonical_gate(0.5, 0.3, 0.1).unwrap();
+/// assert_eq!(cnot_count::<f64>(&u, 1e-9), Ok(3));
+/// ```
+pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
+    cnot_count_from_weyl(weyl_coordinates(u)?, tol)
+}
+
+/// Whether the class `c` is a perfect entangler: 0 is in the convex hull of the eigenvalues
+/// `e^(2 i l_k)` of `U_B^T U_B` of `Can(c)`, `l = (c0 - c1 + c2, c0 + c1 - c2,
+/// -c0 - c1 - c2, -c0 + c1 + c2)`. That is: the largest gap of the sorted angles is at most
+/// `pi` (plus `16 eps` for rounding, so that CNOT and iSWAP, on a face, are included).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"c"` as in [`cnot_count_from_weyl`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::weyl::is_perfect_entangler;
+/// assert_eq!(is_perfect_entangler([0.0_f64; 3]), Ok(false)); // identity
+/// ```
+pub fn is_perfect_entangler<T: Float>(c: [T; 3]) -> Result<bool, Error> {
+    check_chamber(c)?;
+    let [c0, c1, c2] = c;
+    let angle = |l: T| {
+        let t = T::TWO * l;
+        if t > T::PI {
+            t - T::TAU
+        } else if t <= -T::PI {
+            t + T::TAU
+        } else {
+            t
+        }
+    };
+    let order = |x: T, y: T| if x <= y { (x, y) } else { (y, x) };
+    let (a, b) = order(angle(c0 - c1 + c2), angle(c0 + c1 - c2));
+    let (d, e) = order(angle(-c0 - c1 - c2), angle(-c0 + c1 + c2));
+    let (first, p) = order(a, d);
+    let (q, last) = order(b, e);
+    let (second, third) = order(p, q);
+    let limit = T::PI + T::from_f64(16.0) * T::EPSILON;
+    Ok(second - first <= limit
+        && third - second <= limit
+        && last - third <= limit
+        && first - last + T::TAU <= limit)
 }

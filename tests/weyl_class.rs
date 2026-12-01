@@ -1,0 +1,88 @@
+//! Replay of the CNOT count and perfect-entangler oracle rows, and route P.
+#[cfg(test)]
+mod common;
+use core::f64::consts::FRAC_PI_4 as Q;
+use ricemath_unitary::gates::{canonical_gate, kron, rx, ry, rz};
+use ricemath_unitary::weyl::{
+    cnot_count, cnot_count_from_weyl, is_perfect_entangler, weyl_coordinates,
+};
+use ricemath_unitary::{Complex, Error, Float, Mat4};
+
+fn call<T: Float>(function: &str, args: &str, tol: &str) -> Result<u32, Error> {
+    let a = common::args::<T>(args);
+    let tol = || common::args::<T>(tol)[0];
+    match function {
+        "cnot_count" => cnot_count(&common::m4(&a), tol()),
+        "cnot_count_from_weyl" => cnot_count_from_weyl([a[0], a[1], a[2]], tol()),
+        _ => is_perfect_entangler([a[0], a[1], a[2]]).map(u32::from),
+    }
+}
+fn replay<T: Float>(text: &str) {
+    let (mut rows, mut errors) = (0, 0);
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        let got = call::<T>(f[0], f[2], f[3]);
+        if f[4] == "-" {
+            rows += 1;
+            assert_eq!(got, Ok(f[5].parse().unwrap()), "{line}");
+        } else {
+            errors += 1;
+            let want = f[4].strip_prefix("InvalidInput:").unwrap();
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                "{line}: {got:?}"
+            );
+        }
+    }
+    assert!(rows >= 120, "{rows}");
+    assert!(errors >= 10);
+}
+#[test]
+fn replay_both_types() {
+    replay::<f64>(include_str!("data/weyl_class.tsv"));
+    replay::<f32>(include_str!("data/weyl_class_f32.tsv"));
+}
+/// The permutation matrix that sends basis state `k` to `p[k]`.
+fn permutation<T: Float>(p: [usize; 4]) -> Mat4<T> {
+    let mut u = [[Complex::zero(); 4]; 4];
+    for (k, r) in p.into_iter().enumerate() {
+        u[r][k] = Complex::one();
+    }
+    u
+}
+fn named<T: Float>() {
+    let f = T::from_f64;
+    let can = |a, b| canonical_gate(f(a), f(b), T::ZERO).unwrap();
+    let identity = permutation::<T>([0, 1, 2, 3]);
+    let (cnot, swap) = (permutation([0, 1, 3, 2]), permutation([0, 2, 1, 3]));
+    let mut cz = identity;
+    cz[3][3] = -Complex::one();
+    let y = common::mul2(&ry(f(-1.1)).unwrap(), &rz(f(0.4)).unwrap());
+    let local = kron(&rx(f(0.7)).unwrap(), &y).unwrap();
+    let counts = [identity, local, cnot, cz, can(Q, Q), swap];
+    for (u, n) in counts.iter().zip([0, 0, 1, 1, 2, 3]) {
+        assert_eq!(cnot_count(u, f(1024.0) * T::EPSILON), Ok(n));
+    }
+    let entanglers = [cnot, can(Q, Q), can(Q, Q / 2.0), swap, identity];
+    for (u, perfect) in entanglers.iter().zip([true, true, true, false, false]) {
+        let c = weyl_coordinates(u).unwrap();
+        assert_eq!(is_perfect_entangler(c), Ok(perfect));
+    }
+}
+#[test]
+fn named_gates_both_types() {
+    named::<f64>();
+    named::<f32>();
+}
+#[test]
+fn large_tol_chamber_band_and_error_order() {
+    assert_eq!(cnot_count_from_weyl([0.1, 0.05, 0.01], 0.1), Ok(0));
+    assert_eq!(cnot_count_from_weyl([Q - 0.01, 0.01, 0.0], 0.02), Ok(1));
+    assert_eq!(cnot_count_from_weyl([0.5, 0.3, -0.01], 0.02), Ok(2));
+    let e = 4096.0 * f64::EPSILON;
+    assert!(is_perfect_entangler([Q + e / 2.0, 0.1, 0.0]).is_ok());
+    assert!(is_perfect_entangler([Q + 2.0 * e, 0.1, 0.0]).is_err());
+    assert!(is_perfect_entangler([0.2, 0.2 + 2.0 * e, 0.0]).is_err());
+    let got = cnot_count_from_weyl([f64::NAN, 0.0, 0.0], -1.0);
+    assert!(matches!(got, Err(Error::InvalidInput { name: "c", .. })));
+}
