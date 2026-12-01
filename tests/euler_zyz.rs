@@ -177,18 +177,18 @@ fn route_p_f32() {
     route_p_errors::<f32>();
 }
 
-fn agrees(a: &EulerAngles<f64>, b: &EulerAngles<f32>, bound: f64) {
+fn agrees(tag: &str, a: &EulerAngles<f64>, b: &EulerAngles<f32>, bound: f64) {
     let pairs = [
-        (a.theta, b.theta.to_f64()),
-        (a.phi, b.phi.to_f64()),
-        (a.lambda, b.lambda.to_f64()),
-        (a.phase, b.phase.to_f64()),
+        ("theta", a.theta, b.theta.to_f64()),
+        ("phi", a.phi, b.phi.to_f64()),
+        ("lambda", a.lambda, b.lambda.to_f64()),
+        ("phase", a.phase, b.phase.to_f64()),
     ];
-    for (x, y) in pairs {
+    for (name, x, y) in pairs {
         let err = (x - y).abs();
         assert!(
             common::within(err, bound),
-            "f32 and f64 differ by {err:e}, bound {bound:e}"
+            "{tag} {name}: f64 {x:.16e} f32 {y:.16e} differ by {err:e}, bound {bound:e}"
         );
     }
 }
@@ -197,7 +197,7 @@ fn agrees(a: &EulerAngles<f64>, b: &EulerAngles<f32>, bound: f64) {
 #[test]
 fn f32_agrees_with_f64() {
     let bound = f64::from_usize(256) * common::eps::<f32>();
-    for (theta, phi, lambda, phase) in known::<f64>() {
+    for (i, (theta, phi, lambda, phase)) in known::<f64>().into_iter().enumerate() {
         let u64 = zyz_product(theta, phi, lambda, phase);
         let u32 = zyz_product(
             f32::from_f64(theta),
@@ -206,24 +206,42 @@ fn f32_agrees_with_f64() {
             f32::from_f64(phase),
         );
         agrees(
+            &format!("known {i} zyz"),
             &zyz_angles(&u64).unwrap(),
             &zyz_angles(&u32).unwrap(),
             bound,
         );
-        agrees(&u3_angles(&u64).unwrap(), &u3_angles(&u32).unwrap(), bound);
+        agrees(
+            &format!("known {i} u3"),
+            &u3_angles(&u64).unwrap(),
+            &u3_angles(&u32).unwrap(),
+            bound,
+        );
     }
     agrees(
+        "hadamard zyz",
         &zyz_angles(&hadamard::<f64>()).unwrap(),
         &zyz_angles(&hadamard::<f32>()).unwrap(),
         bound,
     );
     agrees(
+        "hadamard u3",
         &u3_angles(&hadamard::<f64>()).unwrap(),
         &u3_angles(&hadamard::<f32>()).unwrap(),
         bound,
     );
-    for (u64, u32) in diagonals::<f64>().iter().zip(diagonals::<f32>()) {
-        agrees(&zyz_angles(u64).unwrap(), &zyz_angles(&u32).unwrap(), bound);
-        agrees(&u3_angles(u64).unwrap(), &u3_angles(&u32).unwrap(), bound);
+    for (i, (u64, u32)) in diagonals::<f64>().iter().zip(diagonals::<f32>()).enumerate() {
+        agrees(
+            &format!("diag {i} zyz"),
+            &zyz_angles(u64).unwrap(),
+            &zyz_angles(&u32).unwrap(),
+            bound,
+        );
+        agrees(
+            &format!("diag {i} u3"),
+            &u3_angles(u64).unwrap(),
+            &u3_angles(&u32).unwrap(),
+            bound,
+        );
     }
 }
