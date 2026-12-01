@@ -151,12 +151,9 @@ pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_unitary::{Complex, weyl::cnot_count};
-/// let mut cnot = [[Complex::zero(); 4]; 4];
-/// for (row, column) in cnot.iter_mut().zip([0, 1, 3, 2]) {
-///     row[column] = Complex::one();
-/// }
-/// assert_eq!(cnot_count::<f64>(&cnot, 1e-9), Ok(1));
+/// use ricemath_unitary::{gates::canonical_gate, weyl::cnot_count};
+/// let u = canonical_gate(0.5, 0.3, 0.1).unwrap();
+/// assert_eq!(cnot_count::<f64>(&u, 1e-9), Ok(3));
 /// ```
 pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
     cnot_count_from_weyl(weyl_coordinates(u)?, tol)

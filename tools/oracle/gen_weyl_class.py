@@ -20,24 +20,20 @@ NAMED = {"I": (0, 0, 0), "CNOT": (Q, 0, 0), "CZ": (Q, 0, 0), "SWAP": (Q, Q, Q),
          "iSWAP": (Q, Q, 0), "sqrtSWAP": (Q/2, Q/2, Q/2), "B": (Q, Q/2, 0), "DCNOT": (Q, Q, 0)}
 H = (1+1j)/2
 
-
 def permutation(*p: int) -> list:
     """Return the matrix with a one in column p[i] of row i."""
     return [[int(k == j) for k in range(4)] for j in p]
 
-
 GATES = {"I": permutation(0, 1, 2, 3), "CNOT": permutation(0, 1, 3, 2),
-         "SWAP": permutation(0, 2, 1, 3), "DCNOT": permutation(0, 3, 1, 2),
+         "SWAP": permutation(0, 2, 1, 3), "DCNOT": permutation(0, 2, 3, 1),
          "CZ": [*permutation(0, 1, 2)[:3], [0, 0, 0, -1]], "B": f.g_can(Q, Q/2, mp.mpf(0)),
          "iSWAP": [[1, 0, 0, 0], [0, 0, 1j, 0], [0, 1j, 0, 0], [0, 0, 0, 1]],
          "sqrtSWAP": [[1, 0, 0, 0], [0, H, 1-H, 0], [0, 1-H, H, 0], [0, 0, 0, 1]]}
-
 
 def margin_of(angles: list) -> mp.mpf:
     """Return pi minus the largest gap of the angles on the circle."""
     s = sorted(mp.atan2(mp.sin(t), mp.cos(t)) for t in angles)
     return mp.pi - max([*(q - p for p, q in it.pairwise(s)), s[0] + 2*mp.pi - s[-1]])
-
 
 def hull_distance(points: list) -> mp.mpf:
     """Route S: the distance of 0 to the convex hull (0 inside a triangle, else to an edge)."""
@@ -52,7 +48,6 @@ def hull_distance(points: list) -> mp.mpf:
         ends.append(abs(p + t * d))
     return min(ends)
 
-
 def count(c: list, tol: mp.mpf, quarter: mp.mpf) -> int:
     """Route O of the count rules."""
     if all(abs(x) <= tol for x in c):
@@ -61,31 +56,24 @@ def count(c: list, tol: mp.mpf, quarter: mp.mpf) -> int:
         return 1
     return 2 if abs(c[2]) <= tol else 3
 
-
-def count_invariants(eig: list, thr: float) -> int:
-    """Routes S and X: the count from tr M and G2 of the eigenvalues of M (det U = 1)."""
-    t = sum(eig)
-    g2 = (t*t - sum(z*z for z in eig)) / 4
-    if abs(abs(t) - 4) <= thr and abs(g2 - 3) <= thr:
+def count_invariants(g: list, thr: float) -> int:
+    """Routes S and X: the count from the Makhlin invariants [re G1, im G1, G2]."""
+    g1 = complex(float(g[0]), float(g[1]))
+    if abs(g1 - 1) <= thr and abs(g[2] - 3) <= thr:
         return 0
-    if abs(t) <= thr and abs(g2 - 1) <= thr:
+    if abs(g1) <= thr and abs(g[2] - 1) <= thr:
         return 1
-    return 2 if abs(t.imag) <= thr else 3
+    return 2 if abs(g1.imag) <= thr and g1.real >= -thr else 3
 
-
-def eig_s(u: list) -> list:
-    """Route S: the eigenvalues of M of a matrix of determinant 1, by mpmath eig."""
-    y = f.to_magic(u)
-    return list(mp.eig(mp.matrix(f.mul(f.tr(y), y)), left=False, right=False))
-
-
-def eig_x(u: np.ndarray) -> list:
-    """Route X: numpy eigvals of U_B^T U_B of the polar factor with determinant 1."""
+def eig_x(u: np.ndarray) -> tuple:
+    """Route X: numpy eigvals of U_B^T U_B (determinant 1); also its invariants."""
     u, _ = f.scipy.linalg.polar(u)
     q = np.array(f.P_MAGIC) / np.sqrt(2)
     y = q.conj().T @ (u / np.linalg.det(u) ** 0.25) @ q
-    return [complex(z) for z in np.linalg.eigvals(y.T @ y)]
-
+    eig = np.linalg.eigvals(y.T @ y)
+    t, t2 = eig.sum(), (eig ** 2).sum()
+    g1, g2 = t * t / 16, (t * t - t2) / 4
+    return eig, [g1.real, g1.imag, g2.real]
 
 def points() -> list:
     """Return (case, c): named points, points 1e-6 from the entangler faces, random points."""
@@ -103,7 +91,6 @@ def points() -> list:
         out.append(("random", [mp.mpf(a), mp.mpf(b), mp.mpf(float(c))]))
     return out
 
-
 def matrices() -> list:
     """Return (case, matrix): named gates and local * Can(c) * local."""
     out = [(n, [[mp.mpc(z) for z in row] for row in GATES[n]]) for n in NAMED]
@@ -117,18 +104,15 @@ def matrices() -> list:
         out.append((name, f.mul(local(), f.mul(f.g_can(*c), local()))))
     return out
 
-
 def row(fn: str, case: str, args: list, tol: str, results: tuple) -> tuple:
     """Return a value row; results are (route O, route X), which must agree."""
     o, x = results
     assert o == x, (fn, case, args, tol, o, x)
     return (fn, case, join(args), tol, "-", str(o), "1", "32", str(x))
 
-
 def join(vals: list) -> str:
     """Join numbers with ';'."""
     return ";".join(repr(float(v)) for v in vals)
-
 
 def rows_of(dtype: type) -> list:
     """Return the rows of one table, with the three routes checked against each other."""
@@ -141,19 +125,19 @@ def rows_of(dtype: type) -> list:
         a, b, d = mc
         assert Q + FACE > a >= b >= abs(d), (case, c)
         angles = [2*v for v in (a - b + d, a + b - d, -a - b - d, -a + b + d)]
-        eig = eig_s(f.g_can(*mc))
-        eigx = eig_x(np.array(f.g_can(*mc), dtype=complex))
+        exact = f.makhlin_weyl(mc)
+        eig, inv = eig_x(np.array(f.g_can(*mc), dtype=complex))
         margin = margin_of(angles)
         assert abs(margin) >= FACE or case in NAMED, (case, margin)
         o = int(margin > -FACE)
         assert o == int(hull_distance([f.cis(v) for v in angles]) < FACE), (case, c)
-        x = int(margin_of([mp.mpf(float(np.angle(z))) for z in eigx]) > -FACE)
+        x = int(margin_of([mp.mpf(float(np.angle(z))) for z in eig]) > -FACE)
         out.append(row("is_perfect_entangler", case, c, "-", (o, x)))
         for tol in (0.0, 1e-9) if case in NAMED else ((0.0,) if len(out) % 2 else (1e-9,)):
             t = float(dtype(tol))
             o = count(mc, mp.mpf(t), mp.mpf(float(dtype(np.pi / 4))))
-            assert o == count_invariants(eig, thr), (case, c, o)
-            results = (o, count_invariants(eigx, thr))
+            assert o == count_invariants(exact, thr), (case, c, o)
+            results = (o, count_invariants(inv, thr))
             out.append(row("cnot_count_from_weyl", case, c, repr(t), results))
     for i, (case, m) in enumerate(matrices()):
         args = [float(dtype(float(v))) for v in f.flat(m)]
@@ -164,14 +148,11 @@ def rows_of(dtype: type) -> list:
         o = count(coords, mp.mpf(tol), Q)
         if tol:
             assert o == count(coords, mp.mpf(tol) / 4, Q) == count(coords, mp.mpf(tol) * 4, Q)
-        polar = f.polar(u)
-        root = mp.root(f.det(polar), 4)
-        assert o == count_invariants(eig_s([[z / root for z in r] for r in polar]), thr), case
+        assert o == count_invariants(f.makhlin_s(f.polar(u)), thr), case
         xm = (np.array(args).reshape(16, 2) @ np.array([1, 1j])).reshape(4, 4)
-        out.append(row("cnot_count", case, args, repr(tol),
-                       (o, count_invariants(eig_x(xm), thr))))
+        results = (o, count_invariants(eig_x(xm)[1], thr))
+        out.append(row("cnot_count", case, args, repr(tol), results))
     return out
-
 
 def error_rows(dtype: type) -> list:
     """Return the error rows."""
@@ -185,7 +166,6 @@ def error_rows(dtype: type) -> list:
     rows += [(fn, join(a), repr(t), "tol") for t in (-1e-9, nan, inf) for fn, a in
              (("cnot_count_from_weyl", [0.3, 0.2, 0.1]), ("cnot_count", identity))]
     return [(fn, "error", a, t, "InvalidInput:" + n, "-", "-", "-", "-") for fn, a, t, n in rows]
-
 
 def main() -> None:
     """Write both tables."""
@@ -202,7 +182,6 @@ def main() -> None:
                  "function\tcase\targs\ttol\terror\to\tscale\tk\tx"]
         lines.extend("\t".join(r) for r in rows_of(dtype) + error_rows(dtype))
         (root / f"weyl_class{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
-
 
 if __name__ == "__main__":
     main()
