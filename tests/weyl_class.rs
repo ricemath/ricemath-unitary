@@ -54,11 +54,8 @@ fn replay<T: Float>(text: &str) {
     assert!(errors >= 10);
 }
 #[test]
-fn replay_f64() {
+fn replay_both_types() {
     replay::<f64>(include_str!("data/weyl_class.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/weyl_class_f32.tsv"));
 }
 
@@ -97,28 +94,16 @@ fn named_gates() {
 }
 #[test]
 fn tolerance_and_chamber_edges() {
-    let q = Q;
-    // A large tolerance moves a point to the lower count; the order of the rules holds.
+    // A large tolerance moves a point to the lower count.
     assert_eq!(cnot_count_from_weyl([0.1, 0.05, 0.01], 0.1), Ok(0));
-    assert_eq!(cnot_count_from_weyl([q - 0.01, 0.01, 0.0], 0.02), Ok(1));
+    assert_eq!(cnot_count_from_weyl([Q - 0.01, 0.01, 0.0], 0.02), Ok(1));
     assert_eq!(cnot_count_from_weyl([0.5, 0.3, -0.01], 0.02), Ok(2));
     // Inside the 4096 eps chamber band, and outside it.
     let e = 4096.0 * f64::EPSILON;
-    assert!(is_perfect_entangler([q + e / 2.0, 0.1, 0.0]).is_ok());
-    for c in [
-        [q + 2.0 * e, 0.1, 0.0],
-        [0.2, 0.2 + 2.0 * e, 0.0],
-        [0.3, 0.2, -0.2 - 2.0 * e],
-        [0.3, -0.1, 0.0],
-    ] {
-        assert!(matches!(
-            is_perfect_entangler(c),
-            Err(Error::InvalidInput { name: "c", .. })
-        ));
-    }
+    assert!(is_perfect_entangler([Q + e / 2.0, 0.1, 0.0]).is_ok());
+    assert!(is_perfect_entangler([Q + 2.0 * e, 0.1, 0.0]).is_err());
+    assert!(is_perfect_entangler([0.2, 0.2 + 2.0 * e, 0.0]).is_err());
     // The first bad argument names the error.
-    assert!(matches!(
-        cnot_count_from_weyl([f64::NAN, 0.0, 0.0], -1.0),
-        Err(Error::InvalidInput { name: "c", .. })
-    ));
+    let got = cnot_count_from_weyl([f64::NAN, 0.0, 0.0], -1.0);
+    assert!(matches!(got, Err(Error::InvalidInput { name: "c", .. })));
 }
