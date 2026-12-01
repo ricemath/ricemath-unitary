@@ -104,7 +104,7 @@ fn monomial<T: Float>(column: [usize; 4], w: [Complex<T>; 4]) -> Mat4<T> {
     m
 }
 
-/// Identity, CNOT, iSWAP and SWAP with their coordinates in units of `pi/4`.
+/// Identity, CNOT, `iSWAP` and SWAP with their coordinates in units of `pi/4`.
 fn named<T: Float>() -> [(Mat4<T>, [f64; 3]); 4] {
     let (l, i) = (Complex::one(), Complex::new(T::ZERO, T::ONE));
     [
