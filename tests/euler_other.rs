@@ -21,6 +21,11 @@ fn operator<T: Float>(basis: &str, e: EulerAngles<T>) -> Mat2<T> {
     common::mul2(&a.unwrap(), &common::mul2(&b.unwrap(), &c.unwrap()))
         .map(|r| r.map(|z| Complex::cis(e.phase) * z))
 }
+fn check_rebuild<T: Float>(basis: &str, u: &Mat2<T>, e: EulerAngles<T>, bound: f64) {
+    for (a, b) in u.iter().flatten().zip(operator(basis, e).iter().flatten()) {
+        assert!((*a - *b).abs().to_f64() <= bound);
+    }
+}
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 3];
     let mut errors = 0;
@@ -58,12 +63,12 @@ fn replay<T: Float>(text: &str) {
         for a in [e.phi, e.lambda, e.phase] {
             assert!(a > -T::PI && a <= T::PI);
         }
-        let rebuilt = operator(f[0], e);
-        for (a, b) in u.iter().flatten().zip(rebuilt.iter().flatten()) {
-            assert!(
-                (*a - *b).abs().to_f64() <= 128.0 * common::eps::<T>().max(f64::from(f32::EPSILON))
-            );
-        }
+        check_rebuild(
+            f[0],
+            &u,
+            e,
+            128.0 * common::eps::<T>().max(f64::from(f32::EPSILON)),
+        );
     }
     assert!(counts.iter().all(|n| *n >= 15));
     assert_eq!(errors, 9);
@@ -98,17 +103,12 @@ fn endpoints_and_f32_agreement() {
                 },
             );
             let a = angles(basis, &u).unwrap();
-            for (x, y) in u.iter().flatten().zip(operator(basis, a).iter().flatten()) {
-                assert!((*x - *y).abs() <= 128.0 * f64::EPSILON);
-            }
+            check_rebuild(basis, &u, a, 128.0 * f64::EPSILON);
             let rounded =
                 u.map(|r| r.map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im))));
             let b = angles(basis, &rounded).unwrap();
             // At singularities compare rebuilt operators; the free angles are discontinuous.
-            let rebuilt = operator(basis, b);
-            for (x, y) in rounded.iter().flatten().zip(rebuilt.iter().flatten()) {
-                assert!((*x - *y).abs() <= 128.0 * f32::EPSILON);
-            }
+            check_rebuild(basis, &rounded, b, 128.0 * f64::from(f32::EPSILON));
             if theta > 1e-5 && theta < core::f64::consts::PI - 1e-5 {
                 for (x, y) in [a.theta, a.phi, a.lambda, a.phase]
                     .into_iter()

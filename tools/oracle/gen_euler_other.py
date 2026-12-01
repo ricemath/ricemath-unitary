@@ -23,7 +23,7 @@ GATES = {"x": f.g_rx, "y": f.g_ry, "z": f.g_rz}
 CLIFFORDS = {"xyx": [[1+1j, 1+1j], [-1+1j, 1-1j]],
              "xzx": [[1, 1], [1, -1]],
              "yzy": [[1-1j, -1-1j], [1-1j, 1+1j]]}
-PAULI = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
+PAULI = np.array([f.pauli(k) for k in (1, 2, 3)])
 
 
 def mirrored(basis: str, args: list, dtype: type) -> list:
@@ -60,11 +60,11 @@ def main() -> None:
                  "# x: scipy SO(3) theta; |y.theta-x| <= k*eps*scale+|o.theta-x|; - at poles.",
                  "function\tcase\targs\terror\to\tscale\tk\tx"]
         for basis in BASES:
-            z, o, h = mp.mpf(0), mp.mpf(1), 1 / mp.sqrt(2)
-            named = [mp.eye(2), mp.matrix([[z, o], [o, z]]), mp.matrix([[z, -1j], [1j, z]]),
-                     mp.matrix([[o, z], [z, -o]]), mp.matrix([[h, h], [h, -h]]),
-                     mp.matrix([[o, z], [z, 1j]]), mp.matrix([[o, z], [z, f.cis(mp.pi/4)]])]
-            rows: list = list(zip(("I", "X", "Y", "Z", "H", "S", "T"), named, strict=True))
+            h = 1 / mp.sqrt(2)
+            named = [*map(f.pauli, range(4)), [[h, h], [h, -h]],
+                     [[1, 0], [0, 1j]], [[1, 0], [0, f.cis(mp.pi/4)]]]
+            rows: list = list(zip(("I", "X", "Y", "Z", "H", "S", "T"),
+                                  map(mp.matrix, named), strict=True))
             a, b = GATES[basis[0]], GATES[basis[1]]
             rows.extend(("endpoint", mp.matrix(a(mp.mpf(-0.7))) * mp.matrix(b(t))
                          * mp.matrix(a(mp.mpf(1.2))) * f.cis(mp.mpf(0.4)))
@@ -75,8 +75,8 @@ def main() -> None:
                 t, p, lam, phase = rng.uniform(0.2, 2.8, 4)
                 rows.append(("random", mp.matrix(a(p)) * mp.matrix(b(t))
                              * mp.matrix(a(lam)) * f.cis(phase)))
-            inputs = [(name, [float(np.float32(v)) for z in u for v in (mp.re(z), mp.im(z))])
-                    for name, u in rows]
+            inputs = [(name, [float(np.float32(v)) for v in f.flat(u.tolist())])
+                      for name, u in rows]
             rows, worst = [], {}
             for name, args in inputs:
                 # Exact Clifford conjugation; unnormalized W avoids square roots.
