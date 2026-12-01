@@ -18,15 +18,19 @@ mp, Q = f.mp, f.mp.pi / 4
 FACE = mp.mpf("1e-6")  # |margin| below this: a named point on a face, up to input rounding
 NAMED = {"I": (0, 0, 0), "CNOT": (Q, 0, 0), "CZ": (Q, 0, 0), "SWAP": (Q, Q, Q),
          "iSWAP": (Q, Q, 0), "sqrtSWAP": (Q/2, Q/2, Q/2), "B": (Q, Q/2, 0), "DCNOT": (Q, Q, 0)}
-H, O = (1+1j)/2, (1, 0, 0, 0)
-GATES = {"I": (O, (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)),
-         "CNOT": (O, (0, 1, 0, 0), (0, 0, 0, 1), (0, 0, 1, 0)),
-         "CZ": (O, (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, -1)),
-         "SWAP": (O, (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)),
-         "iSWAP": (O, (0, 0, 1j, 0), (0, 1j, 0, 0), (0, 0, 0, 1)),
-         "sqrtSWAP": (O, (0, H, H.conjugate(), 0), (0, H.conjugate(), H, 0), (0, 0, 0, 1)),
-         "B": f.g_can(Q, Q/2, mp.mpf(0)),
-         "DCNOT": (O, (0, 0, 1, 0), (0, 0, 0, 1), (0, 1, 0, 0))}
+H = (1+1j)/2
+
+
+def permutation(*p: int) -> list:
+    """Return the matrix with a one in column p[i] of row i."""
+    return [[int(k == j) for k in range(4)] for j in p]
+
+
+GATES = {"I": permutation(0, 1, 2, 3), "CNOT": permutation(0, 1, 3, 2),
+         "SWAP": permutation(0, 2, 1, 3), "DCNOT": permutation(0, 3, 1, 2),
+         "CZ": [*permutation(0, 1, 2)[:3], [0, 0, 0, -1]], "B": f.g_can(Q, Q/2, mp.mpf(0)),
+         "iSWAP": [[1, 0, 0, 0], [0, 0, 1j, 0], [0, 1j, 0, 0], [0, 0, 0, 1]],
+         "sqrtSWAP": [[1, 0, 0, 0], [0, H, 1-H, 0], [0, 1-H, H, 0], [0, 0, 0, 1]]}
 
 
 def margin_of(angles: list) -> mp.mpf:
@@ -87,10 +91,10 @@ def points() -> list:
     """Return (case, c): named points, points 1e-6 from the entangler faces, random points."""
     out = [(n, [mp.mpf(x) for x in c]) for n, c in NAMED.items()]
     d = mp.mpf("1e-6")
-    for a, c2, sign in it.product((0.5, 0.65), (0.1, -0.12), (1, -1)):
-        out.append(("face_sum01", [mp.mpf(a), Q - a + sign*d, mp.mpf(c2)]))
-    for b, s2, sign in it.product((0.45, 0.6), (1, -1), (1, -1)):
-        out.append(("face_sum12", [mp.mpf(b + 0.1), mp.mpf(b), s2 * (Q - b + sign*d)]))
+    out += [("face_sum01", [mp.mpf(a), Q - a + s*d, mp.mpf(c)])
+            for a, c, s in it.product((0.5, 0.65), (0.1, -0.12), (1, -1))]
+    out += [("face_sum12", [mp.mpf(b + 0.1), mp.mpf(b), m * (Q - b + s*d)])
+            for b, m, s in it.product((0.45, 0.6), (1, -1), (1, -1))]
     rng = np.random.default_rng(733)
     for i in range(24):
         a = rng.uniform(0.15, 0.73)
@@ -114,16 +118,16 @@ def matrices() -> list:
     return out
 
 
-def join(vals: list) -> str:
-    """Join numbers with ';'."""
-    return ";".join(repr(float(v)) for v in vals)
-
-
 def row(fn: str, case: str, args: list, tol: str, results: tuple) -> tuple:
     """Return a value row; results are (route O, route X), which must agree."""
     o, x = results
     assert o == x, (fn, case, args, tol, o, x)
     return (fn, case, join(args), tol, "-", str(o), "1", "32", str(x))
+
+
+def join(vals: list) -> str:
+    """Join numbers with ';'."""
+    return ";".join(repr(float(v)) for v in vals)
 
 
 def rows_of(dtype: type) -> list:

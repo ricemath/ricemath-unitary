@@ -34,7 +34,6 @@
 //! The coordinates are Lipschitz in `u` (the phases of a unitary matrix are well
 //! conditioned); the snap rule of `chamber` makes the sign of `c2` stable on the face
 //! `c0 = pi/4`.
-//!
 //! Also here (spec `spec/weyl_class.yaml`): the CNOT count and the perfect-entangler test.
 
 use crate::complex::Complex;
@@ -122,8 +121,7 @@ fn check_chamber<T: Float>(c: [T; 3]) -> Result<(), Error> {
 ///
 /// ```
 /// use ricemath_unitary::weyl::cnot_count_from_weyl;
-/// let q = core::f64::consts::FRAC_PI_4;
-/// assert_eq!(cnot_count_from_weyl([q, q, q], 1e-9), Ok(3)); // SWAP
+/// assert_eq!(cnot_count_from_weyl([0.5, 0.3, 0.0], 1e-9), Ok(2));
 /// ```
 pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
     check_chamber(c)?;
@@ -177,8 +175,7 @@ pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
 ///
 /// ```
 /// use ricemath_unitary::weyl::is_perfect_entangler;
-/// let q = core::f64::consts::FRAC_PI_4;
-/// assert_eq!(is_perfect_entangler([q, 0.0, 0.0]), Ok(true)); // CNOT
+/// assert_eq!(is_perfect_entangler([0.0_f64; 3]), Ok(false)); // identity
 /// ```
 pub fn is_perfect_entangler<T: Float>(c: [T; 3]) -> Result<bool, Error> {
     check_chamber(c)?;
@@ -194,7 +191,6 @@ pub fn is_perfect_entangler<T: Float>(c: [T; 3]) -> Result<bool, Error> {
         }
     };
     let order = |x: T, y: T| if x <= y { (x, y) } else { (y, x) };
-    // A sorting network of five compare steps.
     let (a, b) = order(angle(c0 - c1 + c2), angle(c0 + c1 - c2));
     let (d, e) = order(angle(-c0 - c1 - c2), angle(-c0 + c1 + c2));
     let (first, p) = order(a, d);
