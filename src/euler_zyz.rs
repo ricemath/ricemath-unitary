@@ -79,7 +79,7 @@ fn wrap_outer<T: Float>(mut angle: T, phase: &mut T) -> T {
 ///
 /// # Usage
 ///
-/// Extract a Z-Y-Z rotation sequence; use [`u3_angles`](crate::u3_angles) for U3.
+/// Extract a Z-Y-Z rotation sequence; use [`u3_angles`] for U3.
 /// `u` is a row-major one-qubit matrix with finite entries; each real and imaginary
 /// component of `u^dagger u - I` must have magnitude at most `2^-10`.
 /// Output angles are radians: `theta` in `[0, pi]`, the others in `(-pi, pi]`.
@@ -105,7 +105,7 @@ fn wrap_outer<T: Float>(mut angle: T, phase: &mut T) -> T {
 /// # See also
 ///
 /// - [`zxz_angles`](crate::zxz_angles) — extract a Z-X-Z sequence.
-/// - [`u3_angles`](crate::u3_angles) — extract U3 parameters with a different phase.
+/// - [`u3_angles`] — extract U3 parameters with a different phase.
 /// - [`ry`](crate::ry) — build the middle Y rotation.
 pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     check_unitary("u", u)?;
@@ -136,7 +136,7 @@ pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 ///
 /// # Usage
 ///
-/// Extract parameters for [`u3`](crate::u3); use [`zyz_angles`](crate::zyz_angles)
+/// Extract parameters for [`u3`](crate::u3); use [`zyz_angles`]
 /// for a product of Z-Y-Z rotations, whose global phase differs.
 /// `u` is a row-major one-qubit matrix with finite entries; each real and imaginary
 /// component of `u^dagger u - I` must have magnitude at most `2^-10`.
@@ -164,7 +164,7 @@ pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// # See also
 ///
 /// - [`u3`](crate::u3) — rebuild the gate apart from global phase.
-/// - [`zyz_angles`](crate::zyz_angles) — extract a Z-Y-Z sequence.
+/// - [`zyz_angles`] — extract a Z-Y-Z sequence.
 /// - [`zxz_angles`](crate::zxz_angles) — extract a Z-X-Z sequence.
 pub fn u3_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     let mut e = zyz_angles(u)?;

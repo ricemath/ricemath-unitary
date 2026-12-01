@@ -54,12 +54,12 @@ fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result
 /// # Usage
 ///
 /// Measure dimensionless process overlap, ignoring global phase; use
-/// [`average_gate_fidelity`](crate::average_gate_fidelity) for the average gate score.
+/// [`average_gate_fidelity`] for the average gate score.
 /// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` contain exactly `d * d`
 /// finite row-major entries. Each real and imaginary component of `U^dagger U - I`
 /// and `V^dagger V - I` must have magnitude at most `2^-10`.
 /// Pass the matrix dimension, not the qubit count. For a small error, use
-/// [`average_gate_infidelity`](crate::average_gate_infidelity) rather than subtracting a fidelity.
+/// [`average_gate_infidelity`] rather than subtracting a fidelity.
 ///
 /// # Errors
 ///
@@ -82,8 +82,8 @@ fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result
 ///
 /// # See also
 ///
-/// - [`average_gate_fidelity`](crate::average_gate_fidelity) — measure average gate agreement.
-/// - [`average_gate_infidelity`](crate::average_gate_infidelity) — retain accuracy for small errors.
+/// - [`average_gate_fidelity`] — measure average gate agreement.
+/// - [`average_gate_infidelity`] — retain accuracy for small errors.
 pub fn process_fidelity<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -99,12 +99,12 @@ pub fn process_fidelity<T: Float>(
 /// # Usage
 ///
 /// Measure dimensionless average gate agreement, ignoring global phase; use
-/// [`process_fidelity`](crate::process_fidelity) for the process overlap instead.
+/// [`process_fidelity`] for the process overlap instead.
 /// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` contain exactly `d * d`
 /// finite row-major entries. Each real and imaginary component of `U^dagger U - I`
 /// and `V^dagger V - I` must have magnitude at most `2^-10`.
 /// Pass the matrix dimension, not the qubit count. For nearly equal gates, use
-/// [`average_gate_infidelity`](crate::average_gate_infidelity) instead of `1 - F_avg`.
+/// [`average_gate_infidelity`] instead of `1 - F_avg`.
 ///
 /// # Errors
 ///
@@ -127,8 +127,8 @@ pub fn process_fidelity<T: Float>(
 ///
 /// # See also
 ///
-/// - [`process_fidelity`](crate::process_fidelity) — measure process overlap.
-/// - [`average_gate_infidelity`](crate::average_gate_infidelity) — retain accuracy for small errors.
+/// - [`process_fidelity`] — measure process overlap.
+/// - [`average_gate_infidelity`] — retain accuracy for small errors.
 pub fn average_gate_fidelity<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -144,7 +144,7 @@ pub fn average_gate_fidelity<T: Float>(
 /// # Usage
 ///
 /// Measure a small dimensionless gate error, ignoring global phase; use
-/// [`average_gate_fidelity`](crate::average_gate_fidelity) for the agreement score.
+/// [`average_gate_fidelity`] for the agreement score.
 /// `d` is in `1..=MAX_DIM` (`MAX_DIM = 16`); `u` and `v` contain exactly `d * d`
 /// finite row-major entries. Each real and imaginary component of `U^dagger U - I`
 /// and `V^dagger V - I` must have magnitude at most `2^-10`.
@@ -172,7 +172,7 @@ pub fn average_gate_fidelity<T: Float>(
 ///
 /// # See also
 ///
-/// - [`average_gate_fidelity`](crate::average_gate_fidelity) — measure agreement instead of error.
+/// - [`average_gate_fidelity`] — measure agreement instead of error.
 /// - [`phase_invariant_distance`](crate::phase_invariant_distance) — measure the phase-aligned residual norm.
 pub fn average_gate_infidelity<T: Float>(
     d: usize,
