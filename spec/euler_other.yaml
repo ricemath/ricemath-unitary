@@ -1,4 +1,3 @@
-# Additional bases use the established ZXZ extraction after Clifford conjugation.
 name: euler_other
 module: euler_zxz
 status: implemented

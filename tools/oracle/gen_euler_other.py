@@ -13,7 +13,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import formulas as f
 import mirror
 
-# Oracle dependencies and 60-digit precision are initialized by formulas.
 mp = f.mp
 scipy = f.scipy
 Rotation = importlib.import_module("scipy.spatial.transform").Rotation
@@ -79,7 +78,6 @@ def main() -> None:
                       for name, u in rows]
             rows, worst = [], {}
             for name, args in inputs:
-                # Exact Clifford conjugation; unnormalized W avoids square roots.
                 w = CLIFFORDS[basis]
                 v = [p / (2 if basis == "xzx" else 4) for p in
                      f.flat(f.mul(w, f.mul(f.check_unitary("u", args, 2), f.adj(w))))]
@@ -95,7 +93,6 @@ def main() -> None:
                 rows.append((name, args, expected, scale))
             for name, args, o, scale in rows:
                 k = max(32, 2 ** math.ceil(math.log2(max(1, 8*worst[name]))))
-                # Route X: scipy intrinsic Euler angle of the SO(3) image, away from poles.
                 x = "-"
                 if 1e-5 < o[0] < math.pi-1e-5:
                     u, _ = scipy.linalg.polar(

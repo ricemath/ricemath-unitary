@@ -1,10 +1,7 @@
-//! Euler angles of a one-qubit operator in ZXZ, XYX, XZX and YZY bases.
-//!
-//! The finite-entry and C4 unitarity checks run first on the original `u`.
-//! Angles use the input entries directly, without polishing. ZXZ extraction uses
-//! `theta = 2 atan2(|u10|, |u00|)`, half the determinant argument for phase,
-//! and the arguments of phase-adjusted `u11` and `i u10` for the outer angles.
-//! Outer-angle wrapping adds pi to the phase to preserve the operator.
+//! ZXZ, XYX, XZX and YZY Euler angles, computed without polishing.
+//! C4 is checked on the original input first. ZXZ uses `2 atan2(|u10|, |u00|)`;
+//! outer angles come from phase-adjusted `u11` and `i u10`, with phase from
+//! half the determinant argument. Wrapping an outer angle adds pi to the phase.
 
 use crate::error::check_unitary;
 use crate::linalg::at;
@@ -16,8 +13,7 @@ use crate::{Complex, Error, EulerAngles, Float, Mat2};
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] with name `"u"` for a nonfinite entry or a
-/// violation of the unitarity rule.
+/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
 ///
 /// # Example
 ///
@@ -94,7 +90,6 @@ pub fn xyx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
-/// The original input is checked before conjugation.
 ///
 /// # Examples
 /// ```
