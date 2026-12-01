@@ -73,7 +73,11 @@ fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result
 /// let f = ricemath_unitary::fidelity::process_fidelity(2, &x, &z).unwrap();
 /// assert!(f.abs() <= 0.0);
 /// ```
-pub fn process_fidelity<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error> {
+pub fn process_fidelity<T: Float>(
+    d: usize,
+    u: &[Complex<T>],
+    v: &[Complex<T>],
+) -> Result<T, Error> {
     let (a, n) = overlap_abs(d, u, v)?;
     Ok((a / n) * (a / n))
 }
