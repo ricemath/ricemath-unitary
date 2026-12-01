@@ -14,12 +14,7 @@ import mirror
 mp = f.mp
 
 
-def unpack(a: list) -> list:
-    """Decode row-major real/imaginary pairs."""
-    return [[mp.mpc(a[8*i+2*j], a[8*i+2*j+1]) for j in range(4)] for i in range(4)]
-
-
-def entropy(u: list) -> object:
+def entropy(u: list) -> mp.mpf:
     """Operator linear entropy from the reshuffled matrix (Zanardi definition)."""
     r = mp.matrix([[u[2*i+j][2*k+ell] for j in range(2) for ell in range(2)]
                    for i in range(2) for k in range(2)])
@@ -28,15 +23,10 @@ def entropy(u: list) -> object:
     return 1 - sum(q[i, i] for i in range(4))/16
 
 
-def zanardi(u: list) -> object:
+def zanardi(u: list) -> mp.mpf:
     """Product-state average linear entropy through operator entropies."""
     swap = [[int(j == (0, 2, 1, 3)[i]) for j in range(4)] for i in range(4)]
     return mp.re(4*(entropy(u)+entropy(f.mul(u, swap))-entropy(swap))/9)
-
-
-def power(g: list) -> object:
-    """Invariant definition of entangling power."""
-    return 2*(1-mp.sqrt(g[0]**2+g[1]**2))/9
 
 
 def row(fn: str, name: str, args: list, dtype: type) -> str:
@@ -52,11 +42,11 @@ def row(fn: str, name: str, args: list, dtype: type) -> str:
         cs = np.cos(4*np.array(args))
         x = (3-cs[0]*cs[1]-cs[1]*cs[2]-cs[2]*cs[0])/18
     else:
-        u = unpack(args[:32])
+        u = f.to_mat(args[:32], 4)
         g = f.makhlin_of(u)
         mg = mirror.makhlin(k, args[:32])
         if fn == "entangling_power":
-            o = power(g)
+            o = 2*(1-mp.sqrt(g[0]**2+g[1]**2))/9
             # Rounded entries need not be exactly unitary; S agrees to their rounding error.
             assert abs(o-zanardi(u)) < mp.mpf("1e-6")
             y = dtype(2/9)*dtype(dtype(1)-np.hypot(mg[0], mg[1]))
@@ -70,7 +60,7 @@ def row(fn: str, name: str, args: list, dtype: type) -> str:
             cs = np.cos(4*np.array([a, b, c]))
             x = (3-cs[0]*cs[1]-cs[1]*cs[2]-cs[2]*cs[0])/18
         else:
-            h = f.makhlin_of(unpack(args[32:64]))
+            h = f.makhlin_of(f.to_mat(args[32:64], 4))
             mh = mirror.makhlin(k, args[32:64])
             o = int(max(abs(p-q) for p, q in zip(g, h, strict=True)) <= args[64])
             y = int(max(abs(p-q) for p, q in zip(mg, mh, strict=True)) <= dtype(args[64]))
@@ -88,7 +78,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
     rng = np.random.default_rng(1907)
     points = [[0, 0, 0], [mp.pi/4, 0, 0], [mp.pi/4]*3,
               [mp.pi/4, mp.pi/4, 0], [mp.pi/8]*3]
@@ -125,8 +114,8 @@ def main() -> None:
         errors.extend(("locally_equivalent", identity+identity+[value], "tol")
                       for value in (float("nan"), float("inf"), -1.0))
         for value in (float("nan"), float("inf"), -float("inf")):
-            errors.append(("entangling_power_from_weyl", [value, 0, 0], "c"))
-            errors.append(("entangling_power", [value, *identity[1:]], "u"))
+            errors.extend((("entangling_power_from_weyl", [value, 0, 0], "c"),
+                           ("entangling_power", [value, *identity[1:]], "u")))
         lines += ["\t".join((fn, "error", ";".join(map(str, a)), "InvalidInput:"+name,
                              "-", "-", "-", "-")) for fn, a, name in errors]
         path = pathlib.Path(__file__).resolve().parents[2]/"tests"/"data"
