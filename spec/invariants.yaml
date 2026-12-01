@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: invariants
 module: invariants
-status: planned
+status: implemented
 row: MAKHLIN-LOCAL-INVARIANTS
 functions: [makhlin_invariants, makhlin_from_weyl]
 signatures: |
