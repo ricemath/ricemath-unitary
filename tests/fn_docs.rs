@@ -16,15 +16,10 @@ fn check(source: &str) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .expect("start documentation check");
-    child
-        .stdin
-        .take()
-        .expect("stdin")
-        .write_all(source.as_bytes())
-        .expect("write source");
-    child
-        .wait_with_output()
-        .expect("finish documentation check")
+    let mut input = child.stdin.take().expect("stdin");
+    input.write_all(source.as_bytes()).expect("write source");
+    drop(input);
+    child.wait_with_output().expect("finish documentation check")
 }
 
 #[test]
@@ -44,17 +39,14 @@ fn missing_sections_report_function_and_line() {
 fn result_returns_require_errors_but_result_arguments_do_not() {
     // Given multiline Result returns, when checked, then Errors is required only for the return.
     for returned in ["Result<(), Error>", "core::result::Result<(), Error>"] {
-        let source = format!("{SECTIONS}pub fn fallible(\n)\n -> {returned}\n{{}}\n");
+        let source = format!("{SECTIONS}pub fn fallible(\nx: [T; 4])\n -> {returned}\n{{}}\n");
         let result = check(&source);
         assert_eq!(result.status.code(), Some(1));
         assert!(String::from_utf8_lossy(&result.stdout).contains("# Errors"));
         assert!(check(&format!("/// # Errors\n{source}")).status.success());
     }
-    assert!(
-        check(&format!("{SECTIONS}pub fn consume(x: Result<(), E>) {{}}"))
-            .status
-            .success()
-    );
+    let source = format!("{SECTIONS}pub fn consume(x: fn() -> Result<(), E>) {{}}");
+    assert!(check(&source).status.success());
 }
 
 #[test]
@@ -64,12 +56,8 @@ fn attributes_and_const_methods_keep_their_docs() {
         "impl C {{\n{SECTIONS}#[cfg_attr(feature = \"std\", must_use)]\n#[inline]\npub const fn new() -> Self {{}}\n}}"
     );
     assert!(check(&source).status.success());
-    assert_eq!(
-        check("impl C {\n pub const fn new() -> Self {}\n}")
-            .status
-            .code(),
-        Some(1)
-    );
+    let missing = check("impl C {\n pub const fn new() -> Self {}\n}");
+    assert_eq!(missing.status.code(), Some(1));
 }
 
 #[test]
@@ -77,12 +65,8 @@ fn unrelated_docs_comments_and_strings_do_not_count() {
     // Given comments, strings and detached docs, when checked, then only actual functions count.
     let source = "/* nested /* comment */\npub fn fake() {}\n*/\nconst S: &str = r##\"\npub fn fake() {}\n\"##;\npub(crate) fn internal() {}\n// pub fn fake() {}\n";
     assert!(check(source).status.success());
-    assert_eq!(
-        check(&format!("{SECTIONS}struct Other;\npub fn missing() {{}}"))
-            .status
-            .code(),
-        Some(1)
-    );
+    let detached = check(&format!("{SECTIONS}struct Other;\npub fn missing() {{}}"));
+    assert_eq!(detached.status.code(), Some(1));
     let fenced =
         "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}";
     assert_eq!(check(fenced).status.code(), Some(1));

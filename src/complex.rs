@@ -22,8 +22,7 @@ impl<T: Float> Complex<T> {
     /// Construct a value from its real and imaginary parts.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// let z = Complex::new(2.0_f64, 3.0); assert_eq!(z.re, 2.0);
+    /// let z = ricemath_unitary::Complex::new(2.0_f64, 3.0); assert_eq!(z.re, 2.0);
     /// ```
     /// # See also
     /// [`Self::real`].
@@ -37,8 +36,7 @@ impl<T: Float> Complex<T> {
     /// Construct a value with a zero imaginary part.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::real(2.0_f64).im, 0.0);
+    /// assert_eq!(ricemath_unitary::Complex::real(2.0_f64).im, 0.0);
     /// ```
     /// # See also
     /// [`Self::new`].
@@ -52,8 +50,7 @@ impl<T: Float> Complex<T> {
     /// Construct the additive identity for the chosen scalar type.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::<f64>::zero().re, 0.0);
+    /// assert_eq!(ricemath_unitary::Complex::<f64>::zero().re, 0.0);
     /// ```
     /// # See also
     /// [`Self::one`].
@@ -67,8 +64,7 @@ impl<T: Float> Complex<T> {
     /// Construct the multiplicative identity for the chosen scalar type.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::<f64>::one().re, 1.0);
+    /// assert_eq!(ricemath_unitary::Complex::<f64>::one().re, 1.0);
     /// ```
     /// # See also
     /// [`Self::zero`].
@@ -82,8 +78,7 @@ impl<T: Float> Complex<T> {
     /// Conjugate a complex value by reversing its imaginary part.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::new(2.0_f64, 3.0).conj().im, -3.0);
+    /// assert_eq!(ricemath_unitary::Complex::new(2.0_f64, 3.0).conj().im, -3.0);
     /// ```
     /// # See also
     /// [`Self::norm_sqr`].
@@ -100,8 +95,7 @@ impl<T: Float> Complex<T> {
     /// Compute the squared modulus without taking a square root.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::new(3.0_f64, 4.0).norm_sqr(), 25.0);
+    /// assert_eq!(ricemath_unitary::Complex::new(3.0_f64, 4.0).norm_sqr(), 25.0);
     /// ```
     /// # See also
     /// [`Self::abs`].
@@ -115,8 +109,7 @@ impl<T: Float> Complex<T> {
     /// Compute the modulus with scaling that avoids intermediate overflow.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::new(3.0_f64, 4.0).abs(), 5.0);
+    /// assert_eq!(ricemath_unitary::Complex::new(3.0_f64, 4.0).abs(), 5.0);
     /// ```
     /// # See also
     /// [`Self::norm_sqr`].
@@ -130,8 +123,7 @@ impl<T: Float> Complex<T> {
     /// Multiply both parts by a real scalar.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::new(2.0_f64, 3.0).scale(2.0).im, 6.0);
+    /// assert_eq!(ricemath_unitary::Complex::new(2.0_f64, 3.0).scale(2.0).im, 6.0);
     /// ```
     /// # See also
     /// [`Self::mul_i`].
@@ -148,8 +140,7 @@ impl<T: Float> Complex<T> {
     /// Check both parts before using a value in a numerical calculation.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert!(Complex::new(2.0_f64, 3.0).is_finite());
+    /// assert!(ricemath_unitary::Complex::new(2.0_f64, 3.0).is_finite());
     /// ```
     /// # See also
     /// [`Self::new`].
@@ -167,8 +158,7 @@ impl<T: Float> Complex<T> {
     /// Compute the phase angle in radians, including the zero convention above.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::new(1.0_f64, 0.0).arg(), 0.0);
+    /// assert_eq!(ricemath_unitary::Complex::new(1.0_f64, 0.0).arg(), 0.0);
     /// ```
     /// # See also
     /// [`Self::cis`].
@@ -182,8 +172,7 @@ impl<T: Float> Complex<T> {
     /// Construct a unit complex value from an angle in radians.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::<f64>::cis(0.0), Complex::one());
+    /// assert_eq!(ricemath_unitary::Complex::<f64>::cis(0.0), ricemath_unitary::Complex::one());
     /// ```
     /// # See also
     /// [`Self::arg`].
@@ -197,8 +186,7 @@ impl<T: Float> Complex<T> {
     /// Rotate a value by pi/2 without transcendental operations.
     /// # Examples
     /// ```
-    /// use ricemath_unitary::Complex;
-    /// assert_eq!(Complex::new(2.0_f64, 3.0).mul_i().re, -3.0);
+    /// assert_eq!(ricemath_unitary::Complex::new(2.0_f64, 3.0).mul_i().re, -3.0);
     /// ```
     /// # See also
     /// [`Self::scale`].
