@@ -55,7 +55,7 @@ use crate::types::{ChamberMove, KakDecomposition, Mat2, Mat4, RealMat4};
 ///
 /// # Usage
 ///
-/// Recover local one-qubit factors, canonical coordinates, and global phase;
+/// Recover determinant-one local factors, canonical coordinates, and global phase;
 /// use [`weyl_coordinates`](crate::weyl_coordinates) if only coordinates are needed.
 /// `u` is a finite row-major `4 x 4` matrix; each real and imaginary component
 /// of `u^dagger u - I` must have magnitude at most `2^-10`.
@@ -67,7 +67,6 @@ use crate::types::{ChamberMove, KakDecomposition, Mat2, Mat4, RealMat4};
 ///
 /// [`Error::InvalidInput`] with name `"u"` for nonfinite entries or a matrix outside the
 /// unitarity rule. [`Error::NoValue`] if polishing or any later step fails.
-///
 ///
 /// # Examples
 ///

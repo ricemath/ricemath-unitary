@@ -67,7 +67,6 @@ fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result
 /// length is not `d * d`, an entry is NaN or infinite, or the operator is outside the
 /// unitarity rule.
 ///
-///
 /// # Examples
 ///
 /// Pauli `X` and `Z` are orthogonal, so the process fidelity is 0.
@@ -113,7 +112,6 @@ pub fn process_fidelity<T: Float>(
 /// length is not `d * d`, an entry is NaN or infinite, or the operator is outside the
 /// unitarity rule.
 ///
-///
 /// # Examples
 ///
 /// For Pauli `X` and `Z`, `|t| = 0`, so the average gate fidelity is `1/3`.
@@ -158,7 +156,6 @@ pub fn average_gate_fidelity<T: Float>(
 /// [`Error::InvalidInput`] `"d"` when `d` is outside `1..=MAX_DIM`; `"u"` or `"v"` when the
 /// length is not `d * d`, an entry is NaN or infinite, or the operator is outside the
 /// unitarity rule.
-///
 ///
 /// # Examples
 ///
