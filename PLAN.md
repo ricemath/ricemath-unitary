@@ -1,10 +1,10 @@
 # PLAN: ricemath-unitary
 
-Status 2026-12-01: repository seeded (shared API, the gates, the special unitary part and the magic
-basis, the symmetric unitary eigen decomposition, the Weyl chamber reduction, the defect and the trace
-overlap with tests; oracle and fixtures of every planned function; stubs and specs; lint standard v1;
-gate). The rows below are drafted for the SkyBuild project of this repository; a row key is written here
-by its tail (the service adds the project prefix `UNITARY-`). Nothing is published. Plan source: the
+Status: 0.1.0 ready for the owner's publish
+
+2026-12-01: the rows below are done (`docs/release-checklist-0.1.md` holds the owner steps). They are
+rows of the SkyBuild project of this repository; a row key is written here by its tail (the service adds
+the project prefix `UNITARY-`). Nothing is published. Plan source: the
 owner's `ricemathplan` directory (domains/quantum-information.md row QUANTUM-3; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
