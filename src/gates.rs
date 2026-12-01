@@ -13,7 +13,7 @@
 //! formulas of each function doc.
 
 use crate::complex::Complex;
-use crate::error::{Error, check_entries, check_finite};
+use crate::error::{Error, check_entries, check_finite, check_unitary};
 use crate::float::Float;
 use crate::linalg::{at, put};
 use crate::types::{Mat2, Mat4};
@@ -200,9 +200,9 @@ pub fn kron<T: Float>(a: &Mat2<T>, b: &Mat2<T>) -> Result<Mat4<T>, Error> {
     Ok(m)
 }
 
-/// The two-qubit rotation `exp(-i theta P P / 2) = c I - i s P P`, `c = cos(theta/2)`,
-/// `s = sin(theta/2)`; `signs` are the entries of the anti-diagonal of `P P` (the rows 0 to 3
-/// read as columns 3, 2, 1, 0) for `X`/`Y`, and `diag` those of the diagonal for `Z`.
+/// The two-qubit rotation `c I - i s P P` with `c = cos(theta/2)`, `s = sin(theta/2)`. `signs` holds
+/// the entries of `P P`: on the anti-diagonal (`X`, `Y`; row `i`, column `3 - i`) when `anti`,
+/// else on the diagonal (`Z`).
 fn pauli_pair<T: Float>(
     name: &'static str,
     theta: T,
