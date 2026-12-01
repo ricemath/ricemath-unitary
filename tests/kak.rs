@@ -59,8 +59,9 @@ fn check<T: Float>(u: &Mat4<T>, product_k: f64, what: &str) -> KakDecomposition<
     assert!(phase > -pi && phase <= pi, "{what}: phase {phase}");
     let [c0, c1, c2] = k.c.map(Float::to_f64);
     let face = core::f64::consts::FRAC_PI_4 + 4096.0 * eps;
+    // The snap step of `chamber` can leave c0 below c1 by rounding near the face pi/4.
     assert!(
-        c0 <= face && c0 >= c1 && c1 >= c2.abs(),
+        c0 <= face && c0 >= c1 - 8192.0 * eps && c1 >= c2.abs(),
         "{what}: chamber {c0} {c1} {c2}"
     );
     assert_eq!(k.c, weyl_coordinates(u).unwrap(), "{what}");
