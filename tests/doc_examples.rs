@@ -165,7 +165,10 @@ fn every_guide_has_sections_and_a_test_for_each_rust_block() {
                 panic!("{name}: missing {test_name}");
             });
             let test = test.split("#[test]").next().unwrap();
-            assert!(test.contains(&body), "{name}: block differs from its test:\n{body}");
+            assert!(
+                test.contains(&body),
+                "{name}: block differs from its test:\n{body}"
+            );
         }
         assert!(blocks > 0, "{name}: no runnable example");
     }
@@ -275,9 +278,9 @@ fn repository_file(from: &std::path::Path, link: &str) -> bool {
         from.parent().unwrap().join(target)
     };
     !std::path::Path::new(target).is_absolute()
-        && path.canonicalize().is_ok_and(|path| {
-            path.starts_with(root.canonicalize().unwrap()) && path.is_file()
-        })
+        && path
+            .canonicalize()
+            .is_ok_and(|path| path.starts_with(root.canonicalize().unwrap()) && path.is_file())
 }
 
 #[test]
@@ -298,10 +301,18 @@ fn readme_and_guide_links_resolve_to_repository_files() {
 fn link_checks_reject_missing_external_and_escaping_targets() {
     // Given invalid destinations, when checked, then missing, remote and outside files fail.
     let from = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"));
-    for link in ["docs/guide/missing.md", "https://example.invalid", "/etc/passwd", "docs/"] {
+    for link in [
+        "docs/guide/missing.md",
+        "https://example.invalid",
+        "/etc/passwd",
+        "docs/",
+    ] {
         assert!(!repository_file(from, link), "{link}");
     }
-    assert!(repository_file(from, "docs/guide/../guide/index.md#which-function-do-i-need"));
+    assert!(repository_file(
+        from,
+        "docs/guide/../guide/index.md#which-function-do-i-need"
+    ));
     assert!(repository_file(from, "#function-index"));
 }
 
@@ -312,17 +323,31 @@ fn guide_index_covers_readme_tasks_and_maps_questions() {
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     let tasks = README.split("## What you can compute").nth(1).unwrap();
     let tasks = tasks.split("\n## ").next().unwrap();
+    let tasks = tasks
+        .lines()
+        .filter(|line| line.starts_with("- "))
+        .collect::<Vec<_>>()
+        .join("\n");
     let map = index.split("## Which function do I need?").nth(1).unwrap();
-    for link in links(tasks) {
+    for link in links(&tasks) {
         let name = link.strip_prefix("docs/guide/").unwrap();
-        assert!(links(&index).any(|target| target == name), "{name}: missing task");
-        assert!(links(map).any(|target| target == name), "{name}: missing question");
+        assert!(
+            links(&index).any(|target| target == name),
+            "{name}: missing task"
+        );
+        assert!(
+            links(map).any(|target| target == name),
+            "{name}: missing question"
+        );
     }
     for path in guide_pages() {
         if path.file_name().unwrap() != "index.md" {
             let name = path.file_name().unwrap().to_str().unwrap();
-            assert!(links(&index).any(|target| target == name), "{name}: unlisted guide");
+            assert!(
+                links(&index).any(|target| target == name),
+                "{name}: unlisted guide"
+            );
         }
     }
-    assert!(map.contains("?") && map.contains("tensor") && map.contains("Cartan"));
+    assert!(map.contains('?') && map.contains("tensor") && map.contains("Cartan"));
 }

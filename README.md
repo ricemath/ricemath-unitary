@@ -9,6 +9,8 @@ transcendental math goes through `libm`, so results are the same bits on every p
 
 ## What you can compute
 
+[Guide index: Which function do I need?](docs/guide/index.md)
+
 - [Euler angles of a single-qubit gate](docs/guide/euler-angles-of-a-single-qubit-gate.md): ZYZ, ZXZ and `U3` angles with the global phase.
 - [Build quantum gate matrices](docs/guide/build-quantum-gate-matrices.md): `Rx`, `Ry`, `Rz`, `U3`, the canonical gate and the Kronecker (tensor) product.
 - [KAK decomposition of a two-qubit gate](docs/guide/kak-decomposition-of-a-two-qubit-gate.md): Cartan decomposition into local gates and a canonical gate.
