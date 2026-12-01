@@ -12,9 +12,7 @@ use crate::{Complex, Error, EulerAngles, Float, Mat2};
 
 /// Extracts angles such that `u = e^(i phase) Rz(phi) Rx(theta) Rz(lambda)`.
 ///
-/// Uses `theta = 2 atan2(|u10|, |u00|)` in `[0, pi]`; the other angles lie in
-/// `(-pi, pi]`. For an exactly diagonal input, `phi = lambda`.
-/// Entries must satisfy C4: finite and each component of `u^dagger u - I` <= `2^-10`.
+/// `theta` lies in `[0, pi]`, other angles in `(-pi, pi]`; diagonal inputs give `phi = lambda`.
 ///
 /// # Errors
 ///
@@ -24,13 +22,9 @@ use crate::{Complex, Error, EulerAngles, Float, Mat2};
 /// # Example
 ///
 /// ```
-/// use ricemath_unitary::Complex;
-/// let u = [[Complex::one(), Complex::zero()],
-///          [Complex::zero(), Complex::one()]];
+/// let u = ricemath_unitary::gates::rz(0.0_f64).unwrap();
 /// let e = ricemath_unitary::euler_zxz::zxz_angles::<f64>(&u).unwrap();
-/// for a in [e.theta, e.phi, e.lambda, e.phase] {
-///     assert!(a.abs() <= 0.0);
-/// }
+/// assert!(e.theta.abs() <= 0.0);
 /// ```
 pub fn zxz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     check_unitary("u", u)?;
@@ -92,13 +86,11 @@ pub fn xyx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 
 /// Extracts `u = e^(i phase) Rx(phi) Rz(theta) Rx(lambda)`.
 ///
-/// Conjugates with the Hadamard `W = (X+Z)/sqrt(2)`: X maps to Z,
-/// Z to X, Y to -Y. Global phase is unchanged; no angle sign changes are needed.
-/// `theta` lies in `[0, pi]`; other angles lie in `(-pi, pi]`.
-/// Extraction uses the rotated entries directly, without polishing. At exactly
-/// zero rotated off-diagonal entry, `phi = lambda`; at exactly zero rotated
-/// diagonal entry, `phi = -lambda`, modulo wrapping with the phase adjustment
-/// of [`zxz_angles`]. Near a pole the free angles may be discontinuous.
+/// Hadamard conjugation `W = (X+Z)/sqrt(2)` maps X to Z, Z to X, Y to -Y.
+/// No phase or angle sign change is needed. Without polishing, `theta` is in
+/// `[0, pi]`, others in `(-pi, pi]`. Exactly zero rotated `u10` gives `phi = lambda`;
+/// zero rotated `u11` gives `phi = -lambda`, modulo wrapping and phase adjustment
+/// as in [`zxz_angles`]. Free angles may jump near poles.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.

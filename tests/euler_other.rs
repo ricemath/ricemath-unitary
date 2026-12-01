@@ -1,6 +1,7 @@
 //! Independent Euler oracle replay and reconstruction in three additional bases.
 #[cfg(test)]
 mod common;
+use core::f64::consts::PI;
 use ricemath_unitary::euler_zxz::{xyx_angles, xzx_angles, yzy_angles};
 use ricemath_unitary::gates::{rx, ry, rz};
 use ricemath_unitary::{Complex, Error, EulerAngles, Float, Mat2};
@@ -63,12 +64,8 @@ fn replay<T: Float>(text: &str) {
         for a in [e.phi, e.lambda, e.phase] {
             assert!(a > -T::PI && a <= T::PI);
         }
-        check_rebuild(
-            f[0],
-            &u,
-            e,
-            128.0 * common::eps::<T>().max(f64::from(f32::EPSILON)),
-        );
+        let rebuild_bound = 128.0 * common::eps::<T>().max(f64::from(f32::EPSILON));
+        check_rebuild(f[0], &u, e, rebuild_bound);
     }
     assert!(counts.iter().all(|n| *n >= 15));
     assert_eq!(errors, 9);
@@ -85,23 +82,14 @@ fn replay_f32() {
 #[test]
 fn endpoints_and_f32_agreement() {
     for basis in ["xyx_angles", "xzx_angles", "yzy_angles"] {
-        for theta in [
-            0.0,
-            1e-7,
-            0.3,
-            1.7,
-            core::f64::consts::PI - 1e-6,
-            core::f64::consts::PI,
-        ] {
-            let u = operator(
-                basis,
-                EulerAngles {
-                    theta,
-                    phi: -0.7,
-                    lambda: 1.2,
-                    phase: 0.4,
-                },
-            );
+        for theta in [0.0, 1e-7, 0.3, 1.7, PI - 1e-6, PI] {
+            let e = EulerAngles {
+                theta,
+                phi: -0.7,
+                lambda: 1.2,
+                phase: 0.4,
+            };
+            let u = operator(basis, e);
             let a = angles(basis, &u).unwrap();
             check_rebuild(basis, &u, a, 128.0 * f64::EPSILON);
             let rounded =
@@ -109,7 +97,7 @@ fn endpoints_and_f32_agreement() {
             let b = angles(basis, &rounded).unwrap();
             // At singularities compare rebuilt operators; the free angles are discontinuous.
             check_rebuild(basis, &rounded, b, 128.0 * f64::from(f32::EPSILON));
-            if theta > 1e-5 && theta < core::f64::consts::PI - 1e-5 {
+            if theta > 1e-5 && theta < PI - 1e-5 {
                 for (x, y) in [a.theta, a.phi, a.lambda, a.phase]
                     .into_iter()
                     .zip([b.theta, b.phi, b.lambda, b.phase])
@@ -124,12 +112,8 @@ fn endpoints_and_f32_agreement() {
             [Complex::new(0.0003, 0.0003), Complex::new(1.0001, 0.0)],
         ];
         assert!(angles(basis, &u).is_ok());
-        let u = if basis == "yzy_angles" {
-            ry(0.8)
-        } else {
-            rx(0.8)
-        }
-        .unwrap();
+        let outer = if basis == "yzy_angles" { ry } else { rx };
+        let u = outer(0.8).unwrap();
         let e = angles(basis, &u).unwrap();
         assert!(e.theta.abs() <= 0.0);
         assert!((e.phi - e.lambda).abs() <= 0.0);
