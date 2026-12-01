@@ -9,7 +9,12 @@ use ricemath_unitary::{Complex, Error, Float, Mat2, Mat4};
 fn replay_all<T: Float>() {
     let r = common::replay::<T, _>("kron_factor", |_, _, a| {
         kron_factor(&common::m4(a)).map(|f| {
-            vec![f.a[0][0].abs(), f.a[0][1].abs(), f.b[0][0].abs(), f.b[0][1].abs()]
+            vec![
+                f.a[0][0].abs(),
+                f.a[0][1].abs(),
+                f.b[0][0].abs(),
+                f.b[0][1].abs(),
+            ]
         })
     });
     assert_eq!((r.rows, r.error_rows), (13, 4));
@@ -74,8 +79,7 @@ fn non_products<T: Float>() {
     let o = Complex::<T>::one();
     let cnot = [[o, z, z, z], [z, o, z, z], [z, z, z, o], [z, z, o, z]];
     let swap = [[o, z, z, z], [z, z, o, z], [z, o, z, z], [z, z, z, o]];
-    let entangler = canonical_gate(T::from_f64(0.3), T::from_f64(0.2), T::from_f64(0.1))
-        .unwrap();
+    let entangler = canonical_gate(T::from_f64(0.3), T::from_f64(0.2), T::from_f64(0.1)).unwrap();
     for u in [cnot, swap, entangler] {
         assert!(matches!(kron_factor(&u), Err(Error::NoValue { .. })));
     }
@@ -119,9 +123,8 @@ fn invalid_inputs_f32() {
 #[test]
 fn precisions_agree() {
     for u in products::<f64>() {
-        let rounded = u.map(|row| {
-            row.map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im)))
-        });
+        let rounded =
+            u.map(|row| row.map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im))));
         let wide = kron_factor(&u).unwrap();
         let narrow = kron_factor(&rounded).unwrap();
         for (a, b) in [(wide.a, narrow.a), (wide.b, narrow.b)] {
