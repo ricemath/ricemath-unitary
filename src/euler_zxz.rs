@@ -9,19 +9,34 @@ use crate::{Complex, Error, EulerAngles, Float, Mat2};
 
 /// Extracts angles such that `u = e^(i phase) Rz(phi) Rx(theta) Rz(lambda)`.
 ///
-/// `theta` lies in `[0, pi]`, other angles in `(-pi, pi]`; diagonal inputs give `phi = lambda`.
+/// # Usage
+///
+/// Extract a Z-X-Z rotation sequence; use [`zyz_angles`](crate::zyz_angles) for Z-Y-Z.
+/// `u` is a row-major one-qubit matrix with finite entries; each real and imaginary
+/// component of `u^dagger u - I` must have magnitude at most `2^-10`.
+/// Output angles are radians: `theta` in `[0, pi]`, the others in `(-pi, pi]`.
+/// Exactly diagonal inputs give `phi = lambda`; free angles can jump near poles.
+/// The supplied matrix is not polished. Keep the returned global phase when rebuilding.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
+/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a matrix
+/// outside the unitarity rule stated above.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let u = ricemath_unitary::gates::rz(0.0_f64).unwrap();
-/// let e = ricemath_unitary::euler_zxz::zxz_angles::<f64>(&u).unwrap();
-/// assert!(e.theta.abs() <= 0.0);
+/// use ricemath_unitary::{rx, zxz_angles};
+/// let u = rx(0.8_f64).unwrap();
+/// let e = zxz_angles(&u).unwrap();
+/// assert!((e.theta - 0.8).abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`zyz_angles`](crate::zyz_angles) — extract a Z-Y-Z sequence.
+/// - [`u3_angles`](crate::u3_angles) — extract U3 parameters.
+/// - [`rx`](crate::rx) — build the middle X rotation.
 pub fn zxz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     check_unitary("u", u)?;
     Ok(extract_zxz(u))

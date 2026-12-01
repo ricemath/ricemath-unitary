@@ -53,30 +53,41 @@ use crate::types::{ChamberMove, KakDecomposition, Mat2, Mat4, RealMat4};
 /// `u = e^(i phase) kron(a0, a1) Can(c0, c1, c2) kron(b0, b1)` with
 /// `Can(a, b, c) = exp(i (a XX + b YY + c ZZ))`.
 ///
-/// `a0`, `a1`, `b0`, `b1` have determinant 1, `phase` is in `(-pi, pi]`, and `c` holds the
-/// Weyl chamber coordinates `pi/4 >= c0 >= c1 >= |c2|` (the values of
-/// [`weyl_coordinates`](crate::weyl::weyl_coordinates), with its face tolerance).
+/// # Usage
 ///
-/// Input entries must be finite and satisfy the unitarity rule (defect at most `2^-10` per
-/// real and imaginary component). The result decomposes the unitary polar factor of `u`.
+/// Recover determinant-one local factors, canonical coordinates, and global phase;
+/// use [`weyl_coordinates`](crate::weyl_coordinates) if only coordinates are needed.
+/// `u` is a finite row-major `4 x 4` matrix; each real and imaginary component
+/// of `u^dagger u - I` must have magnitude at most `2^-10`.
+/// The result decomposes its unitary polar factor. Angles are radians, with `phase`
+/// in `(-pi, pi]` and `pi/4 >= c0 >= c1 >= |c2|`, subject to the chamber face snap
+/// of `4096` machine epsilons (wider for `f32`). Keep the returned global phase.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"u"` for nonfinite entries or a matrix outside the
 /// unitarity rule. [`Error::NoValue`] if polishing or any later step fails.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_unitary::kak_decompose;
 /// use ricemath_unitary::Complex;
 /// let mut identity = [[Complex::zero(); 4]; 4];
 /// for (k, row) in identity.iter_mut().enumerate() {
 ///     row[k] = Complex::one();
 /// }
-/// let d = ricemath_unitary::kak::kak_decompose::<f64>(&identity).unwrap();
+/// let d = kak_decompose::<f64>(&identity).unwrap();
 /// // The identity has coordinates (0, 0, 0), within 64 machine epsilons.
 /// assert!(d.c.into_iter().all(|x| x.abs() <= 64.0 * f64::EPSILON));
 /// ```
+///
+/// # See also
+///
+/// - [`weyl_coordinates`](crate::weyl_coordinates) — extract only chamber coordinates.
+/// - [`kron_factor`](crate::kron_factor) — factor a product operator.
+/// - [`canonical_gate`](crate::canonical_gate) — build the nonlocal factor.
+/// - [`kron`] — combine the local factors.
 pub fn kak_decompose<T: Float>(u: &Mat4<T>) -> Result<KakDecomposition<T>, Error> {
     let (x, g) = crate::special::special_unitary(u)?;
     factor(&x, g).map_err(|_| no_value("KAK decomposition failed"))

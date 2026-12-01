@@ -51,23 +51,42 @@ use crate::types::{LocalFactors, Mat2, Mat4};
 /// must have magnitude at most `2^-10`. The first entry within `1 - 2^-8` of
 /// the largest magnitude selects the blocks; principal square roots fix their signs.
 ///
+/// # Usage
+///
+/// Use it to split a two-qubit gate that is known to be local (no entangling part) into its
+/// one-qubit gates. For a general two-qubit gate use the KAK decomposition instead.
+/// `u` is a row-major `4 x 4` unitary: finite, defect at most `2^-10`. `phase` is in radians.
+/// `a` is the left factor of `kron(a, b)`; do not swap the qubit order.
+/// `(-a, -b)` is an equally valid pair, so do not compare factors without allowing the sign.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] naming `"u"` if the input rule fails.
+/// Returns [`Error::InvalidInput`] naming `"u"` for a NaN or infinite entry or a matrix
+/// outside the unitarity rule.
 /// Returns [`Error::NoValue`] if the polar iteration does not converge or the
-/// polar factor is not a product within the residual bound.
+/// polar factor is not a product within the residual bound (for example CNOT).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::gates::{kron, rz};
-/// let identity = rz(0.0_f64)?;
-/// let u = kron(&identity, &identity)?;
-/// let f = ricemath_unitary::local::kron_factor(&u)?;
-/// assert!(f.phase.abs() <= f64::EPSILON);
-/// assert!((f.a[0][0].re - 1.0).abs() <= f64::EPSILON);
+/// use ricemath_unitary::{Complex, kron, kron_factor, ry, rz};
+/// let u = kron(&rz(0.3_f64)?, &ry(0.5)?)?;
+/// let f = kron_factor(&u)?;
+/// let product = kron(&f.a, &f.b)?;
+/// let w = Complex::cis(f.phase);
+/// for (row, p_row) in u.iter().zip(&product) {
+///     for (x, p) in row.iter().zip(p_row) {
+///         assert!((*x - w * *p).abs() < 1e-14);
+///     }
+/// }
 /// # Ok::<(), ricemath_unitary::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`kron`](crate::kron): the inverse, which builds the product from `a` and `b`.
+/// - [`kak_decompose`](crate::kak_decompose): factors any two-qubit gate, entangling or not.
+/// - [`weyl_coordinates`](crate::weyl_coordinates): all zero exactly for a local gate.
 pub fn kron_factor<T: Float>(u: &Mat4<T>) -> Result<LocalFactors<T>, Error> {
     check_unitary("u", u)?;
     let x = polish(u)?;

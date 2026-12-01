@@ -77,30 +77,36 @@ fn wrap_outer<T: Float>(mut angle: T, phase: &mut T) -> T {
 /// The ZYZ Euler angles of a one-qubit operator:
 /// `u = e^(i phase) Rz(phi) Ry(theta) Rz(lambda)`, with the gates of `crate::gates`.
 ///
-/// `theta = 2 atan2(|u10|, |u00|)` lies in `[0, pi]` (`atan2`, not `acos`). `phi`, `lambda`
-/// and `phase` lie in `(-pi, pi]`. When `u10` is 0 exactly, `phi = lambda`; when `u11` is 0
-/// exactly, `lambda = -phi`. Checked first: finite entries and the unitarity rule (design
-/// point C4). There is no polish, so a matrix that is unitary only up to rounding still has
-/// well defined angles.
+/// # Usage
+///
+/// Extract a Z-Y-Z rotation sequence; use [`u3_angles`] for U3.
+/// `u` is a row-major one-qubit matrix with finite entries; each real and imaginary
+/// component of `u^dagger u - I` must have magnitude at most `2^-10`.
+/// Output angles are radians: `theta` in `[0, pi]`, the others in `(-pi, pi]`.
+/// Exactly zero `u10` gives `phi = lambda`; exactly zero `u11` gives `lambda = -phi`.
+/// The supplied matrix is not polished. Keep the returned global phase when rebuilding.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"u"` for a NaN or infinite entry, or a matrix outside the
 /// unitarity rule.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::{Complex, Mat2};
-/// // The identity. Every angle is 0.
-/// let u: Mat2<f64> = [
-///     [Complex::one(), Complex::zero()],
-///     [Complex::zero(), Complex::one()],
-/// ];
-/// let e = ricemath_unitary::euler_zyz::zyz_angles(&u).unwrap();
-/// assert!(e.theta.abs() <= 0.0 && e.phi.abs() <= 0.0);
-/// assert!(e.lambda.abs() <= 0.0 && e.phase.abs() <= 0.0);
+/// use ricemath_unitary::{ry, zyz_angles};
+/// let u = ry(0.3_f64).unwrap();
+/// let e = zyz_angles(&u).unwrap();
+/// assert!((e.theta - 0.3).abs() <= 64.0 * f64::EPSILON);
+/// assert!(e.phi.abs() <= 64.0 * f64::EPSILON);
+/// assert!(e.lambda.abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`zxz_angles`](crate::zxz_angles) — extract a Z-X-Z sequence.
+/// - [`u3_angles`] — extract U3 parameters with a different phase.
+/// - [`ry`](crate::ry) — build the middle Y rotation.
 pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     check_unitary("u", u)?;
     let det = at(u, 0, 0) * at(u, 1, 1) - at(u, 0, 1) * at(u, 1, 0);
@@ -128,29 +134,38 @@ pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// The `U3` angles of a one-qubit operator:
 /// `u = e^(i phase) U3(theta, phi, lambda)`, with the gate of `crate::gates`.
 ///
-/// `theta`, `phi` and `lambda` are the ZYZ angles. The global phase is that ZYZ phase minus
-/// `(phi + lambda) / 2`, then folded into `(-pi, pi]`. The same input rules apply, and they
-/// are checked first: finite entries and the unitarity rule (design point C4). `theta` lies
-/// in `[0, pi]`; `phi`, `lambda` and `phase` lie in `(-pi, pi]`.
+/// # Usage
+///
+/// Extract parameters for [`u3`](crate::u3); use [`zyz_angles`]
+/// for a product of Z-Y-Z rotations, whose global phase differs.
+/// `u` is a row-major one-qubit matrix with finite entries; each real and imaginary
+/// component of `u^dagger u - I` must have magnitude at most `2^-10`.
+/// Output angles are radians: `theta` in `[0, pi]`, the others in `(-pi, pi]`.
+/// The ZYZ pole conventions apply: zero `u10` gives `phi = lambda`, zero `u11`
+/// gives `lambda = -phi`. Keep `phase`; the supplied matrix is not polished.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"u"` for a NaN or infinite entry, or a matrix outside the
 /// unitarity rule.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_unitary::{Complex, Mat2};
-/// // `U3(0, 0, 0)` is the identity, so every angle is 0.
-/// let u: Mat2<f64> = [
-///     [Complex::one(), Complex::zero()],
-///     [Complex::zero(), Complex::one()],
-/// ];
-/// let e = ricemath_unitary::euler_zyz::u3_angles(&u).unwrap();
-/// assert!(e.theta.abs() <= 0.0 && e.phi.abs() <= 0.0);
-/// assert!(e.lambda.abs() <= 0.0 && e.phase.abs() <= 0.0);
+/// use ricemath_unitary::{u3, u3_angles};
+/// let u = u3(0.7_f64, 0.2, -0.4).unwrap();
+/// let e = u3_angles(&u).unwrap();
+/// assert!((e.theta - 0.7).abs() <= 64.0 * f64::EPSILON);
+/// assert!((e.phi - 0.2).abs() <= 64.0 * f64::EPSILON);
+/// assert!((e.lambda + 0.4).abs() <= 64.0 * f64::EPSILON);
+/// assert!(e.phase.abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`u3`](crate::u3) — rebuild the gate apart from global phase.
+/// - [`zyz_angles`] — extract a Z-Y-Z sequence.
+/// - [`zxz_angles`](crate::zxz_angles) — extract a Z-X-Z sequence.
 pub fn u3_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     let mut e = zyz_angles(u)?;
     e.phase = e.phase - (e.phi + e.lambda) * T::HALF;
