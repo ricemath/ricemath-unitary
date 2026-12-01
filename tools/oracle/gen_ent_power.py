@@ -95,8 +95,9 @@ def main() -> None:
     points += [[v, 0, 0] for v in (1e-7, 1e-5, 0.01)]
     points += rng.uniform(-0.7, 0.7, (25, 3)).tolist()
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [f"# generator: gen_ent_power.py v1; date {date}; Python {platform.python_version()};"
-                 f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {f.scipy.__version__}",
+        lines = [(f"# generator: gen_ent_power.py v1; date {date}; "
+                  f"Python {platform.python_version()};"
+                 f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {f.scipy.__version__}"),
                  "# precision: 60 digits; arguments rounded to f32; bool rows exact.",
                  "# O: |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|).",
                  "# k: power of two >=8*mirror error/(eps*scale), floor 32 (C9).",
@@ -121,11 +122,11 @@ def main() -> None:
         errors = [("entangling_power", bad, "u"),
                   ("locally_equivalent", bad+bad+[-1], "u"),
                   ("locally_equivalent", identity+bad+[-1], "v")]
-        for value in (float("nan"), float("inf"), -1.0):
-            errors.append(("locally_equivalent", identity+identity+[value], "tol"))
+        errors.extend(("locally_equivalent", identity+identity+[value], "tol")
+                      for value in (float("nan"), float("inf"), -1.0))
         for value in (float("nan"), float("inf"), -float("inf")):
             errors.append(("entangling_power_from_weyl", [value, 0, 0], "c"))
-            errors.append(("entangling_power", [value]+identity[1:], "u"))
+            errors.append(("entangling_power", [value, *identity[1:]], "u"))
         lines += ["\t".join((fn, "error", ";".join(map(str, a)), "InvalidInput:"+name,
                              "-", "-", "-", "-")) for fn, a, name in errors]
         path = pathlib.Path(__file__).resolve().parents[2]/"tests"/"data"
