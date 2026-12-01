@@ -6,7 +6,7 @@
 //! and the Kronecker product; the special unitary part of a two-qubit operator and the
 //! magic basis; the eigen decomposition of a symmetric unitary matrix (a joint Jacobi
 //! method); the reduction to the Weyl chamber; the unitarity defect and the trace overlap
-//! `Tr(U^dagger V)`. Rows of `PLAN.md` add the ZYZ, ZXZ and `U3` Euler angles, the Weyl
+//! `Tr(U^dagger V)`, the ZYZ, ZXZ and `U3` Euler angles, the Weyl
 //! chamber coordinates, the Makhlin invariants, the KAK decomposition, the process and
 //! average gate fidelities and the distances. Every function returns a value or an
 //! [`Error`]. The functions are generic over the sealed trait [`Float`].
@@ -93,13 +93,20 @@ pub use types::{
     Mat2, Mat4, RealMat4, SymmetricEigen,
 };
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of all public functions.
 pub use chamber::weyl_chamber;
+pub use distance::{frobenius_distance, phase_invariant_distance};
+pub use euler_zxz::zxz_angles;
+pub use euler_zyz::{u3_angles, zyz_angles};
+pub use fidelity::{average_gate_fidelity, average_gate_infidelity, process_fidelity};
 pub use gates::{canonical_gate, kron, rx, ry, rz, u3};
+pub use invariants::{makhlin_from_weyl, makhlin_invariants};
+pub use kak::kak_decompose;
+pub use local::kron_factor;
 pub use overlap::{trace_overlap, unitarity_defect};
 pub use special::{from_magic_basis, magic_basis, special_unitary};
 pub use symunitary::symmetric_unitary_eigen;
+pub use weyl::weyl_coordinates;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
