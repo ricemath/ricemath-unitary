@@ -229,7 +229,11 @@ fn f32_agrees_with_f64() {
             f32::from_f64(lambda),
             f32::from_f64(phase),
         );
-        agrees(&zyz_angles(&u64).unwrap(), &zyz_angles(&u32).unwrap(), bound);
+        agrees(
+            &zyz_angles(&u64).unwrap(),
+            &zyz_angles(&u32).unwrap(),
+            bound,
+        );
         agrees(&u3_angles(&u64).unwrap(), &u3_angles(&u32).unwrap(), bound);
         agrees_on(&u32, bound);
     }
