@@ -6,7 +6,9 @@ or Makhlin invariants `[re G1, im G1, G2]`, which are dimensionless.
 ## Compare invariants from a gate and its coordinates
 
 ```rust
-use ricemath_unitary::{canonical_gate, makhlin_from_weyl, makhlin_invariants, weyl_coordinates};
+use ricemath_unitary::{
+    canonical_gate, makhlin_from_weyl, makhlin_invariants, weyl_coordinates,
+};
 
 let u = canonical_gate(0.5_f64, 0.25, -0.125).unwrap(); // radians
 let c = weyl_coordinates(&u).unwrap();

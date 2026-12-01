@@ -5,3 +5,4 @@ The work stays in documentation and its example tests; no library behavior or fi
 Read the README, specs, rustdoc, and validation report; selected all five linked tasks and added a guide coverage test before creating pages.
 - 2026-12-01T17:55:37Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-60b19867d9b64bf9aed5e2c7e2fd787a.md, tests/doc_examples.rs.
 The coverage test failed on the missing guide as expected. Wrote five pages and mirrored their five Rust blocks as named tests, including printed results and bounded checks.
+All five runnable examples passed; coverage caught rustfmt wrapping one import. Matched the page import to its formatted test; the first gate passed lint checks and is running tests.
