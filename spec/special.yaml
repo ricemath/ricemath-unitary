@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: special
+module: special
+status: implemented
+row: seed
+functions: [special_unitary, magic_basis, from_magic_basis]
+signatures: |
+  pub fn special_unitary<T: Float>(u: &Mat4<T>) -> Result<(Mat4<T>, T), Error>
+  pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error>
+  pub fn from_magic_basis<T: Float>(y: &Mat4<T>) -> Result<Mat4<T>, Error>
+summary: "the special unitary part e^(-i g) x of the polar factor of a two-qubit operator, and the change to and from the magic basis"
+fixture: values.tsv special_unitary
+formula: "x = e^(-i g) polar(u), g = arg(det polar(u)) / 4; magic_basis(u) = Q^dagger u Q; from_magic_basis(y) = Q y Q^dagger"
+range_note: "u finite and inside the unitarity rule (else InvalidInput u); NoValue when the polish does not converge; magic_basis: finite entries (else InvalidInput u or y)"
+citations:
+  - source: "Vatan, F. and Williams, C., Optimal quantum circuits for general two-qubit gates (2004; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Higham, N. J., Functions of Matrices (book; the Newton-Schulz polar iteration; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: the polar factor by eighe of u^dagger u (route S: by svd_c), the determinant, the products with Q; values.tsv and its _f32 twin; the error rows"
+    test: tests/special.rs
+  - route: X
+    what: "none (no numpy route in the generator for these three functions); the route X column is empty"
+    test: tests/special.rs
+  - route: P
+    what: "det x = 1 and u = e^(i g) x; Q^dagger kron(a, b) Q is real for a, b in SU(2); Q^dagger Can Q is diagonal; the round trip"
+    test: tests/special.rs
+types: [f32, f64]

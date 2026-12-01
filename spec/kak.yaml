@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: kak
+module: kak
+status: planned
+row: KAK-DECOMPOSITION
+functions: [kak_decompose]
+signatures: |
+  pub fn kak_decompose<T: Float>(u: &Mat4<T>) -> Result<KakDecomposition<T>, Error>
+summary: "the KAK (Cartan) decomposition u = e^(i phase) kron(a0, a1) Can(c) kron(b0, b1) of a two-qubit operator"
+fixture: values.tsv kak_decompose
+formula: "the magic basis steps of weyl_coordinates, the real orthogonal factors O_L and O of U_B, their local operators, and the local operators of the chamber steps"
+range_note: "u finite and inside the unitarity rule (else InvalidInput u); NoValue when an iteration does not converge"
+citations:
+  - source: "Tucci, R. R., An introduction to Cartan's KAK decomposition for QC programmers (2005; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Vatan, F. and Williams, C., Optimal quantum circuits for general two-qubit gates (2004; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Zhang, J., Vala, J., Sastry, S. and Whaley, K. B., Geometric theory of nonlocal two-qubit operations (2003; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the coordinates c (the same rows as weyl_coordinates; route S as there), values.tsv and its _f32 twin; the error rows"
+    test: tests/kak.rs
+  - route: X
+    what: "numpy 2.5.5 eigvals and scipy 1.18.1 polar (BSD-3-Clause), float64, for c"
+    test: tests/kak.rs
+  - route: P
+    what: "the product rebuilds u within 256 eps plus twice the defect of u; det = 1 of the four factors; c equals weyl_coordinates(u)"
+    test: tests/kak.rs
+types: [f32, f64]

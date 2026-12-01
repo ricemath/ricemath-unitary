@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: weyl
+module: weyl
+status: planned
+row: WEYL-CHAMBER-COORDINATES
+functions: [weyl_coordinates]
+signatures: |
+  pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error>
+summary: "the Weyl chamber coordinates of a two-qubit operator"
+fixture: values.tsv weyl_coordinates
+formula: "u = e^(i g) k1 Can(c0, c1, c2) k2 with local k1, k2 and pi/4 >= c0 >= c1 >= |c2|; from the phases of U_B^T U_B"
+range_note: "u finite and inside the unitarity rule (else InvalidInput u); NoValue when an iteration does not converge"
+citations:
+  - source: "Zhang, J., Vala, J., Sastry, S. and Whaley, K. B., Geometric theory of nonlocal two-qubit operations (2003; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Tucci, R. R., An introduction to Cartan's KAK decomposition for QC programmers (2005; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Vatan, F. and Williams, C., Optimal quantum circuits for general two-qubit gates (2004; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated steps with eig (route S: eigsy and Rayleigh quotients; the Makhlin invariants of the polar factor and of Can(c) agree within 1e-40), values.tsv and its _f32 twin; the error rows"
+    test: tests/weyl.rs
+  - route: X
+    what: "numpy 2.5.5 eigvals and scipy 1.18.1 polar (BSD-3-Clause), float64, with the chamber steps of the generator"
+    test: tests/weyl.rs
+  - route: P
+    what: "local operators do not change c; named gates give their known points; the coordinates of canonical_gate(c) are c for c in the chamber"
+    test: tests/weyl.rs
+types: [f32, f64]

@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: distance
+module: distance
+status: planned
+row: UNITARY-DISTANCES
+functions: [frobenius_distance, phase_invariant_distance]
+signatures: |
+  pub fn frobenius_distance<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
+  pub fn phase_invariant_distance<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
+summary: "the Frobenius distance and the distance up to a global phase of two unitary operators"
+fixture: values.tsv frobenius_distance
+formula: "||U - V||_F; min_g ||U - e^(i g) V||_F = sqrt(sum |u_k - w v_k|^2), w = conj(t) / |t|"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); u, v d*d finite entries inside the unitarity rule (else InvalidInput u or v)"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the definitions (route S: the expanded forms with ||U||^2, ||V||^2 and t), values.tsv and its _f32 twin; the error rows"
+    test: tests/distance.rs
+  - route: X
+    what: "numpy 2.5.5 linalg.norm (BSD-3-Clause), float64, for frobenius_distance"
+    test: tests/distance.rs
+  - route: P
+    what: "distance 0 for u = v; the phase invariant distance is 0 for v = e^(i g) u and at most the Frobenius distance; symmetry; the triangle inequality on 3 operators"
+    test: tests/distance.rs
+types: [f32, f64]

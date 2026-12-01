@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: local
+module: local
+status: planned
+row: KRON-FACTOR
+functions: [kron_factor]
+signatures: |
+  pub fn kron_factor<T: Float>(u: &Mat4<T>) -> Result<LocalFactors<T>, Error>
+summary: "the factors u = e^(i phase) kron(a, b), a and b in SU(2), of a two-qubit operator that is a product of one-qubit operators"
+fixture: values.tsv kron_factor
+formula: "blocks of the polar factor through the pivot entry, each scaled to determinant 1 by the principal square root; the phase from the pivot entry"
+range_note: "u finite and inside the unitarity rule (else InvalidInput u); NoValue when u is not a product within 2^-10"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated method on the polar factor, as |a00|;|a01|;|b00|;|b01| (route S: the block norms, within 1e-6), values.tsv and its _f32 twin; the error rows"
+    test: tests/local.rs
+  - route: X
+    what: "none (no numpy route in the generator for this function); the route X column is empty"
+    test: tests/local.rs
+  - route: P
+    what: "u = e^(i phase) kron(a, b) within 64 eps plus twice the defect; det a = det b = 1; CNOT and a Haar random operator give NoValue"
+    test: tests/local.rs
+types: [f32, f64]

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-unitary"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Unitary gate math for f32 and f64: one-qubit Euler decompositions (ZYZ, ZXZ, U3), two-qubit Weyl chamber coordinates, Makhlin invariants and the KAK decomposition, process and average gate fidelity, unitary distances."
