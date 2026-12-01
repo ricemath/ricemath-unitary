@@ -178,7 +178,8 @@ def rows_of(dtype: type) -> list:
             assert o == count(coords, mp.mpf(tol) / 4, Q) == count(coords, mp.mpf(tol) * 4, Q)
         polar = f.polar(u)
         root = mp.root(f.det(polar), 4)
-        assert o == count_invariants(eig_s([[z / root for z in r] for r in polar]), thr), case
+        es = eig_s([[z / root for z in r] for r in polar])
+        assert o == count_invariants(es, thr), (case, i, o, eps, sum(es), coords)
         xm = (np.array(args).reshape(16, 2) @ np.array([1, 1j])).reshape(4, 4)
         add("cnot_count", case, args, repr(tol), o, count_invariants(eig_x(xm), thr))
     return out
