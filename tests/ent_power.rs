@@ -42,14 +42,19 @@ fn replay<T: Float>(text: &str) {
     assert!(count > 100);
 }
 #[test]
-fn oracle_f64() {
+fn oracle_rows() {
     replay::<f64>(include_str!("data/ent_power.tsv"));
-}
-#[test]
-fn oracle_f32() {
     replay::<f32>(include_str!("data/ent_power_f32.tsv"));
 }
 fn properties<T: Float>() {
+    for a in [1e-7, 1e-9, 1e-12] {
+        let got = entangling_power_from_weyl([T::from_f64(a), T::ZERO, T::ZERO])
+            .unwrap()
+            .to_f64();
+        let leading = (8.0 / 9.0) * a * a;
+        let relative = (got / leading - 1.0).abs();
+        assert!(relative <= 16.0 * common::eps::<T>() + 2.0 * a * a);
+    }
     let perm = |cols: [usize; 4]| {
         core::array::from_fn(|i| {
             core::array::from_fn(|j| Complex::real(T::from_usize(usize::from(cols[i] == j))))
@@ -99,20 +104,4 @@ fn tolerance_boundaries() {
     assert!(locally_equivalent(&u, &v, delta).unwrap());
     assert!(!locally_equivalent(&u, &v, delta * 0.99).unwrap());
     assert!(locally_equivalent(&u, &u, -0.0).unwrap());
-}
-
-#[test]
-fn small_weyl_power_keeps_relative_accuracy() {
-    fn check<T: Float>() {
-        for a in [1e-7, 1e-9, 1e-12] {
-            let got = entangling_power_from_weyl([T::from_f64(a), T::ZERO, T::ZERO])
-                .unwrap()
-                .to_f64();
-            let leading = (8.0 / 9.0) * a * a;
-            let relative = (got / leading - 1.0).abs();
-            assert!(relative <= 16.0 * common::eps::<T>() + 2.0 * a * a);
-        }
-    }
-    check::<f64>();
-    check::<f32>();
 }
