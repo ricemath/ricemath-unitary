@@ -1,8 +1,4 @@
-"""Generate the CNOT count and perfect-entangler rows, independently of the Rust code.
-
-Route O: the stated rules in mpmath (hull by the largest angle gap). Route S: distance of 0 to
-the hull by edges and triangles; Makhlin invariants (count). Route X: numpy eigvals.
-"""
+"""Generate the CNOT count and perfect-entangler rows, independently of the Rust code."""
 import argparse
 import itertools as it
 import pathlib
@@ -41,12 +37,9 @@ def hull_distance(points: list) -> mp.mpf:
         s = [mp.im(mp.conj(p) * q) for p, q in zip(tri, tri[1:] + tri[:1], strict=True)]
         if min(s) > FACE or max(s) < -FACE:
             return mp.mpf(0)
-    ends = []
-    for p, q in it.combinations_with_replacement(points, 2):
-        d = q - p
-        t = 0 if d == 0 else min(1, max(0, -mp.re(mp.conj(d) * p) / abs(d) ** 2))
-        ends.append(abs(p + t * d))
-    return min(ends)
+    edges = ((p, q - p) for p, q in it.combinations_with_replacement(points, 2))
+    return min(abs(p + (0 if d == 0 else min(1, max(0, -mp.re(mp.conj(d)*p) / abs(d)**2))) * d)
+               for p, d in edges)
 
 def count(c: list, tol: mp.mpf, quarter: mp.mpf) -> int:
     """Route O of the count rules."""
@@ -97,12 +90,10 @@ def matrices() -> list:
     rng = np.random.default_rng(911)
 
     def local() -> list:
-        return f.kron(*(f.g_u3(*(mp.mpf(float(v)) for v in rng.uniform(-3, 3, 3)))
-                        for _ in range(2)))
+        return f.kron(*(f.g_u3(*map(mp.mpf, rng.uniform(-3, 3, 3).tolist())) for _ in range(2)))
 
-    for name, c in points()[-24:] + points()[8:16]:
-        out.append((name, f.mul(local(), f.mul(f.g_can(*c), local()))))
-    return out
+    return out + [(name, f.mul(local(), f.mul(f.g_can(*c), local())))
+                  for name, c in points()[-24:] + points()[8:16]]
 
 def row(fn: str, case: str, args: list, tol: str, results: tuple) -> tuple:
     """Return a value row; results are (route O, route X), which must agree."""
@@ -159,12 +150,12 @@ def error_rows(dtype: type) -> list:
     q, nan, inf = float(np.pi / 4), float("nan"), float("inf")
     bad_c = ([nan, 0, 0], [inf, 0, 0], [q + 8192*float(np.finfo(dtype).eps), 0, 0],
              [0.2, 0.3, 0], [0.3, 0.2, -0.25], [0.3, -0.1, 0])
-    identity = f.flat(f.eye(4))
+    identity, good = f.flat(f.eye(4)), [0.3, 0.2, 0.1]
     rows = [(fn, join(c), t, "c") for c in bad_c
             for fn, t in (("cnot_count_from_weyl", "0.0"), ("is_perfect_entangler", "-"))]
     rows += [("cnot_count", join([v, *identity[1:]]), "0.0", "u") for v in (nan, 1.01)]
-    rows += [(fn, join(a), repr(t), "tol") for t in (-1e-9, nan, inf) for fn, a in
-             (("cnot_count_from_weyl", [0.3, 0.2, 0.1]), ("cnot_count", identity))]
+    tols = it.product((-1e-9, nan, inf), (("cnot_count_from_weyl", good), ("cnot_count", identity)))
+    rows += [(fn, join(a), repr(t), "tol") for t, (fn, a) in tols]
     return [(fn, "error", a, t, "InvalidInput:" + n, "-", "-", "-", "-") for fn, a, t, n in rows]
 
 def main() -> None:
@@ -173,7 +164,6 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
-    root.mkdir(parents=True, exist_ok=True)
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [(f"# generator: tools/oracle/gen_weyl_class.py v1; date {date}; python "
                   f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; "
