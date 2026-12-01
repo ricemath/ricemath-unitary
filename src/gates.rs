@@ -200,6 +200,164 @@ pub fn kron<T: Float>(a: &Mat2<T>, b: &Mat2<T>) -> Result<Mat4<T>, Error> {
     Ok(m)
 }
 
+/// The two-qubit rotation `exp(-i theta P P / 2) = c I - i s P P`, `c = cos(theta/2)`,
+/// `s = sin(theta/2)`; `signs` are the entries of the anti-diagonal of `P P` (the rows 0 to 3
+/// read as columns 3, 2, 1, 0) for `X`/`Y`, and `diag` those of the diagonal for `Z`.
+fn pauli_pair<T: Float>(
+    name: &'static str,
+    theta: T,
+    anti: bool,
+    signs: [T; 4],
+) -> Result<Mat4<T>, Error> {
+    check_finite(name, theta)?;
+    let (c, s) = half(theta);
+    let mut m = [[Complex::zero(); 4]; 4];
+    for (i, sign) in signs.iter().enumerate() {
+        let j = if anti { 3 - i } else { i };
+        if anti {
+            put(&mut m, i, i, Complex::real(c));
+            put(&mut m, i, j, Complex::new(T::ZERO, -(s * *sign)));
+        } else {
+            put(&mut m, i, i, Complex::new(c, -(s * *sign)));
+        }
+    }
+    Ok(m)
+}
+
+/// The gate `Rxx(theta) = exp(-i theta XX / 2) = cos(theta/2) I - i sin(theta/2) kron(X, X)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::gates::rxx;
+/// let m = rxx(core::f64::consts::PI).unwrap(); // -i kron(X, X)
+/// assert!((m[0][3].im + 1.0).abs() < 1e-15 && m[0][0].re.abs() < 1e-15);
+/// ```
+pub fn rxx<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
+    pauli_pair("theta", theta, true, [T::ONE; 4])
+}
+
+/// The gate `Ryy(theta) = exp(-i theta YY / 2) = cos(theta/2) I - i sin(theta/2) kron(Y, Y)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::gates::ryy;
+/// let m = ryy(core::f64::consts::PI).unwrap(); // -i kron(Y, Y)
+/// assert!((m[0][3].im - 1.0).abs() < 1e-15 && (m[1][2].im + 1.0).abs() < 1e-15);
+/// ```
+pub fn ryy<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
+    pauli_pair("theta", theta, true, [-T::ONE, T::ONE, T::ONE, -T::ONE])
+}
+
+/// The gate `Rzz(theta) = exp(-i theta ZZ / 2) = cos(theta/2) I - i sin(theta/2) kron(Z, Z)`,
+/// the diagonal `(c - i s, c + i s, c + i s, c - i s)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::gates::rzz;
+/// let m = rzz(0.0_f64).unwrap();
+/// assert!((m[3][3].re - 1.0).abs() < 1e-15 && m[1][1].im.abs() < 1e-15);
+/// ```
+pub fn rzz<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
+    pauli_pair("theta", theta, false, [T::ONE, -T::ONE, -T::ONE, T::ONE])
+}
+
+/// The controlled phase `CPhase(phi) = diag(1, 1, 1, e^(i phi))`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"phi"` for a NaN or infinite angle.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::gates::cphase;
+/// let m = cphase(core::f64::consts::PI).unwrap(); // CZ
+/// assert!((m[3][3].re + 1.0).abs() < 1e-15 && (m[0][0].re - 1.0).abs() < 1e-15);
+/// ```
+pub fn cphase<T: Float>(phi: T) -> Result<Mat4<T>, Error> {
+    check_finite("phi", phi)?;
+    let mut m = [[Complex::zero(); 4]; 4];
+    put(&mut m, 0, 0, Complex::one());
+    put(&mut m, 1, 1, Complex::one());
+    put(&mut m, 2, 2, Complex::one());
+    put(&mut m, 3, 3, Complex::cis(phi));
+    Ok(m)
+}
+
+/// The gate `fSim(theta, phi)` with the rows `[1, 0, 0, 0]`, `[0, cos t, -i sin t, 0]`,
+/// `[0, -i sin t, cos t, 0]`, `[0, 0, 0, e^(-i phi)]` (`t = theta`, no halving).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"theta"` or `"phi"` for a NaN or infinite angle.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::gates::fsim;
+/// let m = fsim(-core::f64::consts::FRAC_PI_2, 0.0).unwrap(); // iSWAP
+/// assert!((m[1][2].im - 1.0).abs() < 1e-15 && m[1][1].re.abs() < 1e-15);
+/// ```
+pub fn fsim<T: Float>(theta: T, phi: T) -> Result<Mat4<T>, Error> {
+    check_finite("theta", theta)?;
+    check_finite("phi", phi)?;
+    let (c, s) = (theta.cos(), theta.sin());
+    let off = Complex::new(T::ZERO, -s);
+    let mut m = [[Complex::zero(); 4]; 4];
+    put(&mut m, 0, 0, Complex::one());
+    put(&mut m, 1, 1, Complex::real(c));
+    put(&mut m, 2, 2, Complex::real(c));
+    put(&mut m, 1, 2, off);
+    put(&mut m, 2, 1, off);
+    put(&mut m, 3, 3, Complex::cis(-phi));
+    Ok(m)
+}
+
+/// The controlled gate `diag(I, u)` of a one-qubit operator: qubit 0 is the control.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"u"` for a NaN or infinite entry or an operator that breaks the
+/// unitarity rule (design point C4).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::Complex;
+/// use ricemath_unitary::gates::controlled;
+/// let x = [[Complex::zero(), Complex::one()], [Complex::one(), Complex::zero()]];
+/// let cnot = controlled(&x).unwrap();
+/// assert_eq!(cnot[2][3], Complex::one());
+/// assert_eq!(cnot[3][3], Complex::<f64>::zero());
+/// ```
+pub fn controlled<T: Float>(u: &Mat2<T>) -> Result<Mat4<T>, Error> {
+    check_unitary("u", u)?;
+    let mut m = [[Complex::zero(); 4]; 4];
+    put(&mut m, 0, 0, Complex::one());
+    put(&mut m, 1, 1, Complex::one());
+    for p in 0..2 {
+        for q in 0..2 {
+            put(&mut m, 2 + p, 2 + q, at(u, p, q));
+        }
+    }
+    Ok(m)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{canonical_gate, kron, rx, ry, rz, u3};
