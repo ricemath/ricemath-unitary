@@ -1,0 +1,118 @@
+//! Independent Euler oracle replay and reconstruction in three additional bases.
+#[cfg(test)]
+mod common;
+use core::f64::consts::PI;
+use ricemath_unitary::euler_zxz::{xyx_angles, xzx_angles, yzy_angles};
+use ricemath_unitary::gates::{rx, ry, rz};
+use ricemath_unitary::{Complex, Error, EulerAngles, Float, Mat2};
+
+fn angles<T: Float>(basis: &str, u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
+    match basis {
+        "xyx_angles" => xyx_angles(u),
+        "xzx_angles" => xzx_angles(u),
+        _ => yzy_angles(u),
+    }
+}
+fn operator<T: Float>(basis: &str, e: EulerAngles<T>) -> Mat2<T> {
+    let (a, b, c) = match basis {
+        "xyx_angles" => (rx(e.phi), ry(e.theta), rx(e.lambda)),
+        "xzx_angles" => (rx(e.phi), rz(e.theta), rx(e.lambda)),
+        _ => (ry(e.phi), rz(e.theta), ry(e.lambda)),
+    };
+    common::mul2(&a.unwrap(), &common::mul2(&b.unwrap(), &c.unwrap()))
+        .map(|r| r.map(|z| Complex::cis(e.phase) * z))
+}
+fn check_rebuild<T: Float>(basis: &str, u: &Mat2<T>, e: EulerAngles<T>, bound: f64) {
+    for (a, b) in u.iter().flatten().zip(operator(basis, e).iter().flatten()) {
+        assert!((*a - *b).abs().to_f64() <= bound);
+    }
+}
+fn replay<T: Float>(text: &str) {
+    let mut counts = [0; 3];
+    let mut errors = 0;
+    let mut xs = 0;
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        let i = ["xyx_angles", "xzx_angles", "yzy_angles"]
+            .iter()
+            .position(|s| *s == f[0])
+            .unwrap();
+        counts[i] += 1;
+        let u = common::m2(&common::args::<T>(f[2]));
+        let got = angles(f[0], &u);
+        if f[3] != "-" {
+            assert!(matches!(got, Err(Error::InvalidInput { name: "u", .. })));
+            errors += 1;
+            continue;
+        }
+        let e = got.unwrap();
+        let y = [e.theta, e.phi, e.lambda, e.phase].map(Float::to_f64);
+        let o = common::nums(f[4]);
+        let bound = common::num(f[5]) * common::num(f[6]) * common::eps::<T>();
+        for (a, b) in y.iter().zip(&o) {
+            assert!(common::within((a - b).abs(), bound), "{line}: {y:?}");
+        }
+        if f[7] != "-" {
+            let x = common::num(f[7]);
+            assert!(common::within((y[0] - x).abs(), bound + (o[0] - x).abs()));
+            xs += 1;
+        }
+        assert!(e.theta >= T::ZERO && e.theta <= T::PI);
+        for a in [e.phi, e.lambda, e.phase] {
+            assert!(a > -T::PI && a <= T::PI);
+        }
+        let rebuild_bound = 128.0 * common::eps::<T>().max(f64::from(f32::EPSILON));
+        check_rebuild(f[0], &u, e, rebuild_bound);
+    }
+    assert!(counts.iter().all(|n| *n >= 15));
+    assert_eq!(errors, 9);
+    assert!(xs >= 15);
+}
+#[test]
+fn replay_f64() {
+    replay::<f64>(include_str!("data/euler_other.tsv"));
+}
+#[test]
+fn replay_f32() {
+    replay::<f32>(include_str!("data/euler_other_f32.tsv"));
+}
+#[test]
+fn endpoints_and_f32_agreement() {
+    for basis in ["xyx_angles", "xzx_angles", "yzy_angles"] {
+        for theta in [0.0, 1e-7, 0.3, 1.7, PI - 1e-6, PI] {
+            let e = EulerAngles {
+                theta,
+                phi: -0.7,
+                lambda: 1.2,
+                phase: 0.4,
+            };
+            let u = operator(basis, e);
+            let a = angles(basis, &u).unwrap();
+            check_rebuild(basis, &u, a, 128.0 * f64::EPSILON);
+            let rounded =
+                u.map(|r| r.map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im))));
+            let b = angles(basis, &rounded).unwrap();
+            // At singularities compare rebuilt operators; the free angles are discontinuous.
+            check_rebuild(basis, &rounded, b, 128.0 * f64::from(f32::EPSILON));
+            if theta > 1e-5 && theta < PI - 1e-5 {
+                for (x, y) in [a.theta, a.phi, a.lambda, a.phase]
+                    .into_iter()
+                    .zip([b.theta, b.phi, b.lambda, b.phase])
+                {
+                    assert!((x - f64::from(y)).abs() <= 256.0 * f64::from(f32::EPSILON));
+                }
+            }
+        }
+        // C4 is checked before conjugation: this defect passes in the original basis.
+        let u = [
+            [Complex::new(1.0003, 0.0), Complex::new(0.0003, -0.0003)],
+            [Complex::new(0.0003, 0.0003), Complex::new(1.0001, 0.0)],
+        ];
+        assert!(angles(basis, &u).is_ok());
+        let outer = if basis == "yzy_angles" { ry } else { rx };
+        let u = outer(0.8).unwrap();
+        let e = angles(basis, &u).unwrap();
+        assert!(e.theta.abs() <= 0.0);
+        assert!((e.phi - e.lambda).abs() <= 0.0);
+    }
+}
