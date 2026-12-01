@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gates
+module: gates
+status: implemented
+row: seed
+functions: [rx, ry, rz, u3, canonical_gate, kron]
+signatures: |
+  pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error>
+  pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error>
+  pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error>
+  pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error>
+  pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error>
+  pub fn kron<T: Float>(a: &Mat2<T>, b: &Mat2<T>) -> Result<Mat4<T>, Error>
+summary: "the one-qubit rotations, the U3 gate, the canonical gate exp(i (a XX + b YY + c ZZ)) and the Kronecker product"
+fixture: values.tsv rx
+formula: "Rk(t) = exp(-i t P / 2); U3 = [[c, -e^(i l) s], [e^(i p) s, e^(i (p + l)) c]]; Can(a, b, c) = exp(i (a XX + b YY + c ZZ)) in closed form; kron(a, b)[2p + r][2q + s] = a[p][q] b[r][s]"
+range_note: "each angle finite (else InvalidInput with its name); kron: finite entries (else InvalidInput a or b)"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: mpmath expm of the generators and products of rotations), values.tsv and its _f32 twin; the error rows"
+    test: tests/gates.rs
+  - route: X
+    what: "scipy 1.18.1 linalg.expm and numpy 2.5.5 kron (BSD-3-Clause), float64; check as in the fixture header"
+    test: tests/gates.rs
+  - route: P
+    what: "U3 = e^(i (p + l)/2) Rz(p) Ry(t) Rz(l); Rx(t) = Rz(-pi/2) Ry(t) Rz(pi/2); Can(a) Can(b) = Can(a + b); canonical gates commute and are unitary; kron(a, b) kron(c, d) = kron(ac, bd)"
+    test: tests/gates.rs
+types: [f32, f64]

@@ -1,0 +1,214 @@
+//! The eigen decomposition of a symmetric unitary `4 x 4` matrix: `m = O diag(e^(i phi)) O^T`
+//! with a real orthogonal `O`.
+//!
+//! Status: implemented in the seed (spec `spec/symunitary.yaml`). The rows `weyl` and `kak`
+//! call [`symmetric_unitary_eigen`] for `m = U_B^T U_B` (`U_B` the operator in the magic
+//! basis).
+//!
+//! A symmetric unitary `m = A + i B` has real symmetric parts `A` and `B` that commute, so one
+//! real orthogonal `O` makes both diagonal. The method is a joint Jacobi method on `A` and
+//! `B` (design point C7 of `PLAN.md`; `tools/oracle/mirror.py` follows it step by step):
+//!
+//! 1. `A_ij = re m_ij`, `B_ij = im m_ij` from the lower triangle (`i >= j`) and mirrored;
+//!    `O = I`; `n2 = sum_ij (A_ij^2 + B_ij^2)` (row-major order).
+//! 2. A sweep visits the planes `(p, q)`, `p < q`, in row order: `(0,1), (0,2), (0,3), (1,2),
+//!    (1,3), (2,3)`. A plane with `A_pq = 0` and `B_pq = 0` is skipped. Else, with
+//!    `x1 = A_pp - A_qq`, `y1 = 2 A_pq`, `x2 = B_pp - B_qq`, `y2 = 2 B_pq`:
+//!    `gxx = x1 x1 + x2 x2`, `gxy = x1 y1 + x2 y2`, `gyy = y1 y1 + y2 y2`,
+//!    `t = atan2(-2 gxy, gxx - gyy) * 1/4`, `c = cos t`, `s = sin t`. The rotation `J` is the
+//!    identity with `J_pp = c`, `J_pq = s`, `J_qp = -s`, `J_qq = c`. For `M` in `A`, `B`: the
+//!    columns first, for each row `k`: `(u, v) = (M_kp, M_kq)`, `M_kp = c u - s v`,
+//!    `M_kq = s u + c v`; then the rows, for each column `k`: `(u, v) = (M_pk, M_qk)`,
+//!    `M_pk = c u - s v`, `M_qk = s u + c v`. `O` gets the column step only.
+//! 3. Before each sweep: `off = sum_{i != j} (A_ij^2 + B_ij^2)`; stop when
+//!    `off <= 64 eps^2 n2` (the off-diagonal norm at most `8 eps` times the norm). At most 32 sweeps, else [`Error::NoValue`].
+//! 4. `phi_k = arg(A_kk + i B_kk)`; sort ascending by a stable insertion sort; the columns
+//!    of `O` move with them. If `det O < 0`, column 0 of `O` changes sign.
+
+use crate::complex::Complex;
+use crate::error::{Error, check_symmetric, check_unitary, no_value};
+use crate::float::Float;
+use crate::linalg::{at, polish, put, rat, rdet4, rput};
+use crate::types::{Mat4, RealMat4, SymmetricEigen};
+
+/// The largest number of Jacobi sweeps.
+const MAX_SWEEPS: usize = 32;
+
+/// The phases and the orthogonal matrix of a symmetric unitary `4 x 4` matrix:
+/// `m = O diag(e^(i phases)) O^T`, phases ascending in `[-pi, pi]`, `O` real orthogonal with
+/// `det O = 1`.
+///
+/// The method reads the lower triangle of `m`, polishes the symmetric matrix of it to the
+/// unitary polar factor (design point C6; the polish keeps it symmetric) and runs the joint
+/// Jacobi method of the module doc. The phases are those of the polar factor of the
+/// symmetric matrix of the lower triangle.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"m"` for a NaN or infinite entry, a matrix outside the unitarity
+/// rule, or a matrix that is not symmetric (design point C4). [`Error::NoValue`] when the
+/// polish or the Jacobi sweeps do not converge.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_unitary::Complex;
+/// use ricemath_unitary::symunitary::symmetric_unitary_eigen;
+/// let mut m = [[Complex::zero(); 4]; 4];
+/// m[0][0] = Complex::new(0.0_f64, 1.0);
+/// m[1][1] = Complex::one();
+/// m[2][3] = Complex::one();
+/// m[3][2] = Complex::one();
+/// let e = symmetric_unitary_eigen(&m).unwrap();
+/// // Eigenvalues 1, 1, i, -1: phases 0, 0, pi/2, pi.
+/// assert!(e.phases[0].abs() < 1e-15 && e.phases[1].abs() < 1e-15);
+/// assert!((e.phases[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
+/// assert!((e.phases[3] - core::f64::consts::PI).abs() < 1e-15);
+/// ```
+pub fn symmetric_unitary_eigen<T: Float>(m: &Mat4<T>) -> Result<SymmetricEigen<T>, Error> {
+    check_unitary("m", m)?;
+    check_symmetric("m", m)?;
+    let mut s = *m;
+    for i in 0..4 {
+        for j in 0..i {
+            put(&mut s, j, i, at(m, i, j));
+        }
+    }
+    let p = polish(&s)?;
+    joint(&p)
+}
+
+/// One Jacobi rotation of the plane `(p, q)` applied to `m` (columns, then rows when `rows`).
+fn rotate<T: Float>(m: &mut RealMat4<T>, p: usize, q: usize, c: T, s: T, rows: bool) {
+    for k in 0..4 {
+        let (u, v) = (rat(m, k, p), rat(m, k, q));
+        rput(m, k, p, c * u - s * v);
+        rput(m, k, q, s * u + c * v);
+    }
+    if rows {
+        for k in 0..4 {
+            let (u, v) = (rat(m, p, k), rat(m, q, k));
+            rput(m, p, k, c * u - s * v);
+            rput(m, q, k, s * u + c * v);
+        }
+    }
+}
+
+/// `sum (A_ij^2 + B_ij^2)` over all entries (`diagonal = true`) or over `i != j`.
+fn sum_sq<T: Float>(a: &RealMat4<T>, b: &RealMat4<T>, diagonal: bool) -> T {
+    let mut s = T::ZERO;
+    for i in 0..4 {
+        for j in 0..4 {
+            if diagonal || i != j {
+                let (x, y) = (rat(a, i, j), rat(b, i, j));
+                s = s + (x * x + y * y);
+            }
+        }
+    }
+    s
+}
+
+/// One sweep of step 2 of the module doc.
+fn sweep<T: Float>(a: &mut RealMat4<T>, b: &mut RealMat4<T>, o: &mut RealMat4<T>) {
+    for p in 0..3 {
+        for q in (p + 1)..4 {
+            let (apq, bpq) = (rat(a, p, q), rat(b, p, q));
+            if apq == T::ZERO && bpq == T::ZERO {
+                continue;
+            }
+            let (x1, y1) = (rat(a, p, p) - rat(a, q, q), T::TWO * apq);
+            let (x2, y2) = (rat(b, p, p) - rat(b, q, q), T::TWO * bpq);
+            let gxx = x1 * x1 + x2 * x2;
+            let gxy = x1 * y1 + x2 * y2;
+            let gyy = y1 * y1 + y2 * y2;
+            let t = (-(T::TWO * gxy)).atan2(gxx - gyy) * T::from_f64(0.25);
+            let (c, s) = (t.cos(), t.sin());
+            rotate(a, p, q, c, s, true);
+            rotate(b, p, q, c, s, true);
+            rotate(o, p, q, c, s, false);
+        }
+    }
+}
+
+/// The joint Jacobi method of the module doc on a symmetric unitary matrix (lower triangle).
+fn joint<T: Float>(m: &Mat4<T>) -> Result<SymmetricEigen<T>, Error> {
+    let mut a = [[T::ZERO; 4]; 4];
+    let mut b = [[T::ZERO; 4]; 4];
+    let mut o = [[T::ZERO; 4]; 4];
+    for i in 0..4 {
+        rput(&mut o, i, i, T::ONE);
+        for j in 0..=i {
+            let z = at(m, i, j);
+            rput(&mut a, i, j, z.re);
+            rput(&mut a, j, i, z.re);
+            rput(&mut b, i, j, z.im);
+            rput(&mut b, j, i, z.im);
+        }
+    }
+    let n2 = sum_sq(&a, &b, true);
+    let tol = T::from_u32(64) * (T::EPSILON * T::EPSILON) * n2;
+    let mut sweeps = 0;
+    while sum_sq(&a, &b, false) > tol {
+        if sweeps == MAX_SWEEPS {
+            return Err(no_value("the Jacobi sweeps did not converge"));
+        }
+        sweep(&mut a, &mut b, &mut o);
+        sweeps += 1;
+    }
+    let mut phases = [T::ZERO; 4];
+    for (k, ph) in phases.iter_mut().enumerate() {
+        *ph = Complex::new(rat(&a, k, k), rat(&b, k, k)).arg();
+    }
+    // Stable insertion sort, ascending; the columns of O move with the phases.
+    for i in 1..4 {
+        let mut j = i;
+        while j > 0 && phases.get(j - 1) > phases.get(j) {
+            phases.swap(j - 1, j);
+            for row in &mut o {
+                row.swap(j - 1, j);
+            }
+            j -= 1;
+        }
+    }
+    if rdet4(&o) < T::ZERO {
+        for row in &mut o {
+            if let Some(x) = row.first_mut() {
+                *x = -*x;
+            }
+        }
+    }
+    Ok(SymmetricEigen { phases, o })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::symmetric_unitary_eigen;
+    use crate::complex::Complex;
+    use crate::error::Error;
+    use crate::float::Float;
+    use crate::linalg::{identity, put};
+    use crate::types::Mat4;
+
+    #[test]
+    fn diagonal_and_degenerate_inputs() {
+        let id: Mat4<f64> = identity();
+        let e = symmetric_unitary_eigen(&id).unwrap();
+        assert!(e.phases.iter().all(|p| Float::abs(*p) <= 0.0));
+        let mut m: Mat4<f32> = identity();
+        put(&mut m, 1, 1, Complex::new(0.0, 1.0));
+        put(&mut m, 2, 2, Complex::new(0.0, -1.0));
+        let e = symmetric_unitary_eigen(&m).unwrap();
+        assert!(Float::abs(e.phases[0] + core::f32::consts::FRAC_PI_2) <= 0.0);
+        assert!(Float::abs(e.phases[3] - core::f32::consts::FRAC_PI_2) <= 0.0);
+    }
+
+    #[test]
+    fn input_checks() {
+        let mut m: Mat4<f64> = identity();
+        put(&mut m, 0, 1, Complex::new(0.5, 0.0));
+        assert!(matches!(
+            symmetric_unitary_eigen(&m),
+            Err(Error::InvalidInput { name: "m", .. })
+        ));
+    }
+}

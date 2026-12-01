@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: chamber
+module: chamber
+status: implemented
+row: seed
+functions: [weyl_chamber]
+signatures: |
+  pub fn weyl_chamber<T: Float>(phases: [T; 4]) -> Result<ChamberReduction<T>, Error>
+summary: "the reduction of the phases of U_B^T U_B to the Weyl chamber pi/4 >= c0 >= c1 >= |c2|, with the list of steps"
+fixture: values.tsv weyl_chamber
+formula: "t_k = phi_k / 2 adjusted to sum 0; raw = ((t0 + t1)/2, (t1 + t3)/2, (t0 + t3)/2); shifts by pi/2, swaps, pair sign flips, the snap on the face c0 = pi/4"
+range_note: "phases finite and with a half sum within 2^-10 of a multiple of pi (else InvalidInput phases)"
+citations:
+  - source: "Zhang, J., Vala, J., Sastry, S. and Whaley, K. B., Geometric theory of nonlocal two-qubit operations (2003; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Tucci, R. R., An introduction to Cartan's KAK decomposition for QC programmers (2005; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated method (route S: the Makhlin invariants of Can(raw) and Can(c) agree within 1e-40, and c is in the chamber), values.tsv and its _f32 twin; the error rows"
+    test: tests/chamber.rs
+  - route: X
+    what: "none (no numpy route in the generator for this function); the route X column is empty"
+    test: tests/chamber.rs
+  - route: P
+    what: "Can(raw) = L1 Can(c) L2 with the local operators of the steps; the result is in the chamber"
+    test: tests/chamber.rs
+types: [f32, f64]

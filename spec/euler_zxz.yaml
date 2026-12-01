@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: euler_zxz
+module: euler_zxz
+status: planned
+row: EULER-ZXZ-ANGLES
+functions: [zxz_angles]
+signatures: |
+  pub fn zxz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error>
+summary: "the ZXZ Euler angles of a one-qubit operator"
+fixture: values.tsv zxz_angles
+formula: "u = e^(i phase) Rz(phi) Rx(theta) Rz(lambda); theta = 2 atan2(|u10|, |u00|); the module doc gives phi, lambda and phase"
+range_note: "u finite and inside the unitarity rule (else InvalidInput u); theta in [0, pi]; phi, lambda, phase in (-pi, pi]"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated method (route S: log and asin forms, and a rebuild of u within 1e-6), values.tsv and its _f32 twin; the error rows"
+    test: tests/euler_zxz.rs
+  - route: X
+    what: "none (no numpy route in the generator for this function); the route X column is empty"
+    test: tests/euler_zxz.rs
+  - route: P
+    what: "the angles rebuild u; the ZXZ angles are the ZYZ angles with phi + pi/2 and lambda - pi/2 (mod 2 pi, phase adjusted); f32 agrees with f64"
+    test: tests/euler_zxz.rs
+types: [f32, f64]

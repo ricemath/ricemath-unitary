@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: symunitary
+module: symunitary
+status: implemented
+row: seed
+functions: [symmetric_unitary_eigen]
+signatures: |
+  pub fn symmetric_unitary_eigen<T: Float>(m: &Mat4<T>) -> Result<SymmetricEigen<T>, Error>
+summary: "the eigen decomposition m = O diag(e^(i phi)) O^T of a symmetric unitary 4 x 4 matrix by a joint Jacobi method"
+fixture: values.tsv symmetric_unitary_eigen
+formula: "m = A + i B, A and B real symmetric and commuting; one real orthogonal O makes both diagonal; phi_k = arg(A_kk + i B_kk), ascending"
+range_note: "m finite, inside the unitarity rule and symmetric within 2^-10 (else InvalidInput m); NoValue when the polish or the sweeps do not converge"
+citations:
+  - source: "Cardoso, J.-F. and Souloumiac, A., Jacobi angles for simultaneous diagonalization (1996; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Higham, N. J., Functions of Matrices (book; the Newton-Schulz polar iteration; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: eig of the polar factor (route S: eigsy of re W + gamma im W and Rayleigh quotients), values.tsv and its _f32 twin; the error rows"
+    test: tests/symunitary.rs
+  - route: X
+    what: "numpy 2.5.5 linalg.eigvals of the scipy 1.18.1 linalg.polar factor (BSD-3-Clause), float64"
+    test: tests/symunitary.rs
+  - route: P
+    what: "O orthogonal with det 1; O diag O^T within 64 eps plus twice the defect of the input; phases ascending"
+    test: tests/symunitary.rs
+types: [f32, f64]

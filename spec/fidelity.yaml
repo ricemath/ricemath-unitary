@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fidelity
+module: fidelity
+status: planned
+row: GATE-FIDELITIES
+functions: [process_fidelity, average_gate_fidelity, average_gate_infidelity]
+signatures: |
+  pub fn process_fidelity<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
+  pub fn average_gate_fidelity<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
+  pub fn average_gate_infidelity<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
+summary: "the process fidelity, the average gate fidelity and the average gate infidelity of two unitary operators"
+fixture: values.tsv process_fidelity
+formula: "F_pro = |t|^2 / d^2, t = Tr(U^dagger V); F_avg = (d F_pro + 1) / (d + 1); 1 - F_avg = (D2 / 2)(d + |t|) / (d (d + 1)), D2 = min_g ||U - e^(i g) V||_F^2"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); u, v d*d finite entries inside the unitarity rule (else InvalidInput u or v)"
+citations:
+  - source: "Nielsen, M. A., A simple formula for the average gate fidelity of a quantum dynamical operation (2002; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the definitions (route S: the expanded form ||U||^2 + ||V||^2 - 2 |t| of D2 and mpmath matrix traces), values.tsv and its _f32 twin; the error rows"
+    test: tests/fidelity.rs
+  - route: X
+    what: "numpy 2.5.5 trace (BSD-3-Clause), float64, for the two fidelities"
+    test: tests/fidelity.rs
+  - route: P
+    what: "F = 1 and infidelity 0 for v = e^(i g) u; symmetry in u and v; F_avg + infidelity = 1 within 64 eps; 0 <= F_pro <= F_avg <= 1"
+    test: tests/fidelity.rs
+types: [f32, f64]

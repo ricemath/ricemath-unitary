@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: overlap
+module: overlap
+status: implemented
+row: seed
+functions: [unitarity_defect, trace_overlap]
+signatures: |
+  pub fn unitarity_defect<T: Float>(d: usize, u: &[Complex<T>]) -> Result<T, Error>
+  pub fn trace_overlap<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<Complex<T>, Error>
+summary: "the unitarity defect max part of U^dagger U - I, and the trace overlap Tr(U^dagger V)"
+fixture: values.tsv trace_overlap
+formula: "defect = max_ij max(|re|, |im|) of (U^dagger U - I)_ij; Tr(U^dagger V) = sum_ij conj(u_ij) v_ij"
+range_note: "d in 1..=MAX_DIM (else InvalidInput d); d*d finite entries (else InvalidInput u or v); trace_overlap: the unitarity rule"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: mpmath matrix products), values.tsv and its _f32 twin; the error rows"
+    test: tests/overlap.rs
+  - route: X
+    what: "numpy 2.5.5 trace (BSD-3-Clause), float64, for trace_overlap"
+    test: tests/overlap.rs
+  - route: P
+    what: "Tr(U^dagger V) = conj(Tr(V^dagger U)); a global phase moves into the overlap; defect 0 of an exact unitary"
+    test: tests/overlap.rs
+types: [f32, f64]

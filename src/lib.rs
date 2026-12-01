@@ -1,0 +1,94 @@
+//! Unitary gate math for `f32` and `f64`: one-qubit Euler decompositions, two-qubit Weyl
+//! chamber coordinates, local invariants and the KAK decomposition, gate fidelities and
+//! unitary distances.
+//!
+//! The one-qubit rotations, the `U3` gate, the canonical gate `exp(i (a XX + b YY + c ZZ))`
+//! and the Kronecker product; the special unitary part of a two-qubit operator and the
+//! magic basis; the eigen decomposition of a symmetric unitary matrix (a joint Jacobi
+//! method); the reduction to the Weyl chamber; the unitarity defect and the trace overlap
+//! `Tr(U^dagger V)`. Rows of `PLAN.md` add the ZYZ, ZXZ and `U3` Euler angles, the Weyl
+//! chamber coordinates, the Makhlin invariants, the KAK decomposition, the process and
+//! average gate fidelities and the distances. Every function returns a value or an
+//! [`Error`]. The functions are generic over the sealed trait [`Float`].
+//!
+//! One-qubit operators are [`Mat2`] and two-qubit operators [`Mat4`] arrays of [`Complex`]
+//! entries, row-major; the fidelity and distance functions take row-major slices of
+//! `d * d` entries, `d` up to [`MAX_DIM`]. Angles are in radians.
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the modules [`gates`], [`special`], [`symunitary`], [`chamber`] and [`overlap`] are
+//! written. Each other function module holds the description of the functions that a row
+//! writes; functions are called by their module path, for example
+//! `ricemath_unitary::gates::rx`.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
+//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_unitary::{canonical_gate, special_unitary, symmetric_unitary_eigen, weyl_chamber};
+//! // The Weyl chamber coordinates of a canonical gate, with the seed functions.
+//! let u = canonical_gate(0.5_f64, 0.25, -0.125).unwrap();
+//! let (x, _) = special_unitary(&u).unwrap();
+//! let y = ricemath_unitary::magic_basis(&x).unwrap();
+//! let mut m = [[ricemath_unitary::Complex::zero(); 4]; 4];
+//! for i in 0..4 {
+//!     for j in 0..4 {
+//!         for k in 0..4 {
+//!             m[i][j] = m[i][j] + y[k][i] * y[k][j];
+//!         }
+//!     }
+//! }
+//! let e = symmetric_unitary_eigen(&m).unwrap();
+//! let c = weyl_chamber(e.phases).unwrap().c;
+//! assert!((c[0] - 0.5).abs() < 1e-14 && (c[1] - 0.25).abs() < 1e-14);
+//! assert!((c[2] + 0.125).abs() < 1e-14);
+//! ```
+#![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
+
+mod complex;
+mod error;
+mod float;
+mod linalg;
+mod types;
+
+pub mod chamber;
+pub mod distance;
+pub mod euler_zxz;
+pub mod euler_zyz;
+pub mod fidelity;
+pub mod gates;
+pub mod invariants;
+pub mod kak;
+pub mod local;
+pub mod overlap;
+pub mod special;
+pub mod symunitary;
+pub mod weyl;
+
+pub use complex::Complex;
+pub use error::Error;
+pub use float::Float;
+pub use types::{
+    ChamberMove, ChamberReduction, EulerAngles, KakDecomposition, LocalFactors, MAX_DIM, MAX_MOVES,
+    Mat2, Mat4, RealMat4, SymmetricEigen,
+};
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use chamber::weyl_chamber;
+pub use gates::{canonical_gate, kron, rx, ry, rz, u3};
+pub use overlap::{trace_overlap, unitarity_defect};
+pub use special::{from_magic_basis, magic_basis, special_unitary};
+pub use symunitary::symmetric_unitary_eigen;
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert!(super::VERSION.contains('.'));
+    }
+}

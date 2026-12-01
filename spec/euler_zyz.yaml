@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: euler_zyz
+module: euler_zyz
+status: planned
+row: EULER-ZYZ-AND-U3-ANGLES
+functions: [zyz_angles, u3_angles]
+signatures: |
+  pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error>
+  pub fn u3_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error>
+summary: "the ZYZ Euler angles and the U3 angles of a one-qubit operator"
+fixture: values.tsv zyz_angles
+formula: "u = e^(i phase) Rz(phi) Ry(theta) Rz(lambda); u = e^(i phase) U3(theta, phi, lambda); theta = 2 atan2(|u10|, |u00|); the module doc gives phi, lambda and phase"
+range_note: "u finite and inside the unitarity rule (else InvalidInput u); theta in [0, pi]; phi, lambda, phase in (-pi, pi]"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated method (route S: log and asin forms, and a rebuild of u within 1e-6), values.tsv and its _f32 twin; the error rows"
+    test: tests/euler_zyz.rs
+  - route: X
+    what: "none (no numpy route in the generator for this function); the route X column is empty"
+    test: tests/euler_zyz.rs
+  - route: P
+    what: "the angles rebuild u (within 64 eps plus the defect); theta = 0 gives phi = lambda; f32 agrees with f64"
+    test: tests/euler_zyz.rs
+types: [f32, f64]
