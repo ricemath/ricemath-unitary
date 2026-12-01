@@ -1,12 +1,11 @@
 //! The process fidelity, the average gate fidelity and the average gate infidelity of two
 //! unitary operators.
 //!
-//! Status: planned. Row `GATE-FIDELITIES` writes this module and its test file
-//! `tests/fidelity.rs`, and sets `status: implemented` in `spec/fidelity.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `GATE-FIDELITIES` wrote this module and its test file
+//! `tests/fidelity.rs`, and set `status: implemented` in `spec/fidelity.yaml`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
+//! Functions (each signature is fixed; the spec file holds the formula, the input rules,
+//! the citations and the routes):
 //!
 //! ```text
 //! pub fn process_fidelity<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
