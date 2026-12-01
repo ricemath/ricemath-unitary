@@ -1,7 +1,6 @@
 # Compute Weyl chamber coordinates and Makhlin invariants
 
-Compute the local equivalence class of a two-qubit gate with Weyl chamber coordinates in radians
-or Makhlin invariants `[re G1, im G1, G2]`, which are dimensionless.
+Compute the local equivalence class of a two-qubit gate with Weyl chamber coordinates in radians or Makhlin invariants `[re G1, im G1, G2]`, which are dimensionless.
 
 ## Compare invariants from a gate and its coordinates
 
@@ -20,9 +19,7 @@ for (a, b) in g.into_iter().zip(from_c) {
 }
 ```
 
-Local one-qubit gates do not change these quantities. The convention uses
-`Can(c) = exp(i (c0 XX + c1 YY + c2 ZZ))`, with `pi/4 >= c0 >= c1 >= |c2|`.
-For example, CNOT has coordinates `(pi/4, 0, 0)` and invariants `(0, 0, 1)`.
+Local one-qubit gates do not change these quantities. The convention uses `Can(c) = exp(i (c0 XX + c1 YY + c2 ZZ))`, with `pi/4 >= c0 >= c1 >= |c2|`. For example, CNOT has coordinates `(pi/4, 0, 0)` and invariants `(0, 0, 1)`.
 
 ## Inputs
 
@@ -33,9 +30,7 @@ For example, CNOT has coordinates `(pi/4, 0, 0)` and invariants `(0, 0, 1)`.
 
 ## Errors
 
-Handle `Error::InvalidInput { name, reason }` by checking the named matrix or coordinates.
-`weyl_coordinates` can return `Error::NoValue` if an iteration fails; report or propagate it.
-The example unwraps a constructed gate. Use the returned `Result` for external data.
+Handle `Error::InvalidInput { name, reason }` by checking the named matrix or coordinates. `weyl_coordinates` can return `Error::NoValue` if an iteration fails; report or propagate it. The example unwraps a constructed gate. Use the returned `Result` for external data.
 
 ## Accuracy
 

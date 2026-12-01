@@ -1,7 +1,6 @@
 # Compute average gate fidelity and unitary distance
 
-Compute process (entanglement) fidelity, average gate fidelity, average gate infidelity,
-Frobenius distance or distance up to global phase between unitary operators. All are dimensionless.
+Compute process (entanglement) fidelity, average gate fidelity, average gate infidelity, Frobenius distance or distance up to global phase between unitary operators. All are dimensionless.
 
 ## Compare a target gate with an implemented gate
 
@@ -25,9 +24,7 @@ println!("Frobenius: {distance}; phase invariant: {phase_free}");
 assert!((average + infidelity - 1.0).abs() <= 32.0 * f64::EPSILON);
 ```
 
-With `t = Tr(U†V)`, process fidelity is `|t|²/d²`, and average fidelity is
-`(d F_pro + 1)/(d + 1)`, the Nielsen formula cited in the [fidelity spec](../../spec/fidelity.yaml).
-Frobenius distance is `||U - V||_F`; phase-invariant distance minimizes it over global phase.
+With `t = Tr(U†V)`, process fidelity is `|t|²/d²`, and average fidelity is `(d F_pro + 1)/(d + 1)`, the Nielsen formula cited in the [fidelity spec](../../spec/fidelity.yaml). Frobenius distance is `||U - V||_F`; phase-invariant distance minimizes it over global phase.
 
 ## Inputs
 
@@ -38,13 +35,11 @@ Frobenius distance is `||U - V||_F`; phase-invariant distance minimizes it over 
 
 ## Errors
 
-Checks run in order `d`, `u`, `v`. Handle `Error::InvalidInput { name, reason }` by correcting
-the named dimension, slice length or matrix. These functions use the supplied entries without polishing.
+Checks run in order `d`, `u`, `v`. Handle `Error::InvalidInput { name, reason }` by correcting the named dimension, slice length or matrix. These functions use the supplied entries without polishing.
 
 ## Accuracy
 
-The [validation report](../validation-report.json) has 17 rows per function per type, including
-4 error rows. Bounds are `32 eps scale` except infidelity: `512 eps scale` in `f32` and
+The [validation report](../validation-report.json) has 17 rows per function per type, including 4 error rows. Bounds are `32 eps scale` except infidelity: `512 eps scale` in `f32` and
 `268435456 eps scale` in `f64`. Normally `scale = max(1, max |oracle output|, max |input|)`;
 for infidelity it is `max(max |oracle output|, eps)`. `eps` is machine epsilon. These are fixture
 bounds, not uniform relative accuracy guarantees. See also the [distance spec](../../spec/distance.yaml).
