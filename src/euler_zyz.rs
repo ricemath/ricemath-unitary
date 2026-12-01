@@ -64,12 +64,12 @@ fn arg_or_zero<T: Float>(z: Complex<T>) -> T {
 /// The second test sees the updated angle, as in the module doc.
 fn wrap_outer<T: Float>(mut angle: T, phase: &mut T) -> T {
     if angle > T::PI {
-        angle -= T::TAU;
-        *phase += T::PI;
+        angle = angle - T::TAU;
+        *phase = *phase + T::PI;
     }
     if angle <= -T::PI {
-        angle += T::TAU;
-        *phase += T::PI;
+        angle = angle + T::TAU;
+        *phase = *phase + T::PI;
     }
     angle
 }
@@ -115,7 +115,7 @@ pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     let phi = wrap_outer(p + m, &mut phase);
     let lambda = wrap_outer(p - m, &mut phase);
     if phase > T::PI {
-        phase -= T::TAU;
+        phase = phase - T::TAU;
     }
     Ok(EulerAngles {
         theta,
@@ -153,12 +153,12 @@ pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// ```
 pub fn u3_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     let mut e = zyz_angles(u)?;
-    e.phase -= (e.phi + e.lambda) * T::HALF;
+    e.phase = e.phase - (e.phi + e.lambda) * T::HALF;
     if e.phase > T::PI {
-        e.phase -= T::TAU;
+        e.phase = e.phase - T::TAU;
     }
     if e.phase <= -T::PI {
-        e.phase += T::TAU;
+        e.phase = e.phase + T::TAU;
     }
     Ok(e)
 }
