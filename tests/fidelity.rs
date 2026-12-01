@@ -3,7 +3,9 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_unitary::fidelity::{average_gate_fidelity, average_gate_infidelity, process_fidelity};
+use ricemath_unitary::fidelity::{
+    average_gate_fidelity, average_gate_infidelity, process_fidelity,
+};
 use ricemath_unitary::gates::{kron, rx, ry, rz};
 use ricemath_unitary::{Complex, Error, Float};
 
@@ -223,10 +225,10 @@ fn rz_closed_form<T: Float>(t: T) {
 
 #[test]
 fn rz_infidelity_matches_closed_form() {
-    for t in [1e-6_f64, 0.5] {
-        rz_closed_form(t);
-        rz_closed_form(Float::from_f64(t));
-    }
+    rz_closed_form(1e-6_f64);
+    rz_closed_form(0.5_f64);
+    rz_closed_form(<f32 as Float>::from_f64(1e-6));
+    rz_closed_form(<f32 as Float>::from_f64(0.5));
 }
 
 fn expect_invalid<T: Float>(got: Result<T, Error>, name: &str) {
