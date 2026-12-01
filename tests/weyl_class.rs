@@ -42,7 +42,6 @@ fn replay_both_types() {
     replay::<f64>(include_str!("data/weyl_class.tsv"));
     replay::<f32>(include_str!("data/weyl_class_f32.tsv"));
 }
-
 /// The permutation matrix that sends basis state `k` to `p[k]`.
 fn permutation<T: Float>(p: [usize; 4]) -> Mat4<T> {
     let mut u = [[Complex::zero(); 4]; 4];
