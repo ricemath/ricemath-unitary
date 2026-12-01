@@ -140,3 +140,62 @@ pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
     let g2 = (s - s2).re * T::from_f64(1.0 / 4.0);
     Ok([g1.re, g1.im, g2])
 }
+
+/// Returns the entangling power from finite Weyl coordinates, without cancellation near zero.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `c` for nonfinite coordinates.
+///
+/// # Examples
+/// ```
+/// let p = ricemath_unitary::invariants::entangling_power_from_weyl([0.0_f64; 3])?;
+/// assert!(p.abs() <= f64::EPSILON);
+/// # Ok::<(), ricemath_unitary::Error>(())
+/// ```
+pub fn entangling_power_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
+    for x in c { check_finite("c", x)?; }
+    let [a, b, d] = c.map(|x| {
+        let s = (T::TWO * x).sin();
+        s * s
+    });
+    Ok(T::from_f64(2.0 / 9.0) * ((a + b + d) - (a * b + b * d + d * a)))
+}
+
+/// Returns `(2/9)(1 - |G1|)` from the Makhlin invariants of the supplied entries.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `u` for inputs outside unitarity rule C4,
+/// including nonfinite entries.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::canonical_gate(0.0_f64, 0.0, 0.0)?;
+/// assert!(ricemath_unitary::invariants::entangling_power(&u)?.abs() < 1e-14);
+/// # Ok::<(), ricemath_unitary::Error>(())
+/// ```
+pub fn entangling_power<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
+    let [re, im, _] = makhlin_invariants(u)?;
+    Ok(T::from_f64(2.0 / 9.0) * (T::ONE - re.hypot(im)))
+}
+
+/// Tests whether the maximum absolute difference of the three Makhlin invariants is at most `tol`.
+///
+/// # Errors
+/// Checks `u`, then `v` against unitarity rule C4, then requires finite, nonnegative `tol`.
+/// Returns [`Error::InvalidInput`] with the offending argument name.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::canonical_gate(0.2_f64, 0.1, 0.0)?;
+/// assert!(ricemath_unitary::invariants::locally_equivalent(&u, &u, 0.0)?);
+/// # Ok::<(), ricemath_unitary::Error>(())
+/// ```
+pub fn locally_equivalent<T: Float>(u: &Mat4<T>, v: &Mat4<T>, tol: T) -> Result<bool, Error> {
+    check_unitary("u", u)?;
+    check_unitary("v", v)?;
+    check_finite("tol", tol)?;
+    if tol < T::ZERO { return Err(crate::error::invalid("tol", "must be nonnegative")); }
+    let a = makhlin_invariants(u)?;
+    let b = makhlin_invariants(v)?;
+    Ok(a.into_iter().zip(b).all(|(x,y)| (x-y).abs() <= tol))
+}
