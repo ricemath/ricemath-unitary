@@ -117,9 +117,8 @@ fn invalid_input_names_u() {
 fn f32_agrees_with_f64() {
     for point in [[0.3, 0.2, 0.1], [0.7, 0.4, -0.2], [0.5, 0.5, 0.0]] {
         let u = canonical_gate(point[0], point[1], point[2]).unwrap();
-        let rounded = u.map(|row| {
-            row.map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im)))
-        });
+        let rounded =
+            u.map(|row| row.map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im))));
         let c64 = weyl_coordinates(&u).unwrap();
         let c32 = weyl_coordinates(&rounded).unwrap();
         for (a, b) in c32.into_iter().zip(c64) {
