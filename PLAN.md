@@ -1,10 +1,10 @@
 # PLAN: ricemath-unitary
 
-Status 2026-12-01: repository seeded (shared API, the gates, the special unitary part and the magic
-basis, the symmetric unitary eigen decomposition, the Weyl chamber reduction, the defect and the trace
-overlap with tests; oracle and fixtures of every planned function; stubs and specs; lint standard v1;
-gate). The rows below are drafted for the SkyBuild project of this repository; a row key is written here
-by its tail (the service adds the project prefix `UNITARY-`). Nothing is published. Plan source: the
+Status: 0.1.0 ready for the owner's publish
+
+2026-12-01: the rows below are done (`docs/release-checklist-0.1.md` holds the owner steps). They are
+rows of the SkyBuild project of this repository; a row key is written here by its tail (the service adds
+the project prefix `UNITARY-`). Nothing is published. Plan source: the
 owner's `ricemathplan` directory (domains/quantum-information.md row QUANTUM-3; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
@@ -112,19 +112,19 @@ units of the fixture bound, and the method used. The owner then decides on a new
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `gates`, `special`, `symunitary`, `chamber`, `overlap`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| EULER-ZYZ-AND-U3-ANGLES | `euler_zyz`: 2 functions | - |
-| EULER-ZXZ-ANGLES | `euler_zxz`: 1 function | - |
-| WEYL-CHAMBER-COORDINATES | `weyl`: 1 function | - |
-| MAKHLIN-LOCAL-INVARIANTS | `invariants`: 2 functions | - |
-| GATE-FIDELITIES | `fidelity`: 3 functions | - |
-| UNITARY-DISTANCES | `distance`: 2 functions | - |
-| KRON-FACTOR | `local`: 1 function | - |
-| KAK-DECOMPOSITION | `kak`: 1 function | KRON-FACTOR |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `gates`, `special`, `symunitary`, `chamber`, `overlap`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| EULER-ZYZ-AND-U3-ANGLES | `euler_zyz`: 2 functions | - | done |
+| EULER-ZXZ-ANGLES | `euler_zxz`: 1 function | - | done |
+| WEYL-CHAMBER-COORDINATES | `weyl`: 1 function | - | done |
+| MAKHLIN-LOCAL-INVARIANTS | `invariants`: 2 functions | - | done |
+| GATE-FIDELITIES | `fidelity`: 3 functions | - | done |
+| UNITARY-DISTANCES | `distance`: 2 functions | - | done |
+| KRON-FACTOR | `local`: 1 function | - | done |
+| KAK-DECOMPOSITION | `kak`: 1 function | KRON-FACTOR | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts. They call only the seed functions and

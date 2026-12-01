@@ -115,6 +115,11 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(super::VERSION.contains('.'));
+        assert_eq!(super::VERSION, "0.1.0");
+        assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.0\n"));
+        assert!(
+            include_str!("../Cargo.lock")
+                .contains("name = \"ricemath-unitary\"\nversion = \"0.1.0\"\n")
+        );
     }
 }
