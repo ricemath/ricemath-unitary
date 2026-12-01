@@ -84,13 +84,9 @@ def main() -> None:
                 v = [p / (2 if basis == "xzx" else 4) for p in
                      f.flat(f.mul(w, f.mul(f.check_unitary("u", args, 2), f.adj(w))))]
                 o, s = f.euler("zxz_angles", v), f.euler("zxz_angles", v, "S")
-                if max(abs(p-q) for p, q in zip(o, s, strict=True)) > mp.mpf("1e-50"):
-                    msg = "O/S disagreement"
-                    raise ValueError(msg)
+                assert max(abs(p-q) for p, q in zip(o, s, strict=True)) <= mp.mpf("1e-50")
                 back = f.euler_rebuild("zxz_angles", o)
-                if max(abs(p-q) for p, q in zip(f.flat(back), v, strict=True)) > mp.mpf("1e-6"):
-                    msg = "Oracle rebuild disagrees"
-                    raise ValueError(msg)
+                assert max(abs(p-q) for p, q in zip(f.flat(back), v, strict=True)) <= mp.mpf("1e-6")
                 expected = [float(p) for p in o]
                 scale = max(1, *map(abs, expected), *map(abs, args))
                 err = max(abs(float(p)-q) for p, q in
@@ -109,13 +105,10 @@ def main() -> None:
                     with warnings.catch_warnings():
                         warnings.simplefilter("error")
                         theta = float(Rotation.from_matrix(r).as_euler(basis.upper())[1])
-                    if abs(theta-o[0]) > 1e-6 * max(1, abs(o[0])):
-                        msg = "SO(3) theta disagrees"
-                        raise ValueError(msg)
+                    assert abs(theta-o[0]) <= 1e-6 * max(1, abs(o[0]))
                     x = str(theta)
                 lines.append("\t".join((basis+"_angles", name, ";".join(map(str, args)), "-",
-                                        ";".join(map(str, o)), str(scale), str(k),
-                                        x)))
+                                        ";".join(map(str, o)), str(scale), str(k), x)))
             bads = ([float("nan"), 0, 0, 0, 0, 0, 1, 0],
                     [float("inf"), 0, 0, 0, 0, 0, 1, 0], [1.01, 0, 0, 0, 0, 0, 1.01, 0])
             lines.extend(f"{basis}_angles\terror\t{';'.join(map(str, bad))}"
