@@ -141,10 +141,11 @@ mod common;
 fn every_guide_has_sections_and_a_test_for_each_rust_block() {
     // Given the README guide links, when each page is read, then its sections and runnable blocks exist.
     let tests = flat(THIS);
-    let mut pages = 0;
-    for link in README.split("(docs/guide/").skip(1) {
-        let name = link.split(')').next().unwrap();
-        let path = format!("{}/docs/guide/{name}", env!("CARGO_MANIFEST_DIR"));
+    for path in guide_pages() {
+        if path.file_name().unwrap() == "index.md" {
+            continue;
+        }
+        let name = path.file_stem().unwrap().to_str().unwrap();
         let page = std::fs::read_to_string(&path).unwrap();
         for section in [
             "## Inputs",
@@ -157,17 +158,17 @@ fn every_guide_has_sections_and_a_test_for_each_rust_block() {
         }
         let mut blocks = 0;
         for block in page.split("```rust\n").skip(1) {
-            let body = flat(block.split("```").next().unwrap());
-            assert!(
-                tests.contains(&body),
-                "{name}: block without a test:\n{body}"
-            );
             blocks += 1;
+            let body = flat(block.split("```").next().unwrap());
+            let test_name = format!("fn {}_block_{blocks}() {{", name.replace('-', "_"));
+            let test = tests.split(&test_name).nth(1).unwrap_or_else(|| {
+                panic!("{name}: missing {test_name}");
+            });
+            let test = test.split("#[test]").next().unwrap();
+            assert!(test.contains(&body), "{name}: block differs from its test:\n{body}");
         }
         assert!(blocks > 0, "{name}: no runnable example");
-        pages += 1;
     }
-    assert!((4..=6).contains(&pages));
 }
 
 #[test]
@@ -247,4 +248,81 @@ fn average_gate_fidelity_and_unitary_distance_block_1() {
     println!("process: {process}; average: {average}; infidelity: {infidelity}");
     println!("Frobenius: {distance}; phase invariant: {phase_free}");
     assert!((average + infidelity - 1.0).abs() <= 32.0 * f64::EPSILON);
+}
+
+/// Read documentation paths from the checkout so new pages are checked automatically.
+fn guide_pages() -> Vec<std::path::PathBuf> {
+    std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/guide"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "md"))
+        .collect()
+}
+
+/// Extract inline Markdown destinations used by the README and guides.
+fn links(text: &str) -> impl Iterator<Item = &str> {
+    text.split("](")
+        .skip(1)
+        .map(|tail| tail.split(')').next().unwrap())
+}
+
+fn repository_file(from: &std::path::Path, link: &str) -> bool {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let target = link.split('#').next().unwrap();
+    let path = if target.is_empty() {
+        from.to_path_buf()
+    } else {
+        from.parent().unwrap().join(target)
+    };
+    !std::path::Path::new(target).is_absolute()
+        && path.canonicalize().is_ok_and(|path| {
+            path.starts_with(root.canonicalize().unwrap()) && path.is_file()
+        })
+}
+
+#[test]
+fn readme_and_guide_links_resolve_to_repository_files() {
+    // Given README and every guide, when links are resolved, then each targets a repository file.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = guide_pages();
+    pages.push(root.join("README.md"));
+    for path in pages {
+        let text = std::fs::read_to_string(&path).unwrap();
+        for link in links(&text) {
+            assert!(repository_file(&path, link), "{}: {link}", path.display());
+        }
+    }
+}
+
+#[test]
+fn link_checks_reject_missing_external_and_escaping_targets() {
+    // Given invalid destinations, when checked, then missing, remote and outside files fail.
+    let from = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"));
+    for link in ["docs/guide/missing.md", "https://example.invalid", "/etc/passwd", "docs/"] {
+        assert!(!repository_file(from, link), "{link}");
+    }
+    assert!(repository_file(from, "docs/guide/../guide/index.md#which-function-do-i-need"));
+    assert!(repository_file(from, "#function-index"));
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_maps_questions() {
+    // Given README task groups, when the index is read, then every group and guide is reachable.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let tasks = README.split("## What you can compute").nth(1).unwrap();
+    let tasks = tasks.split("\n## ").next().unwrap();
+    let map = index.split("## Which function do I need?").nth(1).unwrap();
+    for link in links(tasks) {
+        let name = link.strip_prefix("docs/guide/").unwrap();
+        assert!(links(&index).any(|target| target == name), "{name}: missing task");
+        assert!(links(map).any(|target| target == name), "{name}: missing question");
+    }
+    for path in guide_pages() {
+        if path.file_name().unwrap() != "index.md" {
+            let name = path.file_name().unwrap().to_str().unwrap();
+            assert!(links(&index).any(|target| target == name), "{name}: unlisted guide");
+        }
+    }
+    assert!(map.contains("?") && map.contains("tensor") && map.contains("Cartan"));
 }
