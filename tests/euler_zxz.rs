@@ -54,7 +54,10 @@ fn reconstruction<T: Float>() {
         (0.7, 2.8, 2.9, -1.9),
     ] {
         check_rebuild(&operator(
-            T::from_f64(t), T::from_f64(p), T::from_f64(l), T::from_f64(a),
+            T::from_f64(t),
+            T::from_f64(p),
+            T::from_f64(l),
+            T::from_f64(a),
         ));
     }
     let h = T::ONE / T::TWO.sqrt();
@@ -67,7 +70,10 @@ fn reconstruction<T: Float>() {
         for l in [-3.0, -1.0, 1.0, 3.0] {
             for a in [-3.0, -1.0, 1.0, 3.0] {
                 check_rebuild(&operator(
-                    T::from_f64(0.8), T::from_f64(p), T::from_f64(l), T::from_f64(a),
+                    T::from_f64(0.8),
+                    T::from_f64(p),
+                    T::from_f64(l),
+                    T::from_f64(a),
                 ));
             }
         }
@@ -81,7 +87,7 @@ fn angles_rebuild_and_stay_in_range() {
 }
 
 fn endpoints<T: Float>() {
-    let z = Complex::zero();
+    let z = Complex::<T>::zero();
     let o = Complex::one();
     for u in [
         [[o, z], [z, o]],
@@ -129,13 +135,13 @@ fn rejects_nan_and_nonunitary_input() {
 fn f32_agrees_with_f64() {
     for t in [0.0, 0.3, 1.2, 2.9, 1e-6, core::f64::consts::PI - 1e-5] {
         let u = operator(t, -1.1, 2.3, 0.4);
-        let rounded = u.map(|row| row.map(|z| {
-            Complex::new(f32::from_f64(z.re), f32::from_f64(z.im))
-        }));
+        let rounded =
+            u.map(|row| row.map(|z| Complex::new(f32::from_f64(z.re), f32::from_f64(z.im))));
         let a = zxz_angles(&u).unwrap();
         let b = zxz_angles(&rounded).unwrap();
         for (x, y) in [a.theta, a.phi, a.lambda, a.phase]
-            .into_iter().zip([b.theta, b.phi, b.lambda, b.phase])
+            .into_iter()
+            .zip([b.theta, b.phi, b.lambda, b.phase])
         {
             assert!((x - f64::from(y)).abs() <= 256.0 * f64::from(f32::EPSILON));
         }
