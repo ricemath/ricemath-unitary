@@ -1,33 +1,25 @@
 """Generate additional Euler bases, independently of the Rust implementation."""
 import argparse
+import importlib
 import math
 import pathlib
 import platform
 import sys
 import warnings
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.linalg import polar
-from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import formulas as f
 import mirror
 
+# Oracle dependencies and 60-digit precision are initialized by formulas.
+mp = f.mp
+scipy = f.scipy
+Rotation = importlib.import_module("scipy.spatial.transform").Rotation
+
 BASES = ("xyx", "xzx", "yzy")
 PAULI = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
-
-
-def rotated(basis: str, args: list) -> list:
-    """Exact Clifford conjugation in mpmath; unnormalized matrices avoid square roots."""
-    u = mp.matrix(f.check_unitary("u", args, 2))
-    ws = {"xyx": [[1+1j, 1+1j], [-1+1j, 1-1j]],
-          "xzx": [[1, 1], [1, -1]], "yzy": [[1-1j, -1-1j], [1-1j, 1+1j]]}
-    w = mp.matrix(ws[basis])
-    v = w * u * w.H / (2 if basis == "xzx" else 4)
-    return [part for z in v for part in (mp.re(z), mp.im(z))]
 
 
 def mirrored(basis: str, args: list, dtype: type) -> list:
@@ -44,50 +36,11 @@ def mirrored(basis: str, args: list, dtype: type) -> list:
     return mirror.euler(k, "zxz_angles", [p for row in v for q in row for p in q])
 
 
-def cases(basis: str) -> list:
-    """Named gates, singularities, small angles, random gates and rounded inputs."""
-    z, o = mp.mpf(0), mp.mpf(1)
-    h = 1 / mp.sqrt(2)
-    named = [mp.eye(2), mp.matrix([[z, o], [o, z]]), mp.matrix([[z, -1j], [1j, z]]),
-             mp.matrix([[o, z], [z, -o]]), mp.matrix([[h, h], [h, -h]]),
-             mp.matrix([[o, z], [z, 1j]]), mp.matrix([[o, z], [z, f.cis(mp.pi/4)]])]
-    rows = [(name, u) for name, u in zip(("I", "X", "Y", "Z", "H", "S", "T"), named, strict=True)]
-    gates = {"x": f.g_rx, "y": f.g_ry, "z": f.g_rz}
-    a, b = gates[basis[0]], gates[basis[1]]
-    rows.extend(("endpoint", mp.matrix(a(mp.mpf(-0.7))) * mp.matrix(b(t))
-                 * mp.matrix(a(mp.mpf(1.2))) * f.cis(mp.mpf(0.4)))
-                for t in (0, 1e-7, 1e-3, 0.7, mp.pi-1e-6, mp.pi))
-    rows.append(("diagonal", mp.matrix(f.g_rz(mp.mpf(0.9))) * f.cis(mp.mpf(0.2))))
-    rng = np.random.default_rng(541)
-    for _ in range(5):
-        t, p, lam, phase = rng.uniform(0.2, 2.8, 4)
-        rows.append(("random", mp.matrix(a(p)) * mp.matrix(b(t))
-                     * mp.matrix(a(lam)) * f.cis(phase)))
-    return [(name, [float(np.float32(v)) for z in u for v in (mp.re(z), mp.im(z))])
-            for name, u in rows]
-
-
-def route_x(basis: str, args: list, theta: float) -> str:
-    """SO(3) image and scipy intrinsic Euler middle angle, away from poles."""
-    if not 1e-5 < theta < math.pi-1e-5:
-        return "-"
-    u, _ = polar((np.array(args).reshape(4, 2) @ np.array([1, 1j])).reshape(2, 2))
-    r = np.array([[np.trace(p @ u @ q @ u.conj().T).real / 2 for q in PAULI] for p in PAULI])
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        x = float(Rotation.from_matrix(r).as_euler(basis.upper())[1])
-    if abs(x-theta) > 1e-6 * max(1, abs(theta)):
-        msg = "SO(3) theta disagrees"
-        raise ValueError(msg)
-    return str(x)
-
-
 def main() -> None:
     """Write both tables; k is measured solely from the numpy mirror."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
     root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     root.mkdir(parents=True, exist_ok=True)
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
@@ -103,9 +56,34 @@ def main() -> None:
                  "# x: scipy SO(3) theta; |y.theta-x| <= k*eps*scale+|o.theta-x|; - at poles.",
                  "function\tcase\targs\terror\to\tscale\tk\tx"]
         for basis in BASES:
+            z, o = mp.mpf(0), mp.mpf(1)
+            h = 1 / mp.sqrt(2)
+            named = [mp.eye(2), mp.matrix([[z, o], [o, z]]), mp.matrix([[z, -1j], [1j, z]]),
+                     mp.matrix([[o, z], [z, -o]]), mp.matrix([[h, h], [h, -h]]),
+                     mp.matrix([[o, z], [z, 1j]]), mp.matrix([[o, z], [z, f.cis(mp.pi/4)]])]
+            rows = [(name, u) for name, u in zip(("I", "X", "Y", "Z", "H", "S", "T"), named, strict=True)]
+            gates = {"x": f.g_rx, "y": f.g_ry, "z": f.g_rz}
+            a, b = gates[basis[0]], gates[basis[1]]
+            rows.extend(("endpoint", mp.matrix(a(mp.mpf(-0.7))) * mp.matrix(b(t))
+                         * mp.matrix(a(mp.mpf(1.2))) * f.cis(mp.mpf(0.4)))
+                        for t in (0, 1e-7, 1e-3, 0.7, mp.pi-1e-6, mp.pi))
+            rows.append(("diagonal", mp.matrix(f.g_rz(mp.mpf(0.9))) * f.cis(mp.mpf(0.2))))
+            rng = np.random.default_rng(541)
+            for _ in range(5):
+                t, p, lam, phase = rng.uniform(0.2, 2.8, 4)
+                rows.append(("random", mp.matrix(a(p)) * mp.matrix(b(t))
+                             * mp.matrix(a(lam)) * f.cis(phase)))
+            inputs = [(name, [float(np.float32(v)) for z in u for v in (mp.re(z), mp.im(z))])
+                    for name, u in rows]
             rows, worst = [], {}
-            for name, args in cases(basis):
-                v = rotated(basis, args)
+            for name, args in inputs:
+                # Exact Clifford conjugation; unnormalized W avoids square roots.
+                ws = {"xyx": [[1+1j, 1+1j], [-1+1j, 1-1j]],
+                      "xzx": [[1, 1], [1, -1]],
+                      "yzy": [[1-1j, -1-1j], [1-1j, 1+1j]]}
+                w = ws[basis]
+                v = [p / (2 if basis == "xzx" else 4) for p in
+                     f.flat(f.mul(w, f.mul(f.check_unitary("u", args, 2), f.adj(w))))]
                 o, s = f.euler("zxz_angles", v), f.euler("zxz_angles", v, "S")
                 if max(abs(p-q) for p, q in zip(o, s, strict=True)) > mp.mpf("1e-50"):
                     msg = "O/S disagreement"
@@ -122,9 +100,23 @@ def main() -> None:
                 rows.append((name, args, expected, scale))
             for name, args, o, scale in rows:
                 k = max(32, 2 ** math.ceil(math.log2(max(1, 8*worst[name]))))
+                # Route X: scipy intrinsic Euler angle of the SO(3) image, away from poles.
+                x = "-"
+                if 1e-5 < o[0] < math.pi-1e-5:
+                    u, _ = scipy.linalg.polar(
+                        (np.array(args).reshape(4, 2) @ np.array([1, 1j])).reshape(2, 2))
+                    r = np.array([[np.trace(p @ u @ q @ u.conj().T).real / 2
+                                   for q in PAULI] for p in PAULI])
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("error")
+                        theta = float(Rotation.from_matrix(r).as_euler(basis.upper())[1])
+                    if abs(theta-o[0]) > 1e-6 * max(1, abs(o[0])):
+                        msg = "SO(3) theta disagrees"
+                        raise ValueError(msg)
+                    x = str(theta)
                 lines.append("\t".join((basis+"_angles", name, ";".join(map(str, args)), "-",
                                         ";".join(map(str, o)), str(scale), str(k),
-                                        route_x(basis, args, o[0]))))
+                                        x)))
             bads = ([float("nan"), 0, 0, 0, 0, 0, 1, 0],
                     [float("inf"), 0, 0, 0, 0, 0, 1, 0], [1.01, 0, 0, 0, 0, 0, 1.01, 0])
             lines.extend(f"{basis}_angles\terror\t{';'.join(map(str, bad))}"
