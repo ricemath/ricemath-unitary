@@ -161,3 +161,108 @@ pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
     let g2 = (s - s2).re * T::from_f64(1.0 / 4.0);
     Ok([g1.re, g1.im, g2])
 }
+
+/// Returns the entangling power from finite Weyl coordinates, without cancellation near zero.
+///
+/// Coordinates are canonical-gate angles in radians and need not lie in the Weyl chamber.
+/// The dimensionless linear-entropy measure ranges from zero to `2/9` for unitary gates.
+/// Uses `s_i = sin(2 c_i)^2` and `(2/9)(sum s_i - sum s_i s_j)`.
+///
+/// # Usage
+///
+/// Compute the entangling power when canonical coordinates `c` are already known,
+/// without building a matrix. Use [`entangling_power`] when starting from a matrix.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `c` for nonfinite coordinates.
+///
+/// # See also
+///
+/// - [`entangling_power`] — compute the same measure from a matrix.
+/// - [`makhlin_from_weyl`] — local invariants from the same coordinates.
+///
+/// # Examples
+/// ```
+/// let p =ricemath_unitary::invariants::entangling_power_from_weyl([0.0_f64; 3])?;
+/// assert!(p.abs() <= f64::EPSILON);
+/// # Ok::<(), ricemath_unitary::Error>(())
+/// ```
+pub fn entangling_power_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
+    for x in c {
+        check_finite("c", x)?;
+    }
+    let [a, b, d] = c.map(|x| {
+        let s = (T::TWO * x).sin();
+        s * s
+    });
+    Ok(T::from_f64(2.0 / 9.0) * ((a + b + d) - (a * b + b * d + d * a)))
+}
+
+/// Returns `(2/9)(1 - |G1|)` from the Makhlin invariants of the supplied entries.
+///
+/// The dimensionless linear-entropy measure ranges from zero to `2/9` for unitary gates.
+/// Like [`makhlin_invariants`], this uses the supplied entries without polishing them;
+/// accepted rounded matrices can give a result slightly outside the unitary range.
+///
+/// # Usage
+///
+/// Measure how strongly a two-qubit gate `u` entangles product states; `u` is a
+/// finite row-major `4 x 4` matrix. Use [`entangling_power_from_weyl`] for coordinates.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `u` for inputs outside unitarity rule C4,
+/// including nonfinite entries.
+///
+/// # See also
+///
+/// - [`entangling_power_from_weyl`] — compute the same measure from coordinates.
+/// - [`makhlin_invariants`] — the invariants this measure is built from.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::canonical_gate(0.0_f64, 0.0, 0.0)?;
+/// assert!(ricemath_unitary::invariants::entangling_power(&u)?.abs() < 1e-14);
+/// # Ok::<(), ricemath_unitary::Error>(())
+/// ```
+pub fn entangling_power<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
+    let [re, im, _] = makhlin_invariants(u)?;
+    Ok(T::from_f64(2.0 / 9.0) * (T::ONE - re.hypot(im)))
+}
+
+/// Tests whether the maximum absolute difference of the three Makhlin invariants is at most `tol`.
+///
+/// Local equivalence ignores global phase and single-qubit operations before and after
+/// a gate. `tol` is an absolute tolerance on the dimensionless invariants; zero requires
+/// exact agreement of the computed values.
+///
+/// # Usage
+///
+/// Decide whether two two-qubit gates differ only by local operations and global phase.
+/// `u` and `v` are unitary row-major `4 x 4` matrices; `tol` is the absolute tolerance.
+///
+/// # Errors
+/// Checks `u`, then `v` against unitarity rule C4, then requires finite, nonnegative `tol`.
+/// Returns [`Error::InvalidInput`] with the offending argument name.
+///
+/// # See also
+///
+/// - [`makhlin_invariants`] — compute the invariants that this function compares.
+/// - [`entangling_power`] — a scalar measure that local equivalence preserves.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::canonical_gate(0.2_f64, 0.1, 0.0)?;
+/// assert!(ricemath_unitary::invariants::locally_equivalent(&u, &u, 0.0)?);
+/// # Ok::<(), ricemath_unitary::Error>(())
+/// ```
+pub fn locally_equivalent<T: Float>(u: &Mat4<T>, v: &Mat4<T>, tol: T) -> Result<bool, Error> {
+    check_unitary("u", u)?;
+    check_unitary("v", v)?;
+    check_finite("tol", tol)?;
+    if tol < T::ZERO {
+        return Err(crate::error::invalid("tol", "must be nonnegative"));
+    }
+    let a = makhlin_invariants(u)?;
+    let b = makhlin_invariants(v)?;
+    Ok(a.into_iter().zip(b).all(|(x, y)| (x - y).abs() <= tol))
+}
