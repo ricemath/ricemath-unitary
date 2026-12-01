@@ -118,6 +118,12 @@ fn endpoints_and_f32_agreement() {
                 }
             }
         }
+        // C4 is checked before conjugation: this defect passes in the original basis.
+        let u = [
+            [Complex::new(1.0003, 0.0), Complex::new(0.0003, -0.0003)],
+            [Complex::new(0.0003, 0.0003), Complex::new(1.0001, 0.0)],
+        ];
+        assert!(angles(basis, &u).is_ok());
         let u = if basis == "yzy_angles" {
             ry(0.8)
         } else {

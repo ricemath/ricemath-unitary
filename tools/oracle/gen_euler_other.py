@@ -61,7 +61,7 @@ def cases(basis: str) -> list:
     rng = np.random.default_rng(541)
     for _ in range(5):
         t, p, lam, phase = rng.uniform(0.2, 2.8, 4)
-        rows.append(("random", mp.matrix(a(p)) * mp.matrix(b(t)) * 
+        rows.append(("random", mp.matrix(a(p)) * mp.matrix(b(t))
                      * mp.matrix(a(lam)) * f.cis(phase)))
     return [(name, [float(np.float32(v)) for z in u for v in (mp.re(z), mp.im(z))])
             for name, u in rows]
