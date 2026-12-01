@@ -19,6 +19,10 @@ scipy = f.scipy
 Rotation = importlib.import_module("scipy.spatial.transform").Rotation
 
 BASES = ("xyx", "xzx", "yzy")
+GATES = {"x": f.g_rx, "y": f.g_ry, "z": f.g_rz}
+CLIFFORDS = {"xyx": [[1+1j, 1+1j], [-1+1j, 1-1j]],
+             "xzx": [[1, 1], [1, -1]],
+             "yzy": [[1-1j, -1-1j], [1-1j, 1+1j]]}
 PAULI = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
 
 
@@ -56,14 +60,12 @@ def main() -> None:
                  "# x: scipy SO(3) theta; |y.theta-x| <= k*eps*scale+|o.theta-x|; - at poles.",
                  "function\tcase\targs\terror\to\tscale\tk\tx"]
         for basis in BASES:
-            z, o = mp.mpf(0), mp.mpf(1)
-            h = 1 / mp.sqrt(2)
+            z, o, h = mp.mpf(0), mp.mpf(1), 1 / mp.sqrt(2)
             named = [mp.eye(2), mp.matrix([[z, o], [o, z]]), mp.matrix([[z, -1j], [1j, z]]),
                      mp.matrix([[o, z], [z, -o]]), mp.matrix([[h, h], [h, -h]]),
                      mp.matrix([[o, z], [z, 1j]]), mp.matrix([[o, z], [z, f.cis(mp.pi/4)]])]
-            rows = [(name, u) for name, u in zip(("I", "X", "Y", "Z", "H", "S", "T"), named, strict=True)]
-            gates = {"x": f.g_rx, "y": f.g_ry, "z": f.g_rz}
-            a, b = gates[basis[0]], gates[basis[1]]
+            rows = list(zip(("I", "X", "Y", "Z", "H", "S", "T"), named, strict=True))
+            a, b = GATES[basis[0]], GATES[basis[1]]
             rows.extend(("endpoint", mp.matrix(a(mp.mpf(-0.7))) * mp.matrix(b(t))
                          * mp.matrix(a(mp.mpf(1.2))) * f.cis(mp.mpf(0.4)))
                         for t in (0, 1e-7, 1e-3, 0.7, mp.pi-1e-6, mp.pi))
@@ -78,10 +80,7 @@ def main() -> None:
             rows, worst = [], {}
             for name, args in inputs:
                 # Exact Clifford conjugation; unnormalized W avoids square roots.
-                ws = {"xyx": [[1+1j, 1+1j], [-1+1j, 1-1j]],
-                      "xzx": [[1, 1], [1, -1]],
-                      "yzy": [[1-1j, -1-1j], [1-1j, 1+1j]]}
-                w = ws[basis]
+                w = CLIFFORDS[basis]
                 v = [p / (2 if basis == "xzx" else 4) for p in
                      f.flat(f.mul(w, f.mul(f.check_unitary("u", args, 2), f.adj(w))))]
                 o, s = f.euler("zxz_angles", v), f.euler("zxz_angles", v, "S")
@@ -94,8 +93,8 @@ def main() -> None:
                     raise ValueError(msg)
                 expected = [float(p) for p in o]
                 scale = max(1, *map(abs, expected), *map(abs, args))
-                pairs = zip(mirrored(basis, args, dtype), expected, strict=True)
-                err = max(abs(float(p)-q) for p, q in pairs)
+                err = max(abs(float(p)-q) for p, q in
+                          zip(mirrored(basis, args, dtype), expected, strict=True))
                 worst[name] = max(worst.get(name, 0), err / (eps*scale))
                 rows.append((name, args, expected, scale))
             for name, args, o, scale in rows:
