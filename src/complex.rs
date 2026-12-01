@@ -18,30 +18,75 @@ pub struct Complex<T> {
 
 impl<T: Float> Complex<T> {
     /// `re + i im`.
+    /// # Usage
+    /// Construct a value from its real and imaginary parts.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// let z = Complex::new(2.0_f64, 3.0); assert_eq!(z.re, 2.0);
+    /// ```
+    /// # See also
+    /// [`Self::real`].
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
 
     /// The real number `re + i 0`.
+    /// # Usage
+    /// Construct a value with a zero imaginary part.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::real(2.0_f64).im, 0.0);
+    /// ```
+    /// # See also
+    /// [`Self::new`].
     #[must_use]
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
 
     /// 0.
+    /// # Usage
+    /// Construct the additive identity for the chosen scalar type.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::<f64>::zero().re, 0.0);
+    /// ```
+    /// # See also
+    /// [`Self::one`].
     #[must_use]
     pub fn zero() -> Self {
         Self::real(T::ZERO)
     }
 
     /// 1.
+    /// # Usage
+    /// Construct the multiplicative identity for the chosen scalar type.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::<f64>::one().re, 1.0);
+    /// ```
+    /// # See also
+    /// [`Self::zero`].
     #[must_use]
     pub fn one() -> Self {
         Self::real(T::ONE)
     }
 
     /// The complex conjugate `re - i im`.
+    /// # Usage
+    /// Conjugate a complex value by reversing its imaginary part.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::new(2.0_f64, 3.0).conj().im, -3.0);
+    /// ```
+    /// # See also
+    /// [`Self::norm_sqr`].
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -51,18 +96,45 @@ impl<T: Float> Complex<T> {
     }
 
     /// `re^2 + im^2`.
+    /// # Usage
+    /// Compute the squared modulus without taking a square root.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::new(3.0_f64, 4.0).norm_sqr(), 25.0);
+    /// ```
+    /// # See also
+    /// [`Self::abs`].
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
 
     /// The modulus `|z|`, computed with `hypot`.
+    /// # Usage
+    /// Compute the modulus with scaling that avoids intermediate overflow.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::new(3.0_f64, 4.0).abs(), 5.0);
+    /// ```
+    /// # See also
+    /// [`Self::norm_sqr`].
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
 
     /// The product with a real number: `(re s, im s)`.
+    /// # Usage
+    /// Multiply both parts by a real scalar.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::new(2.0_f64, 3.0).scale(2.0).im, 6.0);
+    /// ```
+    /// # See also
+    /// [`Self::mul_i`].
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -72,6 +144,15 @@ impl<T: Float> Complex<T> {
     }
 
     /// True when both parts are finite.
+    /// # Usage
+    /// Check both parts before using a value in a numerical calculation.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert!(Complex::new(2.0_f64, 3.0).is_finite());
+    /// ```
+    /// # See also
+    /// [`Self::new`].
     #[must_use]
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
@@ -82,18 +163,45 @@ impl<T: Float> Complex<T> {
     /// The additions of `+0` turn a negative zero into a positive zero, so the result does
     /// not depend on the sign of a zero part: `arg(0) = 0`, `arg(-1) = pi` (as in the
     /// oracle, which has no signed zeros).
+    /// # Usage
+    /// Compute the phase angle in radians, including the zero convention above.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::new(1.0_f64, 0.0).arg(), 0.0);
+    /// ```
+    /// # See also
+    /// [`Self::cis`].
     #[must_use]
     pub fn arg(self) -> T {
         (self.im + T::ZERO).atan2(self.re + T::ZERO)
     }
 
     /// `e^(i t) = cos t + i sin t`.
+    /// # Usage
+    /// Construct a unit complex value from an angle in radians.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::<f64>::cis(0.0), Complex::one());
+    /// ```
+    /// # See also
+    /// [`Self::arg`].
     #[must_use]
     pub fn cis(t: T) -> Self {
         Self::new(t.cos(), t.sin())
     }
 
     /// The product with `i`: `(-im, re)` (exact).
+    /// # Usage
+    /// Rotate a value by pi/2 without transcendental operations.
+    /// # Examples
+    /// ```
+    /// use ricemath_unitary::Complex;
+    /// assert_eq!(Complex::new(2.0_f64, 3.0).mul_i().re, -3.0);
+    /// ```
+    /// # See also
+    /// [`Self::scale`].
     #[must_use]
     pub fn mul_i(self) -> Self {
         Self::new(-self.im, self.re)

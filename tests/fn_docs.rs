@@ -9,15 +9,22 @@ const SECTIONS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
 fn check(source: &str) -> Output {
     let mut child = Command::new("python3")
-        .args(["-I", "-c", "import runpy, sys; m = runpy.run_path('tools/lint/check_fn_docs.py'); e = m['check_source']('sample.rs', sys.stdin.read()); print('\n'.join(e)); sys.exit(bool(e))"])
+        .args(["-I", "-c", "import runpy, sys; m = runpy.run_path('tools/lint/check_fn_docs.py'); e = m['check_source']('sample.rs', sys.stdin.read()); print('\\n'.join(e)); sys.exit(bool(e))"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .expect("start documentation check");
-    child.stdin.take().expect("stdin").write_all(source.as_bytes()).expect("write source");
-    child.wait_with_output().expect("finish documentation check")
+    child
+        .stdin
+        .take()
+        .expect("stdin")
+        .write_all(source.as_bytes())
+        .expect("write source");
+    child
+        .wait_with_output()
+        .expect("finish documentation check")
 }
 
 #[test]
@@ -43,15 +50,26 @@ fn result_returns_require_errors_but_result_arguments_do_not() {
         assert!(String::from_utf8_lossy(&result.stdout).contains("# Errors"));
         assert!(check(&format!("/// # Errors\n{source}")).status.success());
     }
-    assert!(check(&format!("{SECTIONS}pub fn consume(x: Result<(), E>) {{}}" )).status.success());
+    assert!(
+        check(&format!("{SECTIONS}pub fn consume(x: Result<(), E>) {{}}"))
+            .status
+            .success()
+    );
 }
 
 #[test]
 fn attributes_and_const_methods_keep_their_docs() {
     // Given attached docs and nested attributes, when checked, then public methods pass.
-    let source = format!("impl C {{\n{SECTIONS}#[cfg_attr(feature = \"std\", must_use)]\n#[inline]\npub const fn new() -> Self {{}}\n}}");
+    let source = format!(
+        "impl C {{\n{SECTIONS}#[cfg_attr(feature = \"std\", must_use)]\n#[inline]\npub const fn new() -> Self {{}}\n}}"
+    );
     assert!(check(&source).status.success());
-    assert_eq!(check("impl C {\n pub const fn new() -> Self {}\n}").status.code(), Some(1));
+    assert_eq!(
+        check("impl C {\n pub const fn new() -> Self {}\n}")
+            .status
+            .code(),
+        Some(1)
+    );
 }
 
 #[test]
@@ -59,8 +77,14 @@ fn unrelated_docs_comments_and_strings_do_not_count() {
     // Given comments, strings and detached docs, when checked, then only actual functions count.
     let source = "/* nested /* comment */\npub fn fake() {}\n*/\nconst S: &str = r##\"\npub fn fake() {}\n\"##;\npub(crate) fn internal() {}\n// pub fn fake() {}\n";
     assert!(check(source).status.success());
-    assert_eq!(check(&format!("{SECTIONS}struct Other;\npub fn missing() {{}}")).status.code(), Some(1));
-    let fenced = "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}";
+    assert_eq!(
+        check(&format!("{SECTIONS}struct Other;\npub fn missing() {{}}"))
+            .status
+            .code(),
+        Some(1)
+    );
+    let fenced =
+        "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}";
     assert_eq!(check(fenced).status.code(), Some(1));
 }
 
@@ -70,8 +94,13 @@ fn crate_and_gate_enforce_function_documentation() {
     let result = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output().expect("run documentation check");
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+        .output()
+        .expect("run documentation check");
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
     let gate = include_str!("../tools/gate.sh");
     assert!(gate.contains("python3 -I tools/lint/check_fn_docs.py"));
     assert!(gate.contains("RUSTDOCFLAGS=\"-D warnings\" cargo doc"));
