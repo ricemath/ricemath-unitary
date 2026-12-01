@@ -29,6 +29,7 @@ S_TOL = mp.mpf(10) ** -35
 X_TOL = 1e-6
 K_FLOOR = 32
 UNITARY_TOL = 2.0**-10
+OPERATOR = "u"
 ANGLES = [("zero", 0.0), ("small", 1e-7), ("generic", 0.3), ("pi2", math.pi / 2),
           ("pi", math.pi), ("negpi", -math.pi), ("twopi", 2 * math.pi), ("large", 1e3)]
 PAIRS = [(0.0, 0.0), (1e-7, 0.3), (0.3, 1e-7), (math.pi / 2, math.pi), (-math.pi, 0.3),
@@ -180,7 +181,7 @@ def mirror(fn: str, a: list, t: type) -> list:
         v = np.array([t(w) for w in a])
         u = (v[0::2] + 1j * v[1::2]).reshape(2, 2)
         if unitary_error(u.astype(np.complex128), "u") != "-":
-            raise bad("u")
+            raise bad(OPERATOR)
         m[0, 0] = m[1, 1] = (one, z)
         for p in range(2):
             for q in range(2):

@@ -15,7 +15,12 @@ type Row = Vec<String>;
 /// The rows of one data file (comment lines dropped) with the column names.
 fn parse(text: &str) -> (Vec<String>, Vec<Row>) {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    let cols: Vec<String> = lines.next().unwrap().split('\t').map(str::to_string).collect();
+    let cols: Vec<String> = lines
+        .next()
+        .unwrap()
+        .split('\t')
+        .map(str::to_string)
+        .collect();
     let rows = lines
         .map(|l| {
             let f: Vec<String> = l.split('\t').map(str::to_string).collect();
@@ -29,7 +34,11 @@ fn parse(text: &str) -> (Vec<String>, Vec<Row>) {
 /// The route O and X rules of the header: `max |y - o| <= k eps scale`; with an `x`,
 /// `max |y - x| <= k eps scale + max |x - o|`. Returns (rows, error rows).
 fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(function: &str, f: F) -> (usize, usize) {
-    let text = if T::MANTISSA_DIGITS == 53 { DATA_F64 } else { DATA_F32 };
+    let text = if T::MANTISSA_DIGITS == 53 {
+        DATA_F64
+    } else {
+        DATA_F32
+    };
     let (cols, rows) = parse(text);
     let col = |n: &str| cols.iter().position(|c| c == n).unwrap();
     let (cf, ca, ce, co, cs, ck, cx) = (
@@ -65,7 +74,9 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(function: &str, f: F) 
         let bound = common::num(&r[ck]) * common::eps::<T>() * common::num(&r[cs]);
         let diff = |a: &[f64], b: &[f64]| {
             assert_eq!(a.len(), b.len());
-            a.iter().zip(b).fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()))
+            a.iter()
+                .zip(b)
+                .fold(0.0_f64, |m, (p, q)| m.max((p - q).abs()))
         };
         if !common::within(diff(&y, &o), bound) {
             failures.push(format!("{function} {}: route O {:e}", r[ca], diff(&y, &o)));
@@ -134,7 +145,11 @@ fn rzz_adds_angles() {
 /// Route P: `controlled(X)` is CNOT; `fsim(-pi/2, 0)` is iSWAP; `cphase(pi)` is CZ.
 #[test]
 fn named_gates() {
-    let (z, o, i) = (Complex::<f64>::zero(), Complex::one(), Complex::new(0.0, 1.0));
+    let (z, o, i) = (
+        Complex::<f64>::zero(),
+        Complex::one(),
+        Complex::new(0.0, 1.0),
+    );
     let x = [[z, o], [o, z]];
     let cnot = [[o, z, z, z], [z, o, z, z], [z, z, z, o], [z, z, o, z]];
     assert!(common::max_diff4(&controlled(&x).unwrap(), &cnot) < BOUND);
@@ -149,12 +164,23 @@ fn named_gates() {
 #[test]
 fn results_are_unitary() {
     for t in [0.0_f64, 1e-7, 0.3, -3.0, 1e3] {
-        let u = [rxx(t).unwrap(), ryy(t).unwrap(), rzz(t).unwrap(), cphase(t).unwrap()];
-        for m in u.iter().chain([&fsim(t, 0.7).unwrap(), &fsim(0.2, t).unwrap()]) {
+        let u = [
+            rxx(t).unwrap(),
+            ryy(t).unwrap(),
+            rzz(t).unwrap(),
+            cphase(t).unwrap(),
+        ];
+        for m in u
+            .iter()
+            .chain([&fsim(t, 0.7).unwrap(), &fsim(0.2, t).unwrap()])
+        {
             assert!(common::defect4(m) <= BOUND, "t = {t}");
         }
     }
-    let u = [[Complex::cis(0.4_f64), Complex::zero()], [Complex::zero(), Complex::cis(-1.0)]];
+    let u = [
+        [Complex::cis(0.4_f64), Complex::zero()],
+        [Complex::zero(), Complex::cis(-1.0)],
+    ];
     assert!(common::defect4(&controlled(&u).unwrap()) <= BOUND);
 }
 
@@ -171,5 +197,8 @@ fn invalid_inputs_by_name() {
     bad(fsim(f64::NAN, 0.0), "theta");
     bad(fsim(0.0, f64::INFINITY), "phi");
     let two = Complex::real(2.0);
-    bad(controlled(&[[two, Complex::zero()], [Complex::zero(), two]]), "u");
+    bad(
+        controlled(&[[two, Complex::zero()], [Complex::zero(), two]]),
+        "u",
+    );
 }

@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gates2
+module: gates
+status: implemented
+row: UNITARY-TWO-QUBIT-PARAMETRIC-GATES
+functions: [rxx, ryy, rzz, cphase, fsim, controlled]
+signatures: |
+  pub fn rxx<T: Float>(theta: T) -> Result<Mat4<T>, Error>
+  pub fn ryy<T: Float>(theta: T) -> Result<Mat4<T>, Error>
+  pub fn rzz<T: Float>(theta: T) -> Result<Mat4<T>, Error>
+  pub fn cphase<T: Float>(phi: T) -> Result<Mat4<T>, Error>
+  pub fn fsim<T: Float>(theta: T, phi: T) -> Result<Mat4<T>, Error>
+  pub fn controlled<T: Float>(u: &Mat2<T>) -> Result<Mat4<T>, Error>
+summary: "the two-qubit rotations RXX, RYY, RZZ, the controlled phase, fSim and the controlled gate diag(I, u)"
+fixture: ../data/gates2.tsv rxx
+formula: "Rpp(t) = cos(t/2) I - i sin(t/2) kron(P, P); CPhase(p) = diag(1, 1, 1, e^(i p)); fSim(t, p) = [[1,0,0,0],[0,cos t,-i sin t,0],[0,-i sin t,cos t,0],[0,0,0,e^(-i p)]]; controlled(u) = diag(I, u)"
+range_note: "each angle finite (else InvalidInput theta or phi); controlled: u finite and unitary within the rule C4 (else InvalidInput u)"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: mpmath expm of the generators), tests/data/gates2.tsv and its _f32 twin; the error rows"
+    test: tests/gates2.rs
+  - route: X
+    what: "scipy linalg.expm and numpy kron, float64; check as in the data header"
+    test: tests/gates2.rs
+  - route: P
+    what: "Rxx(t) = Can(-t/2, 0, 0) (Ryy, Rzz alike); Rzz(a) Rzz(b) = Rzz(a + b); controlled(X) is CNOT; fSim(-pi/2, 0) is iSWAP; defect of each result at most 16 eps"
+    test: tests/gates2.rs
+types: [f32, f64]
