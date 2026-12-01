@@ -14,31 +14,17 @@ import mirror
 mp = f.mp
 
 
-def entropy(u: list) -> mp.mpc:
-    """Operator linear entropy from the reshuffled matrix (Zanardi definition)."""
-    r = mp.matrix([[u[2*i+j][2*k+ell] for j in range(2) for ell in range(2)]
-                   for i in range(2) for k in range(2)])
-    q = r * r.H
-    q = q*q
-    return 1 - sum(q[i, i] for i in range(4))/16
-
-
 def zanardi(u: list) -> mp.mpf:
-    """Product-state average linear entropy through operator entropies."""
+    """Product-state average linear entropy through reshuffled operator entropies."""
     swap = [[int(j == (0, 2, 1, 3)[i]) for j in range(4)] for i in range(4)]
-    return mp.re(4*(entropy(u)+entropy(f.mul(u, swap))-entropy(swap))/9)
-
-
-def numpy_invariants(args: list) -> np.ndarray:
-    """Independent float64 matrix algebra for local-equivalence route X."""
-    u = np.array(args[::2]) + 1j*np.array(args[1::2])
-    q = np.array(f.magic_q(), dtype=complex)
-    v = q.conj().T @ u.reshape(4, 4) @ q
-    m = v.T @ v
-    d = np.linalg.det(u.reshape(4, 4))
-    t = np.trace(m)**2
-    g1 = t/(16*d)
-    return np.array([g1.real, g1.imag, ((t-np.trace(m @ m))/(4*d)).real])
+    entropies = []
+    for operator in (u, f.mul(u, swap), swap):
+        reshuffled = [[operator[2*i+j][2*k+ell] for j in range(2) for ell in range(2)]
+                      for i in range(2) for k in range(2)]
+        q = f.mul(reshuffled, f.adj(reshuffled))
+        purity = f.mul(q, q)
+        entropies.append(1 - sum(purity[i][i] for i in range(4))/16)
+    return mp.re(4*(entropies[0]+entropies[1]-entropies[2])/9)
 
 
 def row(fn: str, name: str, args: list, dtype: type) -> str:
@@ -77,8 +63,19 @@ def row(fn: str, name: str, args: list, dtype: type) -> str:
             o = int(max(abs(p-q) for p, q in zip(g, h, strict=True)) <= args[64])
             y = int(max(abs(p-q) for p, q in zip(mg, mh, strict=True)) <= dtype(args[64]))
             assert y == o
-            x = int(np.max(np.abs(numpy_invariants(args[:32])-
-                                     numpy_invariants(args[32:64]))) <= args[64])
+            # Independent float64 matrix algebra for both members of the pair.
+            invariants = []
+            q = np.array(f.magic_q(), dtype=complex)
+            for values in (args[:32], args[32:64]):
+                un = (np.array(values[::2]) + 1j*np.array(values[1::2])).reshape(4, 4)
+                v = q.conj().T @ un @ q
+                m = v.T @ v
+                d = np.linalg.det(un)
+                t = np.trace(m)**2
+                g1 = t/(16*d)
+                invariants.append(np.array([g1.real, g1.imag,
+                                            ((t-np.trace(m @ m))/(4*d)).real]))
+            x = int(np.max(np.abs(invariants[0]-invariants[1])) <= args[64])
             assert x == o
     scale = max(1, abs(float(o)), *map(abs, args))
     assert abs(float(x)-float(o)) <= 1e-6*scale
