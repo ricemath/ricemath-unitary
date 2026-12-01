@@ -19,7 +19,9 @@ fn check(source: &str) -> Output {
     let mut input = child.stdin.take().expect("stdin");
     input.write_all(source.as_bytes()).expect("write source");
     drop(input);
-    child.wait_with_output().expect("finish documentation check")
+    child
+        .wait_with_output()
+        .expect("finish documentation check")
 }
 
 #[test]
