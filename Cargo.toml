@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-unitary"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Unitary gate math for f32 and f64: one-qubit Euler decompositions (ZYZ, ZXZ, U3), two-qubit Weyl chamber coordinates, Makhlin invariants and the KAK decomposition, average gate fidelity and unitary distances; no_std, no allocation, bit-identical on every platform through libm."
