@@ -15,9 +15,7 @@ try {
   };
   let end, total = 0, ended = false;
   for (const line of readFileSync(0, 'utf8').trimEnd().split('\n')) {
-    if (line.startsWith('END ')) {
-      assert(!ended, 'duplicate END'); end = Number(line.slice(4)); ended = true; continue;
-    }
+    if (line.startsWith('END ')) { assert(!ended, 'duplicate END'); end = Number(line.slice(4)); ended = true; continue; }
     assert(!ended, 'row after END');
     const [tag, type, name, row, args, code, expected, field, ...extra] = line.split('\t');
     assert(tag === 'R' && Object.hasOwn(counts, type) && extra.length === 0, `bad row: ${line}`);
@@ -54,21 +52,15 @@ try {
     const f = m[type], local = f.kron(f.rx(0.3), f.ry(0.4)), gate = f.canonicalGate(0.1, 0.05, 0.025);
     const cases = [
       ['rx', 'rx', [0.3]], ['u3', 'u3', [0.3, 0.4, 0.5]],
-      ['canonicalGate', 'canonical_gate', [0.1, 0.05, 0.025]],
-      ['zyzAngles', 'zyz_angles', [f.rx(0.3)]], ['weylChamber', 'weyl_chamber', [[0.1, 0.2, -0.1, -0.2]]],
-      ['weylCoordinates', 'weyl_coordinates', [gate]], ['kakDecompose', 'kak_decompose', [gate]],
-      ['kronFactor', 'kron_factor', [local]], ['specialUnitary', 'special_unitary', [gate]],
-      ['traceOverlap', 'trace_overlap', [4, gate.flat(), gate.flat()]],
-      ['processFidelity', 'process_fidelity', [4, gate.flat(), gate.flat()]],
+      ['canonicalGate', 'canonical_gate', [0.1, 0.05, 0.025]], ['zyzAngles', 'zyz_angles', [f.rx(0.3)]], ['weylChamber', 'weyl_chamber', [[0.1, 0.2, -0.1, -0.2]]],
+      ['weylCoordinates', 'weyl_coordinates', [gate]], ['kakDecompose', 'kak_decompose', [gate]], ['kronFactor', 'kron_factor', [local]], ['specialUnitary', 'special_unitary', [gate]],
+      ['traceOverlap', 'trace_overlap', [4, gate.flat(), gate.flat()]], ['processFidelity', 'process_fidelity', [4, gate.flat(), gate.flat()]],
     ];
     for (const [member, name, args] of cases) {
       const input = args.flatMap(flat);
       if (['traceOverlap', 'processFidelity'].includes(member)) input.splice(1, 0, args[1].length);
       let expected = [...f.call(name, input)];
-      if (member === 'weylChamber') {
-        const count = expected.at(-1);
-        expected = [...expected.slice(0, 10 + 3 * count), count];
-      }
+      if (member === 'weylChamber') { const count = expected.at(-1); expected = [...expected.slice(0, 10 + 3 * count), count]; }
       assert.equal(bits(flat(f[member](...args))), bits(expected), `${type}.${member}`); checks++;
     }
   }
