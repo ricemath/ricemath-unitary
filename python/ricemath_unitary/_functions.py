@@ -24,6 +24,8 @@ class MoveKind(IntEnum):
 
 @dataclass(frozen=True)
 class EulerAngles:
+    """Immutable EulerAngles value returned by native decompositions."""
+
     theta: float
     phi: float
     lambda_: float
@@ -32,12 +34,16 @@ class EulerAngles:
 
 @dataclass(frozen=True)
 class SymmetricEigen:
+    """Immutable SymmetricEigen value returned by native decompositions."""
+
     phases: tuple[float, ...]
     o: tuple[tuple[float, ...], ...]
 
 
 @dataclass(frozen=True)
 class ChamberMove:
+    """Immutable ChamberMove value returned by native decompositions."""
+
     kind: MoveKind
     a: int
     b: int
@@ -45,6 +51,8 @@ class ChamberMove:
 
 @dataclass(frozen=True)
 class ChamberReduction:
+    """Immutable ChamberReduction value returned by native decompositions."""
+
     theta: tuple[float, ...]
     raw: tuple[float, ...]
     c: tuple[float, ...]
@@ -54,6 +62,8 @@ class ChamberReduction:
 
 @dataclass(frozen=True)
 class LocalFactors:
+    """Immutable LocalFactors value returned by native decompositions."""
+
     phase: float
     a: Mat2
     b: Mat2
@@ -61,6 +71,8 @@ class LocalFactors:
 
 @dataclass(frozen=True)
 class KakDecomposition:
+    """Immutable KakDecomposition value returned by native decompositions."""
+
     phase: float
     a0: Mat2
     a1: Mat2
