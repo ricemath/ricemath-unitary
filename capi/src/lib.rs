@@ -3,7 +3,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_unitary::{Complex, Error, EulerAngles, Float, Mat2, Mat4};
-#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
     // A firmware image links one Rust static library, which must hold the handler.
@@ -435,34 +435,46 @@ mod tests {
     fn panic_detail() {
         let mut d = dirty_detail();
         let result = invoke(&[], || panic!("test panic"));
-        assert_eq!(finish(result, &mut d), 4);
+        assert_eq!(finish(result, &raw mut d), 4);
         check_detail(&d, 4, "", "the library had an internal error");
     }
     #[cfg(feature = "std")]
     #[test]
     fn independent_threads() {
-        let threads = ["theta", "phi", "lambda", "out"].map(|name| {
+        let threads = [0, 1, 2, 3].map(|i| {
             std::thread::spawn(move || {
                 let mut d = dirty_detail();
-                let e = Error::InvalidInput {
-                    name,
-                    reason: "must be finite",
+                let mut out64 = C2::from([[Complex::<f64>::zero(); 2]; 2]);
+                let mut out32 = C2::from([[Complex::<f32>::zero(); 2]; 2]);
+                // SAFETY: outputs and details are live disjoint objects, or deliberately null.
+                let code = match i {
+                    0 => unsafe { rm_unitary_rx(f64::NAN, &mut out64, &mut d) },
+                    // SAFETY: both pointers refer to live disjoint writable objects.
+                    1 => unsafe { rm_unitary_u3_f32(0.0, f32::NAN, 0.0, &mut out32, &mut d) },
+                    // SAFETY: both pointers refer to live disjoint writable objects.
+                    2 => unsafe { rm_unitary_u3(0.0, 0.0, f64::NAN, &mut out64, &mut d) },
+                    // SAFETY: output is deliberately null; details are writable.
+                    _ => unsafe { rm_unitary_rx_f32(0.0, core::ptr::null_mut(), &mut d) },
                 };
-                let fault = fault_of(&e, &["theta", "phi", "lambda", "out"]);
-                let code = finish(Err(fault), &mut d);
                 (code, d)
             })
         });
         for ((thread, name), code) in threads
             .into_iter()
             .zip(["theta", "phi", "lambda", "out"])
-            .zip([257, 513, 769, 1025])
+            .zip([257, 513, 769, 515])
         {
             let (actual, d) = thread.join().expect("thread");
             assert_eq!(actual, code);
-            check_detail(&d, code, name, "must be finite");
+            let reason = if name == "out" {
+                "the pointer is null"
+            } else {
+                "must be finite"
+            };
+            check_detail(&d, code, name, reason);
         }
     }
+
     macro_rules! failed {
         ($d:ident, $ptr:ident, $with:ident, $code:expr, $field:literal, $reason:literal, $f:ident($($arg:expr),*)) => {{
             $d = dirty_detail();
