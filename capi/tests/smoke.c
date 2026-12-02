@@ -22,49 +22,26 @@ static void check(int ok, const char *name)
     TYPE(mat4, S) v = {0}; \
     TYPE(complex, S) z = {0}; \
     TYPE(local_factors, S) local = {0}; \
-    TYPE(complex, S) flat2[4] = {{0}}; \
-    TYPE(complex, S) flat4[16] = {{0}}; \
+    TYPE(complex, S) flat2[4] = {{0}}, flat4[16] = {{0}}; \
     T out = (T)7; \
-    CHECK(sizeof(TYPE(complex, S)) == 2 * n); \
-    CHECK(offsetof(TYPE(complex, S), re) == 0); \
-    CHECK(offsetof(TYPE(complex, S), im) == n); \
-    CHECK(sizeof(TYPE(mat2, S)) == 8 * n); \
-    CHECK(sizeof(TYPE(mat4, S)) == 32 * n); \
-    CHECK(offsetof(TYPE(mat2, S), m[1][0]) == 4 * n); \
-    CHECK(offsetof(TYPE(mat4, S), m[1][0]) == 8 * n); \
-    CHECK(sizeof(TYPE(euler_angles, S)) == 4 * n); \
-    CHECK(offsetof(TYPE(euler_angles, S), phase) == 3 * n); \
-    CHECK(sizeof(TYPE(symmetric_eigen, S)) == 20 * n); \
-    CHECK(offsetof(TYPE(symmetric_eigen, S), o) == 4 * n); \
-    CHECK(sizeof(TYPE(chamber_reduction, S)) == (n == 8 ? 208 : 164)); \
-    CHECK(offsetof(TYPE(chamber_reduction, S), theta) == 0); \
-    CHECK(offsetof(TYPE(chamber_reduction, S), raw) == 4 * n); \
-    CHECK(offsetof(TYPE(chamber_reduction, S), c) == 7 * n); \
-    CHECK(offsetof(TYPE(chamber_reduction, S), moves) == 10 * n); \
-    CHECK(offsetof(TYPE(chamber_reduction, S), count) == 10 * n + 120); \
-    CHECK(sizeof(((TYPE(chamber_reduction, S) *)0)->count) == sizeof(uint32_t)); \
-    CHECK(sizeof(TYPE(local_factors, S)) == 17 * n); \
-    CHECK(offsetof(TYPE(local_factors, S), phase) == 0); \
-    CHECK(offsetof(TYPE(local_factors, S), a) == n); \
-    CHECK(offsetof(TYPE(local_factors, S), b) == 9 * n); \
-    CHECK(sizeof(TYPE(kak_decomposition, S)) == 36 * n); \
-    CHECK(offsetof(TYPE(kak_decomposition, S), phase) == 0); \
-    CHECK(offsetof(TYPE(kak_decomposition, S), a0) == n); \
-    CHECK(offsetof(TYPE(kak_decomposition, S), a1) == 9 * n); \
-    CHECK(offsetof(TYPE(kak_decomposition, S), c) == 17 * n); \
-    CHECK(offsetof(TYPE(kak_decomposition, S), b0) == 20 * n); \
+    CHECK(sizeof(TYPE(complex, S)) == 2 * n && offsetof(TYPE(complex, S), re) == 0 && offsetof(TYPE(complex, S), im) == n && sizeof(TYPE(mat2, S)) == 8 * n && sizeof(TYPE(mat4, S)) == 32 * n); \
+    CHECK(offsetof(TYPE(mat2, S), m[1][0]) == 4 * n && offsetof(TYPE(mat4, S), m[1][0]) == 8 * n && sizeof(TYPE(euler_angles, S)) == 4 * n && offsetof(TYPE(euler_angles, S), phase) == 3 * n); \
+    CHECK(sizeof(TYPE(symmetric_eigen, S)) == 20 * n && offsetof(TYPE(symmetric_eigen, S), o) == 4 * n && sizeof(TYPE(chamber_reduction, S)) == (n == 8 ? 208 : 164)); \
+    CHECK(offsetof(TYPE(chamber_reduction, S), theta) == 0 && offsetof(TYPE(chamber_reduction, S), raw) == 4 * n && offsetof(TYPE(chamber_reduction, S), c) == 7 * n); \
+    CHECK(offsetof(TYPE(chamber_reduction, S), moves) == 10 * n && offsetof(TYPE(chamber_reduction, S), count) == 10 * n + 120 && sizeof(((TYPE(chamber_reduction, S) *)0)->count) == sizeof(uint32_t)); \
+    CHECK(sizeof(TYPE(local_factors, S)) == 17 * n && offsetof(TYPE(local_factors, S), phase) == 0 && offsetof(TYPE(local_factors, S), a) == n && offsetof(TYPE(local_factors, S), b) == 9 * n); \
+    CHECK(sizeof(TYPE(kak_decomposition, S)) == 36 * n && offsetof(TYPE(kak_decomposition, S), phase) == 0 && offsetof(TYPE(kak_decomposition, S), a0) == n); \
+    CHECK(offsetof(TYPE(kak_decomposition, S), a1) == 9 * n && offsetof(TYPE(kak_decomposition, S), c) == 17 * n && offsetof(TYPE(kak_decomposition, S), b0) == 20 * n); \
     CHECK(offsetof(TYPE(kak_decomposition, S), b1) == 28 * n); \
     CHECK(FN(rx, S)((T)0, &u, NULL) == 0); \
     for (size_t k = 0; k < 4; ++k) { \
-        const size_t i = k / 2; \
-        const size_t j = k % 2; \
+        const size_t i = k / 2, j = k % 2; \
         CHECK(u.m[i][j].re == (T)(i == j) && u.m[i][j].im == (T)0); \
         flat2[2 * i + j] = u.m[i][j]; \
     } \
     CHECK(FN(kron, S)(&u, &u, &v, NULL) == 0); \
     for (size_t k = 0; k < 16; ++k) { \
-        const size_t i = k / 4; \
-        const size_t j = k % 4; \
+        const size_t i = k / 4, j = k % 4; \
         CHECK(v.m[i][j].re == (T)(i == j) && v.m[i][j].im == (T)0); \
         flat4[4 * i + j] = v.m[i][j]; \
     } \
