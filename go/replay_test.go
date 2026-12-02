@@ -65,7 +65,7 @@ func flat[T Float](z []Complex[T]) []T {
 // split clamps n to len(a); zeros returns n complex zeros.
 func split[T any](a []T, n int) ([]T, []T) { n = min(n, len(a)); return a[:n], a[n:] }
 func zeros[T Float](n int) []Complex[T]    { return make([]Complex[T], n) }
-func m2[T Float](a []T) Mat2[T]            { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
+func m2[T Float](a []T) Mat2[T] { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
 
 func m4[T Float](a []T) (m Mat4[T]) {
 	for k, z := range cm(a) {
@@ -104,9 +104,7 @@ func adjoint4[T Float](a Mat4[T]) (m Mat4[T]) {
 	}
 	return m
 }
-
 func maxDiff4[T Float](a, b Mat4[T]) float64 { return maxDiff(flat4(a), flat4(b)) }
-
 func defect4[T Float](u Mat4[T]) float64 {
 	var id Mat4[T]
 	for k := range id {
