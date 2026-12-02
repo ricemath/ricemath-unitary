@@ -1,0 +1,319 @@
+//! Plain C ABI for WebAssembly: one instance is for one thread.
+//! A Rust panic is a trap; the module allocates its argument and result lists.
+use core::cell::RefCell;
+use core::ffi::{CStr, c_char};
+use ricemath_unitary::{Complex, Float};
+use ricemath_unitary_capi::RmUnitaryErrorDetail;
+
+macro_rules! names {
+    ($($name:literal),* $(,)?) => {
+        /// Numbered functions, in fixture PLAN order.
+        pub const FUNCTION_NAMES: [&CStr; 26] = [$($name),*];
+    };
+}
+names! {
+    c"average_gate_fidelity", c"average_gate_infidelity", c"canonical_gate",
+    c"frobenius_distance", c"from_magic_basis", c"kak_decompose", c"kron",
+    c"kron_factor", c"magic_basis", c"makhlin_from_weyl", c"makhlin_invariants",
+    c"phase_invariant_distance", c"process_fidelity", c"rx", c"ry", c"rz",
+    c"special_unitary", c"symmetric_unitary_eigen", c"trace_overlap", c"u3",
+    c"u3_angles", c"unitarity_defect", c"weyl_chamber", c"weyl_coordinates",
+    c"zxz_angles", c"zyz_angles",
+}
+/// Invalid function number, argument count, or a function reserved for part 2.
+pub const RM_UNITARY_WASM_BAD_CALL: i32 = 100;
+/// Failure before or during a core call.
+#[derive(Debug)]
+pub enum Fault {
+    /// Invalid call with a static explanation.
+    BadCall(&'static str),
+    /// Core error and the C argument names, including outputs.
+    Core(ricemath_unitary::Error, &'static [&'static str]),
+}
+fn read_matrix<T: Float, const N: usize>(a: &mut impl Iterator<Item = T>) -> [[Complex<T>; N]; N] {
+    core::array::from_fn(|_| core::array::from_fn(|_| Complex::new(next(a), next(a))))
+}
+fn next<T: Float>(a: &mut impl Iterator<Item = T>) -> T {
+    a.next().unwrap_or(T::ZERO)
+}
+fn values<T: Float>(out: &mut Vec<f64>, v: impl IntoIterator<Item = T>) {
+    out.extend(v.into_iter().map(Float::to_f64));
+}
+fn matrix<T: Float, const N: usize>(out: &mut Vec<f64>, m: [[Complex<T>; N]; N]) {
+    for z in m.into_iter().flatten() {
+        values(out, [z.re, z.im]);
+    }
+}
+macro_rules! dispatch {
+    ($out:ident, $v:ident; $($id:literal: $module:ident::$f:ident ($($name:literal: $arg:ident),*) [$count:literal; $($outname:literal),+] => $body:expr;)*) => {
+        /// Call a numbered function with flat f64 arguments, rounded to T first.
+        /// # Errors
+        /// Returns a bad call for invalid shape/number, or the unchanged core error.
+        pub fn call<T: Float>(function: u32, args: &[f64], $out: &mut Vec<f64>) -> Result<(), Fault> {
+            $out.clear();
+            match function {
+                $($id => {
+                    if args.len() != $count { return Err(Fault::BadCall("argument count")); }
+                    let mut a = args.iter().copied().map(T::from_f64);
+                    let $v = ricemath_unitary::$module::$f($(input!($arg, a)),*)
+                        .map_err(|e| Fault::Core(e, &[$($name,)* $($outname),+]))?;
+                    $body;
+                },)*
+                0 | 1 | 3 | 11 | 12 | 18 | 21 => return Err(Fault::BadCall("part 2")),
+                _ => return Err(Fault::BadCall("unknown function")),
+            }
+            Ok(())
+        }
+    };
+}
+macro_rules! input {
+    (scalar, $a:ident) => {
+        next(&mut $a)
+    };
+    (mat, $a:ident) => {
+        &read_matrix(&mut $a)
+    };
+    (array, $a:ident) => {
+        core::array::from_fn(|_| next(&mut $a))
+    };
+}
+dispatch! { out, v;
+    2: gates::canonical_gate("a": scalar, "b": scalar, "c": scalar) [3; "out"] => matrix(out, v);
+    4: special::from_magic_basis("y": mat) [32; "out"] => matrix(out, v);
+    5: kak::kak_decompose("u": mat) [32; "out"] => { values(out, [v.phase]); matrix(out, v.a0); matrix(out, v.a1); values(out, v.c); matrix(out, v.b0); matrix(out, v.b1); };
+    6: gates::kron("a": mat, "b": mat) [16; "out"] => matrix(out, v);
+    7: local::kron_factor("u": mat) [32; "out"] => { values(out, [v.phase]); matrix(out, v.a); matrix(out, v.b); };
+    8: special::magic_basis("u": mat) [32; "out"] => matrix(out, v);
+    9: invariants::makhlin_from_weyl("c": array) [3; "out"] => values(out, v);
+    10: invariants::makhlin_invariants("u": mat) [32; "out"] => values(out, v);
+    13: gates::rx("theta": scalar) [1; "out"] => matrix(out, v);
+    14: gates::ry("theta": scalar) [1; "out"] => matrix(out, v);
+    15: gates::rz("theta": scalar) [1; "out"] => matrix(out, v);
+    16: special::special_unitary("u": mat) [32; "out_x", "out_g"] => { matrix(out, v.0); values(out, [v.1]); };
+    17: symunitary::symmetric_unitary_eigen("m": mat) [32; "out"] => { values(out, v.phases); values(out, v.o.into_iter().flatten()); };
+    19: gates::u3("theta": scalar, "phi": scalar, "lambda": scalar) [3; "out"] => matrix(out, v);
+    20: euler_zyz::u3_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    22: chamber::weyl_chamber("phases": array) [4; "out"] => { values(out, v.theta); values(out, v.raw); values(out, v.c); for m in v.moves { let m = ricemath_unitary_capi::RmUnitaryChamberMove::from(m); out.extend([f64::from(m.kind), f64::from(m.a), f64::from(m.b)]); } out.push(f64::from(u32::try_from(v.count).unwrap_or(u32::MAX))); };
+    23: weyl::weyl_coordinates("u": mat) [32; "out"] => values(out, v);
+    24: euler_zxz::zxz_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    25: euler_zyz::zyz_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+}
+fn empty_detail() -> RmUnitaryErrorDetail {
+    RmUnitaryErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+std::thread_local! {
+    static STATE: RefCell<(Vec<f64>, Vec<f64>, RmUnitaryErrorDetail)> = RefCell::new((Vec::new(), Vec::new(), empty_detail()));
+}
+fn args_ptr(count: u32) -> *mut f64 {
+    STATE.with_borrow_mut(|s| {
+        s.0.clear();
+        s.0.resize(count as usize, 0.0);
+        s.0.as_mut_ptr()
+    })
+}
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        s.2 = match call::<T>(function, &s.0, &mut s.1) {
+            Ok(()) => empty_detail(),
+            Err(Fault::Core(e, names)) => ricemath_unitary_capi::fault_of(&e, names).detail(),
+            Err(Fault::BadCall(text)) => {
+                let mut d = empty_detail();
+                d.code = RM_UNITARY_WASM_BAD_CALL;
+                for (slot, byte) in d.reason.iter_mut().zip(text.bytes().take(127)) {
+                    *slot = c_char::from_ne_bytes([byte]);
+                }
+                d
+            }
+        };
+        if s.2.code != 0 {
+            s.1.clear();
+        }
+        s.2.code
+    })
+}
+fn kind_name(code: i32) -> *const c_char {
+    if code & 255 == RM_UNITARY_WASM_BAD_CALL {
+        c"bad_call".as_ptr()
+    } else {
+        ricemath_unitary_capi::rm_unitary_error_kind_name(code)
+    }
+}
+macro_rules! exports {
+    ($($name:ident($($arg:ident: $ty:ty),*) -> $ret:ty $body:block;)*) => { $(
+        #[doc = concat!("Module ABI: `", stringify!($name), "`; see docs/wasm.md for lifetime and call order.")]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret $body
+    )* };
+}
+exports! {
+    rm_unitary_wasm_args(count: u32) -> u32 { address(args_ptr(count)) };
+    rm_unitary_wasm_call(function: u32) -> i32 { run::<f64>(function) };
+    rm_unitary_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) };
+    rm_unitary_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.1.as_ptr())) };
+    rm_unitary_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.1.len()).unwrap_or(u32::MAX)) };
+    rm_unitary_wasm_detail_ptr() -> u32 { STATE.with_borrow(|s| address(core::ptr::from_ref(&s.2))) };
+    rm_unitary_wasm_function_count() -> u32 { 26 };
+    rm_unitary_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(function as usize).map_or(0, |s| address(s.as_ptr())) };
+    rm_unitary_wasm_kind_name(code: i32) -> u32 { address(kind_name(code)) };
+    rm_unitary_wasm_version() -> u32 { address(ricemath_unitary_capi::rm_unitary_version()) };
+}
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "The wasm32 ABI addresses are u32; native tests do not dereference exported addresses."
+)]
+fn address<T>(ptr: *const T) -> u32 {
+    ptr as usize as u32
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ricemath_unitary::{
+        chamber, euler_zxz, euler_zyz, gates, invariants, kak, local, special, symunitary, weyl,
+    };
+    fn matrix<T: Float, const N: usize>(m: [[Complex<T>; N]; N]) -> Vec<f64> {
+        m.into_iter()
+            .flatten()
+            .flat_map(|z| [z.re.to_f64(), z.im.to_f64()])
+            .collect()
+    }
+    fn rounded<T: Float, const N: usize>(m: [[Complex<f64>; N]; N]) -> [[Complex<T>; N]; N] {
+        m.map(|r| r.map(|z| Complex::new(T::from_f64(z.re), T::from_f64(z.im))))
+    }
+    macro_rules! checks {
+        ($t:ty; $($id:literal: $args:expr => $expected:expr;)*) => { $(
+            let mut out = vec![99.0];
+            call::<$t>($id, $args, &mut out).unwrap();
+            let expected: Vec<f64> = $expected;
+            assert_eq!(out.into_iter().map(f64::to_bits).collect::<Vec<_>>(), expected.into_iter().map(f64::to_bits).collect::<Vec<_>>(), "function {}", $id);
+        )* };
+    }
+    fn fixed<T: Float>() {
+        chamber_bits::<T>();
+        let t = T::from_f64;
+        let ui = matrix(gates::rx(0.5_f64).unwrap());
+        let vi = matrix(gates::canonical_gate(0.1_f64, 0.2, 0.3).unwrap());
+        let u = rounded::<T, 2>(gates::rx(0.5_f64).unwrap());
+        let v = rounded::<T, 4>(gates::canonical_gate(0.1_f64, 0.2, 0.3).unwrap());
+        let euler = |e: ricemath_unitary::EulerAngles<T>| {
+            [e.theta, e.phi, e.lambda, e.phase]
+                .map(Float::to_f64)
+                .to_vec()
+        };
+        let (x, g) = special::special_unitary(&v).unwrap();
+        let e = symunitary::symmetric_unitary_eigen(&v).unwrap();
+        let k = kak::kak_decompose(&v).unwrap();
+        let product_core =
+            gates::kron(&gates::rx(0.5_f64).unwrap(), &gates::rx(0.5_f64).unwrap()).unwrap();
+        let product = matrix(product_core);
+        let l = local::kron_factor(&rounded::<T, 4>(product_core)).unwrap();
+        checks! { T;
+            13: &[0.5] => matrix(gates::rx(t(0.5)).unwrap());
+            14: &[0.5] => matrix(gates::ry(t(0.5)).unwrap());
+            15: &[0.5] => matrix(gates::rz(t(0.5)).unwrap());
+            2: &[0.1, 0.2, 0.3] => matrix(gates::canonical_gate(t(0.1), t(0.2), t(0.3)).unwrap());
+            19: &[0.1, 0.2, 0.3] => matrix(gates::u3(t(0.1), t(0.2), t(0.3)).unwrap());
+            6: &[ui.clone(), ui.clone()].concat() => matrix(gates::kron(&u, &u).unwrap());
+            20: &ui => euler(euler_zyz::u3_angles(&u).unwrap());
+            24: &ui => euler(euler_zxz::zxz_angles(&u).unwrap());
+            25: &ui => euler(euler_zyz::zyz_angles(&u).unwrap());
+            4: &vi => matrix(special::from_magic_basis(&v).unwrap());
+            8: &vi => matrix(special::magic_basis(&v).unwrap());
+            10: &vi => invariants::makhlin_invariants(&v).unwrap().map(Float::to_f64).to_vec();
+            23: &vi => weyl::weyl_coordinates(&v).unwrap().map(Float::to_f64).to_vec();
+            9: &[0.1, 0.2, 0.3] => invariants::makhlin_from_weyl([t(0.1), t(0.2), t(0.3)]).unwrap().map(Float::to_f64).to_vec();
+            16: &vi => [matrix(x), vec![g.to_f64()]].concat();
+            17: &vi => e.phases.into_iter().chain(e.o.into_iter().flatten()).map(Float::to_f64).collect();
+            5: &vi => [vec![k.phase.to_f64()], matrix(k.a0), matrix(k.a1), k.c.map(Float::to_f64).to_vec(), matrix(k.b0), matrix(k.b1)].concat();
+            7: &product => [vec![l.phase.to_f64()], matrix(l.a), matrix(l.b)].concat();
+        }
+    }
+    fn chamber_bits<T: Float>() {
+        let t = T::from_f64;
+        checks! { T;
+            22: &[0.3, -0.1, 0.2, -0.4] => {
+                let c = chamber::weyl_chamber([t(0.3), t(-0.1), t(0.2), t(-0.4)]).unwrap();
+                let mut v: Vec<_> = c.theta.into_iter().chain(c.raw).chain(c.c).map(Float::to_f64).collect();
+                for m in c.moves {
+                    let m = ricemath_unitary_capi::RmUnitaryChamberMove::from(m);
+                    v.extend([f64::from(m.kind), f64::from(m.a), f64::from(m.b)]);
+                }
+                v.push(f64::from(u32::try_from(c.count).unwrap())); v
+            };
+        }
+    }
+    #[test]
+    fn fixed_bits() {
+        fixed::<f64>();
+        fixed::<f32>();
+    }
+    #[test]
+    fn errors_and_state() {
+        args_ptr(1);
+        STATE.with_borrow_mut(|s| s.0[0] = f64::NAN);
+        assert_eq!(run::<f64>(13), 257);
+        let mut detail = empty_detail();
+        let mut output = ricemath_unitary_capi::RmUnitaryMat2::from([[Complex::zero(); 2]; 2]);
+        // SAFETY: output and detail are live, aligned, disjoint structs.
+        let code = unsafe {
+            ricemath_unitary_capi::rm_unitary_rx(f64::NAN, &raw mut output, &raw mut detail)
+        };
+        assert_eq!(code, 257);
+        STATE.with_borrow(|s| assert_eq!(s.2, detail));
+        for id in [0, 1, 3, 11, 12, 18, 21, 26, 13] {
+            let (args, text) = match id {
+                26 => (vec![], "unknown function"),
+                13 => (vec![0.0; 2], "argument count"),
+                _ => (vec![], "part 2"),
+            };
+            STATE.with_borrow_mut(|s| *s = (args, vec![1.0], empty_detail()));
+            assert_eq!(run::<f64>(id), 100);
+            STATE.with_borrow(|s| {
+                assert_eq!((s.1.len(), s.2.code, s.2.field), (0, 100, [0; 32]));
+                let reason = s.2.reason.map(|b| b.to_ne_bytes()[0]);
+                assert_eq!(&reason[..text.len()], text.as_bytes());
+                assert!(reason[text.len()..].iter().all(|b| *b == 0));
+            });
+        }
+        STATE.with_borrow_mut(|s| {
+            s.0 = matrix(gates::canonical_gate(0.5_f64, 0.25, 0.125).unwrap());
+        });
+        assert_eq!(run::<f64>(7), 2);
+        STATE.with_borrow_mut(|s| s.0 = vec![0.5]);
+        assert_eq!(run::<f32>(13), 0);
+        STATE.with_borrow(|s| assert_eq!((s.2, s.1.len()), (empty_detail(), 8)));
+    }
+    #[test]
+    fn names_and_layout() {
+        let names: Vec<_> = include_str!("../../tests/fixtures.rs")
+            .split("const PLAN:")
+            .nth(1)
+            .unwrap()
+            .lines()
+            .skip(1)
+            .take(26)
+            .map(|s| s.trim().trim_end_matches(',').trim_matches('"'))
+            .collect();
+        assert_eq!(
+            FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(),
+            names
+        );
+        // SAFETY: kind_name returns a static terminated string.
+        assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
+        // SAFETY: the C API returns a static terminated version string.
+        let version = unsafe { CStr::from_ptr(ricemath_unitary_capi::rm_unitary_version()) };
+        assert_eq!(version.to_str().unwrap(), ricemath_unitary::VERSION);
+        assert_eq!(core::mem::offset_of!(RmUnitaryErrorDetail, field), 48);
+        assert_eq!(core::mem::offset_of!(RmUnitaryErrorDetail, reason), 80);
+        assert_eq!(size_of::<RmUnitaryErrorDetail>(), 208);
+    }
+}

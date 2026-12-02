@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-unitary-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Plain C ABI WebAssembly module for unitary gates and decompositions. Not published."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-unitary = { path = ".." }
+ricemath-unitary-capi = { path = "../capi" }
+
+[lints]
+workspace = true
