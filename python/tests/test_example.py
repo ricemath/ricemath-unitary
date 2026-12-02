@@ -36,18 +36,16 @@ def test_example_matches_documents() -> None:
     """Given the example, when run, then Python and C documented output matches."""
     expected = expected_output("docs/python.md", "python/examples/example.py")
     equal(expected, expected_output("docs/c-api.md", "capi/examples/example.c"))
-    # os.spawnve executes the trusted repository example with the test environment.
-    # A pipe captures stdout without a shell or a subprocess security suppression.
-    with subprocess.Popen(  # noqa placeholder
+    result = subprocess.run(
         [sys.executable, str(ROOT / "python/examples/example.py")],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         env=os.environ.copy(),
-    ) as child:
-        output, errors = child.communicate(timeout=10)
-    equal(child.returncode, 0)
-    equal(errors, b"")
-    equal(output.decode(), expected)
+        check=False,
+        timeout=10,
+    )
+    equal(result.returncode, 0)
+    equal(result.stderr, b"")
+    equal(result.stdout.decode(), expected)
 
 
 def test_document_covers_api() -> None:
