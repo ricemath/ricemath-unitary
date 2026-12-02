@@ -158,7 +158,18 @@ func replay[T Float](t replaySink, function string, f func(string, []int, []T) (
 			failures = append(failures, fmt.Sprintf("%s: expected a value, got %v", at, err))
 			continue
 		}
-		failures = append(failures, replayValues(&report, at, got, field("o"), field("scale"), field("k"), field("x"))...)
+		y := mapValues(got, func(v T) float64 { return float64(v) })
+		o := nums(field("o"))
+		unit := eps[T]() * num(field("scale"))
+		bound := num(field("k")) * unit
+		e := maxDiff(y, o)
+		report.worst = math.Max(report.worst, e/unit)
+		failures = checkReplay(failures, within(e, bound), "%s: route O: error %e, bound %e (%d values, oracle %d)", at, e, bound, len(y), len(o))
+		if field("x") != "-" {
+			report.xRows++
+			x := nums(field("x"))
+			failures = checkReplay(failures, within(maxDiff(y, x), bound+maxDiff(x, o)), "%s: route X: error %e", at, maxDiff(y, x))
+		}
 	}
 	if report.rows == 0 {
 		failures = append(failures, file+": no rows of "+function)
@@ -172,23 +183,6 @@ func finish(t replaySink, file string, failures []string) {
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
 	}
-}
-
-func replayValues[T Float](report *replayReport, at string, got []T, oField, scaleField, kField, xField string) []string {
-	var failures []string
-	y := mapValues(got, func(v T) float64 { return float64(v) })
-	o := nums(oField)
-	unit := eps[T]() * num(scaleField)
-	bound := num(kField) * unit
-	e := maxDiff(y, o)
-	report.worst = math.Max(report.worst, e/unit)
-	failures = checkReplay(failures, within(e, bound), "%s: route O: error %e, bound %e (%d values, oracle %d)", at, e, bound, len(y), len(o))
-	if xField != "-" {
-		report.xRows++
-		x := nums(xField)
-		failures = checkReplay(failures, within(maxDiff(y, x), bound+maxDiff(x, o)), "%s: route X: error %e", at, maxDiff(y, x))
-	}
-	return failures
 }
 
 func checkReplay(f []string, ok bool, format string, a ...any) []string {

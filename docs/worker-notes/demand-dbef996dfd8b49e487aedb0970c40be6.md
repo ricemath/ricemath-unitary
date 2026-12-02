@@ -4,3 +4,4 @@ Reduce duplication while preserving replay formulas, error checks, and test cove
 Run the focused Go tests and the declared gate; the launcher handles commits.
 Inspected the three Go files and Rust replay rules; the starting implementation has 470 lines.
 The focused race test is running; next reduce repeated helper construction without widening tolerances.
+Shared the matrix multiplication loop and matrix difference helper; removed duplicate identity construction and inlined replay value checks.
