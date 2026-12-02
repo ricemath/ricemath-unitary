@@ -50,7 +50,7 @@ GROUPS = {"gates": "gates", "euler_zyz": "Euler angles", "euler_zxz": "Euler ang
 
 def fail(item: str) -> None:
     """Reject an unsupported source item with its original text."""
-    sys.exit(f"gen_capi: cannot map: {item}")
+    raise ValueError(f"cannot map: {item}")
 
 
 def snake(name: str) -> str:
@@ -85,18 +85,18 @@ def structs(source: str) -> tuple[list[str], set[str]]:
     source = re.sub(r'^c_struct!\((\w+), \w+, "[^"]*", \{(.*?)\}\);',
                     lambda m: f"pub struct {m[1]}<T> {{" + " ".join(
                         f"pub {n}: T," for n in re.findall(r'(\w+): "[^"]*"', m[2])) + "}",
-                    source, flags=re.M | re.S)
+                    source, flags=re.MULTILINE | re.DOTALL)
     source = re.sub(r'^matrix!\((\w+), \w+, (\d+), "[^"]*"\);',
                     lambda m: f"pub struct {m[1]}<T> {{pub m: [[RmUnitaryComplex<T>;"
-                    f" {m[2]}]; {m[2]}],}}", source, flags=re.M)
-    items = re.findall(r"pub struct (RmUnitary\w+)(<T>)? \{(.*?)\}", source, re.S)
+                    f" {m[2]}]; {m[2]}],}}", source, flags=re.MULTILINE)
+    items = re.findall(r"pub struct (RmUnitary\w+)(<T>)? \{(.*?)\}", source, re.DOTALL)
     known = {name for name, _, _ in items}
     output = []
     for name, generic, body in items:
-        body = re.sub(r"///[^\n]*", "", body)
+        fields_text = re.sub(r"///[^\n]*", "", body)
         for scalar in (["double", "float"] if generic else ["double"]):
             fields = []
-            for field in body.split(","):
+            for field in fields_text.split(","):
                 if field.strip():
                     match = re.fullmatch(r"\s*pub (\w+):\s*(.*?)\s*", field)
                     if not match:
@@ -107,11 +107,36 @@ def structs(source: str) -> tuple[list[str], set[str]]:
     return output, known
 
 
+def export_args(macro: str, inputs: str, result: str, scalar: str,
+                known: set[str]) -> list[str]:
+    """Translate one macro invocation's arguments and output shape."""
+    args = []
+    if macro == "slice_export":
+        args = ["size_t d", cdecl("*const RmUnitaryComplex<T>", "u", scalar, known),
+                "size_t u_len"]
+        if inputs:
+            if inputs != "v, v_len":
+                fail(inputs)
+            args += [cdecl("*const RmUnitaryComplex<T>", "v", scalar, known),
+                     "size_t v_len"]
+    else:
+        for arg in inputs.split(", "):
+            argname, kind = arg.split(": ")
+            rust = {"T": "T", "In3": "[T; 3]", "In4": "[T; 4]"}.get(
+                kind, f"*const RmUnitary{kind}<T>")
+            args.append(cdecl(rust, argname, scalar, known))
+            if kind.startswith("In"):
+                args[-1] = "const " + args[-1]
+    rust = {"T": "*mut T", "Out3": "[T; 3]"}.get(result, f"*mut RmUnitary{result}<T>")
+    args += [cdecl(rust, "out", scalar, known), DETAIL]
+    return args
+
+
 def functions(source: str, known: set[str]) -> list[str]:
     """Translate supported export invocations and all explicit C declarations."""
     output, previous = [], ""
     signatures = re.findall(r'pub (?:unsafe )?extern "C" fn ([\w$]+)\((.*?)\)\s*->\s*([^\{]+)\{',
-                            source, re.S)
+                            source, re.DOTALL)
     templates = [re.sub(r"\s", "", args) for name, args, _ in signatures if name == "$name"]
     if templates != [re.sub(r"\s", "", args) for args in TEMPLATES]:
         fail("\n".join(args for name, args, _ in signatures if name == "$name"))
@@ -130,26 +155,9 @@ def functions(source: str, known: set[str]) -> list[str]:
             output.append(f"/* {group} */")
             previous = group
         for name, scalar in [(f64, "double"), (f32, "float")]:
-            args = []
-            if macro == "slice_export":
-                args = ["size_t d", cdecl("*const RmUnitaryComplex<T>", "u", scalar, known),
-                        "size_t u_len"]
-                if inputs:
-                    if inputs != "v, v_len":
-                        fail(line)
-                    args += [cdecl("*const RmUnitaryComplex<T>", "v", scalar, known), "size_t v_len"]
-            else:
-                for arg in inputs.split(", "):
-                    argname, kind = arg.split(": ")
-                    rust = {"T": "T", "In3": "[T; 3]", "In4": "[T; 4]"}.get(
-                        kind, f"*const RmUnitary{kind}<T>")
-                    args.append(cdecl(rust, argname, scalar, known))
-                    if kind.startswith("In"):
-                        args[-1] = "const " + args[-1]
-            rust = {"T": "*mut T", "Out3": "[T; 3]"}.get(result, f"*mut RmUnitary{result}<T>")
-            args += [cdecl(rust, "out", scalar, known), DETAIL]
+            args = export_args(macro, inputs, result, scalar, known)
             output.append(f"int32_t {name}({', '.join(args)});")
-    for name, scalar in re.findall(r"^special_export!\((\w+), (f64|f32)\);$", source, re.M):
+    for name, scalar in re.findall(r"^special_export!\((\w+), (f64|f32)\);$", source, re.MULTILINE):
         args = [cdecl(kind, arg, {"f64": "double", "f32": "float"}[scalar], known)
                 for arg, kind in [("u", "*const RmUnitaryMat4<T>"),
                                   ("out_x", "*mut RmUnitaryMat4<T>"), ("out_g", "*mut T")]]
@@ -161,7 +169,8 @@ def functions(source: str, known: set[str]) -> list[str]:
             fail(f"{name}({args})")
         params = [cdecl(kind, arg.strip(), "double", known)
                   for arg, kind in (arg.split(":", 1) for arg in args.split(",") if arg.strip())]
-        output.append(cdecl(result.strip(), name, "double", known) + f"({', '.join(params) or 'void'});")
+        output.append(cdecl(result.strip(), name, "double", known)
+                      + f"({', '.join(params) or 'void'});")
     return output
 
 
@@ -184,7 +193,7 @@ def main() -> int:
                 fail(line)
             constants.append(f"#define {match[1]} {value}")
     content = "\n".join([PREAMBLE, *constants, *models, *functions(source, known),
-                         '#ifdef __cplusplus\n}\n#endif\n#endif\n'])
+                         "#ifdef __cplusplus\n}\n#endif\n#endif\n"])
     if sys.argv[1:] == ["--check"]:
         if not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != content:
             print("stale: capi/include/ricemath_unitary.h")
