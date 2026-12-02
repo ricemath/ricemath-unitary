@@ -7,10 +7,7 @@ import (
 	"testing"
 )
 
-func TestWeylChamberReplay(t *testing.T) {
-	chamberReplay[float64](t)
-	chamberReplay[float32](t)
-}
+func TestWeylChamberReplay(t *testing.T) { chamberReplay[float64](t); chamberReplay[float32](t) }
 
 func chamberReplay[T Float](t *testing.T) {
 	t.Helper()

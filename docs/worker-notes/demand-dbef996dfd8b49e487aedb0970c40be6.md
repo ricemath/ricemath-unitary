@@ -7,3 +7,4 @@ The test-first run failed on missing WeylChamber and replay symbols as expected;
 Implemented route O/X bounds and chamber step identity tests using independent Pauli-matrix exponentials; now checking race tests and Go lint before adding replay rejection checks and reducing file size to the row limit.
 Both 12-row replays and all chamber tests pass under the race detector. Added recording-sink checks for 1+1e-6 and 1+2^-40 perturbations, missing rows, and wrong error names; initial lint exposed function-size and helper-use issues being resolved.
 Both deliberate perturbations were rejected in nine value rows with one aggregated failed-rows message; the production function remains unmodified. Full gate is running while the row-size limit is checked.
+Reduced duplicate matrix construction using independent parity-block canonical gates and shared conversion helpers; preserved strict comparisons, tie order, and floating-point rounding of the Rust method.
