@@ -46,35 +46,31 @@ func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // cm drops an odd trailing value; flat emits row-major re,im pairs.
-func cm[T Float](a []T) []Complex[T] {
-	z := make([]Complex[T], len(a)/2)
-	for i := range z {
-		z[i] = NewComplex(a[2*i], a[2*i+1])
+func generate[V any](n int, f func(int) V) []V {
+	a := make([]V, n)
+	for i := range a {
+		a[i] = f(i)
 	}
-	return z
+	return a
+}
+
+func cm[T Float](a []T) []Complex[T] {
+	return generate(len(a)/2, func(i int) Complex[T] { return NewComplex(a[2*i], a[2*i+1]) })
 }
 
 func flat[T Float](z []Complex[T]) []T {
-	a := make([]T, 0, 2*len(z))
-	for _, v := range z {
-		a = append(a, v.Re, v.Im)
-	}
-	return a
+	return generate(2*len(z), func(i int) T { return [2]T{z[i/2].Re, z[i/2].Im}[i%2] })
 }
 
 // split clamps n to len(a); zeros returns n complex zeros.
 func split[T any](a []T, n int) ([]T, []T) { n = min(n, len(a)); return a[:n], a[n:] }
 func zeros[T Float](n int) []Complex[T]    { return make([]Complex[T], n) }
-func m2[T Float](a []T) Mat2[T] { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
+func m2[T Float](a []T) Mat2[T]            { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
 
-func m4[T Float](a []T) (m Mat4[T]) {
-	for k, z := range cm(a) {
-		if k >= 16 {
-			break
-		}
-		m[k/4][k%4] = z
-	}
-	return m
+func m4[T Float](a []T) Mat4[T] {
+	var z [16]Complex[T]
+	copy(z[:], cm(a))
+	return Mat4[T]{[4]Complex[T](z[0:4]), [4]Complex[T](z[4:8]), [4]Complex[T](z[8:12]), [4]Complex[T](z[12:16])}
 }
 func flat2[T Float](m Mat2[T]) []T { return flat(append(m[0][:], m[1][:]...)) }
 func flat4[T Float](m Mat4[T]) []T {
@@ -97,12 +93,8 @@ func mul4[T Float](a, b Mat4[T]) (m Mat4[T]) {
 	return m
 }
 
-func adjoint4[T Float](a Mat4[T]) (m Mat4[T]) {
-	for n := 0; n < 16; n++ {
-		i, j := n/4, n%4
-		m[i][j] = a[j][i].Conj()
-	}
-	return m
+func adjoint4[T Float](a Mat4[T]) Mat4[T] {
+	return m4(flat(generate(16, func(n int) Complex[T] { return a[n%4][n/4].Conj() })))
 }
 func maxDiff4[T Float](a, b Mat4[T]) float64 { return maxDiff(flat4(a), flat4(b)) }
 func defect4[T Float](u Mat4[T]) float64 {

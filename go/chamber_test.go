@@ -51,26 +51,16 @@ func chamberPhases(a, b, c float64) [4]float64 {
 	return [4]float64{2 * (a - b + c), 2 * (a + b - c), 2 * (-a - b - c), 2 * (-a + b + c)}
 }
 
-// The independent canonical gate is exp(i*a*XX) exp(i*b*YY) exp(i*c*ZZ).
+// The commuting Pauli exponentials give two parity blocks with angles a-b and a+b.
 func testCanonical(c [3]float64) Mat4[float64] {
-	u := testIdentity()
-	for k, x := range c {
-		pp := testKron(testPauli(k), testPauli(k))
-		f := testIdentity()
-		for n := 0; n < 16; n++ {
-			i, j := n/4, n%4
-			f[i][j] = f[i][j].Scale(math.Cos(x)).Add(pp[i][j].Scale(math.Sin(x)).MulI())
-		}
-		u = mul4(u, f)
-	}
-	return u
+	e, o := ComplexCis(c[2]), ComplexCis(-c[2])
+	x, y := e.Scale(math.Cos(c[0]-c[1])), e.Scale(math.Sin(c[0]-c[1])).MulI()
+	z, w := o.Scale(math.Cos(c[0]+c[1])), o.Scale(math.Sin(c[0]+c[1])).MulI()
+	return Mat4[float64]{{x, {}, {}, y}, {{}, z, w, {}}, {{}, w, z, {}}, {y, {}, {}, x}}
 }
 
-func testIdentity() (m Mat4[float64]) {
-	for i := range m {
-		m[i][i] = ComplexOne[float64]()
-	}
-	return m
+func testIdentity() Mat4[float64] {
+	return Mat4[float64]{{{Re: 1}, {}, {}, {}}, {{}, {Re: 1}, {}, {}}, {{}, {}, {Re: 1}, {}}, {{}, {}, {}, {Re: 1}}}
 }
 
 func testPauli(k int) Mat2[float64] {
@@ -153,12 +143,9 @@ func testChamberStep(t *testing.T, old [3]float64, m ChamberMove) ([3]float64, M
 	switch m.Kind {
 	case ChamberMoveShift:
 		next[m.Axis] -= float64(m.K) * math.Pi / 2
-		pp := testKron(testPauli(m.Axis), testPauli(m.Axis))
-		angle := float64(m.K) * math.Pi / 2
-		for n := 0; n < 16; n++ {
-			i, j := n/4, n%4
-			rr[i][j] = rr[i][j].Scale(math.Cos(angle)).Add(pp[i][j].Scale(math.Sin(angle)).MulI())
-		}
+		shift := [3]float64{}
+		shift[m.Axis] = float64(m.K) * math.Pi / 2
+		rr = testCanonical(shift)
 	case ChamberMoveSwap:
 		next[m.I], next[m.J] = next[m.J], next[m.I]
 		axis := 3 - m.I - m.J
@@ -174,13 +161,8 @@ func testChamberStep(t *testing.T, old [3]float64, m ChamberMove) ([3]float64, M
 		v = testKron(rot, rot)
 	case ChamberMoveFlip:
 		next[m.I], next[m.J] = -next[m.I], -next[m.J]
-		pauli := testPauli(3 - m.I - m.J)
-		for i := range pauli {
-			for j := range pauli[i] {
-				pauli[i][j] = pauli[i][j].MulI()
-			}
-		}
-		v = testKron(pauli, Mat2[float64]{{{Re: 1}, {}}, {{}, {Re: 1}}})
+		// The global i in i*P cancels in V Can V-dagger.
+		v = testKron(testPauli(3-m.I-m.J), Mat2[float64]{{{Re: 1}, {}}, {{}, {Re: 1}}})
 	case ChamberMoveNone:
 		t.Fatal("unused move in active list")
 	}
