@@ -66,6 +66,18 @@ fn oracle_rows_and_errors() {
 }
 
 #[test]
+fn named_gates_and_accepted_rounding() {
+    for cols in [[0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3]] {
+        let u: Mat4<f64> = core::array::from_fn(|i| {
+            core::array::from_fn(|j| Complex::real(f64::from(u8::from(j == cols[i]))))
+        });
+        assert!(distance(&u, &synthesize(&u).unwrap()) < 256.0 * f64::EPSILON);
+        let rounded = u.map(|r| r.map(|z| z.scale(1.0 + 1e-5)));
+        assert!(distance(&u, &synthesize(&rounded).unwrap()) < 256.0 * f64::EPSILON);
+    }
+}
+
+#[test]
 fn random_operators_rebuild_and_f32_agrees() {
     for n in 0..48 {
         let t = f64::from(n) * 0.193;
