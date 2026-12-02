@@ -182,6 +182,23 @@ c_struct!(RmUnitaryEulerAngles, EulerAngles, "Euler decomposition angles, all in
     lambda: "First (right) rotation angle.",
     phase: "Global phase."
 });
+/// Symmetric unitary eigen decomposition, with phases in radians.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmUnitarySymmetricEigen<T> {
+    /// Eigenvalue phases in ascending order.
+    pub phases: [T; 4],
+    /// Real orthogonal eigenvectors in columns, row-major.
+    pub o: [[T; 4]; 4],
+}
+impl<T> From<ricemath_unitary::SymmetricEigen<T>> for RmUnitarySymmetricEigen<T> {
+    fn from(value: ricemath_unitary::SymmetricEigen<T>) -> Self {
+        Self {
+            phases: value.phases,
+            o: value.o,
+        }
+    }
+}
 /// Encode an error kind plus 256 times its one-based argument position, if known.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -211,6 +228,7 @@ macro_rules! ctype {
     (Complex, $t:ty) => { RmUnitaryComplex<$t> };
     (Mat2, $t:ty) => { RmUnitaryMat2<$t> };
     (Mat4, $t:ty) => { RmUnitaryMat4<$t> };
+    (SymmetricEigen, $t:ty) => { RmUnitarySymmetricEigen<$t> };
     (EulerAngles, $t:ty) => { RmUnitaryEulerAngles<$t> };
 }
 macro_rules! argument {
@@ -267,6 +285,146 @@ export!("Kronecker product of dimensionless matrices.", rm_unitary_kron, rm_unit
 export!("ZYZ decomposition; output angles are in radians.", rm_unitary_zyz_angles, rm_unitary_zyz_angles_f32, euler_zyz::zyz_angles, (u: Mat2) -> EulerAngles);
 export!("U3 decomposition; output angles are in radians.", rm_unitary_u3_angles, rm_unitary_u3_angles_f32, euler_zyz::u3_angles, (u: Mat2) -> EulerAngles);
 export!("ZXZ decomposition; output angles are in radians.", rm_unitary_zxz_angles, rm_unitary_zxz_angles_f32, euler_zxz::zxz_angles, (u: Mat2) -> EulerAngles);
+export!("Change a dimensionless operator to the magic basis.", rm_unitary_magic_basis, rm_unitary_magic_basis_f32, special::magic_basis, (u: Mat4) -> Mat4);
+export!("Change a dimensionless operator from the magic basis.", rm_unitary_from_magic_basis, rm_unitary_from_magic_basis_f32, special::from_magic_basis, (y: Mat4) -> Mat4);
+export!("Symmetric unitary eigen decomposition; phases are in radians.", rm_unitary_symmetric_unitary_eigen, rm_unitary_symmetric_unitary_eigen_f32, symunitary::symmetric_unitary_eigen, (m: Mat4) -> SymmetricEigen);
+// C callers guarantee readable, aligned entries for bounded lengths; long slices are not read.
+unsafe fn copy_slice<T: Float>(
+    input: (*const RmUnitaryComplex<T>, usize),
+    buffer: &mut [Complex<T>; 256],
+) -> &[Complex<T>] {
+    let (ptr, len) = input;
+    if len > buffer.len() {
+        return &[];
+    }
+    // SAFETY: the boundary checked non-null; the caller guarantees len initialized entries.
+    let source = unsafe { core::slice::from_raw_parts(ptr, len) };
+    for (to, from) in buffer.iter_mut().zip(source) {
+        *to = (*from).into();
+    }
+    buffer.get(..len).unwrap_or(&[])
+}
+// The exported boundary supplies valid pointers or null, and disjoint writable output.
+unsafe fn slice_call<T: Float, R, C: From<R>>(
+    d: usize,
+    u: (*const RmUnitaryComplex<T>, usize),
+    v: Option<(*const RmUnitaryComplex<T>, usize)>,
+    out: *mut C,
+    core: impl FnOnce(usize, &[Complex<T>], &[Complex<T>]) -> Result<R, Error>,
+) -> Result<(), Fault> {
+    let inputs: &[&str] = if v.is_some() {
+        &["d", "u", "u_len", "v", "v_len", "out"]
+    } else {
+        &["d", "u", "u_len", "out"]
+    };
+    for (field, null, pos) in [
+        ("u", u.0.is_null(), 2),
+        ("v", v.is_some_and(|p| p.0.is_null()), 4),
+        ("out", out.is_null(), if v.is_some() { 6 } else { 4 }),
+    ] {
+        if null {
+            return Err(Fault {
+                code: RM_UNITARY_NULL_POINTER + 256 * pos,
+                field,
+                reason: "the pointer is null",
+            });
+        }
+    }
+    invoke(inputs, || {
+        let mut ub = [Complex::zero(); 256];
+        let mut vb = [Complex::zero(); 256];
+        // SAFETY: all required pointers passed the null checks; the C caller supplies readable entries.
+        let us = unsafe { copy_slice(u, &mut ub) };
+        let vs = if let Some(v) = v {
+            // SAFETY: the same checked boundary contract applies to v.
+            unsafe { copy_slice(v, &mut vb) }
+        } else {
+            &[]
+        };
+        let value = core(d, us, vs)?;
+        // SAFETY: checked non-null above; the caller supplies aligned writable storage.
+        unsafe { out.write(value.into()) };
+        Ok(())
+    })
+}
+macro_rules! slice_export {
+    ($doc:literal, $f64:ident, $f32:ident, $module:ident::$core:ident, ($($v:ident, $v_len:ident)?) -> $out:ident) => {
+        slice_export!(@one $doc, $f64, f64, $module::$core, ($($v, $v_len)?) -> $out);
+        slice_export!(@one $doc, $f32, f32, $module::$core, ($($v, $v_len)?) -> $out);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $module:ident::$core:ident, ($($v:ident, $v_len:ident)?) -> $out:ident) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Non-null slice pointers must be aligned and readable for their lengths when at most
+        /// 256 entries. Non-null output must be aligned and writable for one value. Inputs are
+        /// copied before output. `detail` is null or aligned, writable and disjoint from all
+        /// arguments; each call in progress uses its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(d: usize, u: *const RmUnitaryComplex<$t>, u_len: usize, $($v: *const RmUnitaryComplex<$t>, $v_len: usize,)? out: *mut ctype!($out, $t), detail: *mut RmUnitaryErrorDetail) -> i32 {
+            let v = None$(.or(Some(($v, $v_len))))?;
+            // SAFETY: forwards the documented C pointer contract to the shared boundary helper.
+            let result = unsafe { slice_call(d, (u, u_len), v, out, |d, u, _v| ricemath_unitary::$module::$core(d, u $(, {let _ = stringify!($v); _v})?)) };
+            finish(result, detail)
+        }
+    };
+}
+slice_export!("Dimensionless unitarity defect of a row-major operator.", rm_unitary_unitarity_defect, rm_unitary_unitarity_defect_f32, overlap::unitarity_defect, () -> T);
+slice_export!("Dimensionless trace overlap of row-major operators.", rm_unitary_trace_overlap, rm_unitary_trace_overlap_f32, overlap::trace_overlap, (v, v_len) -> Complex);
+slice_export!("Dimensionless process fidelity.", rm_unitary_process_fidelity, rm_unitary_process_fidelity_f32, fidelity::process_fidelity, (v, v_len) -> T);
+slice_export!("Dimensionless average gate fidelity.", rm_unitary_average_gate_fidelity, rm_unitary_average_gate_fidelity_f32, fidelity::average_gate_fidelity, (v, v_len) -> T);
+slice_export!("Dimensionless average gate infidelity.", rm_unitary_average_gate_infidelity, rm_unitary_average_gate_infidelity_f32, fidelity::average_gate_infidelity, (v, v_len) -> T);
+slice_export!("Dimensionless Frobenius distance.", rm_unitary_frobenius_distance, rm_unitary_frobenius_distance_f32, distance::frobenius_distance, (v, v_len) -> T);
+slice_export!("Dimensionless distance up to global phase.", rm_unitary_phase_invariant_distance, rm_unitary_phase_invariant_distance_f32, distance::phase_invariant_distance, (v, v_len) -> T);
+macro_rules! special_export {
+    ($name:ident, $t:ty) => {
+        /// Special unitary polar factor and global phase in radians: `u = exp(i g) x`.
+        ///
+        /// # Safety
+        /// Non-null input must be aligned and readable for one struct. Non-null outputs must
+        /// be aligned and writable for one value each and must not overlap each other.
+        /// `detail` is null or aligned, writable and disjoint from all arguments. Each call
+        /// in progress uses its own detail struct. Inputs are copied before output.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            u: *const RmUnitaryMat4<$t>,
+            out_x: *mut RmUnitaryMat4<$t>,
+            out_g: *mut $t,
+            detail: *mut RmUnitaryErrorDetail,
+        ) -> i32 {
+            let result = if let Some(((field, _), pos)) = [
+                ("u", u.is_null()),
+                ("out_x", out_x.is_null()),
+                ("out_g", out_g.is_null()),
+            ]
+            .into_iter()
+            .zip(1_i32..)
+            .find(|((_, null), _)| *null)
+            {
+                Err(Fault {
+                    code: RM_UNITARY_NULL_POINTER + 256 * pos,
+                    field,
+                    reason: "the pointer is null",
+                })
+            } else {
+                invoke(&["u", "out_x", "out_g"], || {
+                    // SAFETY: checked non-null; the caller guarantees an aligned readable struct.
+                    let u = Mat4::from(unsafe { u.read() });
+                    let (x, g) = ricemath_unitary::special_unitary(&u)?;
+                    // SAFETY: both checked non-null; the caller guarantees disjoint writable outputs.
+                    unsafe {
+                        out_x.write(x.into());
+                        out_g.write(g);
+                    }
+                    Ok(())
+                })
+            };
+            finish(result, detail)
+        }
+    };
+}
+special_export!(rm_unitary_special_unitary, f64);
+special_export!(rm_unitary_special_unitary_f32, f32);
 /// Extract the kind from an encoded status.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -677,6 +835,191 @@ mod tests {
     }
     precision!(double, f64; rm_unitary_rx, rm_unitary_ry, rm_unitary_rz, rm_unitary_u3, rm_unitary_canonical_gate, rm_unitary_kron, rm_unitary_zyz_angles, rm_unitary_u3_angles, rm_unitary_zxz_angles );
     precision!(single, f32; rm_unitary_rx_f32, rm_unitary_ry_f32, rm_unitary_rz_f32, rm_unitary_u3_f32, rm_unitary_canonical_gate_f32, rm_unitary_kron_f32, rm_unitary_zyz_angles_f32, rm_unitary_u3_angles_f32, rm_unitary_zxz_angles_f32 );
+    macro_rules! slice_precision {
+        ($module:ident, $t:ty; $defect:ident, $trace:ident, $pf:ident, $af:ident, $ai:ident, $fd:ident, $pd:ident, $su:ident, $magic:ident, $from:ident, $eigen:ident) => {
+            mod $module {
+                use super::*;
+                type CCall = unsafe extern "C" fn(
+                    usize,
+                    *const CComplex<$t>,
+                    usize,
+                    *const CComplex<$t>,
+                    usize,
+                    *mut $t,
+                    *mut RmUnitaryErrorDetail,
+                ) -> i32;
+                type CoreCall = fn(usize, &[Complex<$t>], &[Complex<$t>]) -> Result<$t, Error>;
+                fn matrix(a: C4<$t>, b: Mat4<$t>) {
+                    for (x, y) in a.m.iter().flatten().zip(b.iter().flatten()) {
+                        assert_eq!(
+                            (x.re.to_bits(), x.im.to_bits()),
+                            (y.re.to_bits(), y.im.to_bits())
+                        );
+                    }
+                }
+                #[test]
+                fn slice_bits() -> Result<(), Error> {
+                    let a = gates::rx::<$t>(0.5)?;
+                    let b = gates::ry::<$t>(0.3)?;
+                    let g = gates::canonical_gate::<$t>(0.1, 0.2, 0.3)?;
+                    let k = gates::kron(&a, &b)?;
+                    let mut u = [Complex::zero(); 16];
+                    let mut v = u;
+                    for (d, left, right) in [
+                        (2, a.as_flattened(), b.as_flattened()),
+                        (4, g.as_flattened(), k.as_flattened()),
+                    ] {
+                        for (to, from) in u.iter_mut().zip(left) {
+                            *to = *from;
+                        }
+                        for (to, from) in v.iter_mut().zip(right) {
+                            *to = *from;
+                        }
+                        let cu = u.map(CComplex::from);
+                        let cv = v.map(CComplex::from);
+                        let n = d * d;
+                        let us = u.get(..n).expect("u");
+                        let vs = v.get(..n).expect("v");
+                        let mut out: $t = 7.0;
+                        assert_eq!(call!($defect(d, cu.as_ptr(), n, &mut out)), 0);
+                        assert_eq!(
+                            out.to_bits(),
+                            ricemath_unitary::unitarity_defect(d, us)?.to_bits()
+                        );
+                        let mut z = CComplex::from(Complex::<$t>::zero());
+                        assert_eq!(call!($trace(d, cu.as_ptr(), n, cv.as_ptr(), n, &mut z)), 0);
+                        let expected = ricemath_unitary::trace_overlap(d, us, vs)?;
+                        assert_eq!(
+                            (z.re.to_bits(), z.im.to_bits()),
+                            (expected.re.to_bits(), expected.im.to_bits())
+                        );
+                        let calls: [(CCall, CoreCall); 5] = [
+                            ($pf, ricemath_unitary::process_fidelity::<$t>),
+                            ($af, ricemath_unitary::average_gate_fidelity::<$t>),
+                            ($ai, ricemath_unitary::average_gate_infidelity::<$t>),
+                            ($fd, ricemath_unitary::frobenius_distance::<$t>),
+                            ($pd, ricemath_unitary::phase_invariant_distance::<$t>),
+                        ];
+                        for (c, core) in calls {
+                            assert_eq!(call!(c(d, cu.as_ptr(), n, cv.as_ptr(), n, &mut out)), 0);
+                            assert_eq!(out.to_bits(), core(d, us, vs)?.to_bits());
+                        }
+                    }
+                    Ok(())
+                }
+                #[test]
+                fn special_bits_and_layout() -> Result<(), Error> {
+                    let g = gates::canonical_gate::<$t>(0.1, 0.2, 0.3)?;
+                    let k = gates::kron(&gates::rx::<$t>(0.5)?, &gates::ry::<$t>(0.3)?)?;
+                    let mut out = C4::from([[Complex::<$t>::zero(); 4]; 4]);
+                    let mut phase: $t = 7.0;
+                    for u in [g, k] {
+                        let input = C4::from(u);
+                        assert_eq!(call!($su(&input, &mut out, &mut phase)), 0);
+                        let (x, p) = ricemath_unitary::special_unitary(&u)?;
+                        matrix(out, x);
+                        assert_eq!(phase.to_bits(), p.to_bits());
+                        assert_eq!(call!($magic(&input, &mut out)), 0);
+                        matrix(out, ricemath_unitary::magic_basis(&u)?);
+                    }
+                    let y = ricemath_unitary::magic_basis(&g)?;
+                    assert_eq!(call!($from(&C4::from(y), &mut out)), 0);
+                    matrix(out, ricemath_unitary::from_magic_basis(&y)?);
+                    let mut m = [[Complex::zero(); 4]; 4];
+                    for (i, row) in m.iter_mut().enumerate() {
+                        for (j, z) in row.iter_mut().enumerate() {
+                            for yr in &y {
+                                *z = *z + yr[i] * yr[j];
+                            }
+                        }
+                    }
+                    let expected = ricemath_unitary::symmetric_unitary_eigen(&m)?;
+                    let mut eigen = RmUnitarySymmetricEigen::from(
+                        ricemath_unitary::SymmetricEigen::<$t>::default(),
+                    );
+                    assert_eq!(call!($eigen(&C4::from(m), &mut eigen)), 0);
+                    for (x, y) in eigen
+                        .phases
+                        .iter()
+                        .chain(eigen.o.iter().flatten())
+                        .zip(expected.phases.iter().chain(expected.o.iter().flatten()))
+                    {
+                        assert_eq!(x.to_bits(), y.to_bits());
+                    }
+                    assert_eq!(
+                        size_of::<RmUnitarySymmetricEigen<$t>>(),
+                        20 * size_of::<$t>()
+                    );
+                    assert_eq!(
+                        offset_of!(RmUnitarySymmetricEigen<$t>, o),
+                        4 * size_of::<$t>()
+                    );
+                    Ok(())
+                }
+                #[test]
+                fn slice_and_special_errors() -> Result<(), Error> {
+                    let a = C2::from(gates::rx::<$t>(0.5)?);
+                    let u = a.m.as_flattened();
+                    let long = [CComplex::from(Complex::<$t>::zero()); 300];
+                    let mut v = a.m;
+                    v[0][0].re = <$t>::NAN;
+                    let mut out: $t = 7.0;
+                    for (d, up, n, vp, vn, code) in [
+                        (0, u.as_ptr(), 4, u.as_ptr(), 4, 257),
+                        (17, u.as_ptr(), 4, u.as_ptr(), 4, 257),
+                        (2, u.as_ptr(), 3, u.as_ptr(), 4, 513),
+                        (2, long.as_ptr(), 300, u.as_ptr(), 4, 513),
+                        (2, u.as_ptr(), 4, v.as_flattened().as_ptr(), 4, 1025),
+                        (2, u.as_ptr(), 4, core::ptr::null(), 0, 1027),
+                    ] {
+                        assert_eq!(call!($pf(d, up, n, vp, vn, &mut out)), code);
+                        assert_eq!(out.to_bits(), <$t as Float>::from_f64(7.0).to_bits());
+                    }
+                    let mut bad = [[Complex::<$t>::zero(); 4]; 4];
+                    for (i, row) in bad.iter_mut().enumerate() {
+                        row[i] = Complex::real(1.01);
+                    }
+                    let bad = C4::from(bad);
+                    let saved = C4::from([[Complex::<$t>::real(7.0); 4]; 4]);
+                    let mut x = saved;
+                    assert_eq!(call!($su(&bad, &mut x, &mut out)), 257);
+                    matrix(x, saved.into());
+                    assert_eq!(out.to_bits(), <$t as Float>::from_f64(7.0).to_bits());
+                    for with_detail in [true, false] {
+                        let mut d = dirty_detail();
+                        let ptr = if with_detail {
+                            &raw mut d
+                        } else {
+                            core::ptr::null_mut()
+                        };
+                        failed!(
+                            d,
+                            ptr,
+                            with_detail,
+                            513,
+                            "u",
+                            "has the wrong length",
+                            $pf(2, long.as_ptr(), 300, u.as_ptr(), 4, &mut out)
+                        );
+                        failed!(
+                            d,
+                            ptr,
+                            with_detail,
+                            771,
+                            "out_g",
+                            "the pointer is null",
+                            $su(&bad, &mut x, core::ptr::null_mut())
+                        );
+                        matrix(x, saved.into());
+                        assert_eq!(out.to_bits(), <$t as Float>::from_f64(7.0).to_bits());
+                    }
+                    Ok(())
+                }
+            }
+        };
+    }
+    slice_precision!(slice_double, f64; rm_unitary_unitarity_defect, rm_unitary_trace_overlap, rm_unitary_process_fidelity, rm_unitary_average_gate_fidelity, rm_unitary_average_gate_infidelity, rm_unitary_frobenius_distance, rm_unitary_phase_invariant_distance, rm_unitary_special_unitary, rm_unitary_magic_basis, rm_unitary_from_magic_basis, rm_unitary_symmetric_unitary_eigen);
+    slice_precision!(slice_single, f32; rm_unitary_unitarity_defect_f32, rm_unitary_trace_overlap_f32, rm_unitary_process_fidelity_f32, rm_unitary_average_gate_fidelity_f32, rm_unitary_average_gate_infidelity_f32, rm_unitary_frobenius_distance_f32, rm_unitary_phase_invariant_distance_f32, rm_unitary_special_unitary_f32, rm_unitary_magic_basis_f32, rm_unitary_from_magic_basis_f32, rm_unitary_symmetric_unitary_eigen_f32);
     #[test]
     fn statuses_and_text() {
         let unknown = Error::InvalidInput {
