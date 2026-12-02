@@ -39,7 +39,7 @@
 use crate::complex::Complex;
 use crate::error::{Error, check_finite, invalid};
 use crate::float::Float;
-use crate::linalg::{at, put};
+use crate::linalg::{at, mul, put};
 use crate::types::Mat4;
 
 /// The local equivalence coordinates `c` of a two-qubit operator:
@@ -105,6 +105,64 @@ pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
         reason: "Weyl chamber reduction failed",
     })?;
     Ok(r.c)
+}
+
+/// Weyl coordinates of `u SWAP`, the mirror of `u` under qubit relabeling.
+///
+/// SWAP and `u SWAP` have the same local equivalence class because
+/// `Can(c) SWAP Can(c) = SWAP`; either multiplication order gives the same class.
+/// Input follows [`weyl_coordinates`], including its finite and unitarity checks.
+///
+/// # Usage
+/// Use when a compiler relabels two qubits and needs the resulting nonlocal class.
+///
+/// # Errors
+/// Returns the input and convergence errors of [`weyl_coordinates`].
+///
+/// # Examples
+/// ```
+/// use ricemath_unitary::{Complex, weyl::mirror_weyl_coordinates};
+/// let mut u = [[Complex::zero(); 4]; 4];
+/// for k in 0..4 { u[k][k] = Complex::one(); }
+/// let c = mirror_weyl_coordinates::<f64>(&u).unwrap();
+/// assert!((c[0] - core::f64::consts::FRAC_PI_4).abs() < 1e-12);
+/// ```
+///
+/// # See also
+/// [`mirror_from_weyl`], [`weyl_coordinates`].
+pub fn mirror_weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
+    let mut swap = [[Complex::zero(); 4]; 4];
+    put(&mut swap, 0, 0, Complex::one());
+    put(&mut swap, 1, 2, Complex::one());
+    put(&mut swap, 2, 1, Complex::one());
+    put(&mut swap, 3, 3, Complex::one());
+    weyl_coordinates(&mul(u, &swap))
+}
+
+/// Coordinates of the mirror gate `Can(c) SWAP`.
+///
+/// Coordinates must be finite and in the Weyl chamber, following [`weyl_coordinates`].
+///
+/// # Usage
+/// Use when the canonical gate coordinates are known and the qubits are swapped.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] with name `"c"` for coordinates outside the chamber.
+///
+/// # Examples
+/// ```
+/// use ricemath_unitary::weyl::mirror_from_weyl;
+/// let q = core::f64::consts::FRAC_PI_4;
+/// let c = mirror_from_weyl([0.0, 0.0, 0.0]).unwrap();
+/// assert!((c[0] - q).abs() < 1e-12);
+/// ```
+///
+/// # See also
+/// [`mirror_weyl_coordinates`], [`weyl_coordinates`].
+pub fn mirror_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
+    check_chamber(c)?;
+    let can = crate::gates::canonical_gate(c[0], c[1], c[2])?;
+    mirror_weyl_coordinates(&can)
 }
 
 /// Checks `c`: finite and `pi/4 >= c0 >= c1 >= |c2|`, each comparison within `4096 eps`.
