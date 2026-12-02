@@ -217,6 +217,81 @@ mod tests {
             unsafe { $f($($arg),*) }
         }};
     }
+    fn text<const N: usize>(bytes: &[c_char; N], expected: &str) {
+        let bytes = bytes.map(|b| b.to_ne_bytes()[0]);
+        let end = bytes.iter().position(|b| *b == 0).expect("terminator");
+        assert_eq!(core::str::from_utf8(bytes.get(..end).expect("text")), Ok(expected));
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
+    }
+    fn check_detail(d: &RmUnitaryErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0);
+        assert_eq!(d.found_value.to_bits(), 0);
+        text(&d.field, field);
+        text(&d.reason, reason);
+    }
+    fn dirty_detail() -> RmUnitaryErrorDetail {
+        RmUnitaryErrorDetail {
+            code: -1, set: u32::MAX, expected: u64::MAX, found: u64::MAX,
+            index: u64::MAX, expected_value: 7.0, found_value: 8.0,
+            field: [1; 32], reason: [1; 128],
+        }
+    }
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmUnitaryErrorDetail>(), 208);
+        assert_eq!([
+            offset_of!(RmUnitaryErrorDetail, code), offset_of!(RmUnitaryErrorDetail, set),
+            offset_of!(RmUnitaryErrorDetail, expected), offset_of!(RmUnitaryErrorDetail, found),
+            offset_of!(RmUnitaryErrorDetail, index), offset_of!(RmUnitaryErrorDetail, expected_value),
+            offset_of!(RmUnitaryErrorDetail, found_value), offset_of!(RmUnitaryErrorDetail, field),
+            offset_of!(RmUnitaryErrorDetail, reason),
+        ], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_UNITARY_DETAIL_EXPECTED, RM_UNITARY_DETAIL_FOUND, RM_UNITARY_DETAIL_INDEX,
+            RM_UNITARY_DETAIL_EXPECTED_VALUE, RM_UNITARY_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    #[test]
+    fn core_faults_and_text_boundaries() {
+        let e = Error::InvalidInput { name: "phi", reason: "must be finite" };
+        check_detail(&fault_of(&e, &["theta", "phi", "lambda", "out"]).detail(), 513, "phi", "must be finite");
+        check_detail(&fault_of(&e, &["theta"]).detail(), 1, "phi", "must be finite");
+        let reason = "not a product of one-qubit operators";
+        check_detail(&fault_of(&Error::NoValue { reason }, &[]).detail(), 2, "", reason);
+        for (field, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            let d = Fault { code: 1, field, reason: field }.detail();
+            check_detail(&d, 1, expected, field);
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut d = dirty_detail();
+        let result = invoke(&[], || panic!("test panic"));
+        assert_eq!(finish(result, &mut d), 4);
+        check_detail(&d, 4, "", "the library had an internal error");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_threads() {
+        let threads = ["theta", "phi", "lambda", "out"].map(|name| std::thread::spawn(move || {
+            let mut d = dirty_detail();
+            let e = Error::InvalidInput { name, reason: "must be finite" };
+            let fault = fault_of(&e, &["theta", "phi", "lambda", "out"]);
+            let code = finish(Err(fault), &mut d);
+            (code, d)
+        }));
+        for ((thread, name), code) in threads.into_iter().zip(["theta", "phi", "lambda", "out"]).zip([257, 513, 769, 1025]) {
+            let (actual, d) = thread.join().expect("thread");
+            assert_eq!(actual, code);
+            check_detail(&d, code, name, "must be finite");
+        }
+    }
     macro_rules! precision {
         ($module:ident, $t:ty; $rx:ident, $ry:ident, $rz:ident, $u3:ident, $can:ident, $kron:ident, $zyz:ident, $ua:ident, $zxz:ident) => {
             mod $module {
@@ -303,6 +378,45 @@ mod tests {
                     let null = core::ptr::null();
                     assert_eq!(call!($kron(null, null, core::ptr::null_mut())), 259);
                     assert_eq!(call!($kron(&marker, core::ptr::null(), &mut large)), 515);
+                    Ok(())
+                }
+                #[test]
+                fn caller_details() -> Result<(), Error> {
+                    let marker = C2::from([[Complex::<$t>::new(7.0, 8.0); 2]; 2]);
+                    let mut out = marker;
+                    let mut large = C4::from([[Complex::<$t>::real(7.0); 4]; 4]);
+                    let saved = large;
+                    let bad = C2::from([[Complex::new(<$t>::NAN, 0.0); 2]; 2]);
+                    let mut u = gates::rx(0.0)?;
+                    for z in u.iter_mut().flatten() { *z = z.scale(1.01); }
+                    let u = C2::from(u);
+                    let angles_marker = EulerAngles { theta: 7.0, ..EulerAngles::default() };
+                    let mut a = CEuler::from(angles_marker);
+                    for with_detail in [true, false] {
+                        let mut d = dirty_detail();
+                        let ptr = if with_detail { &raw mut d } else { core::ptr::null_mut() };
+                        macro_rules! failed {
+                            ($code:expr, $field:literal, $reason:literal, $f:ident($($arg:expr),*)) => {{
+                                d = dirty_detail();
+                                // SAFETY: pointers refer to live disjoint objects, or are null.
+                                assert_eq!(unsafe { $f($($arg,)* ptr) }, $code);
+                                if with_detail { check_detail(&d, $code, $field, $reason); }
+                                else { assert_eq!(d, dirty_detail()); }
+                            }};
+                        }
+                        failed!(257, "theta", "must be finite", $rx(<$t>::NAN, &mut out));
+                        matrix(out.m, marker.into());
+                        failed!(513, "b", "each entry must be finite", $kron(&marker, &bad, &mut large));
+                        matrix(large.m, saved.into());
+                        failed!(257, "u", "must be unitary", $zyz(&u, &mut a));
+                        angles(a, angles_marker);
+                        failed!(515, "out", "the pointer is null", $rx(0.0, core::ptr::null_mut()));
+                        failed!(259, "a", "the pointer is null", $kron(core::ptr::null(), &marker, &mut large));
+                        matrix(large.m, saved.into());
+                        // SAFETY: output and detail are live disjoint writable objects.
+                        assert_eq!(unsafe { $rx(0.5, &mut out, &mut d) }, 0);
+                        check_detail(&d, 0, "", "");
+                    }
                     Ok(())
                 }
                 #[test]
