@@ -321,7 +321,10 @@ mod tests {
         }};
     }
     fn text<const N: usize>(bytes: &[c_char; N], expected: &str) {
-        let bytes = bytes.map(|b| b.to_ne_bytes()[0]);
+        let bytes = bytes.map(|b| {
+            let [byte] = b.to_ne_bytes();
+            byte
+        });
         let end = bytes.iter().position(|b| *b == 0).expect("terminator");
         assert_eq!(
             core::str::from_utf8(bytes.get(..end).expect("text")),
@@ -446,15 +449,17 @@ mod tests {
                 let mut d = dirty_detail();
                 let mut out64 = C2::from([[Complex::<f64>::zero(); 2]; 2]);
                 let mut out32 = C2::from([[Complex::<f32>::zero(); 2]; 2]);
-                // SAFETY: outputs and details are live disjoint objects, or deliberately null.
                 let code = match i {
-                    0 => unsafe { rm_unitary_rx(f64::NAN, &mut out64, &mut d) },
                     // SAFETY: both pointers refer to live disjoint writable objects.
-                    1 => unsafe { rm_unitary_u3_f32(0.0, f32::NAN, 0.0, &mut out32, &mut d) },
+                    0 => unsafe { rm_unitary_rx(f64::NAN, &raw mut out64, &raw mut d) },
                     // SAFETY: both pointers refer to live disjoint writable objects.
-                    2 => unsafe { rm_unitary_u3(0.0, 0.0, f64::NAN, &mut out64, &mut d) },
+                    1 => unsafe {
+                        rm_unitary_u3_f32(0.0, f32::NAN, 0.0, &raw mut out32, &raw mut d)
+                    },
+                    // SAFETY: both pointers refer to live disjoint writable objects.
+                    2 => unsafe { rm_unitary_u3(0.0, 0.0, f64::NAN, &raw mut out64, &raw mut d) },
                     // SAFETY: output is deliberately null; details are writable.
-                    _ => unsafe { rm_unitary_rx_f32(0.0, core::ptr::null_mut(), &mut d) },
+                    _ => unsafe { rm_unitary_rx_f32(0.0, core::ptr::null_mut(), &raw mut d) },
                 };
                 (code, d)
             })
