@@ -21,7 +21,7 @@ def test_exports() -> None:
     }
     assignments = {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
     for name in unitary.__all__:
-        equal(name in definitions or name in assignments, True)
+        equal(name in definitions or name in assignments, expected=True)
         if isinstance(definitions.get(name), ast.FunctionDef):
             equal(
                 list(inspect.signature(getattr(unitary, name)).parameters),
@@ -49,7 +49,7 @@ def test_missing_library() -> None:
         check=False,
         timeout=10,
     )
-    equal(result.returncode != 0, True)
-    equal("LibraryNotFoundError" in result.stderr, True)
-    equal("RICEMATH_UNITARY_LIB" in result.stderr, True)
-    equal("target/release" in result.stderr, True)
+    equal(result.returncode != 0, expected=True)
+    equal("LibraryNotFoundError" in result.stderr, expected=True)
+    equal("RICEMATH_UNITARY_LIB" in result.stderr, expected=True)
+    equal("target/release" in result.stderr, expected=True)
