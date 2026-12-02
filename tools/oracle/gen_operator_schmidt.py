@@ -45,7 +45,8 @@ def row(fn: str, args: list, dtype: type) -> str:
     r = reshuffle(u)
     q = f.mul(r, f.adj(r))
     entropy = mp.re(1-sum(z*z.conjugate() for line in q for z in line)/16)
-    xu = f.scipy.linalg.polar(np.array(f.to_mat(args, 4), dtype=complex))[0] if len(args) == 32 else u
+    xu = (f.scipy.linalg.polar(np.array(f.to_mat(args, 4), dtype=complex))[0]
+          if len(args) == 32 else u)
     singular = np.linalg.svd(np.array(reshuffle(xu), dtype=complex), compute_uv=False)/2
     if fn == "operator_entanglement":
         o, x = [entropy], [1-sum(singular**4)]
