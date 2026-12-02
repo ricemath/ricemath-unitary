@@ -90,11 +90,8 @@ c_struct!(RmUnitaryEulerAngles, EulerAngles, "Euler decomposition angles, all in
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
         Error::InvalidInput { name, .. } => {
-            let indexed = inputs.iter().zip(1_i32..);
-            let pos = indexed
-                .filter(|(input, _)| *input == name)
-                .map(|(_, pos)| 256 * pos)
-                .next();
+            let mut indexed = inputs.iter().zip(1_i32..);
+            let pos = indexed.find_map(|(input, pos)| (*input == *name).then_some(256 * pos));
             RM_UNITARY_INVALID_INPUT + pos.unwrap_or(0)
         }
         Error::NoValue { .. } => RM_UNITARY_NO_VALUE,
@@ -295,10 +292,8 @@ mod tests {
                     for z in bad.iter_mut().flatten() {
                         *z = z.scale(1.01);
                     }
-                    let expected = EulerAngles {
-                        theta: 7.0,
-                        ..EulerAngles::default()
-                    };
+                    let mut expected = EulerAngles::default();
+                    expected.theta = 7.0;
                     let mut out = CEuler::from(expected);
                     assert_eq!(call!($zyz(&bad.into(), &mut out)), 257);
                     angles(out, expected);
