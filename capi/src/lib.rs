@@ -1,0 +1,357 @@
+//! Stateless C interface. Matrices are row-major, with the first qubit most significant.
+//! Outputs are written only on success; returned strings are static and NUL-terminated.
+#![cfg_attr(not(feature = "std"), no_std)]
+use core::ffi::c_char;
+use ricemath_unitary::{Complex, Error, EulerAngles, Float, Mat2, Mat4};
+#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[panic_handler]
+fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
+    // A firmware image links one Rust static library, which must hold the handler.
+    loop {
+        core::hint::spin_loop();
+    }
+}
+/// Success.
+pub const RM_UNITARY_OK: i32 = 0;
+/// The core reported `Error::InvalidInput`.
+pub const RM_UNITARY_INVALID_INPUT: i32 = 1;
+/// The core reported `Error::NoValue`.
+pub const RM_UNITARY_NO_VALUE: i32 = 2;
+/// A required pointer is null.
+pub const RM_UNITARY_NULL_POINTER: i32 = 3;
+/// A core call panicked (with the `std` feature).
+pub const RM_UNITARY_PANIC: i32 = 4;
+/// An error variant unknown to this version.
+pub const RM_UNITARY_UNKNOWN_ERROR: i32 = 5;
+/// Maximum dimension accepted by the core slice functions.
+pub const RM_UNITARY_MAX_DIM: usize = ricemath_unitary::MAX_DIM;
+macro_rules! c_struct {
+    ($name:ident, $core:ident, $doc:literal, {$($field:ident: $field_doc:literal),*}) => {
+        #[doc = $doc]
+        #[repr(C)]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub struct $name<T> { $(#[doc = $field_doc] pub $field: T,)* }
+        impl<T> From<$core<T>> for $name<T> {
+            fn from(value: $core<T>) -> Self { Self { $($field: value.$field,)* } }
+        }
+    };
+}
+c_struct!(RmUnitaryComplex, Complex, "A C complex number.", {
+    re: "Real part.",
+    im: "Imaginary part."
+});
+impl<T> From<RmUnitaryComplex<T>> for Complex<T> {
+    fn from(z: RmUnitaryComplex<T>) -> Self {
+        Self { re: z.re, im: z.im }
+    }
+}
+macro_rules! matrix {
+    ($name:ident, $core:ident, $n:literal, $doc:literal) => {
+        #[doc = $doc]
+        #[repr(C)]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub struct $name<T> {
+            /// Row-major entries, `m[row][column]`; basis index is `2 q0 + q1` for two qubits.
+            pub m: [[RmUnitaryComplex<T>; $n]; $n],
+        }
+        impl<T: Float> From<$core<T>> for $name<T> {
+            fn from(m: $core<T>) -> Self {
+                let zero = Complex::<T>::zero().into();
+                let mut out = Self {
+                    m: [[zero; $n]; $n],
+                };
+                for (to, from) in out.m.iter_mut().flatten().zip(m.iter().flatten()) {
+                    *to = (*from).into();
+                }
+                out
+            }
+        }
+        impl<T: Float> From<$name<T>> for $core<T> {
+            fn from(m: $name<T>) -> Self {
+                let mut out = [[Complex::zero(); $n]; $n];
+                for (to, from) in out.iter_mut().flatten().zip(m.m.iter().flatten()) {
+                    *to = (*from).into();
+                }
+                out
+            }
+        }
+    };
+}
+matrix!(RmUnitaryMat2, Mat2, 2, "A row-major one-qubit C matrix.");
+matrix!(RmUnitaryMat4, Mat4, 4, "A row-major two-qubit C matrix.");
+c_struct!(RmUnitaryEulerAngles, EulerAngles, "Euler decomposition angles, all in radians.", {
+    theta: "Middle rotation angle.",
+    phi: "Last (left) rotation angle.",
+    lambda: "First (right) rotation angle.",
+    phase: "Global phase."
+});
+/// Encode an error kind plus 256 times its one-based argument position, if known.
+#[must_use]
+pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
+    match e {
+        Error::InvalidInput { name, .. } => {
+            let mut indexed = inputs.iter().zip(1_i32..);
+            let pos = indexed.find_map(|(input, pos)| (*input == *name).then_some(256 * pos));
+            RM_UNITARY_INVALID_INPUT + pos.unwrap_or(0)
+        }
+        Error::NoValue { .. } => RM_UNITARY_NO_VALUE,
+        _ => RM_UNITARY_UNKNOWN_ERROR,
+    }
+}
+fn invoke<R>(inputs: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, i32> {
+    #[cfg(feature = "std")]
+    let result =
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| RM_UNITARY_PANIC)?;
+    #[cfg(not(feature = "std"))]
+    let result = f();
+    result.map_err(|e| error_code(&e, inputs))
+}
+macro_rules! ctype {
+    (T, $t:ty) => { $t };
+    (Complex, $t:ty) => { RmUnitaryComplex<$t> };
+    (Mat2, $t:ty) => { RmUnitaryMat2<$t> };
+    (Mat4, $t:ty) => { RmUnitaryMat4<$t> };
+    (EulerAngles, $t:ty) => { RmUnitaryEulerAngles<$t> };
+}
+macro_rules! argument {
+    (type T, $t:ty) => { $t };
+    (type $kind:ident, $t:ty) => { *const ctype!($kind, $t) };
+    (null T, $arg:ident) => { false };
+    (null $kind:ident, $arg:ident) => { $arg.is_null() };
+    (read T, $arg:ident) => { $arg };
+    (read $kind:ident, $arg:ident) => {{
+        // SAFETY: export checked non-null; the caller guarantees an aligned readable struct.
+        let value = unsafe { $arg.read() };
+        ricemath_unitary::$kind::from(value)
+    }};
+    (borrow T, $arg:ident) => { $arg };
+    (borrow $kind:ident, $arg:ident) => { &$arg };
+}
+macro_rules! export {
+    ($doc:literal, $f64:ident, $f32:ident, $module:ident::$core:ident, ($($arg:ident: $kind:ident),*) -> $out:ident) => {
+        export!(@one $doc, $f64, f64, $module::$core, ($($arg: $kind),*) -> $out);
+        export!(@one $doc, $f32, f32, $module::$core, ($($arg: $kind),*) -> $out);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $module:ident::$core:ident, ($($arg:ident: $kind:ident),*) -> $out:ident) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Non-null inputs must point to aligned readable initialized structs. A non-null
+        /// output must point to aligned writable storage. Inputs are copied before output.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: argument!(type $kind, $t),)* out: *mut ctype!($out, $t)) -> i32 {
+            if let Some((_, pos)) = [$(argument!(null $kind, $arg),)* out.is_null()].into_iter().zip(1_i32..).find(|(is_null, _)| *is_null) {
+                return RM_UNITARY_NULL_POINTER + 256 * pos;
+            }
+            $(let $arg = argument!(read $kind, $arg);)*
+            match invoke(&[$(stringify!($arg),)* "out"], || ricemath_unitary::$module::$core($(argument!(borrow $kind, $arg)),*)) {
+                Ok(value) => {
+                    // SAFETY: checked non-null above; the caller guarantees aligned writable storage.
+                    unsafe { out.write(value.into()) };
+                    RM_UNITARY_OK
+                }
+                Err(code) => code,
+            }
+        }
+    };
+}
+export!("X rotation; theta is in radians.", rm_unitary_rx, rm_unitary_rx_f32, gates::rx, (theta: T) -> Mat2);
+export!("Y rotation; theta is in radians.", rm_unitary_ry, rm_unitary_ry_f32, gates::ry, (theta: T) -> Mat2);
+export!("Z rotation; theta is in radians.", rm_unitary_rz, rm_unitary_rz_f32, gates::rz, (theta: T) -> Mat2);
+export!("U3 gate; angles are in radians.", rm_unitary_u3, rm_unitary_u3_f32, gates::u3, (theta: T, phi: T, lambda: T) -> Mat2);
+export!("Canonical gate; a, b and c are in radians.", rm_unitary_canonical_gate, rm_unitary_canonical_gate_f32, gates::canonical_gate, (a: T, b: T, c: T) -> Mat4);
+export!("Kronecker product of dimensionless matrices.", rm_unitary_kron, rm_unitary_kron_f32, gates::kron, (a: Mat2, b: Mat2) -> Mat4);
+export!("ZYZ decomposition; output angles are in radians.", rm_unitary_zyz_angles, rm_unitary_zyz_angles_f32, euler_zyz::zyz_angles, (u: Mat2) -> EulerAngles);
+export!("U3 decomposition; output angles are in radians.", rm_unitary_u3_angles, rm_unitary_u3_angles_f32, euler_zyz::u3_angles, (u: Mat2) -> EulerAngles);
+export!("ZXZ decomposition; output angles are in radians.", rm_unitary_zxz_angles, rm_unitary_zxz_angles_f32, euler_zxz::zxz_angles, (u: Mat2) -> EulerAngles);
+/// Extract the kind from an encoded status.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_unitary_error_kind(code: i32) -> i32 {
+    code & 255
+}
+/// Return the static NUL-terminated name of a status kind.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_unitary_error_kind_name(code: i32) -> *const c_char {
+    match rm_unitary_error_kind(code) {
+        RM_UNITARY_OK => c"ok",
+        RM_UNITARY_INVALID_INPUT => c"invalid_input",
+        RM_UNITARY_NO_VALUE => c"no_value",
+        RM_UNITARY_NULL_POINTER => c"null_pointer",
+        RM_UNITARY_PANIC => c"panic",
+        RM_UNITARY_UNKNOWN_ERROR => c"unknown_error",
+        _ => c"unknown",
+    }
+    .as_ptr()
+}
+/// Return the static NUL-terminated core version.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_unitary_version() -> *const c_char {
+    static VERSION: [u8; ricemath_unitary::VERSION.len() + 1] = const {
+        let mut bytes = [0; ricemath_unitary::VERSION.len() + 1];
+        let mut rest = ricemath_unitary::VERSION.as_bytes();
+        let mut target: &mut [u8] = &mut bytes;
+        while let ([head, tail @ ..], [slot, slots @ ..]) = (rest, target) {
+            *slot = *head;
+            rest = tail;
+            target = slots;
+        }
+        bytes
+    };
+    VERSION.as_ptr().cast()
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use super::{
+        RmUnitaryComplex as CComplex, RmUnitaryEulerAngles as CEuler, RmUnitaryMat2 as C2,
+        RmUnitaryMat4 as C4,
+    };
+    use core::mem::{offset_of, size_of};
+    use ricemath_unitary::{euler_zxz, euler_zyz, gates};
+    macro_rules! call {
+        ($f:ident($($arg:expr),* $(,)?)) => {{
+            // SAFETY: test arguments are live aligned objects or deliberately null pointers.
+            unsafe { $f($($arg),*) }
+        }};
+    }
+    macro_rules! precision {
+        ($module:ident, $t:ty; $rx:ident, $ry:ident, $rz:ident, $u3:ident, $can:ident, $kron:ident, $zyz:ident, $ua:ident, $zxz:ident) => {
+            mod $module {
+                use super::*;
+                fn matrix<const N: usize>(a: [[CComplex<$t>; N]; N], b: [[Complex<$t>; N]; N]) {
+                    for (x, y) in a.iter().flatten().zip(b.iter().flatten()) {
+                        assert_eq!(x.re.to_bits(), y.re.to_bits());
+                        assert_eq!(x.im.to_bits(), y.im.to_bits());
+                    }
+                }
+                fn angles(a: CEuler<$t>, b: EulerAngles<$t>) {
+                    for (x, y) in [a.theta, a.phi, a.lambda, a.phase]
+                        .into_iter()
+                        .zip([b.theta, b.phi, b.lambda, b.phase])
+                    {
+                        assert_eq!(x.to_bits(), y.to_bits());
+                    }
+                }
+                #[test]
+                fn core_bits() -> Result<(), Error> {
+                    let mut out = C2::from([[Complex::zero(); 2]; 2]);
+                    for theta in [0.0, 0.5, <$t as Float>::PI] {
+                        assert_eq!(call!($rx(theta, &mut out)), 0);
+                        matrix(out.m, gates::rx(theta)?);
+                        assert_eq!(call!($ry(theta, &mut out)), 0);
+                        matrix(out.m, gates::ry(theta)?);
+                        assert_eq!(call!($rz(theta, &mut out)), 0);
+                        matrix(out.m, gates::rz(theta)?);
+                    }
+                    assert_eq!(call!($rx(0.0, &mut out)), 0);
+                    for (i, row) in out.m.iter().enumerate() {
+                        for (j, z) in row.iter().enumerate() {
+                            let expected: $t = if i == j { 1.0 } else { 0.0 };
+                            assert_eq!(z.re.to_bits(), expected.to_bits());
+                            assert_eq!(z.im.abs().to_bits(), <$t as Float>::ZERO.to_bits());
+                        }
+                    }
+                    assert_eq!(call!($u3(0.1, 0.2, 0.3, &mut out)), 0);
+                    matrix(out.m, gates::u3(0.1, 0.2, 0.3)?);
+                    let mut large = C4::from([[Complex::zero(); 4]; 4]);
+                    assert_eq!(call!($can(0.1, 0.2, 0.3, &mut large)), 0);
+                    matrix(large.m, gates::canonical_gate(0.1, 0.2, 0.3)?);
+                    let a = C2::from(gates::rx(0.5)?);
+                    let b = C2::from(gates::ry(0.3)?);
+                    assert_eq!(call!($kron(&a, &b, &mut large)), 0);
+                    matrix(large.m, gates::kron(&a.into(), &b.into())?);
+                    for u in [gates::u3(0.1, 0.2, 0.3)?, gates::rz(0.7)?] {
+                        let input = C2::from(u);
+                        let mut out = CEuler::from(EulerAngles::default());
+                        assert_eq!(call!($zyz(&input, &mut out)), 0);
+                        angles(out, euler_zyz::zyz_angles(&u)?);
+                        assert_eq!(call!($ua(&input, &mut out)), 0);
+                        angles(out, euler_zyz::u3_angles(&u)?);
+                        assert_eq!(call!($zxz(&input, &mut out)), 0);
+                        angles(out, euler_zxz::zxz_angles(&u)?);
+                    }
+                    Ok(())
+                }
+                #[test]
+                fn errors() -> Result<(), Error> {
+                    let marker = C2::from([[Complex::<$t>::new(7.0, 8.0); 2]; 2]);
+                    let mut out = marker;
+                    assert_eq!(call!($rx(<$t>::NAN, &mut out)), 257);
+                    matrix(out.m, marker.into());
+                    assert_eq!(call!($u3(0.1, <$t>::INFINITY, 0.3, &mut out)), 513);
+                    matrix(out.m, marker.into());
+                    let mut large = C4::from([[Complex::real(7.0); 4]; 4]);
+                    let saved = large;
+                    let bad = C2::from([[Complex::new(<$t>::NAN, 0.0); 2]; 2]);
+                    assert_eq!(call!($kron(&marker, &bad, &mut large)), 513);
+                    matrix(large.m, saved.into());
+                    let mut bad = gates::rx(0.0)?;
+                    for z in bad.iter_mut().flatten() {
+                        *z = z.scale(1.01);
+                    }
+                    let mut expected = EulerAngles::default();
+                    expected.theta = 7.0;
+                    let mut out = CEuler::from(expected);
+                    assert_eq!(call!($zyz(&bad.into(), &mut out)), 257);
+                    angles(out, expected);
+                    assert_eq!(call!($kron(core::ptr::null(), &marker, &mut large)), 259);
+                    matrix(large.m, saved.into());
+                    assert_eq!(call!($rx(0.0, core::ptr::null_mut())), 515);
+                    let null = core::ptr::null();
+                    assert_eq!(call!($kron(null, null, core::ptr::null_mut())), 259);
+                    assert_eq!(call!($kron(&marker, core::ptr::null(), &mut large)), 515);
+                    Ok(())
+                }
+                #[test]
+                fn layout() {
+                    let unit = size_of::<$t>();
+                    assert_eq!(size_of::<CComplex<$t>>(), 2 * unit);
+                    assert_eq!(offset_of!(CComplex<$t>, im), unit);
+                    assert_eq!(size_of::<C2<$t>>(), 8 * unit);
+                    assert_eq!(size_of::<C4<$t>>(), 32 * unit);
+                    let m2 = C2::from([[Complex::<$t>::zero(); 2]; 2]);
+                    let m4 = C4::from([[Complex::<$t>::zero(); 4]; 4]);
+                    let base2 = core::ptr::addr_of!(m2) as usize;
+                    let base4 = core::ptr::addr_of!(m4) as usize;
+                    assert_eq!(core::ptr::addr_of!(m2.m[1][0]) as usize - base2, 4 * unit);
+                    assert_eq!(core::ptr::addr_of!(m4.m[1][0]) as usize - base4, 8 * unit);
+                    assert_eq!(size_of::<CEuler<$t>>(), 4 * unit);
+                    assert_eq!(offset_of!(CEuler<$t>, phase), 3 * unit);
+                }
+            }
+        };
+    }
+    precision!(double, f64; rm_unitary_rx, rm_unitary_ry, rm_unitary_rz, rm_unitary_u3, rm_unitary_canonical_gate, rm_unitary_kron, rm_unitary_zyz_angles, rm_unitary_u3_angles, rm_unitary_zxz_angles );
+    precision!(single, f32; rm_unitary_rx_f32, rm_unitary_ry_f32, rm_unitary_rz_f32, rm_unitary_u3_f32, rm_unitary_canonical_gate_f32, rm_unitary_kron_f32, rm_unitary_zyz_angles_f32, rm_unitary_u3_angles_f32, rm_unitary_zxz_angles_f32 );
+    #[test]
+    fn statuses_and_text() {
+        let unknown = Error::InvalidInput {
+            name: "other",
+            reason: "r",
+        };
+        assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
+        assert_eq!(error_code(&unknown, &["u"]), 1);
+        for (code, name) in [
+            (0, c"ok"),
+            (1, c"invalid_input"),
+            (2, c"no_value"),
+            (3, c"null_pointer"),
+            (4, c"panic"),
+            (5, c"unknown_error"),
+            (513, c"invalid_input"),
+            (99, c"unknown"),
+        ] {
+            assert_eq!(rm_unitary_error_kind(code), code & 255);
+            // SAFETY: the function returns a static terminated string.
+            let actual = unsafe { core::ffi::CStr::from_ptr(rm_unitary_error_kind_name(code)) };
+            assert_eq!(actual, name);
+        }
+        // SAFETY: the function returns a static terminated version string.
+        let version = unsafe { core::ffi::CStr::from_ptr(rm_unitary_version()) };
+        assert_eq!(version.to_bytes(), ricemath_unitary::VERSION.as_bytes());
+        assert_eq!(RM_UNITARY_MAX_DIM, 16);
+    }
+}
