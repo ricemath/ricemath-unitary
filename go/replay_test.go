@@ -61,7 +61,7 @@ func flat[T Float](z []Complex[T]) []T {
 // split clamps n to len(a); zeros returns n complex zeros.
 func split[T any](a []T, n int) ([]T, []T) { n = min(n, len(a)); return a[:n], a[n:] }
 func zeros[T Float](n int) []Complex[T]    { return make([]Complex[T], n) }
-func m2[T Float](a []T) Mat2[T]            { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
+func m2[T Float](a []T) Mat2[T] { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
 
 func m4[T Float](a []T) Mat4[T] {
 	var z [16]Complex[T]
@@ -73,33 +73,24 @@ func flat4[T Float](m Mat4[T]) []T {
 	return flat(append(append(append(m[0][:], m[1][:]...), m[2][:]...), m[3][:]...))
 }
 
-func mul2[T Float](a, b Mat2[T]) (m Mat2[T]) {
-	for n := 0; n < 8; n++ {
-		i, j, k := n/4, n/2%2, n%2
-		m[i][j] = m[i][j].Add(a[i][k].Mul(b[k][j]))
+// matrixProduct shares the row-major multiply loop for both fixed matrix sizes.
+func matrixProduct[T Float](a, b []Complex[T], d int) []T {
+	m := zeros[T](d * d)
+	for n := 0; n < d*d*d; n++ {
+		i, j, k := n/(d*d), n/d%d, n%d
+		m[i*d+j] = m[i*d+j].Add(a[i*d+k].Mul(b[k*d+j]))
 	}
-	return m
+	return flat(m)
 }
-
-func mul4[T Float](a, b Mat4[T]) (m Mat4[T]) {
-	for n := 0; n < 64; n++ {
-		i, j, k := n/16, n/4%4, n%4
-		m[i][j] = m[i][j].Add(a[i][k].Mul(b[k][j]))
-	}
-	return m
-}
-
+func mul2[T Float](a, b Mat2[T]) Mat2[T] { return m2(matrixProduct(cm(flat2(a)), cm(flat2(b)), 2)) }
+func mul4[T Float](a, b Mat4[T]) Mat4[T] { return m4(matrixProduct(cm(flat4(a)), cm(flat4(b)), 4)) }
 func adjoint4[T Float](a Mat4[T]) Mat4[T] {
 	return m4(flat(generate(16, func(n int) Complex[T] { return a[n%4][n/4].Conj() })))
 }
 
 func maxDiff4[T Float](a, b Mat4[T]) float64 {
-	var e float64
-	for n := 0; n < 16; n++ {
-		d := a[n/4][n%4].Sub(b[n/4][n%4])
-		e = fmax(float64(abs(d.Im)), fmax(float64(abs(d.Re)), e))
-	}
-	return e
+	d := generate(16, func(n int) Complex[T] { return a[n/4][n%4].Sub(b[n/4][n%4]) })
+	return maxDiff(flat(d), make([]T, 32))
 }
 
 func defect4[T Float](u Mat4[T]) float64 {

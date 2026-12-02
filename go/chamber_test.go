@@ -13,7 +13,6 @@ type (
 )
 
 func TestWeylChamberReplay(t *testing.T) { chamberReplay[float64](t); chamberReplay[float32](t) }
-
 func chamberReplay[T Float](t *testing.T) {
 	t.Helper()
 	r := replay[T](t, "weyl_chamber", func(_ string, _ []int, a []T) ([]T, error) { c, err := WeylChamber([4]T(a)); return c.C[:], err })

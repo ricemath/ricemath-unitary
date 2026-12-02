@@ -59,11 +59,7 @@ func chamberAdjust[T Float](p [4]T) ([4]T, error) {
 			p[k] -= T(direction * T(math.Pi))
 		}
 	}
-	s := chamberSum(p)
-	if abs(s) > unitaryTolerance[T]() {
-		return p, invalid("phases", "must be the phases of a matrix of determinant 1")
-	}
-	return p, nil
+	return p, require(!(abs(chamberSum(p)) > unitaryTolerance[T]()), "phases", "must be the phases of a matrix of determinant 1")
 }
 
 func chamberPush[T Float](r *ChamberReduction[T], m ChamberMove) {
@@ -93,5 +89,4 @@ func chamberShift[T Float](r *ChamberReduction[T], axis int) {
 		chamberPush(r, NewChamberMoveShift(axis, k))
 	}
 }
-
 func chamberSum[T Float](p [4]T) T { return ((T(0) + p[0]) + p[1]) + p[2] + p[3] }
