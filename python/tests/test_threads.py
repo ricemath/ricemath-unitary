@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Prove serial and concurrent calls preserve result bits and per-call errors."""
 
@@ -8,6 +9,8 @@ from time import monotonic
 import ricemath_unitary as unitary
 from ricemath_unitary import _native as native
 from test_replay import FUNCTIONS, arguments_for, equal, fixture_rows, flatten
+
+MAX_SECONDS = 20
 
 
 def outcome(line: str) -> tuple:
@@ -39,7 +42,7 @@ def test_concurrent_calls_match_serial_bits() -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         actual = list(pool.map(outcome, rows * 4))
     equal(actual, expected * 4)
-    equal(monotonic() - start < 20, expected=True)
+    equal(monotonic() - start < MAX_SECONDS, expected=True)
 
 
 def null_detail_failure() -> int:
