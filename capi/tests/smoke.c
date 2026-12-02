@@ -13,7 +13,7 @@ static void check(int ok, const char *name) {
 }
 #define CHECK(expr) check((expr), #expr)
 #define TYPE(name, suffix) rm_unitary_##name##suffix
-#define IDENTITY(matrix, flat, N, T) for (size_t k = 0; k < (N) * (N); ++k) { \
+#define IDENTITY(matrix, flat, N, T) for (size_t k = 0; k < (size_t)(N) * (N); ++k) { \
     CHECK((matrix).m[k / (N)][k % (N)].re == (T)(k / (N) == k % (N)) && (matrix).m[k / (N)][k % (N)].im == (T)0); \
     (flat)[k] = (matrix).m[k / (N)][k % (N)]; \
 }
@@ -23,7 +23,8 @@ static void check(int ok, const char *name) {
     TYPE(mat4, S) v = {0}; \
     TYPE(complex, S) z = {0}; \
     TYPE(local_factors, S) local = {0}; \
-    TYPE(complex, S) flat2[4] = {{0}}, flat4[16] = {{0}}; \
+    TYPE(complex, S) flat2[4] = {{0}}; \
+    TYPE(complex, S) flat4[16] = {{0}}; \
     T out = (T)7; \
     CHECK(sizeof(TYPE(complex, S)) == 2 * n && offsetof(TYPE(complex, S), re) == 0 && offsetof(TYPE(complex, S), im) == n && sizeof(TYPE(mat2, S)) == 8 * n && sizeof(TYPE(mat4, S)) == 32 * n); \
     CHECK(offsetof(TYPE(mat2, S), m[1][0]) == 4 * n && offsetof(TYPE(mat4, S), m[1][0]) == 8 * n && sizeof(TYPE(euler_angles, S)) == 4 * n && offsetof(TYPE(euler_angles, S), phase) == 3 * n); \
@@ -57,12 +58,10 @@ int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     rm_unitary_check_precision();
     rm_unitary_check_precision_f32();
-    CHECK(sizeof(rm_unitary_chamber_move) == 12);
-    CHECK(offsetof(rm_unitary_chamber_move, b) == 8);
+    CHECK(sizeof(rm_unitary_chamber_move) == 12 && offsetof(rm_unitary_chamber_move, b) == 8);
     CHECK(RM_UNITARY_MAX_MOVES == 10 && RM_UNITARY_MAX_DIM == 16);
     CHECK(RM_UNITARY_MOVE_NONE == 0 && RM_UNITARY_MOVE_SHIFT == 1 && RM_UNITARY_MOVE_SWAP == 2 && RM_UNITARY_MOVE_FLIP == 3);
-    CHECK(rm_unitary_error_kind(257) == 1);
-    CHECK(strcmp(rm_unitary_error_kind_name(257), "invalid_input") == 0);
+    CHECK(rm_unitary_error_kind(257) == 1 && strcmp(rm_unitary_error_kind_name(257), "invalid_input") == 0);
     for (int32_t i = 0; i <= 5; ++i) { CHECK(strcmp(rm_unitary_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_unitary_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_unitary_version()) > 0);
