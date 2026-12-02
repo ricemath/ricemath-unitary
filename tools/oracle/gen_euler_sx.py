@@ -4,6 +4,7 @@ import math
 import pathlib
 import platform
 import sys
+from typing import Any
 
 import numpy as np
 
@@ -14,7 +15,7 @@ import mirror
 mp = f.mp
 
 
-def convert(e: list, basis: str, pi: object) -> list:
+def convert(e: list, basis: str, pi: Any) -> list:
     """Convert U3 angles, including Rz sign changes on wrapping."""
     theta, phi, lam, phase = e
     half = type(pi)(0.5)
@@ -47,10 +48,9 @@ def circuit(basis: str, e: list) -> np.ndarray:
     a2, a1, a0, phase = e
     sx = np.array([[1+1j, 1-1j], [1-1j, 1+1j]]) / 2
 
-    def z(a: float) -> np.ndarray:
-        return np.diag([1, np.exp(1j*a)]) if basis == "psx" else np.diag(np.exp([-0.5j*a, 0.5j*a]))
-
-    return np.exp(1j*phase) * (z(a2) @ sx @ z(a1) @ sx @ z(a0))
+    z2, z1, z0 = [np.diag([1, np.exp(1j*a)]) if basis == "psx"
+                  else np.diag(np.exp([-0.5j*a, 0.5j*a])) for a in (a2, a1, a0)]
+    return np.exp(1j*phase) * (z2 @ sx @ z1 @ sx @ z0)
 
 
 def inputs() -> list:
@@ -58,7 +58,7 @@ def inputs() -> list:
     h = 1 / mp.sqrt(2)
     named = [*map(f.pauli, range(4)), [[h, h], [h, -h]],
              [[1, 0], [0, 1j]], [[1, 0], [0, f.cis(mp.pi/4)]]]
-    rows = list(zip(("I", "X", "Y", "Z", "H", "S", "T"), map(mp.matrix, named), strict=True))
+    rows: list = list(zip(("I", "X", "Y", "Z", "H", "S", "T"), map(mp.matrix, named), strict=True))
     rows.extend(("endpoint", mp.matrix(f.g_u3(t, -0.7, 1.2)) * f.cis(mp.mpf(0.4)))
                 for t in (0, 1e-7, 1e-3, 0.7, mp.pi-1e-6, mp.pi))
     rows.append(("diagonal", mp.matrix(f.g_rz(mp.mpf(0.9))) * f.cis(mp.mpf(0.2))))
