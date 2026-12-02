@@ -19,17 +19,22 @@ def convert(e: list, basis: str, pi: object) -> list:
     theta, phi, lam, phase = e
     half = type(pi)(0.5)
     phase = phase - (theta + pi)*half if basis == "psx" else phase + (phi+lam)*half + pi*half
-    angles = [phi + pi, theta + pi, lam]
-    for j, a in enumerate(angles):
-        if a > pi:
-            a = a - 2*pi
+    a2 = phi + pi
+    if a2 > pi:
+        a2 = a2 - 2*pi
+        if basis == "zsx":
+            phase = phase + pi
+    angles = [a2]
+    for a in (theta,):
+        if a > 0:
             if basis == "zsx":
                 phase = phase + pi
-        if a <= -pi:
-            a = a + 2*pi
-            if basis == "zsx":
-                phase = phase + pi
-        angles[j] = a
+            # A representable interior endpoint avoids a 2*pi jump for tiny angles.
+            eps = mp.eps if isinstance(pi, mp.mpf) else np.finfo(type(pi)).eps
+            angles.append(max(a-pi, -pi+eps*pi))
+        else:
+            angles.append(a+pi)
+    angles.append(lam)
     while phase > pi:
         phase = phase - 2*pi
     while phase <= -pi:
