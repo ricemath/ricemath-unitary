@@ -7,11 +7,6 @@ import (
 	"testing"
 )
 
-type (
-	testMat  = Mat4[float64]
-	testPair = Mat2[float64]
-)
-
 func TestWeylChamberReplay(t *testing.T) { chamberReplay[float64](t); chamberReplay[float32](t) }
 func chamberReplay[T Float](t *testing.T) {
 	t.Helper()
@@ -47,23 +42,19 @@ func chamberPhases(a, b, c float64) [4]float64 {
 }
 
 // The commuting Pauli exponentials give two parity blocks with angles a-b and a+b.
-func testCanonical(c [3]float64) testMat {
+func testCanonical(c [3]float64) Mat4[float64] {
 	e, o := ComplexCis(c[2]), ComplexCis(-c[2])
 	x, y := e.Scale(math.Cos(c[0]-c[1])), e.Scale(math.Sin(c[0]-c[1])).MulI()
 	z, w := o.Scale(math.Cos(c[0]+c[1])), o.Scale(math.Sin(c[0]+c[1])).MulI()
-	return testMat{{x, {}, {}, y}, {{}, z, w, {}}, {{}, w, z, {}}, {y, {}, {}, x}}
+	return Mat4[float64]{{x, {}, {}, y}, {{}, z, w, {}}, {{}, w, z, {}}, {y, {}, {}, x}}
 }
 
-func testIdentity() testMat {
-	return testMat{{{Re: 1}, {}, {}, {}}, {{}, {Re: 1}, {}, {}}, {{}, {}, {Re: 1}, {}}, {{}, {}, {}, {Re: 1}}}
-}
-
-func testPauli(k int) testPair {
+func testPauli(k int) Mat2[float64] {
 	o, l, i := ComplexZero[float64](), ComplexOne[float64](), NewComplex(0.0, 1.0)
-	return [3]testPair{{{o, l}, {l, o}}, {{o, i.Neg()}, {i, o}}, {{l, o}, {o, l.Neg()}}}[k]
+	return [3]Mat2[float64]{{{o, l}, {l, o}}, {{o, i.Neg()}, {i, o}}, {{l, o}, {o, l.Neg()}}}[k]
 }
 
-func testKron(a, b testPair) (m testMat) {
+func testKron(a, b Mat2[float64]) (m Mat4[float64]) {
 	for n := 0; n < 16; n++ {
 		i, j := n/4, n%4
 		m[i][j] = a[i/2][j/2].Mul(b[i%2][j%2])
@@ -132,10 +123,10 @@ func TestReplayHelpers(t *testing.T) {
 	assertChecks(t, len(a) == 2, len(b) == 0, len(cm([]float64{1, 2, 3})) == 1, len(nums("-"))+len(ints("-")) == 0, within(num("1.5"), 2), !within(math.NaN(), 2), eps[float32]() > eps[float64](), closeValue(mul2(two, two)[0][0].Re, 1, 1), defect4(id) <= 0, math.IsInf(maxDiff([]float64{}, []float64{0}), 1))
 }
 
-func testChamberStep(t *testing.T, old [3]float64, m ChamberMove) ([3]float64, testMat, testMat) {
+func testChamberStep(t *testing.T, old [3]float64, m ChamberMove) ([3]float64, Mat4[float64], Mat4[float64]) {
 	t.Helper()
 	next := old
-	v, rr := testIdentity(), testIdentity()
+	v, rr := testCanonical([3]float64{}), testCanonical([3]float64{})
 	switch m.Kind {
 	case ChamberMoveShift:
 		next[m.Axis] -= float64(m.K) * math.Pi / 2
@@ -145,12 +136,12 @@ func testChamberStep(t *testing.T, old [3]float64, m ChamberMove) ([3]float64, t
 	case ChamberMoveSwap:
 		next[m.I], next[m.J] = next[m.J], next[m.I]
 		q := math.Sqrt(0.5)
-		rot := [3]testPair{{{{Re: q}, {Im: -q}}, {{Im: -q}, {Re: q}}}, {{{Re: q}, {Re: -q}}, {{Re: q}, {Re: q}}}, {{{Re: q, Im: -q}, {}}, {{}, {Re: q, Im: q}}}}[3-m.I-m.J]
+		rot := [3]Mat2[float64]{{{{Re: q}, {Im: -q}}, {{Im: -q}, {Re: q}}}, {{{Re: q}, {Re: -q}}, {{Re: q}, {Re: q}}}, {{{Re: q, Im: -q}, {}}, {{}, {Re: q, Im: q}}}}[3-m.I-m.J]
 		v = testKron(rot, rot)
 	case ChamberMoveFlip:
 		next[m.I], next[m.J] = -next[m.I], -next[m.J]
 		// The global i in i*P cancels in V Can V-dagger.
-		v = testKron(testPauli(3-m.I-m.J), testPair{{{Re: 1}, {}}, {{}, {Re: 1}}})
+		v = testKron(testPauli(3-m.I-m.J), Mat2[float64]{{{Re: 1}, {}}, {{}, {Re: 1}}})
 	case ChamberMoveNone:
 		t.Fatal("unused move in active list")
 	}
