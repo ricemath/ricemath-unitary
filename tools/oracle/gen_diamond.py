@@ -42,7 +42,7 @@ def phase_x(phases: list) -> float:
 
 
 def mats(args: list) -> tuple:
-    """The two 2 x 2 matrices of a row, as mpmath matrices and numpy arrays."""
+    """Build the two 2 x 2 matrices of a row, as mpmath matrices and numpy arrays."""
     z = [mp.mpc(args[i], args[i + 1]) for i in range(0, 16, 2)]
     um, vm = mp.matrix(2, 2), mp.matrix(2, 2)
     for k in range(4):
@@ -113,7 +113,7 @@ def flat(m: np.ndarray) -> list:
 
 
 def rz(t: float) -> np.ndarray:
-    """The z rotation by t."""
+    """Return the z rotation by t."""
     return np.diag([np.exp(-0.5j * t), np.exp(0.5j * t)])
 
 
