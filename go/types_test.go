@@ -7,15 +7,15 @@ func TestEulerAnglesLocalFactorsKakDecompositionSymmetricEigenChamberReduction(t
 	assertChecks(t, !(e.Theta != 0 || e.Phase != 0 || MaxDim != 16))
 	m := Mat2[float32]{{ComplexOne[float32](), ComplexZero[float32]()}, {ComplexZero[float32](), ComplexOne[float32]()}}
 	l := LocalFactors[float32]{A: m, B: m}
-	assertChecks(t, !(l.A != l.B))
+	assertChecks(t, l.A == l.B)
 	var k KakDecomposition[float64]
 	var s SymmetricEigen[float32]
 	var r ChamberReduction[float64]
-	assertChecks(t, !(len(k.C) != 3 || len(s.Phases) != 4 || len(r.Moves) != MaxMoves || r.Moves[0] != NewChamberMoveNone() || r.Count != 0))
+	assertChecks(t, len(k.C) == 3, len(s.Phases) == 4, len(r.Moves) == MaxMoves, r.Moves[0] == NewChamberMoveNone(), r.Count == 0)
 }
 
 func TestChamberMove(t *testing.T) {
-	assertChecks(t, !(NewChamberMoveSwap(0, 1) == NewChamberMoveFlip(0, 1) || NewChamberMoveShift(0, 1) == NewChamberMoveNone()))
+	assertChecks(t, NewChamberMoveSwap(0, 1) != NewChamberMoveFlip(0, 1), NewChamberMoveShift(0, 1) != NewChamberMoveNone())
 	if v := NewChamberMoveShift(2, -1); v.Kind != ChamberMoveShift || v.Axis != 2 || v.K != -1 {
 		t.Fatal(v)
 	}
