@@ -1,3 +1,4 @@
 Implement Python ctypes bindings, public stubs, and gate coverage in the assigned paths.
 Read repository plan and C ABI before implementation; preserve existing gate steps.
 Start with package tests, replay native result bits, then run the full project gate.
+Initial tests fail without bindings, as required. C ABI and replay format reviewed; implementing shared layouts and table-driven calls.
