@@ -186,6 +186,9 @@ mod tests {
             .flat_map(|z| [z.re.to_f64(), z.im.to_f64()])
             .collect()
     }
+    fn rounded<T: Float, const N: usize>(m: [[Complex<f64>; N]; N]) -> [[Complex<T>; N]; N] {
+        m.map(|r| r.map(|z| Complex::new(T::from_f64(z.re), T::from_f64(z.im))))
+    }
     macro_rules! checks {
         ($t:ty; $($id:literal: $args:expr => $expected:expr;)*) => { $(
             let mut out = vec![99.0];
@@ -199,8 +202,8 @@ mod tests {
         let t = T::from_f64;
         let ui = matrix(gates::rx(0.5_f64).unwrap());
         let vi = matrix(gates::canonical_gate(0.1_f64, 0.2, 0.3).unwrap());
-        let u = read_matrix::<T, 2>(&mut ui.iter().copied().map(t));
-        let v = read_matrix::<T, 4>(&mut vi.iter().copied().map(t));
+        let u = rounded::<T, 2>(gates::rx(0.5_f64).unwrap());
+        let v = rounded::<T, 4>(gates::canonical_gate(0.1_f64, 0.2, 0.3).unwrap());
         let euler = |e: ricemath_unitary::EulerAngles<T>| {
             [e.theta, e.phi, e.lambda, e.phase]
                 .map(Float::to_f64)
@@ -209,11 +212,10 @@ mod tests {
         let (x, g) = special::special_unitary(&v).unwrap();
         let e = symunitary::symmetric_unitary_eigen(&v).unwrap();
         let k = kak::kak_decompose(&v).unwrap();
-        let product = matrix(
-            gates::kron(&gates::rx(0.5_f64).unwrap(), &gates::rx(0.5_f64).unwrap()).unwrap(),
-        );
-        let l =
-            local::kron_factor(&read_matrix::<T, 4>(&mut product.iter().copied().map(t))).unwrap();
+        let product_core =
+            gates::kron(&gates::rx(0.5_f64).unwrap(), &gates::rx(0.5_f64).unwrap()).unwrap();
+        let product = matrix(product_core);
+        let l = local::kron_factor(&rounded::<T, 4>(product_core)).unwrap();
         checks! { T;
             13: &[0.5] => matrix(gates::rx(t(0.5)).unwrap());
             14: &[0.5] => matrix(gates::ry(t(0.5)).unwrap());
