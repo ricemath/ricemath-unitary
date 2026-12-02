@@ -29,6 +29,7 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
@@ -47,11 +48,15 @@ func isFinite[T Float](x T) bool        { return !isNaN(x) && !math.IsInf(float6
 func unitaryTolerance[T Float]() T      { return fromF64[T](1.0 / 1024) }
 func invalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
 func noValue(reason string) error       { return &NoValueError{Reason: reason} }
-func checkFinite[T Float](name string, x T) error {
-	if !isFinite(x) {
-		return invalid(name, "must be finite")
+func require(ok bool, name, reason string) error {
+	if !ok {
+		return invalid(name, reason)
 	}
 	return nil
+}
+
+func checkFinite[T Float](name string, x T) error {
+	return require(isFinite(x), name, "must be finite")
 }
 
 func checkEntries[T Float](name string, m []Complex[T]) error {
@@ -67,10 +72,7 @@ func checkUnitary[T Float](name string, d int, m []Complex[T]) error {
 	if err := checkEntries(name, m); err != nil {
 		return err
 	}
-	if defect(d, m) > unitaryTolerance[T]() {
-		return invalid(name, "must be unitary")
-	}
-	return nil
+	return require(defect(d, m) <= unitaryTolerance[T](), name, "must be unitary")
 }
 
 func checkSymmetric[T Float](name string, m Mat4[T]) error {
@@ -86,10 +88,7 @@ func checkSymmetric[T Float](name string, m Mat4[T]) error {
 }
 
 func checkDim(name string, d int) error {
-	if d < 1 || d > MaxDim {
-		return invalid(name, "must be in 1 ..= MAX_DIM")
-	}
-	return nil
+	return require(d >= 1 && d <= MaxDim, name, "must be in 1 ..= MAX_DIM")
 }
 
 func checkSlice[T Float](name string, d int, u []Complex[T]) error {
