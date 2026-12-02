@@ -11,14 +11,8 @@ One instance serves one thread, allocates argument/result lists, and traps on a 
 | 5 | Document, Node example, README | planned |
 ## Module ABI
 All exports below have the prefix `rm_unitary_wasm_`; addresses are unsigned 32-bit byte offsets in exported `memory`.
-| Export suffix | Arguments → result | Meaning |
-|---|---|---|
-| args | count: u32 → u32 | Resize and zero argument list; return its address |
-| call / call_f32 | function: u32 → i32 | Compute in f64 / f32; both read and write flat f64 lists |
-| result_ptr / result_len | → u32 | Result address / number of f64 values |
-| detail_ptr | → u32 | Last-call detail address |
-| function_count / function_name | → u32 / function: u32 → u32 | 26 / static NUL-terminated name, or 0 for unknown number |
-| kind_name / version | code: i32 → u32 / → u32 | Static NUL-terminated kind / core version text |
+`args(count: u32) -> u32` allocates/zeros arguments; `call(function: u32) -> i32` and `call_f32(function: u32) -> i32` compute in f64/f32 respectively, both reading/writing f64 lists. `result_ptr() -> u32` and `result_len() -> u32` return the result address and f64 count; `detail_ptr() -> u32` returns the last-call detail address.
+`function_count() -> u32` returns 26; `function_name(function: u32) -> u32` returns a static NUL-terminated name or 0 for unknown numbers. `kind_name(code: i32) -> u32` and `version() -> u32` return static NUL-terminated kind/core-version strings.
 Call order: call `args(count)`, refresh the memory view and fill that many f64 values, call `call(number)` or `call_f32(number)`, then read results on status 0 or detail on error. Refresh views after calls that may grow memory; copy results before the next call. Argument addresses last until the next `args`; result addresses last until the next call; the detail is overwritten by each call. Empty results have length zero; do not dereference their address.
 Matrices are re, im pairs in row-major order (Mat2: 8 f64 values; Mat4: 32). Every input is rounded to the computation type and every result converted to f64; angles are radians. No function takes a callback.
 Detail layout (208 bytes): code i32 at 0, set u32 at 4, expected/found/index u64 at 8/16/24, expected_value/found_value f64 at 32/40, field NUL-terminated UTF-8 char[32] at 48, reason char[128] at 80. Numeric fields and set are currently zero. Success clears the entire detail; errors empty the results.
