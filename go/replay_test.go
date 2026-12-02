@@ -28,7 +28,8 @@ func ints(s string) []int {
 		return nil
 	}
 	return mapValues(strings.Split(s, ";"), func(v string) int {
-		return int(must(strconv.ParseUint(v, 10, strconv.IntSize-1)))
+		n := must(strconv.Atoi(v))
+		return must(n, require(n >= 0, "ints", "must be nonnegative"))
 	})
 }
 func args[T Float](s string) []T { return mapValues(nums(s), func(v float64) T { return T(v) }) }
