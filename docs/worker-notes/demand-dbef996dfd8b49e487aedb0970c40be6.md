@@ -11,3 +11,4 @@ The three Go files total 399 lines; formatting and diff checks pass. The gate ha
 The gate reached Go linting, then staticcheck could not write its default cache; rerunning with XDG and lint caches under /tmp.
 Staticcheck found retained replay helpers unused after the smoke-test reduction; added their identity checks to the existing identity test and kept the three files at 398 lines.
 Go lint required avoiding a uint-to-int cast and a negated comparison; restored direct checked integer parsing and the Rust error condition, reaching exactly 400 Go lines.
+Final: the three Go files total exactly 400 lines. The full gate exited 0 with GATE GREEN; both fixture replays, gate identities, error checks and deliberate perturbation guards pass. The launcher handles commits.
