@@ -50,7 +50,7 @@ func replayDefects[T Float](t *testing.T, file string) {
 	}
 	count := 0
 	for _, row := range table.Rows {
-		if row[table.Col("function")] != "unitarity_defect" || row[table.Col("error")]!="-" {
+		if row[table.Col("function")] != "unitarity_defect" || row[table.Col("error")] != "-" {
 			continue
 		}
 		nums := fixtureNumbers(t, row[table.Col("args")])
@@ -119,6 +119,10 @@ func TestComplexValidation(t *testing.T) {
 }
 
 func assertChecks(t *testing.T, checks ...bool) {
- t.Helper()
- for i,ok:=range checks { if !ok { t.Fatalf("check %d failed",i) } }
+	t.Helper()
+	for i, ok := range checks {
+		if !ok {
+			t.Fatalf("check %d failed", i)
+		}
+	}
 }
