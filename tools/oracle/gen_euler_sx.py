@@ -59,8 +59,8 @@ def inputs() -> list:
     named = [*map(f.pauli, range(4)), [[h, h], [h, -h]],
              [[1, 0], [0, 1j]], [[1, 0], [0, f.cis(mp.pi/4)]]]
     rows = list(zip(("I", "X", "Y", "Z", "H", "S", "T"), map(mp.matrix, named), strict=True))
-    for t in (0, 1e-7, 1e-3, 0.7, mp.pi-1e-6, mp.pi):
-        rows.append(("endpoint", mp.matrix(f.g_u3(t, -0.7, 1.2)) * f.cis(mp.mpf(0.4))))
+    rows.extend(("endpoint", mp.matrix(f.g_u3(t, -0.7, 1.2)) * f.cis(mp.mpf(0.4)))
+                for t in (0, 1e-7, 1e-3, 0.7, mp.pi-1e-6, mp.pi))
     rows.append(("diagonal", mp.matrix(f.g_rz(mp.mpf(0.9))) * f.cis(mp.mpf(0.2))))
     for t, p, lam, phase in np.random.default_rng(541).uniform(-3, 3, (5, 4)):
         rows.append(("random", mp.matrix(f.g_u3(abs(t), p, lam)) * f.cis(mp.mpf(phase))))
@@ -81,10 +81,10 @@ def main() -> None:
                  f"# precision: 60 digits; inputs f32; eps {eps}.",
                  "# o: a2;a1;a0;phase; args: row-major re;im; error: InvalidInput:u or -.",
                  "# O: max |y-o| <= k*eps*scale; scale=max(1,max|o|,max|args|).",
-                 "# k: power of two >= 8*worst mirror error/(eps*scale) per function/case; floor 32.",
+                 "# k: power of two >= 8*worst mirror error/(eps*scale) per case; floor 32.",
                  "# P: rebuild max complex-entry error <= 128*max(eps,2^-23), for rounded inputs.",
                  "# x: numpy max complex-entry norm of rebuilt O circuit minus input; <= 1e-6.",
-                 "# X: |Rust rebuild residual-x| <= 8*k*eps*scale (five circuit factors and phase).",
+                 "# X: |Rust rebuild residual-x| <= 8*k*eps*scale (five factors and phase).",
                  "function\tcase\targs\terror\to\tscale\tk\tx"]
         for basis in ("zsx", "psx"):
             rows, worst = [], {}
@@ -106,15 +106,18 @@ def main() -> None:
                                         ";".join(map(str, o)), str(scale), str(k), str(x))))
             for bad in ([float("nan"), 0, 0, 0, 0, 0, 1, 0],
                         [float("inf"), 0, 0, 0, 0, 0, 1, 0], [1.01, 0, 0, 0, 0, 0, 1.01, 0]):
-                for run, exc in ((lambda: f.euler("u3_angles", bad), f.OracleError),
-                                 (lambda: mirror.euler(mirror.M(dtype), "u3_angles", bad), mirror.MirrorError)):
+                for source in ("oracle", "mirror"):
+                    result = None
                     try:
-                        run()
-                    except exc:
-                        pass
-                    else:
-                        raise AssertionError("invalid input accepted")
-                lines.append(f"{basis}_angles\terror\t{';'.join(map(str, bad))}\tInvalidInput:u\t-\t-\t-\t-")
+                        if source == "oracle":
+                            f.euler("u3_angles", bad)
+                        else:
+                            mirror.euler(mirror.M(dtype), "u3_angles", bad)
+                    except (f.OracleError, mirror.MirrorError) as error:
+                        result = (error.kind, error.name)
+                    assert result == ("InvalidInput", "u")
+                lines.append(f"{basis}_angles\terror\t{';'.join(map(str, bad))}"
+                             "\tInvalidInput:u\t-\t-\t-\t-")
         (root / f"euler_sx{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 

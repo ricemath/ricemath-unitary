@@ -2,10 +2,10 @@
 # precision: 60 digits; inputs f32; eps 1.1920928955078125e-07.
 # o: a2;a1;a0;phase; args: row-major re;im; error: InvalidInput:u or -.
 # O: max |y-o| <= k*eps*scale; scale=max(1,max|o|,max|args|).
-# k: power of two >= 8*worst mirror error/(eps*scale) per function/case; floor 32.
+# k: power of two >= 8*worst mirror error/(eps*scale) per case; floor 32.
 # P: rebuild max complex-entry error <= 128*max(eps,2^-23), for rounded inputs.
 # x: numpy max complex-entry norm of rebuilt O circuit minus input; <= 1e-6.
-# X: |Rust rebuild residual-x| <= 8*k*eps*scale (five circuit factors and phase).
+# X: |Rust rebuild residual-x| <= 8*k*eps*scale (five factors and phase).
 function	case	args	error	o	scale	k	x
 zsx_angles	I	1.0;0.0;0.0;0.0;0.0;0.0;1.0;0.0	-	3.141592653589793;3.141592653589793;0.0;1.5707963267948966	3.141592653589793	32	1.422842252749934e-16
 zsx_angles	X	0.0;0.0;1.0;0.0;1.0;0.0;0.0;0.0	-	1.5707963267948966;0.0;1.5707963267948966;0.0	1.5707963267948966	32	1.5700924586837752e-16
