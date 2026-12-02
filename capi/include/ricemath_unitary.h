@@ -6,17 +6,15 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Codes: 0 success; else kind + 256 * (zero-based argument position + 1), or kind
- * alone. Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
- * Decode: rm_unitary_error_kind / rm_unitary_error_kind_name. Outputs written only
- * on 0. Required null pointers give kind 3 even for length 0; null detail allowed,
- * else filled on every outcome (numeric fields require set bits). Aligned valid
- * pointers required; outputs/detail disjoint; one detail per concurrent call.
- * Row-major m[row][column], |q0 q1> index 2 q0 + q1; slices d*d entries,
- * d in 1..RM_UNITARY_MAX_DIM inclusive; defect <= 2^-10; angles in radians.
- * Moves: 0 unused, 1 shift (axis a, multiple b of pi/2), 2 swap (a,b), 3 flip (a,b).
- * No state: concurrent calls on any threads. Returned strings static; never free.
- */
+/* Status: 0 success; else kind + 256*(position+1) (zero-based argument), or kind alone.
+ * Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
+ * Decode: rm_unitary_error_kind / rm_unitary_error_kind_name. Outputs only on 0.
+ * Null required pointers: kind 3 even at length 0. Null detail allowed; else always filled.
+ * Numeric fields need set bits. Aligned valid pointers; disjoint outputs/detail; detail per call.
+ * Row-major m[row][column]; |q0 q1> index 2 q0+q1. Slices d*d; d=1..RM_UNITARY_MAX_DIM.
+ * Defect <=2^-10; angles radians. Moves: 0 unused, 1 shift (axis a, b*pi/2),
+ * 2 swap (a,b), 3 flip signs (a,b). No state; concurrent calls on any threads.
+ * Returned strings static; never free. */
 #define RM_UNITARY_OK 0
 #define RM_UNITARY_INVALID_INPUT 1
 #define RM_UNITARY_NO_VALUE 2
