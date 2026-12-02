@@ -42,26 +42,21 @@ fields!(RmUnitarySymmetricEigen; phases, o);
 fields!(RmUnitaryLocalFactors; phase, a, b);
 fields!(RmUnitaryKakDecomposition; phase, a0, a1, c, b0, b1);
 fields!(RmUnitaryChamberReduction; theta, raw, c, moves, count);
-impl Value for RmUnitaryChamberMove {
-    fn read(_: &mut impl Iterator<Item = f64>) -> Self {
-        Self {
-            kind: 0,
-            a: 0,
-            b: 0,
+macro_rules! integer_value {
+    ($ty:ty, $zero:expr, $v:ident => $flat:expr) => {
+        impl Value for $ty {
+            fn read(_: &mut impl Iterator<Item = f64>) -> Self {
+                $zero
+            }
+            fn flat(&self) -> Vec<f64> {
+                let $v = self;
+                $flat
+            }
         }
-    }
-    fn flat(&self) -> Vec<f64> {
-        [self.kind, self.a, self.b].map(f64::from).to_vec()
-    }
+    };
 }
-impl Value for u32 {
-    fn read(_: &mut impl Iterator<Item = f64>) -> Self {
-        0
-    }
-    fn flat(&self) -> Vec<f64> {
-        vec![f64::from(*self)]
-    }
-}
+integer_value!(RmUnitaryChamberMove, Self { kind: 0, a: 0, b: 0 }, v => [v.kind, v.a, v.b].map(f64::from).to_vec());
+integer_value!(u32, 0, v => vec![f64::from(*v)]);
 fn empty<V: Value>() -> V {
     V::read(&mut core::iter::empty())
 }
@@ -97,8 +92,11 @@ macro_rules! slice {
 }
 macro_rules! precision {
     ($fn:ident, $t:ty; $f0:ident, $f1:ident, $f2:ident, $f3:ident, $f4:ident, $f5:ident, $f6:ident, $f7:ident, $f8:ident, $f9:ident, $f10:ident, $f11:ident, $f12:ident, $f13:ident, $f14:ident, $f15:ident, $f16:ident, $f17:ident, $f18:ident, $f19:ident, $f20:ident, $f21:ident, $f22:ident, $f23:ident, $f24:ident, $f25:ident) => {
-        fn $fn(id: usize, args: &[f64], d: usize, detail: &mut RmUnitaryErrorDetail) -> (i32, Vec<f64>) {
+        fn $fn(id: usize, args: &[f64], d: usize,  ) -> (i32, Vec<f64>, RmUnitaryErrorDetail) {
             type T = $t;
+            let mut detail = RmUnitaryErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
+                expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
+            let (code, out) = { let detail = &mut detail;
             match id {
                 0 => slice!($f0, T, args, d, detail, T, two),
                 1 => slice!($f1, T, args, d, detail, T, two),
@@ -133,7 +131,8 @@ macro_rules! precision {
                 24 => fixed!($f24, T, args, detail; a: pointer: RmUnitaryMat2<T> => RmUnitaryEulerAngles<T>),
                 25 => fixed!($f25, T, args, detail; a: pointer: RmUnitaryMat2<T> => RmUnitaryEulerAngles<T>),
                 _ => (100, Vec::new()),
-            }
+            } };
+            (code, out, detail)
         }
     };
 }
@@ -155,25 +154,26 @@ fn field(detail: &RmUnitaryErrorDetail) -> String {
 }
 fn arguments(row: &[&str], ac: usize, ic: usize) -> Result<(Vec<f64>, u16)> {
     let args = row.get(ac).ok_or("missing args")?;
-    let args: Vec<f64> = if *args == "-" {
-        Vec::new()
-    } else {
-        args.split(';')
-            .map(str::parse::<f64>)
-            .collect::<core::result::Result<_, _>>()?
-    };
-    let d = row
-        .get(ic)
-        .ok_or("missing ints")?
+    let args = args
         .split(';')
-        .next()
         .filter(|s| *s != "-")
-        .map(str::parse::<u16>)
-        .transpose()?
-        .unwrap_or(0);
+        .map(str::parse::<f64>)
+        .collect::<core::result::Result<_, _>>()?;
+    let ints = row.get(ic).ok_or("missing ints")?;
+    let d = ints.split(';').find(|s| *s != "-").unwrap_or("0").parse()?;
     Ok((args, d))
 }
-type CCall = fn(usize, &[f64], usize, &mut RmUnitaryErrorDetail) -> (i32, Vec<f64>);
+fn native<T: Float>(id: usize, input: &[f64], out: &mut Vec<f64>) -> Result<(i32, String)> {
+    match call::<T>(u32::try_from(id)?, input, out) {
+        Ok(()) => Ok((0, String::new())),
+        Err(Fault::Core(e, names)) => {
+            let detail = capi::fault_of(&e, names).detail();
+            Ok((detail.code, field(&detail)))
+        }
+        Err(Fault::BadCall(reason)) => Err(format!("bad call: {reason}").into()),
+    }
+}
+type CCall = fn(usize, &[f64], usize) -> (i32, Vec<f64>, RmUnitaryErrorDetail);
 fn replay<T: Float>(file: &str, text: &str, c: CCall) -> Result<usize> {
     let mut lines = text
         .lines()
@@ -206,30 +206,19 @@ fn replay<T: Float>(file: &str, text: &str, c: CCall) -> Result<usize> {
             input.splice(0..0, [f64::from(d), f64::from(u16::try_from(u_len)?)]);
         }
         let mut out = Vec::new();
-        let (code, detail) = match call::<T>(u32::try_from(id)?, &input, &mut out) {
-            Ok(()) => (
-                0,
-                capi::fault_of(&ricemath_unitary::Error::NoValue { reason: "" }, &[]).detail(),
-            ),
-            Err(Fault::Core(e, names)) => {
-                let d = capi::fault_of(&e, names).detail();
-                (d.code, d)
-            }
-            Err(Fault::BadCall(reason)) => {
-                writeln!(
-                    io::stderr(),
-                    "{file}:{} {name}: bad call: {reason}",
-                    line + 1
-                )?;
+        let row_id = format!("{file}:{}", line + 1);
+        let (code, error_field) = match native::<T>(id, &input, &mut out) {
+            Ok(value) => value,
+            Err(error) => {
+                writeln!(io::stderr(), "{row_id} {name}: {error}")?;
                 failed = true;
                 continue;
             }
         };
-        let mut cd = detail;
-        let (cc, co) = c(id, &args, usize::from(d), &mut cd);
+        let (cc, co, cd) = c(id, &args, usize::from(d));
         if code != cc
             || (code == 0 && hex(&out) != hex(&co))
-            || (code != 0 && field(&detail) != field(&cd))
+            || (code != 0 && error_field != field(&cd))
         {
             writeln!(
                 io::stderr(),
@@ -238,20 +227,14 @@ fn replay<T: Float>(file: &str, text: &str, c: CCall) -> Result<usize> {
             )?;
             failed = true;
         }
-        let field = if code == 0 {
-            String::new()
-        } else {
-            field(&detail)
-        };
-        let precision = if T::MANTISSA_DIGITS == 53 {
-            "f64"
-        } else {
-            "f32"
-        };
-        let row_id = format!("{file}:{}", line + 1);
+        let precision = format!("f{}", size_of::<T>() * 8);
         let input = hex(&input);
         let result = if code == 0 { hex(&out) } else { "-".into() };
-        let field = if field.is_empty() { "-" } else { &field };
+        let field = if error_field.is_empty() {
+            "-"
+        } else {
+            &error_field
+        };
         writeln!(
             io::stdout(),
             "R\t{precision}\t{name}\t{row_id}\t{input}\t{code}\t{result}\t{field}"
