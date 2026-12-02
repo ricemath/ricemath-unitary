@@ -5,35 +5,21 @@ use core::ffi::{CStr, c_char};
 use ricemath_unitary::{Complex, Float};
 use ricemath_unitary_capi::RmUnitaryErrorDetail;
 
-/// Numbered functions, in fixture PLAN order.
-pub const FUNCTION_NAMES: [&CStr; 26] = [
-    c"average_gate_fidelity",
-    c"average_gate_infidelity",
-    c"canonical_gate",
-    c"frobenius_distance",
-    c"from_magic_basis",
-    c"kak_decompose",
-    c"kron",
-    c"kron_factor",
-    c"magic_basis",
-    c"makhlin_from_weyl",
-    c"makhlin_invariants",
-    c"phase_invariant_distance",
-    c"process_fidelity",
-    c"rx",
-    c"ry",
-    c"rz",
-    c"special_unitary",
-    c"symmetric_unitary_eigen",
-    c"trace_overlap",
-    c"u3",
-    c"u3_angles",
-    c"unitarity_defect",
-    c"weyl_chamber",
-    c"weyl_coordinates",
-    c"zxz_angles",
-    c"zyz_angles",
-];
+macro_rules! names {
+    ($($name:literal),* $(,)?) => {
+        /// Numbered functions, in fixture PLAN order.
+        pub const FUNCTION_NAMES: [&CStr; 26] = [$($name),*];
+    };
+}
+names! {
+    c"average_gate_fidelity", c"average_gate_infidelity", c"canonical_gate",
+    c"frobenius_distance", c"from_magic_basis", c"kak_decompose", c"kron",
+    c"kron_factor", c"magic_basis", c"makhlin_from_weyl", c"makhlin_invariants",
+    c"phase_invariant_distance", c"process_fidelity", c"rx", c"ry", c"rz",
+    c"special_unitary", c"symmetric_unitary_eigen", c"trace_overlap", c"u3",
+    c"u3_angles", c"unitarity_defect", c"weyl_chamber", c"weyl_coordinates",
+    c"zxz_angles", c"zyz_angles",
+}
 /// Invalid function number, argument count, or a function reserved for part 2.
 pub const RM_UNITARY_WASM_BAD_CALL: i32 = 100;
 /// Failure before or during a core call.
@@ -58,62 +44,20 @@ fn matrix<T: Float, const N: usize>(out: &mut Vec<f64>, m: [[Complex<T>; N]; N])
         values(out, [z.re, z.im]);
     }
 }
-macro_rules! pack {
-    (mat, $o:ident, $v:ident) => {
-        matrix($o, $v)
-    };
-    (vals, $o:ident, $v:ident) => {
-        values($o, $v)
-    };
-    (euler, $o:ident, $v:ident) => {
-        values($o, [$v.theta, $v.phi, $v.lambda, $v.phase])
-    };
-    (special, $o:ident, $v:ident) => {{
-        matrix($o, $v.0);
-        values($o, [$v.1]);
-    }};
-    (eigen, $o:ident, $v:ident) => {{
-        values($o, $v.phases);
-        values($o, $v.o.into_iter().flatten());
-    }};
-    (local, $o:ident, $v:ident) => {{
-        values($o, [$v.phase]);
-        matrix($o, $v.a);
-        matrix($o, $v.b);
-    }};
-    (kak, $o:ident, $v:ident) => {{
-        values($o, [$v.phase]);
-        matrix($o, $v.a0);
-        matrix($o, $v.a1);
-        values($o, $v.c);
-        matrix($o, $v.b0);
-        matrix($o, $v.b1);
-    }};
-    (chamber, $o:ident, $v:ident) => {{
-        values($o, $v.theta);
-        values($o, $v.raw);
-        values($o, $v.c);
-        for m in $v.moves {
-            let m = ricemath_unitary_capi::RmUnitaryChamberMove::from(m);
-            $o.extend([f64::from(m.kind), f64::from(m.a), f64::from(m.b)]);
-        }
-        $o.push(f64::from(u32::try_from($v.count).unwrap_or(u32::MAX)));
-    }};
-}
 macro_rules! dispatch {
-    ($($id:literal: $module:ident::$f:ident ($($name:literal: $arg:ident),*) [$count:literal] => $kind:ident;)*) => {
+    ($out:ident, $v:ident; $($id:literal: $module:ident::$f:ident ($($name:literal: $arg:ident),*) [$count:literal] => $body:expr;)*) => {
         /// Call a numbered function with flat f64 arguments, rounded to T first.
         /// # Errors
         /// Returns a bad call for invalid shape/number, or the unchanged core error.
-        pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-            out.clear();
+        pub fn call<T: Float>(function: u32, args: &[f64], $out: &mut Vec<f64>) -> Result<(), Fault> {
+            $out.clear();
             match function {
                 $($id => {
                     if args.len() != $count { return Err(Fault::BadCall("argument count")); }
                     let mut a = args.iter().copied().map(T::from_f64);
-                    let v = ricemath_unitary::$module::$f($(input!($arg, a)),*)
+                    let $v = ricemath_unitary::$module::$f($(input!($arg, a)),*)
                         .map_err(|e| Fault::Core(e, argument_names(function, &[$($name,)* "out"])))?;
-                    pack!($kind, out, v);
+                    $body;
                 },)*
                 0 | 1 | 3 | 11 | 12 | 18 | 21 => return Err(Fault::BadCall("part 2")),
                 _ => return Err(Fault::BadCall("unknown function")),
@@ -139,26 +83,26 @@ macro_rules! input {
         core::array::from_fn::<T, 4, _>(|_| next(&mut $a))
     };
 }
-dispatch! {
-    2: gates::canonical_gate("a": scalar, "b": scalar, "c": scalar) [3] => mat;
-    4: special::from_magic_basis("y": mat4) [32] => mat;
-    5: kak::kak_decompose("u": mat4) [32] => kak;
-    6: gates::kron("a": mat2, "b": mat2) [16] => mat;
-    7: local::kron_factor("u": mat4) [32] => local;
-    8: special::magic_basis("u": mat4) [32] => mat;
-    9: invariants::makhlin_from_weyl("c": three) [3] => vals;
-    10: invariants::makhlin_invariants("u": mat4) [32] => vals;
-    13: gates::rx("theta": scalar) [1] => mat;
-    14: gates::ry("theta": scalar) [1] => mat;
-    15: gates::rz("theta": scalar) [1] => mat;
-    16: special::special_unitary("u": mat4) [32] => special;
-    17: symunitary::symmetric_unitary_eigen("m": mat4) [32] => eigen;
-    19: gates::u3("theta": scalar, "phi": scalar, "lambda": scalar) [3] => mat;
-    20: euler_zyz::u3_angles("u": mat2) [8] => euler;
-    22: chamber::weyl_chamber("phases": four) [4] => chamber;
-    23: weyl::weyl_coordinates("u": mat4) [32] => vals;
-    24: euler_zxz::zxz_angles("u": mat2) [8] => euler;
-    25: euler_zyz::zyz_angles("u": mat2) [8] => euler;
+dispatch! { out, v;
+    2: gates::canonical_gate("a": scalar, "b": scalar, "c": scalar) [3] => matrix(out, v);
+    4: special::from_magic_basis("y": mat4) [32] => matrix(out, v);
+    5: kak::kak_decompose("u": mat4) [32] => { values(out, [v.phase]); matrix(out, v.a0); matrix(out, v.a1); values(out, v.c); matrix(out, v.b0); matrix(out, v.b1); };
+    6: gates::kron("a": mat2, "b": mat2) [16] => matrix(out, v);
+    7: local::kron_factor("u": mat4) [32] => { values(out, [v.phase]); matrix(out, v.a); matrix(out, v.b); };
+    8: special::magic_basis("u": mat4) [32] => matrix(out, v);
+    9: invariants::makhlin_from_weyl("c": three) [3] => values(out, v);
+    10: invariants::makhlin_invariants("u": mat4) [32] => values(out, v);
+    13: gates::rx("theta": scalar) [1] => matrix(out, v);
+    14: gates::ry("theta": scalar) [1] => matrix(out, v);
+    15: gates::rz("theta": scalar) [1] => matrix(out, v);
+    16: special::special_unitary("u": mat4) [32] => { matrix(out, v.0); values(out, [v.1]); };
+    17: symunitary::symmetric_unitary_eigen("m": mat4) [32] => { values(out, v.phases); values(out, v.o.into_iter().flatten()); };
+    19: gates::u3("theta": scalar, "phi": scalar, "lambda": scalar) [3] => matrix(out, v);
+    20: euler_zyz::u3_angles("u": mat2) [8] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    22: chamber::weyl_chamber("phases": four) [4] => { values(out, v.theta); values(out, v.raw); values(out, v.c); for m in v.moves { let m = ricemath_unitary_capi::RmUnitaryChamberMove::from(m); out.extend([f64::from(m.kind), f64::from(m.a), f64::from(m.b)]); } out.push(f64::from(u32::try_from(v.count).unwrap_or(u32::MAX))); };
+    23: weyl::weyl_coordinates("u": mat4) [32] => values(out, v);
+    24: euler_zxz::zxz_angles("u": mat2) [8] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    25: euler_zyz::zyz_angles("u": mat2) [8] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
 }
 fn argument_names(function: u32, names: &'static [&'static str]) -> &'static [&'static str] {
     if function == 16 {
@@ -328,13 +272,10 @@ mod tests {
         STATE.with_borrow_mut(|s| s.0[0] = f64::NAN);
         assert_eq!(run::<f64>(13), 257);
         let mut detail = empty_detail();
-        // SAFETY: null output is rejected before core input checks, so supply a live output.
+        let mut output = ricemath_unitary_capi::RmUnitaryMat2::from([[Complex::zero(); 2]; 2]);
+        // SAFETY: output and detail are live, aligned, disjoint structs.
         let code = unsafe {
-            ricemath_unitary_capi::rm_unitary_rx(
-                f64::NAN,
-                &raw mut ricemath_unitary_capi::RmUnitaryMat2::from([[Complex::zero(); 2]; 2]),
-                &raw mut detail,
-            )
+            ricemath_unitary_capi::rm_unitary_rx(f64::NAN, &raw mut output, &raw mut detail)
         };
         assert_eq!(code, 257);
         STATE.with_borrow(|s| assert_eq!(s.2, detail));
