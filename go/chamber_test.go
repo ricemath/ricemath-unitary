@@ -128,6 +128,7 @@ func TestReplayHelpers(t *testing.T) {
 		z[5*i] = ComplexOne[float64]()
 	}
 	id := m4(flat(z))
+	assertChecks(t, maxDiff(flat4(id), flat(z)) <= 0)
 	two := m2(flat2(testPauli(0)))
 	assertChecks(t, len(a) == 2, len(b) == 0, len(cm([]float64{1, 2, 3})) == 1, len(nums("-"))+len(ints("-")) == 0, within(num("1.5"), 2), !within(math.NaN(), 2), eps[float32]() > eps[float64](), closeValue(mul2(two, two)[0][0].Re, 1, 1), defect4(id) <= 0, math.IsInf(maxDiff([]float64{}, []float64{0}), 1))
 }
