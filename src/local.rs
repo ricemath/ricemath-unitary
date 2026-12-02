@@ -136,3 +136,82 @@ fn normalize<T: Float>(m: &mut Mat2<T>) {
         }
     }
 }
+
+/// Returns normalized operator Schmidt coefficients in descending order.
+/// # Usage
+/// `c` contains finite canonical angles in radians, with no chamber restriction.
+/// The coefficients are nonnegative and their squares sum to one.
+/// Expanding the three commuting Pauli factors gives, for example,
+/// `lambda_II = ca cb cc + i sa sb sc` and `lambda_XX = ca sb sc + i sa cb cc`.
+/// The YY and ZZ coefficients follow by permuting the axes.
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming `"c"` for nonfinite coordinates.
+/// # Examples
+/// ```
+/// let s = ricemath_unitary::local::operator_schmidt_from_weyl([0.0_f64; 3])?;
+/// assert!((s[0] - 1.0).abs() < 1e-14);
+/// # Ok::<(), ricemath_unitary::Error>(())
+/// ```
+/// # See also
+/// [`operator_entanglement_from_weyl`], [`crate::canonical_gate`].
+pub fn operator_schmidt_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 4], Error> {
+    for v in c {
+        crate::error::check_finite("c", v)?;
+    }
+    let [a, b, c] = c.map(|v| (v.cos() * v.cos(), v.sin() * v.sin()));
+    let mut s = [a.0 * b.0 * c.0 + a.1 * b.1 * c.1,
+        a.0 * b.1 * c.1 + a.1 * b.0 * c.0,
+        a.1 * b.0 * c.1 + a.0 * b.1 * c.0,
+        a.1 * b.1 * c.0 + a.0 * b.0 * c.1].map(Float::sqrt);
+    s.sort_unstable_by(|a, b| b.partial_cmp(a).unwrap_or(core::cmp::Ordering::Equal));
+    Ok(s)
+}
+
+/// Returns operator linear entropy `1 - sum s_k^4` from canonical angles.
+/// # Usage
+/// Pass three finite angles in radians. The dimensionless entropy ranges from
+/// zero for a product operator to `3/4` for SWAP.
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming `"c"` for nonfinite coordinates.
+/// # Examples
+/// ```
+/// let e = ricemath_unitary::local::operator_entanglement_from_weyl([0.0_f64; 3])?;
+/// assert!(e.abs() < 1e-14);
+/// # Ok::<(), ricemath_unitary::Error>(())
+/// ```
+/// # See also
+/// [`operator_schmidt_from_weyl`], [`operator_entanglement`].
+pub fn operator_entanglement_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
+    let s = operator_schmidt_from_weyl(c)?;
+    Ok(T::ONE - s.into_iter().fold(T::ZERO, |sum, s| sum + s * s * s * s))
+}
+
+/// Returns operator linear entropy of the unitary polar factor of `u`.
+/// # Usage
+/// `u` is a finite row-major two-qubit operator with componentwise unitarity
+/// defect at most `2^-10`. Reshuffling groups its two local operator indices;
+/// `E = 1 - Tr((R R^dagger)^2)/16`, independent of local gates and global phase.
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming `"u"` for nonfinite or nonunitary input,
+/// or [`Error::NoValue`] if the polar iteration does not converge.
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::canonical_gate(0.0_f64, 0.0, 0.0)?;
+/// assert!(ricemath_unitary::local::operator_entanglement(&u)?.abs() < 1e-14);
+/// # Ok::<(), ricemath_unitary::Error>(())
+/// ```
+/// # See also
+/// [`operator_entanglement_from_weyl`], [`crate::invariants::entangling_power`].
+pub fn operator_entanglement<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
+    check_unitary("u", u)?;
+    let x = polish(u)?;
+    let mut r = [[Complex::zero(); 4]; 4];
+    for i in 0..4 {
+        for j in 0..4 {
+            put(&mut r, i, j, at(&x, 2 * (i / 2) + j / 2, 2 * (i % 2) + j % 2));
+        }
+    }
+    let q = crate::linalg::mul(&r, &crate::linalg::adjoint(&r));
+    let purity = q.iter().flatten().fold(T::ZERO, |sum, z| sum + z.norm_sqr());
+    Ok(T::ONE - purity / T::from_usize(16))
+}
