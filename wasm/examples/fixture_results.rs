@@ -222,8 +222,7 @@ fn replay<T: Float>(file: &str, text: &str, c: CCall) -> Result<usize> {
         {
             writeln!(
                 io::stderr(),
-                "{file}:{} {name}: dispatcher differs from C (codes {code}/{cc})",
-                line + 1
+                "{row_id} {name}: dispatcher differs from C ({code}/{cc})"
             )?;
             failed = true;
         }
@@ -247,16 +246,10 @@ fn replay<T: Float>(file: &str, text: &str, c: CCall) -> Result<usize> {
     Ok(count)
 }
 fn main() -> Result<()> {
-    let a = replay::<f64>(
-        "values.tsv",
-        include_str!("../../tests/fixtures/values.tsv"),
-        c64,
-    );
-    let b = replay::<f32>(
-        "values_f32.tsv",
-        include_str!("../../tests/fixtures/values_f32.tsv"),
-        c32,
-    );
+    let wide = include_str!("../../tests/fixtures/values.tsv");
+    let narrow = include_str!("../../tests/fixtures/values_f32.tsv");
+    let a = replay::<f64>("values.tsv", wide, c64);
+    let b = replay::<f32>("values_f32.tsv", narrow, c32);
     writeln!(io::stdout(), "END {}", a? + b?)?;
     Ok(())
 }
