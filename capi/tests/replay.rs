@@ -169,70 +169,127 @@ mod common {
     }};
 }
 
+    // The two generated tests share the row parser and all field-level checks.
     macro_rules! checks {
         ($($test:ident: $nulls:literal),+) => {
-        impl<T: Image, const N: usize> Image for [T; N] { fn marker() -> Self { core::array::from_fn(|_| T::marker())
-        } fn bits(&self) -> Vec<u64> { self.iter().flat_map(Image::bits).collect() } } impl Image for usize {
-        fn marker() -> Self { 0 } fn bits(&self) -> Vec<u64> { u32::try_from(*self).expect("count").bits() } }
-        impl Image for RmUnitaryChamberMove { fn marker() -> Self { Self { kind: -1, a: -1, b: -1, } }
-        fn bits(&self) -> Vec<u64> { [self.kind.bits(), self.a.bits(), self.b.bits()].concat() } }
-        impl Image for math::ChamberMove { fn marker() -> Self { Self::None } fn bits(&self) -> Vec<u64> {
-        let idx = |i| i32::try_from(i).expect("coordinate"); let (kind, a, b) = match *self { Self::None => (0, 0, 0),
-        Self::Shift { axis, k } => (1, idx(axis), k), Self::Swap { i, j } => (2, idx(i), idx(j)),
-        Self::Flip { i, j } => (3, idx(i), idx(j)), }; [kind.bits(), a.bits(), b.bits()].concat() } }
-        impl<A: Image, B: Image> Image for (A, B) { fn marker() -> Self { (A::marker(), B::marker()) }
-        fn bits(&self) -> Vec<u64> { [self.0.bits(), self.1.bits()].concat() } }
-        fn detail(dirty: bool) -> RmUnitaryErrorDetail { let v = u64::from(dirty); RmUnitaryErrorDetail {
-        code: i32::from(dirty), set: u32::from(dirty), expected: v, found: v, index: v,
-        expected_value: if dirty { 7.0 } else { 0.0 }, found_value: if dirty { 8.0 } else { 0.0 },
-        field: [i8::from(dirty); 32], reason: [i8::from(dirty); 128], } }
-        fn same(a: &RmUnitaryErrorDetail, b: &RmUnitaryErrorDetail) -> bool { a == b
-        && a.expected_value.to_bits() == b.expected_value.to_bits()
-        && a.found_value.to_bits() == b.found_value.to_bits() }
-        fn pointer<T>(v: &T, pos: usize, null: usize) -> *const T { if pos == null { ptr::null() } else {
-        ptr::from_ref(v) } } fn output<T>(v: &mut T, pos: usize, null: usize) -> *mut T { if pos == null {
-        ptr::null_mut() } else { ptr::from_mut(v) } } fn verify<R: Image, O: Image>( result: &Result<R, Error>,
-        error: &str, names: &[&str], positions: &[usize], nulls: bool,
-        mut call: impl FnMut(&mut O, usize, *mut RmUnitaryErrorDetail) -> i32, ) -> bool { let mut ok = true;
-        let mut run = |null, optional| { let mut out = O::marker(); let before = out.bits(); let mut d = detail(true);
-        let code = call( &mut out, null, if optional { ptr::null_mut() } else { &raw mut d }, );
-        let (want, bits, expected) = if null != 0 {
-        let code = 3 + 256 * i32::try_from(null).expect("argument position"); let mut expected = detail(false);
-        expected.code = code; for (to, byte) in expected.field.iter_mut().zip(names[null - 1].bytes()) {
-        *to = core::ffi::c_char::from_ne_bytes([byte]); }
-        for (to, byte) in expected.reason.iter_mut().zip(b"the pointer is null") {
-        *to = core::ffi::c_char::from_ne_bytes([*byte]); } (code, before, expected) } else { match result {
-        Ok(value) => { ok &= error == "-"; (0, value.bits(), detail(false)) } Err(e) => {
-        let code = error_code(e, names); ok &= if error == "NoValue" { code == 2 } else {
-        error.strip_prefix("InvalidInput:").is_some_and(|field| { code & 255 == 1
-        && names.iter().position(|n| *n == field).is_some_and(|p| { usize::try_from(code >> 8).ok() == Some(p + 1) })
-        }) }; (code, before, fault_of(e, names).detail()) } } };
-        ok &= code == want && out.bits() == bits && (optional || same(&d, &expected)); }; if nulls {
-        for pos in positions { run(*pos, false); } } else { run(0, false); if result.is_err() { run(0, true); } } ok }
-        fn matrix<T: Float, const N: usize>(a: &mut impl Iterator<Item = T>) -> [[Complex<T>; N]; N] {
-        core::array::from_fn(|_| { core::array::from_fn(|_| {
-        Complex::new(a.next().expect("real"), a.next().expect("imaginary")) }) }) } struct Row<'a> {
-        function: &'a str, case: &'a str, error: &'a str, dim: usize, args: Vec<f64>, }
-        fn rows(text: &str) -> Vec<(usize, Row<'_>)> { let mut lines = text .lines() .enumerate()
-        .filter(|(_, l)| !l.starts_with('#'));
-        let columns: Vec<_> = lines.next().expect("header").1.split('\t').collect();
-        let col = |name| columns.iter().position(|c| *c == name).expect("column"); lines .map(|(i, line)| {
-        let fields: Vec<_> = line.split('\t').collect(); let ints = fields[col("ints")]; ( i + 1, Row {
-        function: fields[col("function")], case: fields[col("case")], error: fields[col("error")],
-        dim: if ints == "-" { 0 } else { ints.parse().expect("dimension") }, args: fields[col("args")] .split(';')
-        .filter(|s| *s != "-") .map(|s| s.parse().expect("number")) .collect(), }, ) }) .collect() }
-        fn replay(nulls: bool) { let mut failures = Vec::new(); for (file, text, wide) in [ ( "values.tsv",
-        include_str!("../../tests/fixtures/values.tsv"), true, ), ( "values_f32.tsv",
-        include_str!("../../tests/fixtures/values_f32.tsv"), false, ), ] { let rows = rows(text);
-        let errors = rows.iter().filter(|(_, r)| r.error != "-").count(); assert_eq!((rows.len(), errors), (369, 70));
-        let mut seen = std::collections::BTreeSet::new(); for (line, r) in rows {
-        if nulls && (r.error != "-" || !seen.insert(r.function)) { continue; } seen.insert(r.function);
-        let ok = if wide { table!(f64, r, nulls, wide) } else { table!(f32, r, nulls, narrow) }; if !ok {
-        failures.push(format!("{file}:{} {} {}", line, r.function, r.case)); } } assert_eq!(seen.len(), 26); println!(
-        "{file}: 369 replayed rows, {errors} error rows; 26 functions (nulls={nulls})" ); } assert!(
-        failures.is_empty(), "{} differences:\n{}", failures.len(), failures .iter() .take(20) .cloned()
-        .collect::<Vec<_>>() .join("\n") ); }
-        $(#[test] fn $test() { replay($nulls); })+
+            impl<T: Image, const N: usize> Image for [T; N] {
+                fn marker() -> Self { core::array::from_fn(|_| T::marker()) }
+                fn bits(&self) -> Vec<u64> { self.iter().flat_map(Image::bits).collect() }
+            }
+            impl Image for usize {
+                fn marker() -> Self { 0 }
+                fn bits(&self) -> Vec<u64> { u32::try_from(*self).expect("count").bits() }
+            }
+            impl Image for RmUnitaryChamberMove {
+                fn marker() -> Self { Self { kind: -1, a: -1, b: -1 } }
+                fn bits(&self) -> Vec<u64> { [self.kind.bits(), self.a.bits(), self.b.bits()].concat() }
+            }
+            impl Image for math::ChamberMove {
+                fn marker() -> Self { Self::None }
+                fn bits(&self) -> Vec<u64> {
+                    let idx = |i| i32::try_from(i).expect("coordinate");
+                    let (kind, a, b) = match *self {
+                        Self::None => (0, 0, 0), Self::Shift { axis, k } => (1, idx(axis), k),
+                        Self::Swap { i, j } => (2, idx(i), idx(j)), Self::Flip { i, j } => (3, idx(i), idx(j)),
+                    };
+                    [kind.bits(), a.bits(), b.bits()].concat()
+                }
+            }
+            impl<A: Image, B: Image> Image for (A, B) {
+                fn marker() -> Self { (A::marker(), B::marker()) }
+                fn bits(&self) -> Vec<u64> { [self.0.bits(), self.1.bits()].concat() }
+            }
+            fn detail(dirty: bool) -> RmUnitaryErrorDetail {
+                let v = u64::from(dirty);
+                RmUnitaryErrorDetail { code: i32::from(dirty), set: u32::from(dirty), expected: v, found: v, index: v,
+                    expected_value: if dirty { 7.0 } else { 0.0 }, found_value: if dirty { 8.0 } else { 0.0 },
+                    field: [core::ffi::c_char::from(dirty); 32], reason: [core::ffi::c_char::from(dirty); 128] }
+            }
+            fn same(a: &RmUnitaryErrorDetail, b: &RmUnitaryErrorDetail) -> bool {
+                a == b && a.expected_value.to_bits() == b.expected_value.to_bits()
+                    && a.found_value.to_bits() == b.found_value.to_bits()
+            }
+            fn pointer<T>(v: &T, pos: usize, null: usize) -> *const T {
+                if pos == null { ptr::null() } else { ptr::from_ref(v) }
+            }
+            fn output<T>(v: &mut T, pos: usize, null: usize) -> *mut T {
+                if pos == null { ptr::null_mut() } else { ptr::from_mut(v) }
+            }
+            fn verify<R: Image, O: Image>(result: &Result<R, Error>, error: &str, names: &[&str],
+                positions: &[usize], nulls: bool,
+                mut call: impl FnMut(&mut O, usize, *mut RmUnitaryErrorDetail) -> i32) -> bool {
+                let mut ok = true;
+                let mut run = |null, optional| {
+                    let mut out = O::marker(); let before = out.bits(); let mut d = detail(true);
+                    let code = call(&mut out, null, if optional { ptr::null_mut() } else { &raw mut d });
+                    let (want, bits, expected) = if null != 0 {
+                        let code = 3 + 256 * i32::try_from(null).expect("argument position");
+                        let mut expected = detail(false); expected.code = code;
+                        for (to, byte) in expected.field.iter_mut().zip(names[null - 1].bytes()) {
+                            *to = core::ffi::c_char::from_ne_bytes([byte]);
+                        }
+                        for (to, byte) in expected.reason.iter_mut().zip(b"the pointer is null") {
+                            *to = core::ffi::c_char::from_ne_bytes([*byte]);
+                        }
+                        (code, before, expected)
+                    } else { match result {
+                        Ok(value) => { ok &= error == "-"; (0, value.bits(), detail(false)) }
+                        Err(e) => {
+                            let code = error_code(e, names);
+                            ok &= if error == "NoValue" { code == 2 } else {
+                                error.strip_prefix("InvalidInput:").is_some_and(|field| code & 255 == 1 &&
+                                    names.iter().position(|n| *n == field).is_some_and(|p| {
+                                        usize::try_from(code >> 8).ok() == Some(p + 1)
+                                    }))
+                            };
+                            (code, before, fault_of(e, names).detail())
+                        }
+                    }};
+                    ok &= code == want && out.bits() == bits && (optional || same(&d, &expected));
+                };
+                if nulls { for pos in positions { run(*pos, false); } }
+                else { run(0, false); if result.is_err() { run(0, true); } }
+                ok
+            }
+            fn matrix<T: Float, const N: usize>(a: &mut impl Iterator<Item = T>) -> [[Complex<T>; N]; N] {
+                core::array::from_fn(|_| core::array::from_fn(|_| {
+                    Complex::new(a.next().expect("real"), a.next().expect("imaginary"))
+                }))
+            }
+            struct Row<'a> { function: &'a str, case: &'a str, error: &'a str, dim: usize, args: Vec<f64> }
+            fn rows(text: &str) -> Vec<(usize, Row<'_>)> {
+                let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
+                let columns: Vec<_> = lines.next().expect("header").1.split('\t').collect();
+                let col = |name| columns.iter().position(|c| *c == name).expect("column");
+                lines.map(|(i, line)| {
+                    let fields: Vec<_> = line.split('\t').collect(); let ints = fields[col("ints")];
+                    (i + 1, Row { function: fields[col("function")], case: fields[col("case")],
+                        error: fields[col("error")], dim: if ints == "-" { 0 } else { ints.parse().expect("dimension") },
+                        args: fields[col("args")].split(';').filter(|s| *s != "-")
+                            .map(|s| s.parse::<f64>().expect("number")).collect() })
+                }).collect()
+            }
+            fn replay(nulls: bool) {
+                let mut failures = Vec::new();
+                for (file, text, wide) in [
+                    ("values.tsv", include_str!("../../tests/fixtures/values.tsv"), true),
+                    ("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), false)] {
+                    let rows = rows(text); let errors = rows.iter().filter(|(_, r)| r.error != "-").count();
+                    assert_eq!((rows.len(), errors), (369, 70));
+                    let mut seen = std::collections::BTreeSet::new();
+                    for (line, r) in rows {
+                        if nulls && (r.error != "-" || !seen.insert(r.function)) { continue; }
+                        seen.insert(r.function);
+                        let ok = if wide { table!(f64, r, nulls, wide) } else { table!(f32, r, nulls, narrow) };
+                        if !ok { failures.push(format!("{file}:{line} {} {}", r.function, r.case)); }
+                    }
+                    assert_eq!(seen.len(), 26);
+                    println!("{file}: 369 replayed rows, {errors} error rows; 26 functions (nulls={nulls})");
+                }
+                assert!(failures.is_empty(), "{} differences:\n{}", failures.len(),
+                    failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+            }
+            $(#[test] fn $test() { replay($nulls); })+
         };
     }
     checks!(all_rows_match_core: false, every_required_pointer_rejects_null: true);
