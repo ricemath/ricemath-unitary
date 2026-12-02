@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import ricemath_unitary as unitary
+from test_gates import equal
 
 
 def test_exports() -> None:
@@ -20,23 +21,25 @@ def test_exports() -> None:
     }
     assignments = {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
     for name in unitary.__all__:
-        assert name in definitions or name in assignments
+        equal(name in definitions or name in assignments, True)
         if isinstance(definitions.get(name), ast.FunctionDef):
-            assert list(inspect.signature(getattr(unitary, name)).parameters) == [
-                arg.arg for arg in definitions[name].args.args
-            ]
+            equal(
+                list(inspect.signature(getattr(unitary, name)).parameters),
+                [arg.arg for arg in definitions[name].args.args],
+            )
     version = next(
         line.split('"')[1]
         for line in Path("Cargo.toml").read_text().splitlines()
         if line.startswith("version =")
     )
-    assert unitary.__version__ == version
+    equal(unitary.__version__, version)
 
 
 def test_missing_library() -> None:
     """Given an explicit missing library, import fails with its named error."""
     env = dict(
-        os.environ, RICEMATH_UNITARY_LIB=str(Path("target/python/missing-library").resolve())
+        os.environ,
+        RICEMATH_UNITARY_LIB=str(Path("target/python/missing-library").resolve()),
     )
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_unitary"],
@@ -46,7 +49,7 @@ def test_missing_library() -> None:
         check=False,
         timeout=10,
     )
-    assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert "RICEMATH_UNITARY_LIB" in result.stderr
-    assert "target/release" in result.stderr
+    equal(result.returncode != 0, True)
+    equal("LibraryNotFoundError" in result.stderr, True)
+    equal("RICEMATH_UNITARY_LIB" in result.stderr, True)
+    equal("target/release" in result.stderr, True)
