@@ -38,7 +38,8 @@ def records(dtype: type) -> list:
         o = f.weyl_of(um, eps)
         x = f.makhlin_s(um)
         y = f.makhlin_weyl(o)
-        if max(abs(a - b) for a, b in zip(x, y, strict=True)) > (1e-5 if eps > 1e-10 else 1e-10):
+        differences = [abs(a - b) for a, b in zip(x, y, strict=True)]
+        if max(differences) > (1e-5 if eps > 1e-10 else 1e-10):
             raise AssertionError((name, x, y))
         yield name, u, c, o
 
@@ -56,7 +57,10 @@ def main() -> None:
             "function\tcase\targs\ttol\terror\to\tscale\tk\tx",
         ]
         for name, u, c, out in records(dtype):
-            args = ";".join(str(v) for z in u.flat for v in (z.real, z.imag))
+            entries = []
+            for z in u.flat:
+                entries.extend((z.real, z.imag))
+            args = ";".join(str(v) for v in entries)
             coords = ";".join(str(float(v)) for v in out)
             cin = ";".join(str(float(v)) for v in c)
             lines.append(f"mirror_weyl_coordinates\t{name}\t{args}\t-\t-\t{coords}\t1\t8192\t-")
