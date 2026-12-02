@@ -137,7 +137,7 @@ int main(void) {
     CHECK(offsetof(rm_unitary_error_detail, expected_value) == 32);
     CHECK(offsetof(rm_unitary_error_detail, found_value) == 40);
     CHECK(offsetof(rm_unitary_error_detail, field) == 48);
-    CHECK(offsetof(rm_unitary_error_detail, reason) == 88);
+    CHECK(offsetof(rm_unitary_error_detail, reason) == 80);
     CHECK(RM_UNITARY_DETAIL_EXPECTED == 1 && RM_UNITARY_DETAIL_FOUND == 2 && RM_UNITARY_DETAIL_INDEX == 4 && RM_UNITARY_DETAIL_EXPECTED_VALUE == 8 && RM_UNITARY_DETAIL_FOUND_VALUE == 16);
     rm_unitary_check_precision();
     rm_unitary_check_precision_f32();
