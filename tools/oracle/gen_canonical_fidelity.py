@@ -63,7 +63,7 @@ def main():
                  "# precision: 60 digits; inputs rounded to target type; O matrix trace; X scipy expm/np.trace.",
                  "# |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|), except infidelity max(|o|,eps).",
                  "# k: power of two >=8*mirror error/(eps*scale), floor 32 (C9); X bound adds |o-x|; columns re,im,process,infidelity.",
-                 "case\targs\terror\to\tx\tscale\tk"]
+                 "function\tcase\targs\terror\to\tx\tscale\tk"]
         for name, inputs in pairs:
             args = [float(dtype(v)) for v in inputs]
             o, x = references(args)
@@ -82,6 +82,8 @@ def main():
         for name, args, error in [("precedence", [0.0, 0.0, float("nan"), float("inf"), 0.0, 0.0], "InvalidInput:c"),
                                   ("overflow", [-maximum, 0.0, 0.0, maximum, 0.0, 0.0], "NoValue")]:
             lines.append("\t".join([name, ";".join(map(str, args)), error]+["-"]*4))
+        functions = ["canonical_overlap", "canonical_process_fidelity", "canonical_average_gate_infidelity"]
+        lines[5:] = [functions[i % 3]+"\t"+line for i, line in enumerate(lines[5:])]
         path = pathlib.Path(__file__).resolve().parents[2]/"tests"/"data"/f"canonical_fidelity{suffix}.tsv"
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
