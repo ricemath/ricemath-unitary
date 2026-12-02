@@ -114,67 +114,59 @@ def structs(source: str) -> tuple[list[str], set[str]]:
     return output, known
 
 
-def export_args(macro: str, inputs: str, result: str, scalar: str,
-                known: set[str]) -> list[str]:
-    """Translate invocation arguments through the common Rust type mapper."""
+def expand(match: re.Match[str]) -> str:
+    """Expand an invocation into ordinary Rust signatures for the shared parser."""
+    line = match[0]
+    if line.startswith("special_export!"):
+        name, scalar = matched(r"special_export!\((\w+), (f64|f32)\);", line).groups()
+        return f'/* special */\npub extern "C" fn {name}({TEMPLATES[2].replace("$t", scalar)}) -> i32 {{'
+    macro, f64, f32, module, inputs, result = matched(
+        r'(export|slice_export)!\("[^"]*", (\w+), (\w+), (\w+)::\w+, \((.*?)\) -> (\w+)\);',
+        line).groups()
     shapes = {"T": "T", "In3": "[T; 3]", "In4": "[T; 4]", "Out3": "[T; 3]"}
     if macro == "slice_export":
-        if inputs not in ("", "v, v_len"):
-            fail(inputs)
-        params = [("d", "usize"), ("u", "*const RmUnitaryComplex<T>"), ("u_len", "usize")]
-        if inputs:
-            params += [("v", "*const RmUnitaryComplex<T>"), ("v_len", "usize")]
+        matched(r"(?:v, v_len)?", inputs)
+        args = "d: usize, u: *const RmUnitaryComplex<T>, u_len: usize, "
+        args += "v: *const RmUnitaryComplex<T>, v_len: usize, " if inputs else ""
     else:
         params = [matched(r"(\w+): (\w+)", arg).groups() for arg in inputs.split(", ")]
-        params = [(arg, shapes.get(kind, f"*const RmUnitary{kind}<T>")) for arg, kind in params]
-    args = [cdecl(kind, arg, scalar, known) for arg, kind in params]
-    args = [("const " + arg if "[" in arg else arg) for arg in args]
+        args = "".join(f"{arg}: {shapes.get(kind, f'*const RmUnitary{kind}<T>')}, "
+                       for arg, kind in params)
     out = shapes.get(result, f"RmUnitary{result}<T>")
-    return [*args, cdecl(out if result == "Out3" else "*mut " + out, "out", scalar, known),
-            DETAIL]
+    args += f"out: {out if result == 'Out3' else '*mut ' + out}, detail: *mut RmUnitaryErrorDetail"
+    return f"/* {GROUPS[module]} */\n" + "\n".join(
+        f'pub extern "C" fn {name}({args.replace("<T>", "<" + scalar + ">").replace(": T", ": " + scalar).replace("[T;", "[" + scalar + ";").replace("*mut T", "*mut " + scalar)}) -> i32 {{'
+        for name, scalar in ((f64, "f64"), (f32, "f32")))
 
 
 def functions(source: str, known: set[str]) -> list[str]:
-    """Translate supported export invocations and all explicit C declarations."""
-    output, previous = [], ""
-    signatures = re.findall(r'pub (?:unsafe )?extern "C" fn ([\w$]+)\((.*?)\)\s*->\s*([^\{]+)\{',
-                            source, re.DOTALL)
+    """Validate macro ABIs, then translate expanded and explicit signatures in order."""
+    pattern = r'pub (?:unsafe )?extern "C" fn ([\w$]+)\((.*?)\)\s*->\s*([^\{]+)\{'
+    signatures = re.findall(pattern, source, re.DOTALL)
     if source.count("#[unsafe(no_mangle)]") != len(signatures):
         fail("unsupported #[unsafe(no_mangle)] declaration")
-    templates = [re.sub(r"\s", "", args) for name, args, _ in signatures if name == "$name"]
-    if any(result.strip() != "i32" for name, _, result in signatures if name == "$name"):
-        fail("export template return type must be i32")
-    if templates != [re.sub(r"\s", "", args) for args in TEMPLATES]:
+    templates = [(re.sub(r"\s", "", args), result.strip())
+                 for name, args, result in signatures if name == "$name"]
+    if templates != [(re.sub(r"\s", "", args), "i32") for args in TEMPLATES]:
         fail("\n".join(args for name, args, _ in signatures if name == "$name"))
-    pattern = r'^(export|slice_export)!\("[^"]*", (\w+), (\w+), (\w+)::\w+, \((.*?)\) -> (\w+)\);$'
-    for line in source.splitlines():
-        match = re.fullmatch(pattern, line)
-        if not match:
-            if re.match(r"^(?:export|slice_export)!", line):
-                fail(line)
+    source = re.sub(r"^(?:export|slice_export|special_export)!.*$", expand, source, flags=re.MULTILINE)
+    output, previous = [], ""
+    for match in re.finditer(r"/\* ([^*]+) \*/|" + pattern, source, re.DOTALL):
+        group, name, args, result = match.groups()
+        if group:
+            if group != previous:
+                output.append(f"/* {group} */")
+                previous = group
             continue
-        macro, f64, f32, module, inputs, result = match.groups()
-        group = GROUPS.get(module)
-        if group is None:
-            fail(line)
-        if group != previous:
-            output.append(f"/* {group} */")
-            previous = group
-        for name, scalar in ((f64, "double"), (f32, "float")):
-            args = export_args(macro, inputs, result, scalar, known)
-            output.append(f"int32_t {name}({', '.join(args)});")
-    output.append("/* special */")
-    for line in re.findall(r"^special_export!.*$", source, re.MULTILINE):
-        name, scalar = matched(r"special_export!\((\w+), (f64|f32)\);", line).groups()
-        signatures.insert(-3, (name, TEMPLATES[2].replace("$t", scalar), "i32"))
-    for name, args, result in signatures:
         if name == "$name":
             continue
         if name not in FIXED and not re.search(r"detail:\s*\*mut RmUnitaryErrorDetail,?\s*$", args):
-            fail(f"{name}({args})")
+            fail(match[0])
         scalar = "float" if name.endswith("_f32") else "double"
         params = [cdecl(kind, arg.strip(), scalar, known)
                   for arg, kind in (arg.split(":", 1) for arg in args.split(",") if arg.strip())]
+        params = [("const " + arg if "[" in arg and not arg.startswith("*out")
+                   and not arg.startswith("out[") else arg) for arg in params]
         output.append(cdecl(result.strip(), name, scalar, known)
                       + f"({', '.join(params) or 'void'});")
     return output
