@@ -92,7 +92,7 @@ macro_rules! slice {
 }
 macro_rules! precision {
     ($fn:ident, $t:ty; $f0:ident, $f1:ident, $f2:ident, $f3:ident, $f4:ident, $f5:ident, $f6:ident, $f7:ident, $f8:ident, $f9:ident, $f10:ident, $f11:ident, $f12:ident, $f13:ident, $f14:ident, $f15:ident, $f16:ident, $f17:ident, $f18:ident, $f19:ident, $f20:ident, $f21:ident, $f22:ident, $f23:ident, $f24:ident, $f25:ident) => {
-        fn $fn(id: usize, args: &[f64], d: usize,  ) -> (i32, Vec<f64>, RmUnitaryErrorDetail) {
+        fn $fn(id: usize, args: &[f64], d: usize) -> (i32, Vec<f64>, RmUnitaryErrorDetail) {
             type T = $t;
             let mut detail = RmUnitaryErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
                 expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
