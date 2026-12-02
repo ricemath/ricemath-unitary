@@ -13,8 +13,22 @@ func WeylChamber[T Float](phases [4]T) (ChamberReduction[T], error) {
 			return r, err
 		}
 	}
-	theta, err := chamberAdjust(phases)
-	if err != nil {
+	theta := phases
+	for i := range theta {
+		theta[i] = T(theta[i] * T(0.5))
+	}
+	for _, direction := range []T{1, -1} {
+		for s := chamberSum(theta); T(direction*s) > T(math.Pi/2); s = chamberSum(theta) {
+			k := 0
+			for i := 1; i < 4; i++ {
+				if T(direction*theta[i]) > T(direction*theta[k]) {
+					k = i
+				}
+			}
+			theta[k] -= T(direction * T(math.Pi))
+		}
+	}
+	if err := require(!(abs(chamberSum(theta)) > unitaryTolerance[T]()), "phases", "must be the phases of a matrix of determinant 1"); err != nil {
 		return r, err
 	}
 	r.Theta = theta
@@ -42,24 +56,6 @@ func WeylChamber[T Float](phases [4]T) (ChamberReduction[T], error) {
 		chamberFlip(&r, 0, 2)
 	}
 	return r, nil
-}
-
-func chamberAdjust[T Float](p [4]T) ([4]T, error) {
-	for i := range p {
-		p[i] = T(p[i] * T(0.5))
-	}
-	for _, direction := range []T{1, -1} {
-		for s := chamberSum(p); T(direction*s) > T(math.Pi/2); s = chamberSum(p) {
-			k := 0
-			for i := 1; i < 4; i++ {
-				if T(direction*p[i]) > T(direction*p[k]) {
-					k = i
-				}
-			}
-			p[k] -= T(direction * T(math.Pi))
-		}
-	}
-	return p, require(!(abs(chamberSum(p)) > unitaryTolerance[T]()), "phases", "must be the phases of a matrix of determinant 1")
 }
 
 func chamberPush[T Float](r *ChamberReduction[T], m ChamberMove) {
