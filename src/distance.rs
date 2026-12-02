@@ -37,9 +37,10 @@
 //! fail it.
 
 use crate::complex::Complex;
-use crate::error::{Error, check_dim, check_slice_unitary};
+use crate::error::{Error, check_dim, check_slice_unitary, check_unitary, invalid};
 use crate::float::Float;
-use crate::linalg::sat;
+use crate::linalg::{at, put, sat};
+use crate::types::Mat2;
 
 /// The Frobenius distance `||U - V||_F = sqrt(sum_k |u_k - v_k|^2)`.
 ///
@@ -139,4 +140,126 @@ pub fn phase_invariant_distance<T: Float>(
         sum = sum + (sat(u, k) - w * sat(v, k)).norm_sqr();
     }
     Ok(sum.sqrt())
+}
+
+/// The diamond-norm distance of two unitary channels from the eigenphases of `W = U^dagger V`.
+///
+/// # Usage
+///
+/// `phases` holds 1 to 16 finite eigenphases of `W`, in radians. The phases are reduced
+/// modulo `2 pi` and sorted in a fixed buffer. With `g` the largest circular gap, the arc
+/// `a = 2 pi - g` holds the phases; the result is `2 sin(a / 2)` when `a < pi`, else `2`
+/// (the convex hull of the eigenvalues then holds the origin). The result is in `[0, 2]`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"phases"` for a length outside `1..=16` or a nonfinite phase.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::distance::diamond_distance_from_phases;
+/// let d = diamond_distance_from_phases(&[0.0_f64, 1.0]).unwrap();
+/// assert!((d - 2.0 * 0.5_f64.sin()).abs() <= 1e-15);
+/// ```
+///
+/// # See also
+///
+/// - [`diamond_distance_one_qubit`] — the same distance for two `2 x 2` operators.
+pub fn diamond_distance_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> {
+    if phases.is_empty() || phases.len() > 16 || phases.iter().any(|p| !p.is_finite()) {
+        return Err(invalid("phases", "need 1 to 16 finite phases"));
+    }
+    let mut buf = [T::ZERO; 16];
+    let n = phases.len();
+    for (slot, p) in buf.iter_mut().zip(phases) {
+        let mut r = *p - T::TAU * (*p / T::TAU).floor();
+        if r >= T::TAU || r < T::ZERO {
+            r = T::ZERO;
+        }
+        *slot = r;
+    }
+    if let Some(used) = buf.get_mut(..n) {
+        used.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
+    }
+    let first = buf.first().copied().unwrap_or(T::ZERO);
+    let last = buf.get(n - 1).copied().unwrap_or(T::ZERO);
+    let mut gap = first + T::TAU - last;
+    for k in 1..n {
+        let hi = buf.get(k).copied().unwrap_or(T::ZERO);
+        let lo = buf.get(k - 1).copied().unwrap_or(T::ZERO);
+        gap = gap.max(hi - lo);
+    }
+    let arc = T::TAU - gap;
+    if arc < T::PI {
+        Ok(T::TWO * (arc * T::HALF).sin())
+    } else {
+        Ok(T::TWO)
+    }
+}
+
+/// The diamond-norm distance of two one-qubit unitary channels.
+///
+/// # Usage
+///
+/// `u` and `v` are `2 x 2` unitary matrices (the unitarity rule of the crate). The
+/// eigenvalues of `W = U^dagger V` come from its trace and determinant, and their phases
+/// go to [`diamond_distance_from_phases`]. Global phase of `u` or `v` does not change the
+/// channel, and does not change the result.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"u"` or `"v"` for a nonfinite entry or a matrix outside
+/// the unitarity rule, checked in that order.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_unitary::distance::diamond_distance_one_qubit;
+/// use ricemath_unitary::Complex;
+/// let i = [[Complex::one(), Complex::zero()], [Complex::zero(), Complex::one()]];
+/// let i: [[Complex<f64>; 2]; 2] = i;
+/// assert!(diamond_distance_one_qubit(&i, &i).unwrap().abs() <= 1e-15);
+/// ```
+///
+/// # See also
+///
+/// - [`diamond_distance_from_phases`] — the phase form.
+pub fn diamond_distance_one_qubit<T: Float>(u: &Mat2<T>, v: &Mat2<T>) -> Result<T, Error> {
+    check_unitary("u", u)?;
+    check_unitary("v", v)?;
+    let mut w = [[Complex::<T>::zero(); 2]; 2];
+    for i in 0..2 {
+        for j in 0..2 {
+            let mut s = Complex::<T>::zero();
+            for k in 0..2 {
+                s = s + at(u, k, i).conj() * at(v, k, j);
+            }
+            put(&mut w, i, j, s);
+        }
+    }
+    let tr = at(&w, 0, 0) + at(&w, 1, 1);
+    let det = at(&w, 0, 0) * at(&w, 1, 1) - at(&w, 0, 1) * at(&w, 1, 0);
+    let h = tr.scale(T::HALF);
+    // (a - d)^2 / 4 + b c equals h^2 - det without the cancellation near W = I.
+    let q = (at(&w, 0, 0) - at(&w, 1, 1)).scale(T::HALF);
+    let disc = q * q + at(&w, 0, 1) * at(&w, 1, 0);
+    let r = disc.abs();
+    let mut s = if r > T::ZERO {
+        Complex::cis(disc.arg() * T::HALF).scale(r.sqrt())
+    } else {
+        Complex::zero()
+    };
+    // Choose the sign of the root that adds to h, so the sum does not cancel.
+    if (h.conj() * s).re < T::ZERO {
+        s = -s;
+    }
+    let l1 = h + s;
+    let n1 = l1.norm_sqr();
+    let l2 = if n1 > T::ZERO {
+        (det * l1.conj()).scale(T::ONE / n1)
+    } else {
+        h - s
+    };
+    diamond_distance_from_phases(&[l1.arg(), l2.arg()])
 }
