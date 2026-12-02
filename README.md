@@ -148,6 +148,12 @@ The C library `capi/` exposes every function in f64 and f32 with the bits of the
 also without `std` for microcontrollers. It uses `unsafe` only at the C boundary; the Rust
 crate has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` exposes the C library functions in f64 and f32 through the
+JavaScript wrapper `wasm/js/`, with TypeScript declarations. The wrapper is private and not
+published; see [docs/wasm.md](docs/wasm.md) for build steps and a runnable Node example.
+
 ## Citations and licence
 
 The specs in `spec/` cite these sources. All are recorded as `read: none` (the text was not read):
