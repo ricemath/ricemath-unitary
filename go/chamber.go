@@ -48,26 +48,18 @@ func chamberAdjust[T Float](p [4]T) ([4]T, error) {
 	for i := range p {
 		p[i] = T(p[i] * T(0.5))
 	}
-	for _, largest := range []bool{true, false} {
-		for {
-			s := ((T(0) + p[0]) + p[1]) + p[2] + p[3]
-			if (largest && s <= T(math.Pi/2)) || (!largest && s >= -T(math.Pi/2)) {
-				break
-			}
+	for _, direction := range []T{1, -1} {
+		for s := chamberSum(p); T(direction*s) > T(math.Pi/2); s = chamberSum(p) {
 			k := 0
 			for i := 1; i < 4; i++ {
-				if (largest && p[i] > p[k]) || (!largest && p[i] < p[k]) {
+				if T(direction*p[i]) > T(direction*p[k]) {
 					k = i
 				}
 			}
-			if largest {
-				p[k] -= T(math.Pi)
-			} else {
-				p[k] += T(math.Pi)
-			}
+			p[k] -= T(direction * T(math.Pi))
 		}
 	}
-	s := ((T(0) + p[0]) + p[1]) + p[2] + p[3]
+	s := chamberSum(p)
 	if abs(s) > unitaryTolerance[T]() {
 		return p, invalid("phases", "must be the phases of a matrix of determinant 1")
 	}
@@ -101,3 +93,5 @@ func chamberShift[T Float](r *ChamberReduction[T], axis int) {
 		chamberPush(r, NewChamberMoveShift(axis, k))
 	}
 }
+
+func chamberSum[T Float](p [4]T) T { return ((T(0) + p[0]) + p[1]) + p[2] + p[3] }
