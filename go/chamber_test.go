@@ -1,7 +1,9 @@
 package unitary
 
 import (
+	"fmt"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -140,4 +142,41 @@ func TestWeylChamberStepsAreGateIdentities(t *testing.T) {
 		assertChecks(t, maxDiff(old[:], r.C[:]) < 1e-15, r.C[0] <= math.Pi/4+4096*eps[float64](), r.C[0] >= r.C[1], r.C[1] >= math.Abs(r.C[2]))
 	}
 	assertChecks(t, shifted > 0)
+}
+
+// A recording sink proves failure aggregation without failing the enclosing test.
+type replayRecorder struct{ messages []string }
+
+func (*replayRecorder) Helper() {}
+func (r *replayRecorder) Errorf(f string, a ...any) {
+	r.messages = append(r.messages, fmt.Sprintf(f, a...))
+}
+func (r *replayRecorder) Fatalf(f string, a ...any) { panic(fmt.Sprintf(f, a...)) }
+func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
+	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
+		sink := new(replayRecorder)
+		r := replay[float64](sink, "weyl_chamber", func(_ string, _ []int, a []float64) ([]float64, error) {
+			c, e := WeylChamber([4]float64(a))
+			return mapValues(c.C[:], func(v float64) float64 { return v * factor }), e
+		})
+		assertChecks(t, r.rows == 12, len(sink.messages) == 1, strings.HasPrefix(sink.messages[0], "failed rows"))
+		t.Logf("factor %.17g: %s", factor, sink.messages[0])
+	}
+	sink := new(replayRecorder)
+	replay[float32](sink, "missing", func(_ string, _ []int, _ []float32) ([]float32, error) {
+		t.Fatal("unexpected callback")
+		return nil, nil
+	})
+	assertChecks(t, len(sink.messages) == 1, strings.Contains(sink.messages[0], "no rows"), !errorMatches(invalid("wrong", ""), "InvalidInput:phases"), errorMatches(noValue(""), "NoValue"))
+}
+
+func TestReplayHelpers(t *testing.T) {
+	a, b := split([]int{1, 2}, 9)
+	z := zeros[float64](16)
+	for i := 0; i < 4; i++ {
+		z[5*i] = ComplexOne[float64]()
+	}
+	id := m4(flat(z))
+	two := m2(flat2(testPauli(0)))
+	assertChecks(t, len(a) == 2, len(b) == 0, len(cm([]float64{1, 2, 3})) == 1, len(nums("-"))+len(ints("-")) == 0, within(num("1.5"), 2), !within(math.NaN(), 2), eps[float32]() > eps[float64](), closeValue(mul2(two, two)[0][0].Re, 1, 1), defect4(id) <= 0, math.IsInf(maxDiff([]float64{}, []float64{0}), 1))
 }
