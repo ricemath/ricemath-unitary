@@ -1,0 +1,117 @@
+"""Generate ZSX/PSX oracle values and numpy circuit residuals, without Rust calls."""
+import argparse
+import math
+import pathlib
+import platform
+import sys
+
+import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import formulas as f
+import mirror
+
+mp = f.mp
+
+
+def convert(e: list, basis: str, pi: object) -> list:
+    """Convert U3 angles, including Rz sign changes on wrapping."""
+    theta, phi, lam, phase = e
+    half = type(pi)(0.5)
+    phase = phase - (theta + pi)*half if basis == "psx" else phase + (phi+lam)*half + pi*half
+    angles = [phi + pi, theta + pi, lam]
+    for j, a in enumerate(angles):
+        if a > pi:
+            a = a - 2*pi
+            if basis == "zsx":
+                phase = phase + pi
+        if a <= -pi:
+            a = a + 2*pi
+            if basis == "zsx":
+                phase = phase + pi
+        angles[j] = a
+    while phase > pi:
+        phase = phase - 2*pi
+    while phase <= -pi:
+        phase = phase + 2*pi
+    return [*angles, phase]
+
+
+def circuit(basis: str, e: list) -> np.ndarray:
+    """Route X: rebuild using numpy complex matrix products in float64."""
+    a2, a1, a0, phase = e
+    sx = np.array([[1+1j, 1-1j], [1-1j, 1+1j]]) / 2
+
+    def z(a: float) -> np.ndarray:
+        return np.diag([1, np.exp(1j*a)]) if basis == "psx" else np.diag(np.exp([-0.5j*a, 0.5j*a]))
+
+    return np.exp(1j*phase) * (z(a2) @ sx @ z(a1) @ sx @ z(a0))
+
+
+def inputs() -> list:
+    """Named gates, poles, diagonal, and seeded random U3 inputs, rounded to f32."""
+    h = 1 / mp.sqrt(2)
+    named = [*map(f.pauli, range(4)), [[h, h], [h, -h]],
+             [[1, 0], [0, 1j]], [[1, 0], [0, f.cis(mp.pi/4)]]]
+    rows = list(zip(("I", "X", "Y", "Z", "H", "S", "T"), map(mp.matrix, named), strict=True))
+    for t in (0, 1e-7, 1e-3, 0.7, mp.pi-1e-6, mp.pi):
+        rows.append(("endpoint", mp.matrix(f.g_u3(t, -0.7, 1.2)) * f.cis(mp.mpf(0.4))))
+    rows.append(("diagonal", mp.matrix(f.g_rz(mp.mpf(0.9))) * f.cis(mp.mpf(0.2))))
+    for t, p, lam, phase in np.random.default_rng(541).uniform(-3, 3, (5, 4)):
+        rows.append(("random", mp.matrix(f.g_u3(abs(t), p, lam)) * f.cis(mp.mpf(phase))))
+    return [(name, [float(np.float32(v)) for v in f.flat(u.tolist())]) for name, u in rows]
+
+
+def main() -> None:
+    """Write tables with C9 tolerances measured from an independent numpy mirror."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+        eps = float(np.finfo(dtype).eps)
+        lines = [(f"# generator: tools/oracle/gen_euler_sx.py v1; date {date}; "
+                  f"python {platform.python_version()}; mpmath {mp.__version__}; "
+                  f"numpy {np.__version__}; scipy {f.scipy.__version__}"),
+                 f"# precision: 60 digits; inputs f32; eps {eps}.",
+                 "# o: a2;a1;a0;phase; args: row-major re;im; error: InvalidInput:u or -.",
+                 "# O: max |y-o| <= k*eps*scale; scale=max(1,max|o|,max|args|).",
+                 "# k: power of two >= 8*worst mirror error/(eps*scale) per function/case; floor 32.",
+                 "# P: rebuild max complex-entry error <= 128*max(eps,2^-23), for rounded inputs.",
+                 "# x: numpy max complex-entry norm of rebuilt O circuit minus input; <= 1e-6.",
+                 "# X: |Rust rebuild residual-x| <= 8*k*eps*scale (five circuit factors and phase).",
+                 "function\tcase\targs\terror\to\tscale\tk\tx"]
+        for basis in ("zsx", "psx"):
+            rows, worst = [], {}
+            for name, args in inputs():
+                o = [float(v) for v in convert(f.euler("u3_angles", args), basis, mp.pi)]
+                k = mirror.M(dtype)
+                y = convert(mirror.euler(k, "u3_angles", args), basis, k.pi)
+                scale = max(1, *map(abs, o), *map(abs, args))
+                err = max(abs(float(a)-b) for a, b in zip(y, o, strict=True))
+                assert err < 1e-2, (basis, name, y, o)
+                worst[name] = max(worst.get(name, 0), err / (eps*scale))
+                u = (np.array(args).reshape(4, 2) @ np.array([1, 1j])).reshape(2, 2)
+                x = float(np.max(np.abs(circuit(basis, o) - u)))
+                assert x <= 1e-6
+                rows.append((name, args, o, scale, x))
+            for name, args, o, scale, x in rows:
+                k = max(32, 2 ** math.ceil(math.log2(max(1, 8*worst[name]))))
+                lines.append("\t".join((basis+"_angles", name, ";".join(map(str, args)), "-",
+                                        ";".join(map(str, o)), str(scale), str(k), str(x))))
+            for bad in ([float("nan"), 0, 0, 0, 0, 0, 1, 0],
+                        [float("inf"), 0, 0, 0, 0, 0, 1, 0], [1.01, 0, 0, 0, 0, 0, 1.01, 0]):
+                for run, exc in ((lambda: f.euler("u3_angles", bad), f.OracleError),
+                                 (lambda: mirror.euler(mirror.M(dtype), "u3_angles", bad), mirror.MirrorError)):
+                    try:
+                        run()
+                    except exc:
+                        pass
+                    else:
+                        raise AssertionError("invalid input accepted")
+                lines.append(f"{basis}_angles\terror\t{';'.join(map(str, bad))}\tInvalidInput:u\t-\t-\t-\t-")
+        (root / f"euler_sx{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
