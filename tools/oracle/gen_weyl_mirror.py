@@ -25,10 +25,10 @@ def records(dtype):
         points.append(("interior", np.array([a,b,c], dtype=dtype)))
     for i in range(4): points.append(("face", np.array([np.pi/4-i*eps*64,.2,.03], dtype=dtype)))
     for name,c in points:
-        u = np.array([[complex(z) for z in row] for row in f.g_can(*[f.mp.mpf(float(x)) for x in c])], dtype=dtype)
+        u = np.array([[complex(z) for z in row] for row in f.g_can(*[f.mp.mpf(float(x)) for x in c])], dtype=np.complex128 if dtype is np.float64 else np.complex64)
         us = u @ swap(dtype)
         u_mp = [[f.mp.mpc(complex(z)) for z in row] for row in us]
-        o = f.weyl_of(u_mp, eps)
+        o = f.weyl_of(u_mp, float(eps))
         # Route X: class invariants agree between u SWAP and Can(O).
         x = f.makhlin_s([[f.mp.mpc(complex(z)) for z in row] for row in us])
         y = f.makhlin_weyl(o)
