@@ -29,20 +29,23 @@ pub const RM_UNITARY_UNKNOWN_ERROR: i32 = 5;
 /// Maximum dimension accepted by the core slice functions.
 pub const RM_UNITARY_MAX_DIM: usize = ricemath_unitary::MAX_DIM;
 
-/// A C complex number.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmUnitaryComplex<T> {
+macro_rules! c_struct {
+    ($name:ident, $core:ident, $doc:literal, {$($(#[$field_doc:meta])* $field:ident),*}) => {
+        #[doc = $doc]
+        #[repr(C)]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub struct $name<T> { $($(#[$field_doc])* pub $field: T,)* }
+        impl<T> From<$core<T>> for $name<T> {
+            fn from(value: $core<T>) -> Self { Self { $($field: value.$field,)* } }
+        }
+    };
+}
+c_struct!(RmUnitaryComplex, Complex, "A C complex number.", {
     /// Real part.
-    pub re: T,
+    re,
     /// Imaginary part.
-    pub im: T,
-}
-impl<T> From<Complex<T>> for RmUnitaryComplex<T> {
-    fn from(z: Complex<T>) -> Self {
-        Self { re: z.re, im: z.im }
-    }
-}
+    im
+});
 impl<T> From<RmUnitaryComplex<T>> for Complex<T> {
     fn from(z: RmUnitaryComplex<T>) -> Self {
         Self { re: z.re, im: z.im }
@@ -59,11 +62,9 @@ macro_rules! matrix {
         }
         impl<T: Float> From<$core<T>> for $name<T> {
             fn from(m: $core<T>) -> Self {
+                let zero = Complex::<T>::zero().into();
                 let mut out = Self {
-                    m: [[RmUnitaryComplex {
-                        re: T::ZERO,
-                        im: T::ZERO,
-                    }; $n]; $n],
+                    m: [[zero; $n]; $n],
                 };
                 for (to, from) in out.m.iter_mut().flatten().zip(m.iter().flatten()) {
                     *to = (*from).into();
@@ -85,30 +86,16 @@ macro_rules! matrix {
 matrix!(RmUnitaryMat2, Mat2, 2, "A row-major one-qubit C matrix.");
 matrix!(RmUnitaryMat4, Mat4, 4, "A row-major two-qubit C matrix.");
 
-/// Euler decomposition angles, all in radians.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmUnitaryEulerAngles<T> {
+c_struct!(RmUnitaryEulerAngles, EulerAngles, "Euler decomposition angles, all in radians.", {
     /// Middle rotation angle.
-    pub theta: T,
+    theta,
     /// Last (left) rotation angle.
-    pub phi: T,
+    phi,
     /// First (right) rotation angle.
-    pub lambda: T,
+    lambda,
     /// Global phase.
-    pub phase: T,
-}
-impl<T> From<EulerAngles<T>> for RmUnitaryEulerAngles<T> {
-    fn from(e: EulerAngles<T>) -> Self {
-        Self {
-            theta: e.theta,
-            phi: e.phi,
-            lambda: e.lambda,
-            phase: e.phase,
-        }
-    }
-}
-
+    phase
+});
 /// Encode an error kind plus 256 times its one-based argument position, if known.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -259,7 +246,7 @@ mod tests {
         }};
     }
     macro_rules! precision {
-        ($module:ident, $t:ty, $rx:ident, $ry:ident, $rz:ident, $u3:ident, $can:ident, $kron:ident, $zyz:ident, $ua:ident, $zxz:ident) => {
+        ($module:ident, $t:ty; $rx:ident, $ry:ident, $rz:ident, $u3:ident, $can:ident, $kron:ident, $zyz:ident, $ua:ident, $zxz:ident) => {
             mod $module {
                 use super::*;
                 fn matrix<const N: usize>(
@@ -345,23 +332,15 @@ mod tests {
                     for z in bad.iter_mut().flatten() {
                         *z = z.scale(1.01);
                     }
-                    let mut out = RmUnitaryEulerAngles::from(EulerAngles {
+                    let expected = EulerAngles {
                         theta: 7.0,
                         phi: 7.0,
                         lambda: 7.0,
                         phase: 7.0,
-                    });
-                    let saved_angles = out;
+                    };
+                    let mut out = RmUnitaryEulerAngles::from(expected);
                     assert_eq!(call!($zyz(&bad.into(), &mut out)), 257);
-                    angles(
-                        out,
-                        EulerAngles {
-                            theta: saved_angles.theta,
-                            phi: saved_angles.phi,
-                            lambda: saved_angles.lambda,
-                            phase: saved_angles.phase,
-                        },
-                    );
+                    angles(out, expected);
                     assert_eq!(call!($kron(core::ptr::null(), &marker, &mut large)), 259);
                     matrix(large.m, saved.into());
                     assert_eq!(call!($rx(0.0, core::ptr::null_mut())), 515);
@@ -399,32 +378,8 @@ mod tests {
             }
         };
     }
-    precision!(
-        double,
-        f64,
-        rm_unitary_rx,
-        rm_unitary_ry,
-        rm_unitary_rz,
-        rm_unitary_u3,
-        rm_unitary_canonical_gate,
-        rm_unitary_kron,
-        rm_unitary_zyz_angles,
-        rm_unitary_u3_angles,
-        rm_unitary_zxz_angles
-    );
-    precision!(
-        single,
-        f32,
-        rm_unitary_rx_f32,
-        rm_unitary_ry_f32,
-        rm_unitary_rz_f32,
-        rm_unitary_u3_f32,
-        rm_unitary_canonical_gate_f32,
-        rm_unitary_kron_f32,
-        rm_unitary_zyz_angles_f32,
-        rm_unitary_u3_angles_f32,
-        rm_unitary_zxz_angles_f32
-    );
+    precision!(double, f64; rm_unitary_rx, rm_unitary_ry, rm_unitary_rz, rm_unitary_u3, rm_unitary_canonical_gate, rm_unitary_kron, rm_unitary_zyz_angles, rm_unitary_u3_angles, rm_unitary_zxz_angles );
+    precision!(single, f32; rm_unitary_rx_f32, rm_unitary_ry_f32, rm_unitary_rz_f32, rm_unitary_u3_f32, rm_unitary_canonical_gate_f32, rm_unitary_kron_f32, rm_unitary_zyz_angles_f32, rm_unitary_u3_angles_f32, rm_unitary_zxz_angles_f32 );
     #[test]
     fn statuses_and_text() {
         let unknown = Error::InvalidInput {
