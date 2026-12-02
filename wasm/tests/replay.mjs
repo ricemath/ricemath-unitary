@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load, UnitaryError } from '../js/unitary.js';
-
 try {
   const module = new WebAssembly.Module(readFileSync(process.argv[2]));
   assert.deepEqual(WebAssembly.Module.imports(module), [], 'module imports');
@@ -17,8 +16,7 @@ try {
   let end, total = 0, ended = false;
   for (const line of readFileSync(0, 'utf8').trimEnd().split('\n')) {
     if (line.startsWith('END ')) {
-      assert(!ended, 'duplicate END');
-      end = Number(line.slice(4)); ended = true; continue;
+      assert(!ended, 'duplicate END'); end = Number(line.slice(4)); ended = true; continue;
     }
     assert(!ended, 'row after END');
     const [tag, type, name, row, args, code, expected, field, ...extra] = line.split('\t');
