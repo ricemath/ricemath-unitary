@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Replay decomposition, invariant, and slice results through both precisions."""
 
@@ -12,12 +11,23 @@ import ricemath_unitary as unitary
 from test_gates import equal
 
 MATRICES = {
-    "special_unitary", "magic_basis", "from_magic_basis", "symmetric_unitary_eigen",
-    "weyl_coordinates", "makhlin_invariants", "kak_decompose", "kron_factor",
+    "special_unitary",
+    "magic_basis",
+    "from_magic_basis",
+    "symmetric_unitary_eigen",
+    "weyl_coordinates",
+    "makhlin_invariants",
+    "kak_decompose",
+    "kron_factor",
 }
 SLICES = {
-    "unitarity_defect", "trace_overlap", "process_fidelity", "average_gate_fidelity",
-    "average_gate_infidelity", "frobenius_distance", "phase_invariant_distance",
+    "unitarity_defect",
+    "trace_overlap",
+    "process_fidelity",
+    "average_gate_fidelity",
+    "average_gate_infidelity",
+    "frobenius_distance",
+    "phase_invariant_distance",
 }
 FUNCTIONS = MATRICES | SLICES | {"weyl_chamber", "makhlin_from_weyl"}
 
@@ -42,8 +52,10 @@ def arguments_for(name: str, values: list[float]) -> tuple:
     if name in MATRICES:
         return (tuple(tuple(entries[i : i + 4]) for i in range(0, 16, 4)),)
     d, length = map(int, values[:2])
-    return (d, entries[:length]) if name == "unitarity_defect" else (
-        d, entries[:length], entries[length:]
+    return (
+        (d, entries[:length])
+        if name == "unitarity_defect"
+        else (d, entries[:length], entries[length:])
     )
 
 
@@ -87,18 +99,25 @@ def test_example() -> None:
         "weyl:": (unitary.weyl_coordinates(gate), ".17g"),
         "kak:": ((kak.phase, *kak.c), ".17g"),
         "process fidelity:": ((unitary.process_fidelity(2, u, v),), ".17g"),
-        "weyl f32:": (unitary.weyl_coordinates_f32(unitary.canonical_gate_f32(0.1, 0.2, 0.3)), ".9g"),
+        "weyl f32:": (
+            unitary.weyl_coordinates_f32(unitary.canonical_gate_f32(0.1, 0.2, 0.3)),
+            ".9g",
+        ),
     }
     lines = Path("docs/c-api.md").read_text().splitlines()
     for prefix, (values, fmt) in outputs.items():
-        equal(prefix + " " + " ".join(format(x, fmt) for x in values),
-              next(line for line in lines if line.startswith(prefix)))
+        equal(
+            prefix + " " + " ".join(format(x, fmt) for x in values),
+            next(line for line in lines if line.startswith(prefix)),
+        )
     with pytest.raises(unitary.InvalidInputError) as caught:
         unitary.process_fidelity(17, u, v)
     error = caught.value
-    equal(f"error: {error.code} {error.status} {error.code >> 8} "
-          f"{error.status_name} {error.name} {error.reason}",
-          next(line for line in lines if line.startswith("error:")))
+    equal(
+        f"error: {error.code} {error.status} {error.code >> 8} "
+        f"{error.status_name} {error.name} {error.reason}",
+        next(line for line in lines if line.startswith("error:")),
+    )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
