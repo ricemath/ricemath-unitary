@@ -27,8 +27,10 @@ def records(dtype: type) -> list:
         b = rng.uniform(0.08, a)
         c = rng.uniform(-b, b)
         points.append(("interior", np.array([a, b, c], dtype=dtype)))
-    for i in range(4):
-        points.append(("face", np.array([q - i * eps * 64, 0.2, 0.03], dtype=dtype)))
+    points.extend(
+        ("face", np.array([q - i * eps * 64, 0.2, 0.03], dtype=dtype))
+        for i in range(4)
+    )
     for name, c in points:
         raw = f.g_can(*[f.mp.mpf(float(x)) for x in c])
         dtype_complex = np.complex128 if dtype is np.float64 else np.complex64
@@ -52,7 +54,10 @@ def main() -> None:
     root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [
-            f"# generator: tools/oracle/gen_weyl_mirror.py v1; date {date}; python {platform.python_version()}; mpmath {f.mp.__version__}; numpy {np.__version__}; scipy {f.scipy.__version__}; 60 digits; eps {np.finfo(dtype).eps}.",
+            (f"# generator: tools/oracle/gen_weyl_mirror.py v1; date {date}; "
+             f"python {platform.python_version()}; mpmath {f.mp.__version__}; "
+             f"numpy {np.__version__}; scipy {f.scipy.__version__}; "
+             f"60 digits; eps {np.finfo(dtype).eps}."),
             "# args: matrix rows are re;im; coordinate rows are c0;c1;c2; o: coordinates.",
             "function\tcase\targs\ttol\terror\to\tscale\tk\tx",
         ]
