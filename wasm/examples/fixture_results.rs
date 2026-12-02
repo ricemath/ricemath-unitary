@@ -17,8 +17,12 @@ macro_rules! real {
 }
 real!(f64, f32);
 impl<V: Value, const N: usize> Value for [V; N] {
-    fn read(a: &mut impl Iterator<Item = f64>) -> Self { core::array::from_fn(|_| V::read(a)) }
-    fn flat(&self) -> Vec<f64> { self.iter().flat_map(Value::flat).collect() }
+    fn read(a: &mut impl Iterator<Item = f64>) -> Self {
+        core::array::from_fn(|_| V::read(a))
+    }
+    fn flat(&self) -> Vec<f64> {
+        self.iter().flat_map(Value::flat).collect()
+    }
 }
 macro_rules! fields {
     ($name:ident; $($f:ident),*) => { impl<T: Value> Value for $name<T> {
@@ -35,17 +39,35 @@ fields!(RmUnitaryLocalFactors; phase, a, b);
 fields!(RmUnitaryKakDecomposition; phase, a0, a1, c, b0, b1);
 fields!(RmUnitaryChamberReduction; theta, raw, c, moves, count);
 impl Value for RmUnitaryChamberMove {
-    fn read(_: &mut impl Iterator<Item = f64>) -> Self { Self { kind: 0, a: 0, b: 0 } }
-    fn flat(&self) -> Vec<f64> { [self.kind, self.a, self.b].map(f64::from).to_vec() }
+    fn read(_: &mut impl Iterator<Item = f64>) -> Self {
+        Self {
+            kind: 0,
+            a: 0,
+            b: 0,
+        }
+    }
+    fn flat(&self) -> Vec<f64> {
+        [self.kind, self.a, self.b].map(f64::from).to_vec()
+    }
 }
 impl Value for u32 {
-    fn read(_: &mut impl Iterator<Item = f64>) -> Self { 0 }
-    fn flat(&self) -> Vec<f64> { vec![f64::from(*self)] }
+    fn read(_: &mut impl Iterator<Item = f64>) -> Self {
+        0
+    }
+    fn flat(&self) -> Vec<f64> {
+        vec![f64::from(*self)]
+    }
 }
-fn empty<V: Value>() -> V { V::read(&mut core::iter::empty()) }
+fn empty<V: Value>() -> V {
+    V::read(&mut core::iter::empty())
+}
 macro_rules! input {
-    (scalar, $v:ident) => { $v };
-    (pointer, $v:ident) => { core::ptr::from_ref(&$v).cast() };
+    (scalar, $v:ident) => {
+        $v
+    };
+    (pointer, $v:ident) => {
+        core::ptr::from_ref(&$v).cast()
+    };
 }
 macro_rules! fixed {
     ($f:ident, $t:ty, $args:ident, $detail:ident; $($v:ident: $kind:ident: $ty:ty),* => $out:ty) => {{
@@ -114,51 +136,133 @@ macro_rules! precision {
 precision!(c64, f64; rm_unitary_average_gate_fidelity, rm_unitary_average_gate_infidelity, rm_unitary_canonical_gate, rm_unitary_frobenius_distance, rm_unitary_from_magic_basis, rm_unitary_kak_decompose, rm_unitary_kron, rm_unitary_kron_factor, rm_unitary_magic_basis, rm_unitary_makhlin_from_weyl, rm_unitary_makhlin_invariants, rm_unitary_phase_invariant_distance, rm_unitary_process_fidelity, rm_unitary_rx, rm_unitary_ry, rm_unitary_rz, rm_unitary_special_unitary, rm_unitary_symmetric_unitary_eigen, rm_unitary_trace_overlap, rm_unitary_u3, rm_unitary_u3_angles, rm_unitary_unitarity_defect, rm_unitary_weyl_chamber, rm_unitary_weyl_coordinates, rm_unitary_zxz_angles, rm_unitary_zyz_angles);
 precision!(c32, f32; rm_unitary_average_gate_fidelity_f32, rm_unitary_average_gate_infidelity_f32, rm_unitary_canonical_gate_f32, rm_unitary_frobenius_distance_f32, rm_unitary_from_magic_basis_f32, rm_unitary_kak_decompose_f32, rm_unitary_kron_f32, rm_unitary_kron_factor_f32, rm_unitary_magic_basis_f32, rm_unitary_makhlin_from_weyl_f32, rm_unitary_makhlin_invariants_f32, rm_unitary_phase_invariant_distance_f32, rm_unitary_process_fidelity_f32, rm_unitary_rx_f32, rm_unitary_ry_f32, rm_unitary_rz_f32, rm_unitary_special_unitary_f32, rm_unitary_symmetric_unitary_eigen_f32, rm_unitary_trace_overlap_f32, rm_unitary_u3_f32, rm_unitary_u3_angles_f32, rm_unitary_unitarity_defect_f32, rm_unitary_weyl_chamber_f32, rm_unitary_weyl_coordinates_f32, rm_unitary_zxz_angles_f32, rm_unitary_zyz_angles_f32);
 fn hex(a: &[f64]) -> String {
-    a.iter().map(|x| format!("{:016x}", x.to_bits())).collect::<Vec<_>>().join(",")
+    a.iter()
+        .map(|x| format!("{:016x}", x.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 fn field(detail: &RmUnitaryErrorDetail) -> String {
-    detail.field.iter().take_while(|c| **c != 0).map(|c| char::from(c_char::to_ne_bytes(*c)[0])).collect()
+    detail
+        .field
+        .iter()
+        .take_while(|c| **c != 0)
+        .map(|c| char::from(c_char::to_ne_bytes(*c)[0]))
+        .collect()
 }
-fn replay<T: Float>(file: &str, text: &str, c: fn(usize, &[f64], usize, &mut RmUnitaryErrorDetail) -> (i32, Vec<f64>)) -> Result<usize> {
-    let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
+fn replay<T: Float>(
+    file: &str,
+    text: &str,
+    c: fn(usize, &[f64], usize, &mut RmUnitaryErrorDetail) -> (i32, Vec<f64>),
+) -> Result<usize> {
+    let mut lines = text
+        .lines()
+        .enumerate()
+        .filter(|(_, l)| !l.starts_with('#'));
     let (_, header) = lines.next().ok_or("missing columns")?;
     let columns: Vec<_> = header.split('\t').collect();
-    let col = |name| columns.iter().position(|s| *s == name).ok_or("missing column");
+    let col = |name| {
+        columns
+            .iter()
+            .position(|s| *s == name)
+            .ok_or("missing column")
+    };
     let (fc, ic, ac) = (col("function")?, col("ints")?, col("args")?);
     let (mut count, mut failed) = (0, false);
     for (line, text) in lines {
         let row: Vec<_> = text.split('\t').collect();
         let name = row.get(fc).ok_or("missing function")?;
-        let id = FUNCTION_NAMES.iter().position(|s| s.to_bytes() == name.as_bytes()).ok_or("unknown function")?;
+        let id = FUNCTION_NAMES
+            .iter()
+            .position(|s| s.to_bytes() == name.as_bytes())
+            .ok_or("unknown function")?;
         let args = row.get(ac).ok_or("missing args")?;
-        let args: Vec<f64> = if *args == "-" { Vec::new() } else { args.split(';').map(str::parse::<f64>).collect::<std::result::Result<_, _>>()? };
-        let d = row.get(ic).ok_or("missing ints")?.split(';').next().filter(|s| *s != "-").map(str::parse::<u16>).transpose()?.unwrap_or(0);
+        let args: Vec<f64> = if *args == "-" {
+            Vec::new()
+        } else {
+            args.split(';')
+                .map(str::parse::<f64>)
+                .collect::<std::result::Result<_, _>>()?
+        };
+        let d = row
+            .get(ic)
+            .ok_or("missing ints")?
+            .split(';')
+            .next()
+            .filter(|s| *s != "-")
+            .map(str::parse::<u16>)
+            .transpose()?
+            .unwrap_or(0);
         let mut input = args.clone();
         if matches!(id, 0 | 1 | 3 | 11 | 12 | 18 | 21) {
-            input.splice(0..0, [f64::from(d), f64::from(u16::try_from((2 * usize::from(d) * usize::from(d)).min(args.len()) / 2)?)]);
+            let u_len = (2 * usize::from(d) * usize::from(d)).min(args.len()) / 2;
+            if id == 21 { input.truncate(2 * u_len); }
+            input.splice(0..0, [f64::from(d), f64::from(u16::try_from(u_len)?)]);
         }
         let mut out = Vec::new();
         let (code, detail) = match call::<T>(u32::try_from(id)?, &input, &mut out) {
-            Ok(()) => (0, fault_of(&ricemath_unitary::Error::NoValue { reason: "" }, &[]).detail()),
-            Err(Fault::Core(e, names)) => { let d = fault_of(&e, names).detail(); (d.code, d) }
-            Err(Fault::BadCall(reason)) => { writeln!(io::stderr(), "{file}:{} {name}: bad call: {reason}", line + 1)?; failed = true; continue; }
+            Ok(()) => (
+                0,
+                fault_of(&ricemath_unitary::Error::NoValue { reason: "" }, &[]).detail(),
+            ),
+            Err(Fault::Core(e, names)) => {
+                let d = fault_of(&e, names).detail();
+                (d.code, d)
+            }
+            Err(Fault::BadCall(reason)) => {
+                writeln!(
+                    io::stderr(),
+                    "{file}:{} {name}: bad call: {reason}",
+                    line + 1
+                )?;
+                failed = true;
+                continue;
+            }
         };
         let mut cd = detail;
         let (cc, co) = c(id, &args, usize::from(d), &mut cd);
-        if code != cc || (code == 0 && hex(&out) != hex(&co)) || (code != 0 && field(&detail) != field(&cd)) {
-            writeln!(io::stderr(), "{file}:{} {name}: dispatcher differs from C (codes {code}/{cc})", line + 1)?;
+        if code != cc
+            || (code == 0 && hex(&out) != hex(&co))
+            || (code != 0 && field(&detail) != field(&cd))
+        {
+            writeln!(
+                io::stderr(),
+                "{file}:{} {name}: dispatcher differs from C (codes {code}/{cc})",
+                line + 1
+            )?;
             failed = true;
         }
-        let field = if code == 0 { String::new() } else { field(&detail) };
-        writeln!(io::stdout(), "R\tf{}\t{name}\t{file}:{}\t{}\t{code}\t{}\t{}", T::MANTISSA_DIGITS + if T::MANTISSA_DIGITS == 53 { 11 } else { 8 }, line + 1, hex(&input), if code == 0 { hex(&out) } else { "-".into() }, if field.is_empty() { "-" } else { &field })?;
+        let field = if code == 0 {
+            String::new()
+        } else {
+            field(&detail)
+        };
+        writeln!(
+            io::stdout(),
+            "R\tf{}\t{name}\t{file}:{}\t{}\t{code}\t{}\t{}",
+            T::MANTISSA_DIGITS + if T::MANTISSA_DIGITS == 53 { 11 } else { 8 },
+            line + 1,
+            hex(&input),
+            if code == 0 { hex(&out) } else { "-".into() },
+            if field.is_empty() { "-" } else { &field }
+        )?;
         count += 1;
     }
-    if count != 369 || failed { return Err(format!("{file}: {count} rows; failed={failed}").into()); }
+    if count != 369 || failed {
+        return Err(format!("{file}: {count} rows; failed={failed}").into());
+    }
     Ok(count)
 }
 fn main() -> Result<()> {
-    let a = replay::<f64>("values.tsv", include_str!("../../tests/fixtures/values.tsv"), c64);
-    let b = replay::<f32>("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), c32);
+    let a = replay::<f64>(
+        "values.tsv",
+        include_str!("../../tests/fixtures/values.tsv"),
+        c64,
+    );
+    let b = replay::<f32>(
+        "values_f32.tsv",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        c32,
+    );
     writeln!(io::stdout(), "END {}", a? + b?)?;
     Ok(())
 }
