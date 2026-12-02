@@ -240,7 +240,9 @@ pub fn diamond_distance_one_qubit<T: Float>(u: &Mat2<T>, v: &Mat2<T>) -> Result<
     let tr = at(&w, 0, 0) + at(&w, 1, 1);
     let det = at(&w, 0, 0) * at(&w, 1, 1) - at(&w, 0, 1) * at(&w, 1, 0);
     let h = tr.scale(T::HALF);
-    let disc = h * h - det;
+    // (a - d)^2 / 4 + b c equals h^2 - det without the cancellation near W = I.
+    let q = (at(&w, 0, 0) - at(&w, 1, 1)).scale(T::HALF);
+    let disc = q * q + at(&w, 0, 1) * at(&w, 1, 0);
     let r = disc.abs();
     let mut s = if r > T::ZERO {
         Complex::cis(disc.arg() * T::HALF).scale(r.sqrt())
