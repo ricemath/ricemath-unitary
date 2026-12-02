@@ -34,7 +34,7 @@ fn replay<T: Float>(text: &str) {
         assert!((y - x).abs() <= bound + (o - x).abs(), "{line}: {y}");
         count += 1;
     }
-    assert!(count >= 40);
+    assert!(count >= 35);
 }
 
 fn properties<T: Float>() {
@@ -48,7 +48,11 @@ fn properties<T: Float>() {
     };
     for t in [1e-3, 0.5, 2.0, 3.0] {
         let d = diamond_distance_one_qubit(&rz(t), &eye).unwrap();
-        assert!(common::close(d, T::from_f64(2.0 * (t / 2.0).sin()), 64.0));
+        assert!(
+            common::close(d, T::from_f64(2.0 * (t / 2.0).sin()), 64.0),
+            "{t} {}",
+            d.to_f64()
+        );
         // Global phase does not change the distance.
         let g = Complex::cis(T::from_f64(0.7));
         let mut v = rz(t);

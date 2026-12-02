@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: diamond
+module: distance
+status: implemented
+row: UNITARY-DIAMOND-DISTANCE-UNITARIES
+functions: [diamond_distance_from_phases, diamond_distance_one_qubit]
+signatures: |
+  pub fn diamond_distance_from_phases<T: Float>(phases: &[T]) -> Result<T, Error>
+  pub fn diamond_distance_one_qubit<T: Float>(u: &Mat2<T>, v: &Mat2<T>) -> Result<T, Error>
+summary: "the diamond-norm distance of two unitary channels from the eigenphases of U^dagger V"
+fixture: ../data/diamond.tsv diamond_distance_from_phases
+formula: "2 sin(a/2) with a = 2 pi - g, g the largest circular gap of the eigenphases of W = U^dagger V, when a < pi; else 2"
+range_note: "phases: 1 to 16 finite values (else InvalidInput phases); u, v 2 x 2 inside the unitarity rule (else InvalidInput u or v)"
+citations:
+  - source: "Watrous, J., The Theory of Quantum Information (book; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "route O of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated method, diamond.tsv and its _f32 twin; the error rows"
+    test: tests/diamond.rs
+  - route: X
+    what: "numpy 2.5.5 linalg.eigvals of W and the gap rule on numpy angles, float64"
+    test: tests/diamond.rs
+  - route: P
+    what: "distance 0 for u = u; global phase invariance; Rz(t) against I gives 2 sin(t/2) for t < pi; result in [0, 2]; f32 near f64"
+    test: tests/diamond.rs
+types: [f32, f64]
