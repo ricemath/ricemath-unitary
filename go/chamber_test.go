@@ -16,6 +16,9 @@ func chamberReplay[T Float](t *testing.T) {
 }
 
 func TestWeylChamberIdentityAndSwapClasses(t *testing.T) {
+	a, b := split([]int{1, 2}, 1)
+	id := m2(flat2(Mat2[float64]{{{Re: 1}}, {{}, {Re: 1}}}))
+	assertChecks(t, len(a) == 1, len(b) == 1, closeValue(mul2(id, id)[0][0].Re, 1, 1), defect4(testCanonical([3]float64{})) <= 0)
 	r := must(WeylChamber([4]float64{}))
 	assertChecks(t, r.Count == 0, maxDiff(r.C[:], []float64{0, 0, 0}) <= 0)
 	h := math.Pi / 2
