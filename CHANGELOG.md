@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_unitary.h`, every function in f64 and f32, not published).
+
 ## 0.1.0
 
 Prepared for the first release; not yet published (`docs/release-checklist-0.1.md`).
