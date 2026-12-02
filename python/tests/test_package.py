@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
-"""Check package exports, native loading, and typed signatures."""
+"""Check typed exports, package version, and explicit library loading."""
 
 import ast
 import inspect
@@ -14,39 +14,24 @@ from test_gates import equal
 
 
 def test_exports() -> None:
-    """Given the public exports, the stub exposes identical parameter names."""
+    """Given public exports, the stub preserves names and callable parameters."""
     tree = ast.parse(Path("python/ricemath_unitary/__init__.pyi").read_text())
-    definitions = {
-        node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
-    }
-    assignments = {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
-    assignments.update(
-        alias.asname
-        for node in tree.body
-        if isinstance(node, ast.ImportFrom)
-        for alias in node.names
-    )
-    for name in unitary.__all__:
-        equal(name in definitions or name in assignments, expected=True)
-        if isinstance(definitions.get(name), ast.FunctionDef):
+    names = {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}
+    names.update(a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names)
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            names.add(node.name)
             equal(
-                list(inspect.signature(getattr(unitary, name)).parameters),
-                [arg.arg for arg in definitions[name].args.args],
+                list(inspect.signature(getattr(unitary, node.name)).parameters),
+                [a.arg for a in node.args.args],
             )
-    version = next(
-        line.split('"')[1]
-        for line in Path("Cargo.toml").read_text().splitlines()
-        if line.startswith("version =")
-    )
-    equal(unitary.__version__, version)
+    equal(set(unitary.__all__) <= names, expected=True)
+    equal(f'version = "{unitary.__version__}"' in Path("Cargo.toml").read_text(), expected=True)
 
 
 def test_missing_library() -> None:
     """Given an explicit missing library, import fails with its named error."""
-    env = dict(
-        os.environ,
-        RICEMATH_UNITARY_LIB=str(Path("target/python/missing-library").resolve()),
-    )
+    env = dict(os.environ, RICEMATH_UNITARY_LIB="/missing/ricemath-unitary-library")
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_unitary"],
         env=env,
@@ -56,6 +41,5 @@ def test_missing_library() -> None:
         timeout=10,
     )
     equal(result.returncode != 0, expected=True)
-    equal("LibraryNotFoundError" in result.stderr, expected=True)
-    equal("RICEMATH_UNITARY_LIB" in result.stderr, expected=True)
-    equal("target/release" in result.stderr, expected=True)
+    for text in ("LibraryNotFoundError", "RICEMATH_UNITARY_LIB", "target/release"):
+        equal(text in result.stderr, expected=True)
