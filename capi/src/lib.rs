@@ -352,16 +352,16 @@ macro_rules! argument {
     (type $kind:ident, $t:ty) => { *const ctype!($kind, $t) };
     (null T, $arg:ident) => { false };
     (null $kind:ident, $arg:ident) => { $arg.is_null() };
-    (read In3, $arg:ident) => {{
+    (read In3, $arg:ident, $t:ty) => {{
         // SAFETY: checked non-null; the caller supplies three aligned initialized values.
-        unsafe { $arg.cast::<[_; 3]>().read() }
+        unsafe { $arg.cast::<[$t; 3]>().read() }
     }};
-    (read In4, $arg:ident) => {{
+    (read In4, $arg:ident, $t:ty) => {{
         // SAFETY: checked non-null; the caller supplies four aligned initialized values.
-        unsafe { $arg.cast::<[_; 4]>().read() }
+        unsafe { $arg.cast::<[$t; 4]>().read() }
     }};
-    (read T, $arg:ident) => { $arg };
-    (read $kind:ident, $arg:ident) => {{
+    (read T, $arg:ident, $t:ty) => { $arg };
+    (read $kind:ident, $arg:ident, $t:ty) => {{
         // SAFETY: export checked non-null; the caller guarantees an aligned readable struct.
         let value = unsafe { $arg.read() };
         ricemath_unitary::$kind::from(value)
@@ -403,7 +403,7 @@ macro_rules! export {
                 Err(Fault { code: RM_UNITARY_NULL_POINTER + 256 * pos, field, reason: "the pointer is null" })
             } else {
                 invoke(&[$(stringify!($arg),)* "out"], || {
-                    $(let $arg = argument!(read $kind, $arg);)*
+                    $(let $arg = argument!(read $kind, $arg, $t);)*
                     let value = ricemath_unitary::$module::$core($(argument!(borrow $kind, $arg)),*)?;
                     output!($out, out, value);
                     Ok(())
@@ -1254,13 +1254,17 @@ mod tests {
                     for u in [g, k] {
                         let input = C4::from(u);
                         let mut out = [7.0; 3];
-                        for (c, core) in [
-                            (
-                                $weyl as unsafe extern "C" fn(_, _, _) -> _,
-                                ricemath_unitary::weyl_coordinates::<$t> as fn(_) -> _,
-                            ),
+                        type CCall = unsafe extern "C" fn(
+                            *const C4<$t>,
+                            *mut $t,
+                            *mut RmUnitaryErrorDetail,
+                        ) -> i32;
+                        type CoreCall = fn(&Mat4<$t>) -> Result<[$t; 3], Error>;
+                        let calls: [(CCall, CoreCall); 2] = [
+                            ($weyl, ricemath_unitary::weyl_coordinates::<$t>),
                             ($inv, ricemath_unitary::makhlin_invariants::<$t>),
-                        ] {
+                        ];
+                        for (c, core) in calls {
                             assert_eq!(call!(c(&input, out.as_mut_ptr())), 0);
                             bits(out, core(&u)?);
                         }
