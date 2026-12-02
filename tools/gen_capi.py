@@ -160,7 +160,6 @@ def main() -> int:
     """Write the header or compare it without writing in check mode."""
     if sys.argv[1:] not in ([], ["--check"]):
         fail("usage: python3 -I tools/gen_capi.py [--check]")
-    check = bool(sys.argv[1:])
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
     models, known = structs(source)
     constants = []
@@ -174,10 +173,10 @@ def main() -> int:
         constants.append(f"#define {name} {value}")
     content = "\n".join([PREAMBLE, *constants, *models, *functions(source, known),
                          "#ifdef __cplusplus\n}\n#endif\n#endif\n"])
-    if check and (not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != content):
+    if sys.argv[1:] and (not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != content):
         print("stale: capi/include/ricemath_unitary.h")
         return 1
-    if not check:
+    if not sys.argv[1:]:
         HEADER.write_text(content, encoding="utf-8")
     return 0
 
