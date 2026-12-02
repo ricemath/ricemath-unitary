@@ -63,12 +63,6 @@ fn properties<T: Float>() {
         ));
     }
 }
-#[test]
-fn entropy_identities_both_precisions() {
-    properties::<f64>();
-    properties::<f32>();
-}
-
 fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
@@ -105,7 +99,9 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(count, 25);
 }
 #[test]
-fn oracle_rows_and_input_errors() {
+fn oracle_rows_errors_and_entropy_identities() {
+    properties::<f64>();
+    properties::<f32>();
     replay::<f64>(include_str!("data/operator_schmidt.tsv"));
     replay::<f32>(include_str!("data/operator_schmidt_f32.tsv"));
 }
