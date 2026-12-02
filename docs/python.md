@@ -125,3 +125,11 @@ and checks this block against both its output and the C example block. The gate 
 these tests when pytest is installed; the package itself needs only the standard library.
 
 <!-- expected output of python/examples/example.py -->
+```text
+rx: 0.96891242171064473 0 0 -0.24740395925452294
+weyl: 0.29999999999999993 0.20000000000000001 0.09999999999999995
+kak: -2.5589592874528697e-20 0.29999999999999993 0.20000000000000001 0.09999999999999995
+process fidelity: 0.88132906917870368
+weyl f32: 0.299999982 0.200000003 0.0999999791
+error: 257 1 1 invalid_input d must be in 1 ..= MAX_DIM
+```
