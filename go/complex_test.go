@@ -1,6 +1,7 @@
 package unitary
 
 import (
+	"errors"
 	"math"
 	"testing"
 
@@ -58,15 +59,8 @@ func replayDefects[T Float](t *testing.T, file string) {
 		if row[table.Col("function")] != "unitarity_defect" {
 			continue
 		}
-		nums, err := fixture.Floats(row[table.Col("args")], ";")
-		if err != nil {
-			t.Fatal(err)
-		}
-		dims, err := fixture.Floats(row[table.Col("ints")], ";")
-		if err != nil {
-			t.Fatal(err)
-		}
-		d := int(dims[0])
+		nums := fixtureNumbers(t, row[table.Col("args")])
+		d := int(fixtureNumbers(t, row[table.Col("ints")])[0])
 		u := make([]Complex[T], len(nums)/2)
 		for i := range u {
 			u[i] = NewComplex(T(nums[2*i]), T(nums[2*i+1]))
@@ -77,8 +71,9 @@ func replayDefects[T Float](t *testing.T, file string) {
 		}
 		wantErr := row[table.Col("error")]
 		if wantErr != "-" {
-			if err == nil {
-				t.Fatal("accepted invalid fixture")
+			var detail *InvalidInputError
+			if !errors.As(err, &detail) || "InvalidInput:"+detail.Name != wantErr {
+				t.Fatalf("wrong fixture error: %v", err)
 			}
 			count++
 			continue
@@ -86,21 +81,12 @@ func replayDefects[T Float](t *testing.T, file string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		oracle, err := fixture.Floats(row[table.Col("o")], ";")
-		if err != nil {
-			t.Fatal(err)
-		}
-		scale, _, err := fixture.Float(row[table.Col("scale")])
-		if err != nil {
-			t.Fatal(err)
-		}
-		k, _, err := fixture.Float(row[table.Col("k")])
-		if err != nil {
-			t.Fatal(err)
-		}
+		oracle := fixtureNumbers(t, row[table.Col("o")])[0]
+		scale := fixtureNumbers(t, row[table.Col("scale")])[0]
+		k := fixtureNumbers(t, row[table.Col("k")])[0]
 		got := float64(defect(d, u))
-		if math.IsNaN(got) || math.Abs(got-oracle[0]) > k*float64(epsilon[T]())*scale {
-			t.Fatalf("%s defect %g want %g", file, got, oracle[0])
+		if math.IsNaN(got) || math.Abs(got-oracle) > k*float64(epsilon[T]())*scale {
+			t.Fatalf("%s defect %g want %g", file, got, oracle)
 		}
 		count++
 	}
@@ -108,4 +94,54 @@ func replayDefects[T Float](t *testing.T, file string) {
 		t.Fatalf("replayed %d rows", count)
 	}
 	t.Logf("%s: replayed %d defect rows (oracle and input checks)", file, count)
+}
+
+func fixtureNumbers(t *testing.T, text string) []float64 {
+	t.Helper()
+	v, err := fixture.Floats(text, ";")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
+func TestComplexFloatHelpersAndChecks(t *testing.T) {
+	nan := math.NaN()
+	negzero := math.Copysign(0, -1)
+	for _, ok := range []bool{is32[float32](), !is32[float64](), epsilon[float32]() == 0x1p-23, epsilon[float64]() == 0x1p-52, fromF64[float32](0.5) == 0.5, fromU32[float32](3) == 3, fromUsize[float64](64) == 64, toF64(float32(0.5)) == 0.5, sqrt(4.0) == 2, sqrt(float32(9)) == 3, floor(-0.5) == -1, floor(float32(2.5)) == 2, fmin(nan, 2) == 2, isNaN(fmin(2, nan)), fmax(nan, 2) == 2, isNaN(fmax(2, nan)), math.Signbit(fmin(0.0, negzero)), !math.Signbit(abs(negzero)), errors.Is(noValue("r"), ErrNoValue)} {
+		if !ok {
+			t.Fatal("float helper contract")
+		}
+	}
+}
+
+func TestComplexValidation(t *testing.T) {
+	nan := math.NaN()
+	u := []Complex[float64]{{0, 0}, {1, 0}, {1, 0}, {0, 0}}
+	for _, err := range []error{checkFinite("t", float32(1)), checkDim("d", 1), checkDim("d", 16), checkUnitary("u", 2, u), checkSliceUnitary("u", 2, u)} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		err    error
+		reason string
+	}{{checkFinite("t", nan), "must be finite"}, {checkDim("d", 0), "must be in 1 ..= MAX_DIM"}, {checkDim("d", 17), "must be in 1 ..= MAX_DIM"}, {checkSliceUnitary("u", 2, u[:3]), "has the wrong length"}, {checkUnitary("u", 1, []Complex[float64]{{nan, 0}}), "each entry must be finite"}, {checkUnitary("u", 1, []Complex[float64]{{1.01, 0}}), "must be unitary"}} {
+		var detail *InvalidInputError
+		if !errors.As(tc.err, &detail) || detail.Reason != tc.reason {
+			t.Fatal(tc.err)
+		}
+	}
+	if checkUnitary("u", 1, []Complex[float64]{{1 + 1e-4, 0}}) != nil {
+		t.Fatal("near unitary")
+	}
+	var m Mat4[float64]
+	m[2][0] = ComplexReal(0.5)
+	if checkSymmetric("m", m) == nil {
+		t.Fatal("asymmetry accepted")
+	}
+	m[0][2] = m[2][0]
+	if err := checkSymmetric("m", m); err != nil {
+		t.Fatal(err)
+	}
 }
