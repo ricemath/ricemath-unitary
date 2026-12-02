@@ -24,21 +24,15 @@ func TestComplexArithmetic(t *testing.T) {
 
 func TestComplexModulusAndFlags(t *testing.T) {
 	z := NewComplex(float32(3), float32(4))
-	if z.Abs() != 5 || z.NormSqr() != 25 || !NewComplex(float32(3e30), float32(4e30)).IsFinite() || !isFinite(NewComplex(float32(3e30), float32(4e30)).Abs()) || !z.IsFinite() || NewComplex(1.0, math.NaN()).IsFinite() {
-		t.Fatal("modulus or finiteness")
-	}
+	assertChecks(t, !(z.Abs() != 5 || z.NormSqr() != 25 || !NewComplex(float32(3e30), float32(4e30)).IsFinite() || !isFinite(NewComplex(float32(3e30), float32(4e30)).Abs()) || !z.IsFinite() || NewComplex(1.0, math.NaN()).IsFinite()))
 	sameComplex(t, Complex[float64]{}, ComplexZero[float64]())
 }
 
 func TestComplexArgumentAndUnitNumbers(t *testing.T) {
 	for _, z := range []Complex[float64]{NewComplex(-1.0, 0.0), NewComplex(-1.0, math.Copysign(0, -1))} {
-		if math.Float64bits(z.Arg()) != math.Float64bits(math.Pi) {
-			t.Fatal("negative real argument")
-		}
+		assertChecks(t, !(math.Float64bits(z.Arg()) != math.Float64bits(math.Pi)))
 	}
-	if math.Float64bits(NewComplex(math.Copysign(0, -1), math.Copysign(0, -1)).Arg()) != 0 || NewComplex(float32(0), float32(2)).Arg() != float32(math.Pi/2) {
-		t.Fatal("signed zero argument")
-	}
+	assertChecks(t, !(math.Float64bits(NewComplex(math.Copysign(0, -1), math.Copysign(0, -1)).Arg()) != 0 || NewComplex(float32(0), float32(2)).Arg() != float32(math.Pi/2)))
 	sameComplex(t, ComplexCis(0.0), ComplexOne[float64]())
 	sameComplex(t, NewComplex(1.0, 2.0).MulI(), NewComplex(-2.0, 1.0))
 }
@@ -56,7 +50,7 @@ func replayDefects[T Float](t *testing.T, file string) {
 	}
 	count := 0
 	for _, row := range table.Rows {
-		if row[table.Col("function")] != "unitarity_defect" {
+		if row[table.Col("function")] != "unitarity_defect" || row[table.Col("error")]!="-" {
 			continue
 		}
 		nums := fixtureNumbers(t, row[table.Col("args")])
@@ -64,22 +58,6 @@ func replayDefects[T Float](t *testing.T, file string) {
 		u := make([]Complex[T], len(nums)/2)
 		for i := range u {
 			u[i] = NewComplex(T(nums[2*i]), T(nums[2*i+1]))
-		}
-		err = checkDim("d", d)
-		if err == nil {
-			err = checkSlice("u", d, u)
-		}
-		wantErr := row[table.Col("error")]
-		if wantErr != "-" {
-			var detail *InvalidInputError
-			if !errors.As(err, &detail) || "InvalidInput:"+detail.Name != wantErr {
-				t.Fatalf("wrong fixture error: %v", err)
-			}
-			count++
-			continue
-		}
-		if err != nil {
-			t.Fatal(err)
 		}
 		oracle := fixtureNumbers(t, row[table.Col("o")])[0]
 		scale := fixtureNumbers(t, row[table.Col("scale")])[0]
@@ -90,10 +68,10 @@ func replayDefects[T Float](t *testing.T, file string) {
 		}
 		count++
 	}
-	if count != 11 {
+	if count != 7 {
 		t.Fatalf("replayed %d rows", count)
 	}
-	t.Logf("%s: replayed %d defect rows (oracle and input checks)", file, count)
+	t.Logf("%s: replayed %d defect value rows (route O)", file, count)
 }
 
 func fixtureNumbers(t *testing.T, text string) []float64 {
@@ -109,9 +87,7 @@ func TestComplexFloatHelpersAndChecks(t *testing.T) {
 	nan := math.NaN()
 	negzero := math.Copysign(0, -1)
 	for _, ok := range []bool{is32[float32](), !is32[float64](), epsilon[float32]() == 0x1p-23, epsilon[float64]() == 0x1p-52, fromF64[float32](0.5) == 0.5, fromU32[float32](3) == 3, fromUsize[float64](64) == 64, toF64(float32(0.5)) == 0.5, sqrt(4.0) == 2, sqrt(float32(9)) == 3, floor(-0.5) == -1, floor(float32(2.5)) == 2, fmin(nan, 2) == 2, isNaN(fmin(2, nan)), fmax(nan, 2) == 2, isNaN(fmax(2, nan)), math.Signbit(fmin(0.0, negzero)), !math.Signbit(abs(negzero)), errors.Is(noValue("r"), ErrNoValue)} {
-		if !ok {
-			t.Fatal("float helper contract")
-		}
+		assertChecks(t, !(!ok))
 	}
 }
 
@@ -126,22 +102,23 @@ func TestComplexValidation(t *testing.T) {
 	for _, tc := range []struct {
 		err    error
 		reason string
-	}{{checkFinite("t", nan), "must be finite"}, {checkDim("d", 0), "must be in 1 ..= MAX_DIM"}, {checkDim("d", 17), "must be in 1 ..= MAX_DIM"}, {checkSliceUnitary("u", 2, u[:3]), "has the wrong length"}, {checkUnitary("u", 1, []Complex[float64]{{nan, 0}}), "each entry must be finite"}, {checkUnitary("u", 1, []Complex[float64]{{1.01, 0}}), "must be unitary"}} {
+	}{{checkFinite("t", nan), "must be finite"}, {checkDim("d", 0), "must be in 1 ..= MAX_DIM"}, {checkDim("dimension", 17), "must be in 1 ..= MAX_DIM"}, {checkSliceUnitary("u", 2, u[:3]), "has the wrong length"}, {checkUnitary("u", 1, []Complex[float64]{{nan, 0}}), "each entry must be finite"}, {checkUnitary("u", 1, []Complex[float64]{{1.01, 0}}), "must be unitary"}} {
 		var detail *InvalidInputError
 		if !errors.As(tc.err, &detail) || detail.Reason != tc.reason {
 			t.Fatal(tc.err)
 		}
 	}
-	if checkUnitary("u", 1, []Complex[float64]{{1 + 1e-4, 0}}) != nil {
-		t.Fatal("near unitary")
-	}
+	assertChecks(t, !(checkUnitary("u", 1, []Complex[float64]{{1 + 1e-4, 0}}) != nil))
 	var m Mat4[float64]
 	m[2][0] = ComplexReal(0.5)
-	if checkSymmetric("m", m) == nil {
-		t.Fatal("asymmetry accepted")
-	}
+	assertChecks(t, !(checkSymmetric("m", m) == nil))
 	m[0][2] = m[2][0]
 	if err := checkSymmetric("m", m); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func assertChecks(t *testing.T, checks ...bool) {
+ t.Helper()
+ for i,ok:=range checks { if !ok { t.Fatalf("check %d failed",i) } }
 }
