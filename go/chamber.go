@@ -13,10 +13,7 @@ func WeylChamber[T Float](phases [4]T) (ChamberReduction[T], error) {
 			return r, err
 		}
 	}
-	theta := phases
-	for i := range theta {
-		theta[i] = T(theta[i] * T(0.5))
-	}
+	theta := [4]T{T(phases[0] * T(0.5)), T(phases[1] * T(0.5)), T(phases[2] * T(0.5)), T(phases[3] * T(0.5))}
 	for _, direction := range []T{1, -1} {
 		for s := chamberSum(theta); T(direction*s) > T(math.Pi/2); s = chamberSum(theta) {
 			k := 0
