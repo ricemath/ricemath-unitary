@@ -563,7 +563,6 @@ mod tests {
                 #[test]
                 fn caller_details() -> Result<(), Error> {
                     let marker = C2::from([[Complex::<$t>::new(7.0, 8.0); 2]; 2]);
-                    let mut out = marker;
                     let mut large = C4::from([[Complex::<$t>::real(7.0); 4]; 4]);
                     let saved = large;
                     let bad = C2::from([[Complex::new(<$t>::NAN, 0.0); 2]; 2]);
@@ -578,6 +577,7 @@ mod tests {
                     };
                     let mut a = CEuler::from(angles_marker);
                     for with_detail in [true, false] {
+                        let mut out = marker;
                         let mut d = dirty_detail();
                         let ptr = if with_detail {
                             &raw mut d
