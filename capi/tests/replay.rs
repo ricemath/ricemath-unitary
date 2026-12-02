@@ -51,6 +51,10 @@ macro_rules! integer {
 }
 integer!(i32);
 integer!(u32);
+impl Image for usize {
+ fn marker() -> Self { 0 }
+ fn bits(&self) -> Vec<u64> { u32::try_from(*self).expect("count").bits() }
+}
 impl Image for RmUnitaryChamberMove {
     fn marker() -> Self { Self { kind: -1, a: -1, b: -1 } }
     fn bits(&self) -> Vec<u64> { [self.kind.bits(), self.a.bits(), self.b.bits()].concat() }
@@ -162,7 +166,7 @@ macro_rules! row {
             unsafe { $c($(pass!($k, $arg, $pos, n),)* output(out, end, n).cast(), d) }
         })
     }};
-    ($t:ty, $r:ident, $nulls:ident, $m:ident::$f:ident, $c:ident, slice $two:literal -> $out:ident) => {{
+    ($t:ty, $r:ident, $nulls:ident, $m:ident::$f:ident, $c:ident, slice $two:tt -> $out:ident) => {{
         let dim = $r.dim;
         let split = (2 * dim * dim).min($r.args.len());
         let (u, v) = $r.args.split_at(split);
@@ -207,6 +211,37 @@ macro_rules! slice_c {
 macro_rules! choose {
     (wide, $t:ty, $r:ident, $n:ident, $m:ident::$f:ident, ($c:ident, $c32:ident), $($rest:tt)*) => { row!($t, $r, $n, $m::$f, $c, $($rest)*) };
     (narrow, $t:ty, $r:ident, $n:ident, $m:ident::$f:ident, ($c:ident, $c32:ident), $($rest:tt)*) => { row!($t, $r, $n, $m::$f, $c32, $($rest)*) };
+}
+macro_rules! table {
+    ($t:ty, $r:ident, $n:ident, $which:ident) => { match $r.function {
+        "rx" => choose!($which, $t, $r, $n, gates::rx, (rm_unitary_rx, rm_unitary_rx_f32), (theta:T:1) -> M2),
+        "ry" => choose!($which, $t, $r, $n, gates::ry, (rm_unitary_ry, rm_unitary_ry_f32), (theta:T:1) -> M2),
+        "rz" => choose!($which, $t, $r, $n, gates::rz, (rm_unitary_rz, rm_unitary_rz_f32), (theta:T:1) -> M2),
+        "u3" => choose!($which, $t, $r, $n, gates::u3, (rm_unitary_u3, rm_unitary_u3_f32), (theta:T:1, phi:T:2, lambda:T:3) -> M2),
+        "canonical_gate" => choose!($which, $t, $r, $n, gates::canonical_gate, (rm_unitary_canonical_gate, rm_unitary_canonical_gate_f32), (a:T:1, b:T:2, c:T:3) -> M4),
+        "kron" => choose!($which, $t, $r, $n, gates::kron, (rm_unitary_kron, rm_unitary_kron_f32), (a:M2:1, b:M2:2) -> M4),
+        "zyz_angles" => choose!($which, $t, $r, $n, euler_zyz::zyz_angles, (rm_unitary_zyz_angles, rm_unitary_zyz_angles_f32), (u:M2:1) -> E),
+        "u3_angles" => choose!($which, $t, $r, $n, euler_zyz::u3_angles, (rm_unitary_u3_angles, rm_unitary_u3_angles_f32), (u:M2:1) -> E),
+        "zxz_angles" => choose!($which, $t, $r, $n, euler_zxz::zxz_angles, (rm_unitary_zxz_angles, rm_unitary_zxz_angles_f32), (u:M2:1) -> E),
+        "magic_basis" => choose!($which, $t, $r, $n, special::magic_basis, (rm_unitary_magic_basis, rm_unitary_magic_basis_f32), (u:M4:1) -> M4),
+        "from_magic_basis" => choose!($which, $t, $r, $n, special::from_magic_basis, (rm_unitary_from_magic_basis, rm_unitary_from_magic_basis_f32), (y:M4:1) -> M4),
+        "symmetric_unitary_eigen" => choose!($which, $t, $r, $n, symunitary::symmetric_unitary_eigen, (rm_unitary_symmetric_unitary_eigen, rm_unitary_symmetric_unitary_eigen_f32), (m:M4:1) -> S),
+        "weyl_chamber" => choose!($which, $t, $r, $n, chamber::weyl_chamber, (rm_unitary_weyl_chamber, rm_unitary_weyl_chamber_f32), (phases:A4:1) -> W),
+        "weyl_coordinates" => choose!($which, $t, $r, $n, weyl::weyl_coordinates, (rm_unitary_weyl_coordinates, rm_unitary_weyl_coordinates_f32), (u:M4:1) -> A3),
+        "makhlin_invariants" => choose!($which, $t, $r, $n, invariants::makhlin_invariants, (rm_unitary_makhlin_invariants, rm_unitary_makhlin_invariants_f32), (u:M4:1) -> A3),
+        "makhlin_from_weyl" => choose!($which, $t, $r, $n, invariants::makhlin_from_weyl, (rm_unitary_makhlin_from_weyl, rm_unitary_makhlin_from_weyl_f32), (c:A3:1) -> A3),
+        "kak_decompose" => choose!($which, $t, $r, $n, kak::kak_decompose, (rm_unitary_kak_decompose, rm_unitary_kak_decompose_f32), (u:M4:1) -> K),
+        "kron_factor" => choose!($which, $t, $r, $n, local::kron_factor, (rm_unitary_kron_factor, rm_unitary_kron_factor_f32), (u:M4:1) -> L),
+        "special_unitary" => choose!($which, $t, $r, $n, special::special_unitary, (rm_unitary_special_unitary, rm_unitary_special_unitary_f32), special),
+        "unitarity_defect" => choose!($which, $t, $r, $n, overlap::unitarity_defect, (rm_unitary_unitarity_defect, rm_unitary_unitarity_defect_f32), slice false -> T),
+        "trace_overlap" => choose!($which, $t, $r, $n, overlap::trace_overlap, (rm_unitary_trace_overlap, rm_unitary_trace_overlap_f32), slice true -> C),
+        "process_fidelity" => choose!($which, $t, $r, $n, fidelity::process_fidelity, (rm_unitary_process_fidelity, rm_unitary_process_fidelity_f32), slice true -> T),
+        "average_gate_fidelity" => choose!($which, $t, $r, $n, fidelity::average_gate_fidelity, (rm_unitary_average_gate_fidelity, rm_unitary_average_gate_fidelity_f32), slice true -> T),
+        "average_gate_infidelity" => choose!($which, $t, $r, $n, fidelity::average_gate_infidelity, (rm_unitary_average_gate_infidelity, rm_unitary_average_gate_infidelity_f32), slice true -> T),
+        "frobenius_distance" => choose!($which, $t, $r, $n, distance::frobenius_distance, (rm_unitary_frobenius_distance, rm_unitary_frobenius_distance_f32), slice true -> T),
+        "phase_invariant_distance" => choose!($which, $t, $r, $n, distance::phase_invariant_distance, (rm_unitary_phase_invariant_distance, rm_unitary_phase_invariant_distance_f32), slice true -> T),
+        _ => false,
+    }};
 }
 struct Row<'a> { function: &'a str, case: &'a str, error: &'a str, dim: usize, args: Vec<f64> }
 fn rows(text: &str) -> Vec<(usize, Row<'_>)> {
