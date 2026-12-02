@@ -63,12 +63,14 @@ func testCanonical(c [3]float64) Mat4[float64] {
 	}
 	return u
 }
+
 func testIdentity() (m Mat4[float64]) {
 	for i := range m {
 		m[i][i] = ComplexOne[float64]()
 	}
 	return m
 }
+
 func testPauli(k int) Mat2[float64] {
 	o, l, i := ComplexZero[float64](), ComplexOne[float64](), NewComplex(0.0, 1.0)
 	return [3]Mat2[float64]{{{o, l}, {l, o}}, {{o, i.Neg()}, {i, o}}, {{l, o}, {o, l.Neg()}}}[k]
