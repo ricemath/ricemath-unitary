@@ -677,6 +677,106 @@ mod tests {
     }
     precision!(double, f64; rm_unitary_rx, rm_unitary_ry, rm_unitary_rz, rm_unitary_u3, rm_unitary_canonical_gate, rm_unitary_kron, rm_unitary_zyz_angles, rm_unitary_u3_angles, rm_unitary_zxz_angles );
     precision!(single, f32; rm_unitary_rx_f32, rm_unitary_ry_f32, rm_unitary_rz_f32, rm_unitary_u3_f32, rm_unitary_canonical_gate_f32, rm_unitary_kron_f32, rm_unitary_zyz_angles_f32, rm_unitary_u3_angles_f32, rm_unitary_zxz_angles_f32 );
+    macro_rules! slice_precision {
+        ($module:ident, $t:ty; $defect:ident, $trace:ident, $pf:ident, $af:ident, $ai:ident, $fd:ident, $pd:ident, $su:ident, $magic:ident, $from:ident, $eigen:ident) => {
+            mod $module {
+                use super::*;
+                fn matrix(a: C4<$t>, b: Mat4<$t>) {
+                    for (x, y) in a.m.iter().flatten().zip(b.iter().flatten()) {
+                        assert_eq!((x.re.to_bits(), x.im.to_bits()), (y.re.to_bits(), y.im.to_bits()));
+                    }
+                }
+                #[test]
+                fn slice_and_special_bits() -> Result<(), Error> {
+                    let a = gates::rx(0.5 as $t)?;
+                    let b = gates::ry(0.3 as $t)?;
+                    let g = gates::canonical_gate(0.1 as $t, 0.2, 0.3)?;
+                    let k = gates::kron(&a, &b)?;
+                    let mut u = [Complex::zero(); 16];
+                    let mut v = u;
+                    for (d, left, right) in [(2, a.as_flattened(), b.as_flattened()), (4, g.as_flattened(), k.as_flattened())] {
+                        for (to, from) in u.iter_mut().zip(left) { *to = *from; }
+                        for (to, from) in v.iter_mut().zip(right) { *to = *from; }
+                        let cu = u.map(CComplex::from);
+                        let cv = v.map(CComplex::from);
+                        let n = d * d;
+                        let us = u.get(..n).expect("u");
+                        let vs = v.get(..n).expect("v");
+                        let mut out: $t = 7.0;
+                        assert_eq!(call!($defect(d, cu.as_ptr(), n, &mut out)), 0);
+                        assert_eq!(out.to_bits(), ricemath_unitary::unitarity_defect(d, us)?.to_bits());
+                        let mut z = CComplex::from(Complex::<$t>::zero());
+                        assert_eq!(call!($trace(d, cu.as_ptr(), n, cv.as_ptr(), n, &mut z)), 0);
+                        let expected = ricemath_unitary::trace_overlap(d, us, vs)?;
+                        assert_eq!((z.re.to_bits(), z.im.to_bits()), (expected.re.to_bits(), expected.im.to_bits()));
+                        for (c, core) in [($pf as unsafe extern "C" fn(_, _, _, _, _, _, _) -> _, ricemath_unitary::process_fidelity::<$t> as fn(_, _, _) -> _), ($af, ricemath_unitary::average_gate_fidelity::<$t>), ($ai, ricemath_unitary::average_gate_infidelity::<$t>), ($fd, ricemath_unitary::frobenius_distance::<$t>), ($pd, ricemath_unitary::phase_invariant_distance::<$t>)] {
+                            assert_eq!(call!(c(d, cu.as_ptr(), n, cv.as_ptr(), n, &mut out)), 0);
+                            assert_eq!(out.to_bits(), core(d, us, vs)?.to_bits());
+                        }
+                    }
+                    let mut out = C4::from([[Complex::<$t>::zero(); 4]; 4]);
+                    let mut phase: $t = 7.0;
+                    for u in [g, k] {
+                        let input = C4::from(u);
+                        assert_eq!(call!($su(&input, &mut out, &mut phase)), 0);
+                        let (x, p) = ricemath_unitary::special_unitary(&u)?;
+                        matrix(out, x);
+                        assert_eq!(phase.to_bits(), p.to_bits());
+                        assert_eq!(call!($magic(&input, &mut out)), 0);
+                        matrix(out, ricemath_unitary::magic_basis(&u)?);
+                    }
+                    let y = ricemath_unitary::magic_basis(&g)?;
+                    assert_eq!(call!($from(&C4::from(y), &mut out)), 0);
+                    matrix(out, ricemath_unitary::from_magic_basis(&y)?);
+                    let mut m = [[Complex::zero(); 4]; 4];
+                    for (i, row) in m.iter_mut().enumerate() {
+                        for (j, z) in row.iter_mut().enumerate() {
+                            for yr in &y { *z = *z + yr[i] * yr[j]; }
+                        }
+                    }
+                    let expected = ricemath_unitary::symmetric_unitary_eigen(&m)?;
+                    let mut eigen = RmUnitarySymmetricEigen::from(ricemath_unitary::SymmetricEigen::<$t>::default());
+                    assert_eq!(call!($eigen(&C4::from(m), &mut eigen)), 0);
+                    for (x, y) in eigen.phases.iter().chain(eigen.o.iter().flatten()).zip(expected.phases.iter().chain(expected.o.iter().flatten())) { assert_eq!(x.to_bits(), y.to_bits()); }
+                    assert_eq!(size_of::<RmUnitarySymmetricEigen<$t>>(), 20 * size_of::<$t>());
+                    assert_eq!(offset_of!(RmUnitarySymmetricEigen<$t>, o), 4 * size_of::<$t>());
+                    Ok(())
+                }
+                #[test]
+                fn slice_and_special_errors() -> Result<(), Error> {
+                    let a = C2::from(gates::rx(0.5 as $t)?);
+                    let u = a.m.as_flattened();
+                    let long = [CComplex::from(Complex::<$t>::zero()); 300];
+                    let mut v = a.m;
+                    v[0][0].re = <$t>::NAN;
+                    let mut out: $t = 7.0;
+                    for (d, up, n, vp, vn, code) in [(0, u.as_ptr(), 4, u.as_ptr(), 4, 257), (17, u.as_ptr(), 4, u.as_ptr(), 4, 257), (2, u.as_ptr(), 3, u.as_ptr(), 4, 513), (2, long.as_ptr(), 300, u.as_ptr(), 4, 513), (2, u.as_ptr(), 4, v.as_flattened().as_ptr(), 4, 1025), (2, u.as_ptr(), 4, core::ptr::null(), 0, 1027)] {
+                        assert_eq!(call!($pf(d, up, n, vp, vn, &mut out)), code);
+                        assert_eq!(out.to_bits(), (7.0 as $t).to_bits());
+                    }
+                    let mut bad = [[Complex::<$t>::zero(); 4]; 4];
+                    for (i, row) in bad.iter_mut().enumerate() { row[i] = Complex::real(1.01); }
+                    let bad = C4::from(bad);
+                    let saved = C4::from([[Complex::<$t>::real(7.0); 4]; 4]);
+                    let mut x = saved;
+                    assert_eq!(call!($su(&bad, &mut x, &mut out)), 257);
+                    matrix(x, saved.into());
+                    assert_eq!(out.to_bits(), (7.0 as $t).to_bits());
+                    for with_detail in [true, false] {
+                        let mut d = dirty_detail();
+                        let ptr = if with_detail { &raw mut d } else { core::ptr::null_mut() };
+                        failed!(d, ptr, with_detail, 513, "u", "has the wrong length", $pf(2, long.as_ptr(), 300, u.as_ptr(), 4, &mut out));
+                        failed!(d, ptr, with_detail, 771, "out_g", "the pointer is null", $su(&bad, &mut x, core::ptr::null_mut()));
+                        matrix(x, saved.into());
+                        assert_eq!(out.to_bits(), (7.0 as $t).to_bits());
+                    }
+                    Ok(())
+                }
+            }
+        };
+    }
+    slice_precision!(slice_double, f64; rm_unitary_unitarity_defect, rm_unitary_trace_overlap, rm_unitary_process_fidelity, rm_unitary_average_gate_fidelity, rm_unitary_average_gate_infidelity, rm_unitary_frobenius_distance, rm_unitary_phase_invariant_distance, rm_unitary_special_unitary, rm_unitary_magic_basis, rm_unitary_from_magic_basis, rm_unitary_symmetric_unitary_eigen);
+    slice_precision!(slice_single, f32; rm_unitary_unitarity_defect_f32, rm_unitary_trace_overlap_f32, rm_unitary_process_fidelity_f32, rm_unitary_average_gate_fidelity_f32, rm_unitary_average_gate_infidelity_f32, rm_unitary_frobenius_distance_f32, rm_unitary_phase_invariant_distance_f32, rm_unitary_special_unitary_f32, rm_unitary_magic_basis_f32, rm_unitary_from_magic_basis_f32, rm_unitary_symmetric_unitary_eigen_f32);
     #[test]
     fn statuses_and_text() {
         let unknown = Error::InvalidInput {
