@@ -6,18 +6,16 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 success; else kind + 256 * (zero-based argument position + 1),
- * or kind alone: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic,
- * 5 unknown_error. Decode with rm_unitary_error_kind and rm_unitary_error_kind_name.
- * Outputs are written only on code 0. Required null pointers give kind 3 even
- * for length 0. Null detail is allowed; otherwise filled on every outcome.
- * Numeric detail fields require set bits. Pointers must be aligned and valid;
- * outputs and detail must not overlap. Each concurrent call needs its own detail.
- * Row-major m[row][column]; basis |q0 q1> has index 2 q0 + q1. Slices have d * d
- * entries, d in 1..RM_UNITARY_MAX_DIM inclusive. Unitarity defect at most 2^-10.
- * Move codes: 0 unused, 1 shift (axis a, multiple b of pi/2), 2 swap (a,b),
- * 3 flip signs of coordinates a,b. Angles in radians. No state: concurrent calls
- * on any threads allowed. Returned strings are static and must not be freed.
+/* Status: 0 success; else kind + 256 * (zero-based argument position + 1), or
+ * kind alone: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
+ * Decode with rm_unitary_error_kind / rm_unitary_error_kind_name. Outputs written
+ * only on 0. Required null pointers give kind 3 even for length 0. Null detail is
+ * allowed; otherwise filled on every outcome. Numeric fields require set bits.
+ * Aligned valid pointers required; outputs and detail disjoint. One detail per call.
+ * Row-major m[row][column]; |q0 q1> index 2 q0 + q1. Slices: d * d entries,
+ * d in 1..RM_UNITARY_MAX_DIM inclusive. Unitarity defect at most 2^-10. Radians.
+ * Moves: 0 unused, 1 shift (axis a, multiple b of pi/2), 2 swap (a,b), 3 flip (a,b).
+ * No state: concurrent calls on any threads. Returned strings static; never free.
  */
 #define RM_UNITARY_OK 0
 #define RM_UNITARY_INVALID_INPUT 1
