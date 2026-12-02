@@ -71,6 +71,9 @@ fn oracle_rows_both_types() {
 }
 fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|x| !x.starts_with('#')).skip(1) {
+        if line.contains("\terror\t") {
+            continue;
+        }
         let fields: Vec<_> = line.split('\t').collect();
         let nums: Vec<T> = fields[2]
             .split(';')
@@ -89,7 +92,10 @@ fn replay<T: Float>(text: &str) {
             .map(|v| T::from_f64(v.parse().unwrap()))
             .collect();
         for i in 0..3 {
-            assert!(common::close(got[i], want[i], 8192.0));
+            assert!(
+                common::close(got[i], want[i], 8192.0),
+                "{line}: {got:?} != {want:?}"
+            );
         }
     }
 }

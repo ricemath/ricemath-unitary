@@ -7,10 +7,13 @@ signatures: |
   pub fn mirror_weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error>
   pub fn mirror_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error>
 summary: "Weyl coordinates of the mirror gate under qubit relabeling"
-fixture: ../tests/data/weyl_mirror.tsv
+fixture: ../data/weyl_mirror.tsv mirror_weyl_coordinates
 formula: "weyl_coordinates(u SWAP); weyl_coordinates(Can(c) SWAP)"
 range_note: "u follows weyl_coordinates input rules; c must be finite and in the Weyl chamber"
-citations: []
+citations:
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "formulas.py weyl_of and makhlin_s; route O"
+    read: none
 validation:
   - route: O
     what: "60 digit mpmath Weyl coordinates for u SWAP"

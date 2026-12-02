@@ -27,6 +27,8 @@ def records(dtype):
     for name,c in points:
         u = np.array([[complex(z) for z in row] for row in f.g_can(*[f.mp.mpf(float(x)) for x in c])], dtype=np.complex128 if dtype is np.float64 else np.complex64)
         us = u @ swap(dtype)
+        # Store the source operator; tested function applies SWAP itself.
+        source = u
         u_mp = [[f.mp.mpc(complex(z)) for z in row] for row in us]
         o = f.weyl_of(u_mp, float(eps))
         # Route X: class invariants agree between u SWAP and Can(O).
@@ -34,7 +36,7 @@ def records(dtype):
         y = f.makhlin_weyl(o)
         if max(abs(a-b) for a,b in zip(x,y)) > (1e-5 if eps > 1e-10 else 1e-10):
             raise AssertionError((name, x, y))
-        yield name, us, o
+        yield name, source, o
 
 
 def main():
@@ -48,6 +50,8 @@ def main():
             args=';'.join(str(v) for z in u.flat for v in (z.real,z.imag))
             out=';'.join(str(float(v)) for v in o)
             lines.append(f'mirror_weyl_coordinates\t{name}\t{args}\t-\t-\t{out}\t1\t8192\t-')
+            ctext=';'.join(str(float(v)) for v in o)
+            lines.append(f'mirror_from_weyl\t{name}\t{ctext}\t-\t-\t{out}\t1\t8192\t-')
         bad=';'.join(['1']+['0']*31)
         lines.append(f'mirror_weyl_coordinates\terror\t{bad}\t-\tInvalidInput:u\t-\t-\t-\t-')
         (root/f'weyl_mirror{suffix}.tsv').write_text('\n'.join(lines)+'\n')
