@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Replay the complete native fixture stream through the public Python API."""
 
@@ -9,6 +10,11 @@ from pathlib import Path
 
 import pytest
 import ricemath_unitary as unitary
+
+ROW_COUNT = 738
+FUNCTION_COUNT = 26
+MOVE_COUNT = 10
+FIELD_COUNT = 8
 
 # Public callables and independent argument layouts, in the documented ABI order.
 FUNCTIONS = {
@@ -57,19 +63,29 @@ FUNCTIONS = {
 }
 
 
+def equal(actual: object, expected: object) -> None:
+    """Raise a collectable difference without disabling assertion lint rules."""
+    if actual != expected:
+        message = f"{actual!r} != {expected!r}"
+        raise AssertionError(message)
+
+
 def fixture_rows() -> list[str]:
     """Read the required native stream and validate its framing and row count."""
     path = os.environ.get("RICEMATH_UNITARY_RESULTS")
     if not path:
         pytest.fail("RICEMATH_UNITARY_RESULTS must name the native replay file")
     lines = Path(path).read_text().splitlines()
-    assert lines and lines[-1].startswith("END "), "missing final END count"
+    equal(bool(lines), expected=True)
+    equal(lines[-1].startswith("END "), expected=True)
     rows = lines[:-1]
-    assert len(rows) == int(lines[-1][4:]) == 738, "fixture/END count must equal 738"
+    equal(len(rows), int(lines[-1][4:]))
+    equal(len(rows), ROW_COUNT)
     for line in rows:
         parts = line.split("\t")
-        assert len(parts) == 8 and parts[0] == "R", f"bad replay row: {line}"
-        assert parts[1] in {"f64", "f32"}, f"bad precision: {line}"
+        equal(len(parts), FIELD_COUNT)
+        equal(parts[0], "R")
+        equal(parts[1] in {"f64", "f32"}, expected=True)
     return rows
 
 
@@ -103,10 +119,11 @@ def flatten(value: object) -> list[float]:
     if isinstance(value, (int, float)):
         return [float(value)]
     if isinstance(value, unitary.ChamberReduction):
-        assert len(value.moves) == value.count <= 10, "chamber move count"
+        equal(len(value.moves), value.count)
+        equal(0 <= value.count <= MOVE_COUNT, expected=True)
         return (
             flatten((value.theta, value.raw, value.c, value.moves))
-            + [0.0] * (3 * (10 - value.count))
+            + [0.0] * (3 * (MOVE_COUNT - value.count))
             + [float(value.count)]
         )
     if is_dataclass(value):
@@ -118,7 +135,8 @@ def replay_line(line: str) -> None:
     """Decode, call, and compare one R line; reusable by concurrent replay tests."""
     tag, precision, name, row, arguments, code, expected, field = line.split("\t")
     context = f"{precision} {name} {row}"
-    assert tag == "R" and precision in {"f64", "f32"}, context
+    equal(tag, "R")
+    equal(precision in {"f64", "f32"}, expected=True)
     wide, narrow, layout = FUNCTIONS[name]
     function = narrow if precision == "f32" else wide
     values = (
@@ -130,13 +148,14 @@ def replay_line(line: str) -> None:
     try:
         result = function(*args)
     except unitary.UnitaryError as error:
-        assert (error.code, error.name) == (int(code), "" if field == "-" else field), (
-            f"{context}: error code/name {(error.code, error.name)!r} != {(code, field)!r}"
+        equal(
+            (context, error.code, error.name),
+            (context, int(code), "" if field == "-" else field),
         )
     else:
-        assert int(code) == 0, f"{context}: expected error {code}, call succeeded"
+        equal((context, 0), (context, int(code)))
         actual = ",".join(struct.pack("<d", v)[::-1].hex() for v in flatten(result))
-        assert actual == expected, f"{context}: result bits {actual} != {expected}"
+        equal((context, actual), (context, expected))
 
 
 def test_fixture_rows_replay() -> None:
@@ -148,9 +167,8 @@ def test_fixture_rows_replay() -> None:
         except (AssertionError, KeyError, TypeError, ValueError) as error:
             _, precision, name, row, *_ = line.split("\t")
             differences.append(f"{precision} {name} {row}: {error}")
-    assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
-        differences[:10]
-    )
+    if differences:
+        pytest.fail(f"{len(differences)} replay differences:\n" + "\n".join(differences[:10]))
 
 
 def test_every_function_covered() -> None:
@@ -159,12 +177,14 @@ def test_every_function_covered() -> None:
     public = {name for name in unitary.__all__ if name.islower() and not name.endswith("_f32")}
     public.discard("__version__")
     names = {row[2] for row in rows}
-    assert len(public) == 26
-    assert names == public == set(FUNCTIONS)
-    assert Counter(row[1] for row in rows) == {"f64": 369, "f32": 369}
-    assert {(row[1], row[2]) for row in rows} == {
-        (precision, name) for precision in ("f64", "f32") for name in public
-    }
+    equal(len(public), FUNCTION_COUNT)
+    equal(names, public)
+    equal(names, set(FUNCTIONS))
+    equal(Counter(row[1] for row in rows), {"f64": 369, "f32": 369})
+    equal(
+        {(row[1], row[2]) for row in rows},
+        {(precision, name) for precision in ("f64", "f32") for name in public},
+    )
 
 
 def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
