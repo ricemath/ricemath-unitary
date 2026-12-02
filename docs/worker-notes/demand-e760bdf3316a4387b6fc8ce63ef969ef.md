@@ -6,3 +6,4 @@ Shared ABI types, error classes, generated wrappers, stubs, and both gate steps 
 Focused replay passes for all 18 gate/precision combinations; package tests also pass. Tightening lint compliance and keeping the implementation within the row limit.
 All focused tests pass in 0.14 seconds. Exact native error reasons are checked; resolving remaining ALL-rule formatting issues before the full gate.
 Strict ruff checks now pass. Full gate is running; replacing dynamic value classes with annotated frozen dataclasses and typed stub re-exports.
+Full gate has passed Rust, fixture, C, and documentation checks so far. Reviewing typed exports and final line budget before the final gate run.
