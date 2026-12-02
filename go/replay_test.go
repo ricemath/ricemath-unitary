@@ -134,7 +134,6 @@ type (
 	replaySink interface {
 		Helper()
 		Errorf(string, ...any)
-		Fatalf(string, ...any)
 	}
 )
 
@@ -154,11 +153,7 @@ func replay[T Float](t replaySink, function string, f func(string, []int, []T) (
 	if is32[T]() {
 		file = "values_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + file)
-	if err != nil {
-		t.Fatalf("%s: %v", file, err)
-		return replayReport{}
-	}
+	table := must(fixture.Read("../tests/fixtures/" + file))
 	var report replayReport
 	var failures []string
 	for _, row := range table.Rows {
