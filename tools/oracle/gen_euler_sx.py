@@ -84,7 +84,7 @@ def main() -> None:
         for basis in ("zsx", "psx"):
             rows, worst = [], {}
             for name, args in inputs():
-                o = [float(v) for v in convert(f.euler("u3_angles", args), basis, mp.pi)]
+                o = [float(v) for v in convert(f.euler("u3_angles", args), basis, mp.mpf(mp.pi))]
                 k = mirror.M(dtype)
                 y = convert(mirror.euler(k, "u3_angles", args), basis, k.pi)
                 scale = max(1, *map(abs, o), *map(abs, args))
