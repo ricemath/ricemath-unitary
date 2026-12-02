@@ -16,7 +16,7 @@ static void check(int ok, const char *name)
 #define CHECK(expr) check((expr), #expr)
 #define TYPE(name, suffix) rm_unitary_##name##suffix
 #define FN(name, suffix) rm_unitary_##name##suffix
-#define PRECISION(T, S, tolerance) do { \
+#define PRECISION(T, S, tolerance) static void FN(check_precision, S)(void) { \
     const size_t n = sizeof(T); \
     TYPE(mat2, S) u = {0}; \
     TYPE(mat4, S) v = {0}; \
@@ -55,12 +55,16 @@ static void check(int ok, const char *name)
     CHECK(offsetof(TYPE(kak_decomposition, S), b0) == 20 * n); \
     CHECK(offsetof(TYPE(kak_decomposition, S), b1) == 28 * n); \
     CHECK(FN(rx, S)((T)0, &u, NULL) == 0); \
-    for (size_t i = 0; i < 2; ++i) for (size_t j = 0; j < 2; ++j) { \
+    for (size_t k = 0; k < 4; ++k) { \
+        const size_t i = k / 2; \
+        const size_t j = k % 2; \
         CHECK(u.m[i][j].re == (T)(i == j) && u.m[i][j].im == (T)0); \
         flat2[2 * i + j] = u.m[i][j]; \
     } \
     CHECK(FN(kron, S)(&u, &u, &v, NULL) == 0); \
-    for (size_t i = 0; i < 4; ++i) for (size_t j = 0; j < 4; ++j) { \
+    for (size_t k = 0; k < 16; ++k) { \
+        const size_t i = k / 4; \
+        const size_t j = k % 4; \
         CHECK(v.m[i][j].re == (T)(i == j) && v.m[i][j].im == (T)0); \
         flat4[4 * i + j] = v.m[i][j]; \
     } \
@@ -76,20 +80,23 @@ static void check(int ok, const char *name)
     CHECK(FN(process_fidelity, S)(4, flat4, 16, NULL, 0, &out, NULL) == 1027); \
     CHECK(FN(canonical_gate, S)((T)0.1, (T)0.2, (T)0.3, &v, NULL) == 0); \
     CHECK(FN(kron_factor, S)(&v, &local, NULL) == 2); \
-} while (0)
+}
+
+PRECISION(double, , 1e-12)
+PRECISION(float, _f32, 1e-5)
 
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
-    PRECISION(double, , 1e-12);
-    PRECISION(float, _f32, 1e-5);
+    rm_unitary_check_precision();
+    rm_unitary_check_precision_f32();
     CHECK(sizeof(rm_unitary_chamber_move) == 12);
     CHECK(offsetof(rm_unitary_chamber_move, b) == 8);
     CHECK(RM_UNITARY_MAX_MOVES == 10 && RM_UNITARY_MAX_DIM == 16);
     CHECK(RM_UNITARY_MOVE_NONE == 0 && RM_UNITARY_MOVE_SHIFT == 1 && RM_UNITARY_MOVE_SWAP == 2 && RM_UNITARY_MOVE_FLIP == 3);
     CHECK(rm_unitary_error_kind(257) == 1);
     CHECK(strcmp(rm_unitary_error_kind_name(257), "invalid_input") == 0);
-    for (int32_t i = 0; i <= 5; ++i) CHECK(strcmp(rm_unitary_error_kind_name(i), names[i]) == 0);
+    for (int32_t i = 0; i <= 5; ++i) { CHECK(strcmp(rm_unitary_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_unitary_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_unitary_version()) > 0);
     (void)printf("%u checks\n", checks);
