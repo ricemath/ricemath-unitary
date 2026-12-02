@@ -1,3 +1,4 @@
 Implement canonical coordinate fidelity functions with stable infidelity.
 Start with failing Rust tests; generate independent matrix oracle data.
 Keep the assigned file set and run focused tests plus the project gate.
+- 2026-12-02T04:00:41Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-4b3be203fa0c4c289157ca1bd6df9ba9.md, tests/canonical_fidelity.rs.
