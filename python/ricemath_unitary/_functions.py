@@ -81,8 +81,10 @@ for _names, _parameters, _kinds, _output in [
     ("unitarity_defect", "d u", "n slice", "r"),
     ("trace_overlap", "d u v", "n slice slice", "complex"),
     (
-        "process_fidelity average_gate_fidelity average_gate_infidelity "
-        "frobenius_distance phase_invariant_distance",
+        (
+            "process_fidelity average_gate_fidelity average_gate_infidelity "
+            "frobenius_distance phase_invariant_distance"
+        ),
         "d u v",
         "n slice slice",
         "r",
