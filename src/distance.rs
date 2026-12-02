@@ -218,7 +218,8 @@ pub fn diamond_distance_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> 
 /// use ricemath_unitary::distance::diamond_distance_one_qubit;
 /// use ricemath_unitary::Complex;
 /// let i = [[Complex::one(), Complex::zero()], [Complex::zero(), Complex::one()]];
-/// assert!(diamond_distance_one_qubit(&i, &i).unwrap().abs() <= 1e-15_f64);
+/// let i: [[Complex<f64>; 2]; 2] = i;
+/// assert!(diamond_distance_one_qubit(&i, &i).unwrap().abs() <= 1e-15);
 /// ```
 ///
 /// # See also
