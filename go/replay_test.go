@@ -60,8 +60,7 @@ func zeros[T Float](n int) []Complex[T]    { return make([]Complex[T], n) }
 func m2[T Float](a []T) Mat2[T]            { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
 
 func m4[T Float](a []T) Mat4[T] {
-	var z [16]Complex[T]
-	copy(z[:], cm(a))
+	z := [16]Complex[T](append(cm(a), zeros[T](16)...))
 	return Mat4[T]{[4]Complex[T](z[0:4]), [4]Complex[T](z[4:8]), [4]Complex[T](z[8:12]), [4]Complex[T](z[12:16])}
 }
 func flat2[T Float](m Mat2[T]) []T { return flat(append(m[0][:], m[1][:]...)) }

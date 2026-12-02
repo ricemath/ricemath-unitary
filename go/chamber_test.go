@@ -60,12 +60,10 @@ func TestWeylChamberStepsAreGateIdentities(t *testing.T) {
 		for i, x := range p {
 			p[i] = x - 2*math.Pi*math.Floor((x+math.Pi)/(2*math.Pi))
 		}
-		r, err := WeylChamber(p)
-		assertChecks(t, err == nil)
+		r := must(WeylChamber(p))
 		old := r.Raw
 		for _, m := range r.Moves[:r.Count] {
-			next := old
-			v, rr := testCanonical([3]float64{}), testCanonical([3]float64{})
+			next, v, rr := old, testCanonical([3]float64{}), testCanonical([3]float64{})
 			switch m.Kind {
 			case ChamberMoveShift:
 				next[m.Axis] -= float64(m.K) * math.Pi / 2
