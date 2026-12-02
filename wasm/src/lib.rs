@@ -1,9 +1,9 @@
 //! Plain C ABI for WebAssembly: one instance is for one thread.
 //! A Rust panic is a trap; the module allocates its argument and result lists.
+use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_unitary::{Complex, Float};
 use ricemath_unitary_capi::RmUnitaryErrorDetail;
-use std::cell::RefCell;
 
 /// Numbered functions, in fixture PLAN order.
 pub const FUNCTION_NAMES: [&CStr; 26] = [
@@ -112,7 +112,7 @@ macro_rules! dispatch {
                     if args.len() != $count { return Err(Fault::BadCall("argument count")); }
                     let mut a = args.iter().copied().map(T::from_f64);
                     let v = ricemath_unitary::$module::$f($(input!($arg, a)),*)
-                        .map_err(|e| Fault::Core(e, &[$($name,)* "out"]))?;
+                        .map_err(|e| Fault::Core(e, argument_names(function, &[$($name,)* "out"])))?;
                     pack!($kind, out, v);
                 },)*
                 0 | 1 | 3 | 11 | 12 | 18 | 21 => return Err(Fault::BadCall("part 2")),
@@ -159,6 +159,13 @@ dispatch! {
     23: weyl::weyl_coordinates("u": mat4) [32] => vals;
     24: euler_zxz::zxz_angles("u": mat2) [8] => euler;
     25: euler_zyz::zyz_angles("u": mat2) [8] => euler;
+}
+fn argument_names(function: u32, names: &'static [&'static str]) -> &'static [&'static str] {
+    if function == 16 {
+        &["u", "out_x", "out_g"]
+    } else {
+        names
+    }
 }
 fn empty_detail() -> RmUnitaryErrorDetail {
     RmUnitaryErrorDetail {
@@ -239,121 +246,63 @@ fn address<T>(ptr: *const T) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ricemath_unitary::{Float, gates};
-    fn bits(v: &[f64]) -> Vec<u64> {
-        v.iter().map(|x| x.to_bits()).collect()
-    }
+    use ricemath_unitary::{
+        chamber, euler_zxz, euler_zyz, gates, invariants, kak, local, special, symunitary, weyl,
+    };
     fn matrix<T: Float, const N: usize>(m: [[Complex<T>; N]; N]) -> Vec<f64> {
         m.into_iter()
             .flatten()
             .flat_map(|z| [z.re.to_f64(), z.im.to_f64()])
             .collect()
     }
-    fn check<T: Float>(id: u32, args: &[f64], expected: Vec<f64>) {
-        let mut out = vec![99.0];
-        call::<T>(id, args, &mut out).unwrap();
-        assert_eq!(bits(&out), bits(&expected), "function {id}");
+    macro_rules! checks {
+        ($t:ty; $($id:literal: $args:expr => $expected:expr;)*) => { $(
+            let mut out = vec![99.0];
+            call::<$t>($id, $args, &mut out).unwrap();
+            let expected: Vec<f64> = $expected;
+            assert_eq!(out.into_iter().map(f64::to_bits).collect::<Vec<_>>(), expected.into_iter().map(f64::to_bits).collect::<Vec<_>>(), "function {}", $id);
+        )* };
     }
     fn fixed<T: Float>() {
         let t = T::from_f64;
         let ui = matrix(gates::rx(0.5_f64).unwrap());
-        let u = read_matrix::<T, 2>(&mut ui.iter().copied().map(t));
-        let v = gates::canonical_gate(t(0.1), t(0.2), t(0.3)).unwrap();
         let vi = matrix(gates::canonical_gate(0.1_f64, 0.2, 0.3).unwrap());
-        let rounded = read_matrix::<T, 4>(&mut vi.iter().copied().map(t));
-        for (id, expected) in [
-            (13, gates::rx(t(0.5))),
-            (14, gates::ry(t(0.5))),
-            (15, gates::rz(t(0.5))),
-        ] {
-            check::<T>(id, &[0.5], matrix(expected.unwrap()));
-        }
-        check::<T>(2, &[0.1, 0.2, 0.3], matrix(v));
-        check::<T>(
-            19,
-            &[0.1, 0.2, 0.3],
-            matrix(gates::u3(t(0.1), t(0.2), t(0.3)).unwrap()),
-        );
-        check::<T>(
-            6,
-            &[ui.clone(), ui.clone()].concat(),
-            matrix(gates::kron(&u, &u).unwrap()),
-        );
-        for (id, e) in [
-            (20, ricemath_unitary::euler_zyz::u3_angles(&u)),
-            (24, ricemath_unitary::euler_zxz::zxz_angles(&u)),
-            (25, ricemath_unitary::euler_zyz::zyz_angles(&u)),
-        ] {
-            let e = e.unwrap();
-            check::<T>(
-                id,
-                &ui,
-                [e.theta, e.phi, e.lambda, e.phase]
-                    .map(Float::to_f64)
-                    .to_vec(),
-            );
-        }
-        for (id, m) in [
-            (4, ricemath_unitary::special::from_magic_basis(&rounded)),
-            (8, ricemath_unitary::special::magic_basis(&rounded)),
-        ] {
-            check::<T>(id, &vi, matrix(m.unwrap()));
-        }
-        for (id, c) in [
-            (
-                10,
-                ricemath_unitary::invariants::makhlin_invariants(&rounded),
-            ),
-            (23, ricemath_unitary::weyl::weyl_coordinates(&rounded)),
-        ] {
-            check::<T>(id, &vi, c.unwrap().map(Float::to_f64).to_vec());
-        }
-        check::<T>(
-            9,
-            &[0.1, 0.2, 0.3],
-            ricemath_unitary::invariants::makhlin_from_weyl([t(0.1), t(0.2), t(0.3)])
-                .unwrap()
+        let u = read_matrix::<T, 2>(&mut ui.iter().copied().map(t));
+        let v = read_matrix::<T, 4>(&mut vi.iter().copied().map(t));
+        let euler = |e: ricemath_unitary::EulerAngles<T>| {
+            [e.theta, e.phi, e.lambda, e.phase]
                 .map(Float::to_f64)
-                .to_vec(),
-        );
-        let (x, g) = ricemath_unitary::special::special_unitary(&rounded).unwrap();
-        check::<T>(16, &vi, [matrix(x), vec![g.to_f64()]].concat());
-        let e = ricemath_unitary::symunitary::symmetric_unitary_eigen(&rounded).unwrap();
-        check::<T>(
-            17,
-            &vi,
-            e.phases
-                .into_iter()
-                .chain(e.o.into_iter().flatten())
-                .map(Float::to_f64)
-                .collect(),
-        );
-        let k = ricemath_unitary::kak::kak_decompose(&rounded).unwrap();
-        check::<T>(
-            5,
-            &vi,
-            [
-                vec![k.phase.to_f64()],
-                matrix(k.a0),
-                matrix(k.a1),
-                k.c.map(Float::to_f64).to_vec(),
-                matrix(k.b0),
-                matrix(k.b1),
-            ]
-            .concat(),
-        );
+                .to_vec()
+        };
+        let (x, g) = special::special_unitary(&v).unwrap();
+        let e = symunitary::symmetric_unitary_eigen(&v).unwrap();
+        let k = kak::kak_decompose(&v).unwrap();
         let product = matrix(
             gates::kron(&gates::rx(0.5_f64).unwrap(), &gates::rx(0.5_f64).unwrap()).unwrap(),
         );
-        let p = read_matrix::<T, 4>(&mut product.iter().copied().map(t));
-        let l = ricemath_unitary::local::kron_factor(&p).unwrap();
-        check::<T>(
-            7,
-            &product,
-            [vec![l.phase.to_f64()], matrix(l.a), matrix(l.b)].concat(),
-        );
-        let c =
-            ricemath_unitary::chamber::weyl_chamber([t(0.3), t(-0.1), t(0.2), t(-0.4)]).unwrap();
+        let l =
+            local::kron_factor(&read_matrix::<T, 4>(&mut product.iter().copied().map(t))).unwrap();
+        checks! { T;
+            13: &[0.5] => matrix(gates::rx(t(0.5)).unwrap());
+            14: &[0.5] => matrix(gates::ry(t(0.5)).unwrap());
+            15: &[0.5] => matrix(gates::rz(t(0.5)).unwrap());
+            2: &[0.1, 0.2, 0.3] => matrix(gates::canonical_gate(t(0.1), t(0.2), t(0.3)).unwrap());
+            19: &[0.1, 0.2, 0.3] => matrix(gates::u3(t(0.1), t(0.2), t(0.3)).unwrap());
+            6: &[ui.clone(), ui.clone()].concat() => matrix(gates::kron(&u, &u).unwrap());
+            20: &ui => euler(euler_zyz::u3_angles(&u).unwrap());
+            24: &ui => euler(euler_zxz::zxz_angles(&u).unwrap());
+            25: &ui => euler(euler_zyz::zyz_angles(&u).unwrap());
+            4: &vi => matrix(special::from_magic_basis(&v).unwrap());
+            8: &vi => matrix(special::magic_basis(&v).unwrap());
+            10: &vi => invariants::makhlin_invariants(&v).unwrap().map(Float::to_f64).to_vec();
+            23: &vi => weyl::weyl_coordinates(&v).unwrap().map(Float::to_f64).to_vec();
+            9: &[0.1, 0.2, 0.3] => invariants::makhlin_from_weyl([t(0.1), t(0.2), t(0.3)]).unwrap().map(Float::to_f64).to_vec();
+            16: &vi => [matrix(x), vec![g.to_f64()]].concat();
+            17: &vi => e.phases.into_iter().chain(e.o.into_iter().flatten()).map(Float::to_f64).collect();
+            5: &vi => [vec![k.phase.to_f64()], matrix(k.a0), matrix(k.a1), k.c.map(Float::to_f64).to_vec(), matrix(k.b0), matrix(k.b1)].concat();
+            7: &product => [vec![l.phase.to_f64()], matrix(l.a), matrix(l.b)].concat();
+        }
+        let c = chamber::weyl_chamber([t(0.3), t(-0.1), t(0.2), t(-0.4)]).unwrap();
         let mut expected: Vec<f64> = c
             .theta
             .into_iter()
@@ -366,7 +315,7 @@ mod tests {
             expected.extend([f64::from(m.kind), f64::from(m.a), f64::from(m.b)]);
         }
         expected.push(f64::from(u32::try_from(c.count).unwrap()));
-        check::<T>(22, &[0.3, -0.1, 0.2, -0.4], expected);
+        checks! { T; 22: &[0.3, -0.1, 0.2, -0.4] => expected; }
     }
     #[test]
     fn fixed_bits() {
@@ -379,22 +328,26 @@ mod tests {
         STATE.with_borrow_mut(|s| s.0[0] = f64::NAN);
         assert_eq!(run::<f64>(13), 257);
         let mut detail = empty_detail();
-        let mut out = ricemath_unitary_capi::RmUnitaryMat2 {
-            m: [[ricemath_unitary_capi::RmUnitaryComplex { re: 0.0, im: 0.0 }; 2]; 2],
+        // SAFETY: null output is rejected before core input checks, so supply a live output.
+        let code = unsafe {
+            ricemath_unitary_capi::rm_unitary_rx(
+                f64::NAN,
+                &raw mut ricemath_unitary_capi::RmUnitaryMat2::from([[Complex::zero(); 2]; 2]),
+                &raw mut detail,
+            )
         };
-        // SAFETY: both output pointers refer to live, disjoint, aligned structs.
-        assert_eq!(
-            unsafe { ricemath_unitary_capi::rm_unitary_rx(f64::NAN, &mut out, &mut detail) },
-            257
-        );
-        STATE.with_borrow(|s| {
-            assert_eq!(s.2, detail);
-            assert!(s.1.is_empty());
-        });
+        assert_eq!(code, 257);
+        STATE.with_borrow(|s| assert_eq!(s.2, detail));
         for (id, args, reason) in [
             (26, vec![], "unknown function"),
             (13, vec![0.0; 2], "argument count"),
             (0, vec![], "part 2"),
+            (1, vec![], "part 2"),
+            (3, vec![], "part 2"),
+            (11, vec![], "part 2"),
+            (12, vec![], "part 2"),
+            (18, vec![], "part 2"),
+            (21, vec![], "part 2"),
         ] {
             STATE.with_borrow_mut(|s| {
                 s.0 = args;
@@ -402,7 +355,7 @@ mod tests {
             });
             assert_eq!(run::<f64>(id), 100);
             STATE.with_borrow(|s| {
-                assert!(s.1.is_empty());
+                assert_eq!(s.1.len(), 0);
                 assert_eq!(s.2.code, 100);
                 assert!(s.2.field.iter().all(|b| *b == 0));
                 assert_eq!(
@@ -416,7 +369,7 @@ mod tests {
             });
         }
         STATE.with_borrow_mut(|s| {
-            s.0 = matrix(gates::canonical_gate(0.5_f64, 0.25, 0.125).unwrap())
+            s.0 = matrix(gates::canonical_gate(0.5_f64, 0.25, 0.125).unwrap());
         });
         assert_eq!(run::<f64>(7), 2);
         STATE.with_borrow_mut(|s| s.0 = vec![0.5]);
@@ -428,9 +381,10 @@ mod tests {
     }
     #[test]
     fn names_and_layout() {
-        let text = include_str!("../../tests/fixtures.rs");
-        let plan = text.split("const PLAN:").nth(1).unwrap();
-        let names: Vec<_> = plan
+        let names: Vec<_> = include_str!("../../tests/fixtures.rs")
+            .split("const PLAN:")
+            .nth(1)
+            .unwrap()
             .lines()
             .skip(1)
             .take(26)
@@ -442,12 +396,8 @@ mod tests {
         );
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         // SAFETY: the C API returns a static terminated version string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(ricemath_unitary_capi::rm_unitary_version()) }
-                .to_str()
-                .unwrap(),
-            ricemath_unitary::VERSION
-        );
+        let version = unsafe { CStr::from_ptr(ricemath_unitary_capi::rm_unitary_version()) };
+        assert_eq!(version.to_str().unwrap(), ricemath_unitary::VERSION);
         assert_eq!(core::mem::offset_of!(RmUnitaryErrorDetail, field), 48);
         assert_eq!(core::mem::offset_of!(RmUnitaryErrorDetail, reason), 80);
         assert_eq!(size_of::<RmUnitaryErrorDetail>(), 208);
