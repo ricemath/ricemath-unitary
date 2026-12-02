@@ -85,18 +85,12 @@ def row(fn: str, name: str, args: list, dtype: type) -> str:
     )
 
 
-def flat(m: np.ndarray) -> list:
-    """Row-major re, im pairs of a numpy matrix, rounded to float32."""
-    return [float(np.float32(t)) for z in m.ravel() for t in (z.real, z.imag)]
-
-
 def main() -> None:
     """Write deterministic float32 and float64 tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     rng = np.random.default_rng(2026)
-    rz = lambda t: np.diag(np.exp(np.array([-0.5j, 0.5j]) * t))
     pi = float(np.pi)
     cases = []
     for n in (1, 2, 3, 5, 8, 12, 16):
@@ -116,13 +110,17 @@ def main() -> None:
     h = np.array([[1, 1], [1, -1]], dtype=complex) / np.sqrt(2)
     eye = np.eye(2, dtype=complex)
     pairs = [("identity", eye, eye), ("x_vs_z", x, z), ("h_vs_i", h, eye)]
-    pairs += [(f"rz_{t}", rz(t), eye) for t in (1e-6, 0.5, 3.0, 3.5)]
+    pairs += [
+        (f"rz_{t}", np.array(f.g_rz(mp.mpf(t)), dtype=complex), eye)
+        for t in (1e-6, 0.5, 3.0, 3.5)
+    ]
     for i in range(4):
-        t, b = rng.uniform(-3, 3, 2)
+        b = rng.uniform(-3, 3)
         ry = np.array([[np.cos(b / 2), -np.sin(b / 2)], [np.sin(b / 2), np.cos(b / 2)]])
-        a = rz(t) @ ry @ rz(rng.uniform(-3, 3))
-        c = rz(rng.uniform(-3, 3)) @ h @ rz(rng.uniform(-3, 3))
-        pairs.append((f"random{i}", np.exp(1j * rng.uniform(-3, 3)) * a, c))
+        r = [np.array(f.g_rz(mp.mpf(q)), dtype=complex) for q in rng.uniform(-3, 3, 5)]
+        a = r[0] @ ry @ r[1]
+        c = r[2] @ h @ r[3]
+        pairs.append((f"random{i}", np.exp(1j * float(r[4][0, 0].real)) * a, c))
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [
             (
@@ -140,10 +138,20 @@ def main() -> None:
             lines.append(row("diamond_distance_from_phases", name, args, dtype))
         for name, u, v in pairs:
             lines.append(
-                row("diamond_distance_one_qubit", name, flat(u) + flat(v), dtype)
+                row(
+                    "diamond_distance_one_qubit",
+                    name,
+                    [
+                        float(np.float32(q))
+                        for m in (u, v)
+                        for z in m.ravel()
+                        for q in (z.real, z.imag)
+                    ],
+                    dtype,
+                )
             )
         bad = [0.0] * 8
-        ident = flat(eye)
+        ident = [float(q) for z in eye.ravel() for q in (z.real, z.imag)]
         errors = [
             ("diamond_distance_from_phases", [], "phases"),
             ("diamond_distance_from_phases", [0.0] * 17, "phases"),
