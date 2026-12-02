@@ -20,7 +20,7 @@ validation:
     what: "60-digit commuting-factor magnitudes, independently checked against reshuffle purity; polar factor for rounded matrices; errors"
     test: tests/operator_schmidt.rs
   - route: X
-    what: "numpy SVD of reshuffled canonical operators and rounded operators after high-precision polar projection; sigma/2 and linear entropy"
+    what: "numpy SVD of reshuffled canonical operators and rounded operators after scipy polar projection; sigma/2 and linear entropy"
     test: tests/operator_schmidt.rs
   - route: P
     what: "local and SWAP values, normalization and ordering, Weyl agreement, deterministic diverse operators and entangling-power identity in both precisions"

@@ -45,7 +45,8 @@ def row(fn: str, args: list, dtype: type) -> str:
     r = reshuffle(u)
     q = f.mul(r, f.adj(r))
     entropy = mp.re(1-sum(z*z.conjugate() for line in q for z in line)/16)
-    singular = np.linalg.svd(np.array(r, dtype=complex), compute_uv=False)/2
+    xu = f.scipy.linalg.polar(np.array(f.to_mat(args, 4), dtype=complex))[0] if len(args) == 32 else u
+    singular = np.linalg.svd(np.array(reshuffle(xu), dtype=complex), compute_uv=False)/2
     if fn == "operator_entanglement":
         o, x = [entropy], [1-sum(singular**4)]
     else:
@@ -53,7 +54,7 @@ def row(fn: str, args: list, dtype: type) -> str:
         assert abs(entropy-(1-sum(v**4 for v in s))) < mp.mpf("1e-50")
         o = s if fn == "operator_schmidt_from_weyl" else [entropy]
         x = singular if fn == "operator_schmidt_from_weyl" else [1-sum(singular**4)]
-    scale = max(1, *map(abs, args), *map(lambda v: abs(float(v)), o))
+    scale = max(1, *map(abs, args), *(abs(float(v)) for v in o))
     error = max(abs(float(a)-float(b)) for a, b in zip(y, o, strict=True))
     bound = max(32, 2**math.ceil(math.log2(max(1, 8*error/(np.finfo(dtype).eps*scale)))))
     assert max(abs(float(a)-float(b)) for a, b in zip(o, x, strict=True)) < 1e-6*scale
