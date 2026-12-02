@@ -346,7 +346,7 @@ mod tests {
         expected: Result<Vec<f64>, ricemath_unitary::Error>,
         code: i32,
         detail: RmUnitaryErrorDetail,
-        c_out: Vec<f64>,
+        c_out: &[f64],
     ) {
         STATE.with_borrow_mut(|s| *s = (args, vec![99.0], empty_detail()));
         assert_eq!(run::<T>(id), code, "function {id}");
@@ -357,7 +357,7 @@ mod tests {
                     assert_eq!(code, 0);
                     let bits = |v: &[f64]| v.iter().copied().map(f64::to_bits).collect::<Vec<_>>();
                     assert_eq!(bits(&s.1), bits(&out), "core function {id}");
-                    assert_eq!(bits(&s.1), bits(&c_out), "C function {id}");
+                    assert_eq!(bits(&s.1), bits(c_out), "C function {id}");
                 }
                 Err(e) => {
                     let names: &[&str] = if id == 21 {
@@ -366,7 +366,7 @@ mod tests {
                         &["d", "u", "u_len", "v", "v_len", "out"]
                     };
                     assert_eq!(detail, ricemath_unitary_capi::fault_of(&e, names).detail());
-                    assert!(s.1.is_empty());
+                    assert_eq!(s.1.len(), 0);
                 }
             }
         });
@@ -380,7 +380,7 @@ mod tests {
                 let v = rounded::<$t, 2>(gates::ry(0.5_f64).unwrap()).into_iter().flatten().collect::<Vec<_>>();
                 let one = vec![Complex::new(<$t>::ZERO, <$t>::ONE)];
                 let full = (0..256).map(|i| if i / 16 == i % 16 { Complex::one() } else { Complex::zero() }).collect::<Vec<_>>();
-                for (d, u, v) in [(2, u.clone(), v.clone()), (1, one.clone(), one), (16, full.clone(), full),
+                for (d, u, v) in [(2_u16, u.clone(), v.clone()), (1, one.clone(), one), (16, full.clone(), full),
                     (17, u.clone(), v.clone()), (0, u.clone(), v.clone()),
                     (2, u.clone(), v.iter().copied().take(3).collect()),
                     (2, vec![], v.clone()), (2, u.clone(), vec![])] {
@@ -395,21 +395,21 @@ mod tests {
                         let mut detail = empty_detail();
                         let mut out = <$t>::ZERO;
                         // SAFETY: live readable slices (also when empty) and disjoint writable outputs.
-                        let code = unsafe { $c(d as usize, cu.as_ptr(), cu.len(), cv.as_ptr(), cv.len(), &raw mut out, &raw mut detail) };
-                        let expected = ricemath_unitary::$module::$core(d as usize, &u, &v).map(|x| vec![x.to_f64()]);
-                        slice_parity::<$t>($id, args.clone(), expected, code, detail, vec![out.to_f64()]);
+                        let code = unsafe { $c(usize::from(d), cu.as_ptr(), cu.len(), cv.as_ptr(), cv.len(), &raw mut out, &raw mut detail) };
+                        let expected = ricemath_unitary::$module::$core(usize::from(d), &u, &v).map(|x| vec![x.to_f64()]);
+                        slice_parity::<$t>($id, args.clone(), expected, code, detail, &[out.to_f64()]);
                     )*
                     let mut detail = empty_detail();
                     let mut out = RmUnitaryComplex { re: <$t>::ZERO, im: <$t>::ZERO };
                     // SAFETY: live readable slices and disjoint writable outputs.
-                    let code = unsafe { $trace(d as usize, cu.as_ptr(), cu.len(), cv.as_ptr(), cv.len(), &raw mut out, &raw mut detail) };
-                    let expected = ricemath_unitary::overlap::trace_overlap(d as usize, &u, &v).map(|z| vec![z.re.to_f64(), z.im.to_f64()]);
-                    slice_parity::<$t>(18, args, expected, code, detail, vec![out.re.to_f64(), out.im.to_f64()]);
+                    let code = unsafe { $trace(usize::from(d), cu.as_ptr(), cu.len(), cv.as_ptr(), cv.len(), &raw mut out, &raw mut detail) };
+                    let expected = ricemath_unitary::overlap::trace_overlap(usize::from(d), &u, &v).map(|z| vec![z.re.to_f64(), z.im.to_f64()]);
+                    slice_parity::<$t>(18, args, expected, code, detail, &[out.re.to_f64(), out.im.to_f64()]);
                     let mut out = <$t>::ZERO;
                     // SAFETY: live readable slice and disjoint writable outputs.
-                    let code = unsafe { $defect(d as usize, cu.as_ptr(), cu.len(), &raw mut out, &raw mut detail) };
-                    let expected = ricemath_unitary::overlap::unitarity_defect(d as usize, &u).map(|x| vec![x.to_f64()]);
-                    slice_parity::<$t>(21, single, expected, code, detail, vec![out.to_f64()]);
+                    let code = unsafe { $defect(usize::from(d), cu.as_ptr(), cu.len(), &raw mut out, &raw mut detail) };
+                    let expected = ricemath_unitary::overlap::unitarity_defect(usize::from(d), &u).map(|x| vec![x.to_f64()]);
+                    slice_parity::<$t>(21, single, expected, code, detail, &[out.to_f64()]);
                 }
             }
         };
@@ -457,13 +457,13 @@ mod tests {
                         },
                         100
                     );
-                    STATE.with_borrow(|s| assert!(s.1.is_empty()));
+                    STATE.with_borrow(|s| assert_eq!(s.1.len(), 0));
                 }
             }
         }
         STATE.with_borrow_mut(|s| s.0 = vec![1.0, 0.0, 1.0, 0.0]);
         assert_eq!(run::<f64>(21), 100);
-        STATE.with_borrow(|s| assert!(s.1.is_empty()));
+        STATE.with_borrow(|s| assert_eq!(s.1.len(), 0));
     }
     #[test]
     fn names_and_layout() {
