@@ -45,7 +45,7 @@ fn matrix<T: Float, const N: usize>(out: &mut Vec<f64>, m: [[Complex<T>; N]; N])
     }
 }
 macro_rules! dispatch {
-    ($out:ident, $v:ident; $($id:literal: $module:ident::$f:ident ($($name:literal: $arg:ident),*) [$count:literal] => $body:expr;)*) => {
+    ($out:ident, $v:ident; $($id:literal: $module:ident::$f:ident ($($name:literal: $arg:ident),*) [$count:literal; $($outname:literal),+] => $body:expr;)*) => {
         /// Call a numbered function with flat f64 arguments, rounded to T first.
         /// # Errors
         /// Returns a bad call for invalid shape/number, or the unchanged core error.
@@ -56,7 +56,7 @@ macro_rules! dispatch {
                     if args.len() != $count { return Err(Fault::BadCall("argument count")); }
                     let mut a = args.iter().copied().map(T::from_f64);
                     let $v = ricemath_unitary::$module::$f($(input!($arg, a)),*)
-                        .map_err(|e| Fault::Core(e, argument_names(function, &[$($name,)* "out"])))?;
+                        .map_err(|e| Fault::Core(e, &[$($name,)* $($outname),+]))?;
                     $body;
                 },)*
                 0 | 1 | 3 | 11 | 12 | 18 | 21 => return Err(Fault::BadCall("part 2")),
@@ -84,32 +84,25 @@ macro_rules! input {
     };
 }
 dispatch! { out, v;
-    2: gates::canonical_gate("a": scalar, "b": scalar, "c": scalar) [3] => matrix(out, v);
-    4: special::from_magic_basis("y": mat4) [32] => matrix(out, v);
-    5: kak::kak_decompose("u": mat4) [32] => { values(out, [v.phase]); matrix(out, v.a0); matrix(out, v.a1); values(out, v.c); matrix(out, v.b0); matrix(out, v.b1); };
-    6: gates::kron("a": mat2, "b": mat2) [16] => matrix(out, v);
-    7: local::kron_factor("u": mat4) [32] => { values(out, [v.phase]); matrix(out, v.a); matrix(out, v.b); };
-    8: special::magic_basis("u": mat4) [32] => matrix(out, v);
-    9: invariants::makhlin_from_weyl("c": three) [3] => values(out, v);
-    10: invariants::makhlin_invariants("u": mat4) [32] => values(out, v);
-    13: gates::rx("theta": scalar) [1] => matrix(out, v);
-    14: gates::ry("theta": scalar) [1] => matrix(out, v);
-    15: gates::rz("theta": scalar) [1] => matrix(out, v);
-    16: special::special_unitary("u": mat4) [32] => { matrix(out, v.0); values(out, [v.1]); };
-    17: symunitary::symmetric_unitary_eigen("m": mat4) [32] => { values(out, v.phases); values(out, v.o.into_iter().flatten()); };
-    19: gates::u3("theta": scalar, "phi": scalar, "lambda": scalar) [3] => matrix(out, v);
-    20: euler_zyz::u3_angles("u": mat2) [8] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
-    22: chamber::weyl_chamber("phases": four) [4] => { values(out, v.theta); values(out, v.raw); values(out, v.c); for m in v.moves { let m = ricemath_unitary_capi::RmUnitaryChamberMove::from(m); out.extend([f64::from(m.kind), f64::from(m.a), f64::from(m.b)]); } out.push(f64::from(u32::try_from(v.count).unwrap_or(u32::MAX))); };
-    23: weyl::weyl_coordinates("u": mat4) [32] => values(out, v);
-    24: euler_zxz::zxz_angles("u": mat2) [8] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
-    25: euler_zyz::zyz_angles("u": mat2) [8] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
-}
-fn argument_names(function: u32, names: &'static [&'static str]) -> &'static [&'static str] {
-    if function == 16 {
-        &["u", "out_x", "out_g"]
-    } else {
-        names
-    }
+    2: gates::canonical_gate("a": scalar, "b": scalar, "c": scalar) [3; "out"] => matrix(out, v);
+    4: special::from_magic_basis("y": mat4) [32; "out"] => matrix(out, v);
+    5: kak::kak_decompose("u": mat4) [32; "out"] => { values(out, [v.phase]); matrix(out, v.a0); matrix(out, v.a1); values(out, v.c); matrix(out, v.b0); matrix(out, v.b1); };
+    6: gates::kron("a": mat2, "b": mat2) [16; "out"] => matrix(out, v);
+    7: local::kron_factor("u": mat4) [32; "out"] => { values(out, [v.phase]); matrix(out, v.a); matrix(out, v.b); };
+    8: special::magic_basis("u": mat4) [32; "out"] => matrix(out, v);
+    9: invariants::makhlin_from_weyl("c": three) [3; "out"] => values(out, v);
+    10: invariants::makhlin_invariants("u": mat4) [32; "out"] => values(out, v);
+    13: gates::rx("theta": scalar) [1; "out"] => matrix(out, v);
+    14: gates::ry("theta": scalar) [1; "out"] => matrix(out, v);
+    15: gates::rz("theta": scalar) [1; "out"] => matrix(out, v);
+    16: special::special_unitary("u": mat4) [32; "out_x", "out_g"] => { matrix(out, v.0); values(out, [v.1]); };
+    17: symunitary::symmetric_unitary_eigen("m": mat4) [32; "out"] => { values(out, v.phases); values(out, v.o.into_iter().flatten()); };
+    19: gates::u3("theta": scalar, "phi": scalar, "lambda": scalar) [3; "out"] => matrix(out, v);
+    20: euler_zyz::u3_angles("u": mat2) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    22: chamber::weyl_chamber("phases": four) [4; "out"] => { values(out, v.theta); values(out, v.raw); values(out, v.c); for m in v.moves { let m = ricemath_unitary_capi::RmUnitaryChamberMove::from(m); out.extend([f64::from(m.kind), f64::from(m.a), f64::from(m.b)]); } out.push(f64::from(u32::try_from(v.count).unwrap_or(u32::MAX))); };
+    23: weyl::weyl_coordinates("u": mat4) [32; "out"] => values(out, v);
+    24: euler_zxz::zxz_angles("u": mat2) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    25: euler_zyz::zyz_angles("u": mat2) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
 }
 fn empty_detail() -> RmUnitaryErrorDetail {
     RmUnitaryErrorDetail {
@@ -284,34 +277,21 @@ mod tests {
         };
         assert_eq!(code, 257);
         STATE.with_borrow(|s| assert_eq!(s.2, detail));
-        for (id, args, reason) in [
-            (26, vec![], "unknown function"),
-            (13, vec![0.0; 2], "argument count"),
-            (0, vec![], "part 2"),
-            (1, vec![], "part 2"),
-            (3, vec![], "part 2"),
-            (11, vec![], "part 2"),
-            (12, vec![], "part 2"),
-            (18, vec![], "part 2"),
-            (21, vec![], "part 2"),
-        ] {
-            STATE.with_borrow_mut(|s| {
-                s.0 = args;
-                s.1 = vec![1.0];
-            });
+        for id in [0, 1, 3, 11, 12, 18, 21, 26, 13] {
+            let (args, text) = match id {
+                26 => (vec![], "unknown function"),
+                13 => (vec![0.0; 2], "argument count"),
+                _ => (vec![], "part 2"),
+            };
+            STATE.with_borrow_mut(|s| *s = (args, vec![1.0], empty_detail()));
             assert_eq!(run::<f64>(id), 100);
             STATE.with_borrow(|s| {
                 assert_eq!(s.1.len(), 0);
                 assert_eq!(s.2.code, 100);
                 assert!(s.2.field.iter().all(|b| *b == 0));
-                assert_eq!(
-                    s.2.reason
-                        .iter()
-                        .take(reason.len())
-                        .map(|b| b.to_ne_bytes()[0])
-                        .collect::<Vec<_>>(),
-                    reason.as_bytes()
-                );
+                let reason = s.2.reason.map(|b| b.to_ne_bytes()[0]);
+                assert_eq!(&reason[..text.len()], text.as_bytes());
+                assert!(reason[text.len()..].iter().all(|b| *b == 0));
             });
         }
         STATE.with_borrow_mut(|s| {
