@@ -36,49 +36,59 @@ def structure(name: str, fields: list) -> type[ct.Structure]:
 
 Detail = structure(
     "rm_unitary_error_detail",
-    [
-        ("code", ct.c_int32),
-        ("set", ct.c_uint32),
-        ("expected", ct.c_uint64),
-        ("found", ct.c_uint64),
-        ("index", ct.c_uint64),
-        ("expected_value", ct.c_double),
-        ("found_value", ct.c_double),
-        ("field", ct.c_char * 32),
-        ("reason", ct.c_char * 128),
-    ],
+    list(
+        zip(
+            [
+                "code",
+                "set",
+                "expected",
+                "found",
+                "index",
+                "expected_value",
+                "found_value",
+                "field",
+                "reason",
+            ],
+            [
+                ct.c_int32,
+                ct.c_uint32,
+                ct.c_uint64,
+                ct.c_uint64,
+                ct.c_uint64,
+                ct.c_double,
+                ct.c_double,
+                ct.c_char * 32,
+                ct.c_char * 128,
+            ],
+            strict=True,
+        )
+    ),
 )
-Move = structure("rm_unitary_chamber_move", [(n, ct.c_int32) for n in ("kind", "a", "b")])
+Move = structure("rm_unitary_chamber_move", [(n, ct.c_int32) for n in ["kind", "a", "b"]])
 
 
 def layouts(real: type) -> dict:
     """Construct every precision-dependent C record from one definition."""
-    types = {"r": real, "n": ct.c_size_t, "chamber_move": Move}
-    definitions = {
-        "complex": [("re", real), ("im", real)],
-        "mat2": lambda: [("m", types["complex"] * 2 * 2)],
-        "mat4": lambda: [("m", types["complex"] * 4 * 4)],
-        "euler_angles": [(n, real) for n in ("theta", "phi", "lambda", "phase")],
-        "symmetric_eigen": [("phases", real * 4), ("o", real * 4 * 4)],
-        "chamber_reduction": [
-            ("theta", real * 4),
-            ("raw", real * 3),
-            ("c", real * 3),
-            ("moves", Move * 10),
-            ("count", ct.c_uint32),
-        ],
-        "local_factors": lambda: [("phase", real), ("a", types["mat2"]), ("b", types["mat2"])],
-        "kak_decomposition": lambda: [
-            ("phase", real),
-            ("a0", types["mat2"]),
-            ("a1", types["mat2"]),
-            ("c", real * 3),
-            ("b0", types["mat2"]),
-            ("b1", types["mat2"]),
-        ],
-    }
-    for name, fields in definitions.items():
-        types[name] = structure(name, fields() if callable(fields) else fields)
+    types = {"r": real, "n": ct.c_size_t, "chamber_move": Move, "error_detail": Detail}
+    for name, fields in [
+        ("complex", "re:r im:r"),
+        ("mat2", "m:complex,2,2"),
+        ("mat4", "m:complex,4,4"),
+        ("euler_angles", "theta:r phi:r lambda:r phase:r"),
+        ("symmetric_eigen", "phases:r,4 o:r,4,4"),
+        ("chamber_reduction", "theta:r,4 raw:r,3 c:r,3 moves:chamber_move,10 count:u32"),
+        ("local_factors", "phase:r a:mat2 b:mat2"),
+        ("kak_decomposition", "phase:r a0:mat2 a1:mat2 c:r,3 b0:mat2 b1:mat2"),
+    ]:
+        members = []
+        for field in fields.split():
+            member, kind = field.split(":")
+            base, *dimensions = kind.split(",")
+            ctype = ct.c_uint32 if base == "u32" else types[base]
+            for dimension in reversed(dimensions):
+                ctype *= int(dimension)
+            members.append((member, ctype))
+        types[name] = structure(name, members)
     return types
 
 
@@ -162,9 +172,7 @@ class NoValueError(UnitaryError, ArithmeticError):
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the exception associated with a nonzero native status."""
     if code:
-        raise {1: InvalidInputError, 2: NoValueError}.get(
+        error = {1: InvalidInputError, 2: NoValueError}.get(
             LIB.rm_unitary_error_kind(code), UnitaryError
-        )(
-            code,
-            detail,
         )
+        raise error(code, detail)
