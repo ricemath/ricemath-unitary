@@ -292,6 +292,106 @@ mod tests {
         assert_eq!(run::<f32>(13), 0);
         STATE.with_borrow(|s| assert_eq!((s.2, s.1.len()), (empty_detail(), 8)));
     }
+    fn slice_parity<T: Float>(
+        id: u32, args: Vec<f64>, expected: Result<Vec<f64>, ricemath_unitary::Error>,
+        code: i32, detail: RmUnitaryErrorDetail, c_out: Vec<f64>,
+    ) {
+        STATE.with_borrow_mut(|s| *s = (args, vec![99.0], empty_detail()));
+        assert_eq!(run::<T>(id), code, "function {id}");
+        STATE.with_borrow(|s| {
+            assert_eq!(s.2, detail, "function {id}");
+            match expected {
+                Ok(out) => {
+                    assert_eq!(code, 0);
+                    let bits = |v: &[f64]| v.iter().copied().map(f64::to_bits).collect::<Vec<_>>();
+                    assert_eq!(bits(&s.1), bits(&out), "core function {id}");
+                    assert_eq!(bits(&s.1), bits(&c_out), "C function {id}");
+                }
+                Err(e) => {
+                    let names: &[&str] = if id == 21 { &["d", "u", "u_len", "out"] }
+                        else { &["d", "u", "u_len", "v", "v_len", "out"] };
+                    assert_eq!(detail, ricemath_unitary_capi::fault_of(&e, names).detail());
+                    assert!(s.1.is_empty());
+                }
+            }
+        });
+    }
+    macro_rules! slice_precision {
+        ($name:ident, $t:ty, $defect:ident, $trace:ident; $($id:literal: $module:ident::$core:ident, $c:ident;)*) => {
+            #[test]
+            fn $name() {
+                use ricemath_unitary_capi::*;
+                let u = rounded::<$t, 2>(gates::rx(0.5_f64).unwrap()).into_iter().flatten().collect::<Vec<_>>();
+                let v = rounded::<$t, 2>(gates::ry(0.5_f64).unwrap()).into_iter().flatten().collect::<Vec<_>>();
+                let one = vec![Complex::new(<$t>::ZERO, <$t>::ONE)];
+                let full = (0..256).map(|i| if i / 16 == i % 16 { Complex::one() } else { Complex::zero() }).collect::<Vec<_>>();
+                for (d, u, v) in [(2, u.clone(), v.clone()), (1, one.clone(), one), (16, full.clone(), full),
+                    (17, u.clone(), v.clone()), (0, u.clone(), v.clone()),
+                    (2, u.clone(), v.iter().copied().take(3).collect()),
+                    (2, vec![], v.clone()), (2, u.clone(), vec![])] {
+                    let cu = u.iter().copied().map(RmUnitaryComplex::from).collect::<Vec<_>>();
+                    let cv = v.iter().copied().map(RmUnitaryComplex::from).collect::<Vec<_>>();
+                    let flat = |a: &[Complex<$t>]| a.iter().flat_map(|z| [z.re.to_f64(), z.im.to_f64()]).collect::<Vec<_>>();
+                    let mut args = vec![f64::from(d), f64::from(u32::try_from(u.len()).unwrap())];
+                    args.extend(flat(&u));
+                    let single = args.clone();
+                    args.extend(flat(&v));
+                    $(
+                        let mut detail = empty_detail();
+                        let mut out = <$t>::ZERO;
+                        // SAFETY: live readable slices (also when empty) and disjoint writable outputs.
+                        let code = unsafe { $c(d as usize, cu.as_ptr(), cu.len(), cv.as_ptr(), cv.len(), &raw mut out, &raw mut detail) };
+                        let expected = ricemath_unitary::$module::$core(d as usize, &u, &v).map(|x| vec![x.to_f64()]);
+                        slice_parity::<$t>($id, args.clone(), expected, code, detail, vec![out.to_f64()]);
+                    )*
+                    let mut detail = empty_detail();
+                    let mut out = RmUnitaryComplex { re: <$t>::ZERO, im: <$t>::ZERO };
+                    // SAFETY: live readable slices and disjoint writable outputs.
+                    let code = unsafe { $trace(d as usize, cu.as_ptr(), cu.len(), cv.as_ptr(), cv.len(), &raw mut out, &raw mut detail) };
+                    let expected = ricemath_unitary::overlap::trace_overlap(d as usize, &u, &v).map(|z| vec![z.re.to_f64(), z.im.to_f64()]);
+                    slice_parity::<$t>(18, args, expected, code, detail, vec![out.re.to_f64(), out.im.to_f64()]);
+                    let mut out = <$t>::ZERO;
+                    // SAFETY: live readable slice and disjoint writable outputs.
+                    let code = unsafe { $defect(d as usize, cu.as_ptr(), cu.len(), &raw mut out, &raw mut detail) };
+                    let expected = ricemath_unitary::overlap::unitarity_defect(d as usize, &u).map(|x| vec![x.to_f64()]);
+                    slice_parity::<$t>(21, single, expected, code, detail, vec![out.to_f64()]);
+                }
+            }
+        };
+    }
+    slice_precision! { slice_f64, f64, rm_unitary_unitarity_defect, rm_unitary_trace_overlap;
+        0: fidelity::average_gate_fidelity, rm_unitary_average_gate_fidelity;
+        1: fidelity::average_gate_infidelity, rm_unitary_average_gate_infidelity;
+        3: distance::frobenius_distance, rm_unitary_frobenius_distance;
+        11: distance::phase_invariant_distance, rm_unitary_phase_invariant_distance;
+        12: fidelity::process_fidelity, rm_unitary_process_fidelity;
+    }
+    slice_precision! { slice_f32, f32, rm_unitary_unitarity_defect_f32, rm_unitary_trace_overlap_f32;
+        0: fidelity::average_gate_fidelity, rm_unitary_average_gate_fidelity_f32;
+        1: fidelity::average_gate_infidelity, rm_unitary_average_gate_infidelity_f32;
+        3: distance::frobenius_distance, rm_unitary_frobenius_distance_f32;
+        11: distance::phase_invariant_distance, rm_unitary_phase_invariant_distance_f32;
+        12: fidelity::process_fidelity, rm_unitary_process_fidelity_f32;
+    }
+    #[test]
+    fn malformed_slice_calls() {
+        for id in [0, 1, 3, 11, 12, 18, 21] {
+            for args in [vec![], vec![1.0], vec![1.5, 0.0], vec![257.0, 0.0],
+                vec![f64::NAN, 0.0], vec![-1.0, 0.0], vec![f64::INFINITY, 0.0],
+                vec![1.0, 1.5], vec![1.0, f64::NAN], vec![1.0, -1.0],
+                vec![1.0, 257.0], vec![1.0, 1.0], vec![1.0, 0.0, 0.0],
+                [vec![1.0, 0.0], vec![0.0; 514]].concat()] {
+                for single in [false, true] {
+                    STATE.with_borrow_mut(|s| *s = (args.clone(), vec![99.0], empty_detail()));
+                    assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, 100);
+                    STATE.with_borrow(|s| assert!(s.1.is_empty()));
+                }
+            }
+        }
+        STATE.with_borrow_mut(|s| s.0 = vec![1.0, 0.0, 1.0, 0.0]);
+        assert_eq!(run::<f64>(21), 100);
+        STATE.with_borrow(|s| assert!(s.1.is_empty()));
+    }
     #[test]
     fn names_and_layout() {
         let names: Vec<_> = include_str!("../../tests/fixtures.rs")
