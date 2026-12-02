@@ -292,6 +292,15 @@ mod tests {
             check_detail(&d, code, name, "must be finite");
         }
     }
+    macro_rules! failed {
+        ($d:ident, $ptr:ident, $with:ident, $code:expr, $field:literal, $reason:literal, $f:ident($($arg:expr),*)) => {{
+            $d = dirty_detail();
+            // SAFETY: pointers refer to live disjoint objects, or are null.
+            assert_eq!(unsafe { $f($($arg,)* $ptr) }, $code);
+            if $with { check_detail(&$d, $code, $field, $reason); }
+            else { assert_eq!($d, dirty_detail()); }
+        }};
+    }
     macro_rules! precision {
         ($module:ident, $t:ty; $rx:ident, $ry:ident, $rz:ident, $u3:ident, $can:ident, $kron:ident, $zyz:ident, $ua:ident, $zxz:ident) => {
             mod $module {
@@ -395,23 +404,14 @@ mod tests {
                     for with_detail in [true, false] {
                         let mut d = dirty_detail();
                         let ptr = if with_detail { &raw mut d } else { core::ptr::null_mut() };
-                        macro_rules! failed {
-                            ($code:expr, $field:literal, $reason:literal, $f:ident($($arg:expr),*)) => {{
-                                d = dirty_detail();
-                                // SAFETY: pointers refer to live disjoint objects, or are null.
-                                assert_eq!(unsafe { $f($($arg,)* ptr) }, $code);
-                                if with_detail { check_detail(&d, $code, $field, $reason); }
-                                else { assert_eq!(d, dirty_detail()); }
-                            }};
-                        }
-                        failed!(257, "theta", "must be finite", $rx(<$t>::NAN, &mut out));
+                        failed!(d, ptr, with_detail, 257, "theta", "must be finite", $rx(<$t>::NAN, &mut out));
                         matrix(out.m, marker.into());
-                        failed!(513, "b", "each entry must be finite", $kron(&marker, &bad, &mut large));
+                        failed!(d, ptr, with_detail, 513, "b", "each entry must be finite", $kron(&marker, &bad, &mut large));
                         matrix(large.m, saved.into());
-                        failed!(257, "u", "must be unitary", $zyz(&u, &mut a));
+                        failed!(d, ptr, with_detail, 257, "u", "must be unitary", $zyz(&u, &mut a));
                         angles(a, angles_marker);
-                        failed!(515, "out", "the pointer is null", $rx(0.0, core::ptr::null_mut()));
-                        failed!(259, "a", "the pointer is null", $kron(core::ptr::null(), &marker, &mut large));
+                        failed!(d, ptr, with_detail, 515, "out", "the pointer is null", $rx(0.0, core::ptr::null_mut()));
+                        failed!(d, ptr, with_detail, 259, "a", "the pointer is null", $kron(core::ptr::null(), &marker, &mut large));
                         matrix(large.m, saved.into());
                         // SAFETY: output and detail are live disjoint writable objects.
                         assert_eq!(unsafe { $rx(0.5, &mut out, &mut d) }, 0);
