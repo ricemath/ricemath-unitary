@@ -1,0 +1,11 @@
+{
+  "name": "@ricemath/unitary",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript wrapper of the ricemath-unitary WebAssembly module. Not published.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./unitary.js",
+  "types": "./unitary.d.ts",
+  "exports": { ".": { "types": "./unitary.d.ts", "default": "./unitary.js" } }
+}

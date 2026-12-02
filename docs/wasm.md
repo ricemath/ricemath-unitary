@@ -6,7 +6,7 @@ One instance serves one thread, allocates argument/result lists, and traps on a 
 |---|---|---|
 | 1 | Crate wasm/: call exports, 19 fixed-size functions | done |
 | 2 | The 7 slice functions | done |
-| 3 | JavaScript wrapper wasm/js/ with types | planned |
+| 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
 ## Module ABI
@@ -47,3 +47,41 @@ Codes are kind + 256 * (position + 1) for a known zero-based C argument position
 | 24 | zxz_angles | u: Mat2 | theta, phi, lambda, phase |
 | 25 | zyz_angles | u: Mat2 | theta, phi, lambda, phase |
 Move kinds: 0 unused (a=b=0), 1 shift (axis a, multiple b of pi/2), 2 swap (a,b), 3 flip signs (a,b); all ten slots, indices, kinds, and count are f64 values.
+
+## JavaScript wrapper
+`wasm/js/unitary.js` is an ES module for Node 22 and browsers, with hand-written declarations in `unitary.d.ts`. Its only value exports are frozen `KIND`, `UnitaryError`, and async `load(source)`. There are no runtime imports, network requests, or package dependencies; the package is private and contains no `.wasm` file.
+`load` accepts an `ArrayBuffer`, a typed array (including a Node Buffer), or a compiled `WebAssembly.Module`, instantiates with `{}`, and returns exactly `version`, raw `exports`, frozen `functionNames`, `f64`, and `f32`. Function numbers are found by name from the module. Each precision has `call` and the 26 named members below.
+A complex number is `{ re, im }`. A matrix is an array of rows of complex numbers of the required 2 x 2 or 4 x 4 shape, in row-major order; the two-qubit index is `2 q0 + q1` for `|q0 q1>`. A slice is a flat row-major array of complex numbers, with dimension `d` supplied separately. Real vectors are plain number arrays; `o` is a real 4 x 4 matrix. Results own their data and survive later calls or memory growth.
+
+| Member | Arguments | Result | Unit |
+|---|---|---|---|
+| `call` | module function name, flat numeric ABI arguments | copied `Float64Array` | as in Module ABI |
+| `rx`, `ry`, `rz` | theta | 2 x 2 matrix | input radians; output dimensionless |
+| `u3` | theta, phi, lambda | 2 x 2 matrix | input radians; output dimensionless |
+| `canonicalGate` | a, b, c | 4 x 4 matrix | input radians; output dimensionless |
+| `kron` | a, b: 2 x 2 matrices | 4 x 4 matrix | dimensionless |
+| `zyzAngles`, `u3Angles`, `zxzAngles` | u: 2 x 2 matrix | `{ theta, phi, lambda, phase }` | input dimensionless; output radians |
+| `magicBasis`, `fromMagicBasis` | u or y: 4 x 4 matrix | 4 x 4 matrix | dimensionless |
+| `symmetricUnitaryEigen` | m: 4 x 4 matrix | `{ phases, o }` | phases radians; matrices dimensionless |
+| `weylChamber` | phases: 4 numbers | `{ theta, raw, c, moves, count }` | angles radians; moves/count dimensionless |
+| `weylCoordinates` | u: 4 x 4 matrix | 3 numbers | input dimensionless; output radians |
+| `makhlinInvariants` | u: 4 x 4 matrix | 3 numbers | dimensionless |
+| `makhlinFromWeyl` | c: 3 numbers | 3 numbers | input radians; output dimensionless |
+| `kakDecompose` | u: 4 x 4 matrix | `{ phase, a0, a1, c, b0, b1 }` | phase/c radians; matrices dimensionless |
+| `kronFactor` | u: 4 x 4 matrix | `{ phase, a, b }` | phase radians; matrices dimensionless |
+| `specialUnitary` | u: 4 x 4 matrix | `{ x, g }` | g radians; matrices dimensionless |
+| `unitarityDefect` | d, u: slice | number | dimensionless |
+| `traceOverlap` | d, u: slice, v: slice | complex number | dimensionless |
+| `processFidelity`, `averageGateFidelity`, `averageGateInfidelity` | d, u: slice, v: slice | number | dimensionless |
+| `frobeniusDistance`, `phaseInvariantDistance` | d, u: slice, v: slice | number | dimensionless |
+
+`weylChamber` returns only the first `count` moves, each `{ kind, a, b }`, using the move codes in Module ABI. `f32` rounds each float input to f32 inside the module; every float result is an f32 value represented as a JavaScript number. `call` uses the same flat f64 ABI lists for both precisions.
+`UnitaryError` has `name = "UnitaryError"`, the returned `code`, `kind = code & 255`, zero-based `position` (or -1 when absent), module `kindName`, and detail `field` and `reason`. Its message is `kindName (code N)` followed by nonempty field/reason text separated by `: `. An unknown function name or invalid matrix shape throws code 100 (`KIND.BAD_CALL`) before any module call. Core validation errors preserve their encoded argument position and detail, for example code 257 and field `d` for dimension 17. WASM traps propagate as native exceptions.
+
+```js
+import { load } from './wasm/js/unitary.js';
+import { readFileSync } from 'node:fs';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_unitary_wasm.wasm'));
+const g = m.f64.canonicalGate(0.1, 0.2, 0.3);
+console.log(m.f64.weylCoordinates(g));
+```
