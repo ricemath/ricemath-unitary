@@ -10,7 +10,7 @@ signatures: |
 summary: Canonical gate overlap and fidelity without matrix construction
 fixture: ../data/canonical_fidelity.tsv all
 formula: "Delta=e-c; overlap=4(prod cos Delta+i prod sin Delta); Fpro=prod cos^2 Delta+prod sin^2 Delta; infidelity=4(sA^2+cA^2 sB^2+cA^2 cB^2 sC^2-sA^2 sB^2 sC^2)/5"
-range_note: "Finite c then e, else InvalidInput with argument name; non-finite result gives NoValue. Angles in radians, no chamber restriction. Infidelity scale=max(|o|,eps); other values follow C9."
+range_note: "Finite c then e, else InvalidInput with argument name; non-finite result gives NoValue. Angles in radians, no chamber restriction. Infidelity scale=max(|o|,eps); other values follow C9. Matrix property bounds: coordinate 32*eps*max(inf,eps), matrix 128*eps*max(matrix_inf,eps); compare their sum."
 citations:
   - source: Nielsen and Chuang
     locator: missing
