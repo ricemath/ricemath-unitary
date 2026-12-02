@@ -42,6 +42,93 @@ use crate::error::Error;
 use crate::float::Float;
 use crate::linalg::sat;
 
+/// Validate both arguments before subtracting, then form sine and cosine pairs.
+fn canonical_trig<T: Float>(c: [T; 3], e: [T; 3]) -> Result<[(T, T); 3], Error> {
+    for (name, coordinates) in [("c", c), ("e", e)] {
+        for value in coordinates {
+            crate::error::check_finite(name, value)?;
+        }
+    }
+    let [a, b, d] = c;
+    let [x, y, z] = e;
+    Ok([x - a, y - b, z - d].map(|v| (v.sin(), v.cos())))
+}
+
+/// Return a finite scalar or report arithmetic overflow.
+fn canonical_result<T: Float>(value: T) -> Result<T, Error> {
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(crate::error::no_value("non-finite canonical fidelity"))
+    }
+}
+
+/// Trace overlap `Tr(Can(c)^dagger Can(e))` from canonical coordinates.
+/// # Usage
+/// Pass finite angles in radians, using `Can(c) = exp(i(c0 XX + c1 YY + c2 ZZ))`.
+/// Coordinates need not lie in the Weyl chamber. No matrix construction is needed.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for non-finite entries, checking `"c"` before `"e"`.
+/// Returns [`Error::NoValue`] if subtraction or the result is non-finite.
+/// # Examples
+/// ```
+/// use ricemath_unitary::fidelity::canonical_overlap;
+/// let z = canonical_overlap([0.0_f64; 3], [0.0; 3]).unwrap();
+/// assert!((z.re - 4.0).abs() <= f64::EPSILON);
+/// ```
+/// # See also
+/// [`canonical_process_fidelity`], [`crate::overlap::trace_overlap`].
+pub fn canonical_overlap<T: Float>(c: [T; 3], e: [T; 3]) -> Result<Complex<T>, Error> {
+    let [(sa, ca), (sb, cb), (sc, cc)] = canonical_trig(c, e)?;
+    let four = T::from_usize(4);
+    Ok(Complex::new(
+        canonical_result(four * (ca * cb * cc))?,
+        canonical_result(four * (sa * sb * sc))?,
+    ))
+}
+
+/// Process fidelity of two canonical gates, `|Tr(Can(c)^dagger Can(e))|^2 / 16`.
+/// # Usage
+/// Pass finite canonical coordinates in radians. The result ignores global phase.
+/// Use [`canonical_average_gate_infidelity`] to retain accuracy near equality.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for non-finite entries, checking `"c"` before `"e"`.
+/// Returns [`Error::NoValue`] for a non-finite result.
+/// # Examples
+/// ```
+/// use ricemath_unitary::fidelity::canonical_process_fidelity;
+/// let f = canonical_process_fidelity([0.0_f64; 3], [0.0; 3]).unwrap();
+/// assert!((f - 1.0).abs() <= f64::EPSILON);
+/// ```
+/// # See also
+/// [`canonical_overlap`], [`process_fidelity`].
+pub fn canonical_process_fidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, Error> {
+    let [(sa, ca), (sb, cb), (sc, cc)] = canonical_trig(c, e)?;
+    canonical_result(ca * ca * cb * cb * cc * cc + sa * sa * sb * sb * sc * sc)
+}
+
+/// Average gate infidelity of canonical gates, evaluated without subtracting from one.
+/// # Usage
+/// Pass finite canonical coordinates in radians. The stable sine-square expression
+/// retains relative accuracy for nearly equal coordinates. The range is `0..=4/5`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for non-finite entries, checking `"c"` before `"e"`.
+/// Returns [`Error::NoValue`] for a non-finite result.
+/// # Examples
+/// ```
+/// use ricemath_unitary::fidelity::canonical_average_gate_infidelity;
+/// let f = canonical_average_gate_infidelity([0.0_f64; 3], [1e-9, 0.0, 0.0]).unwrap();
+/// assert!((f / 8e-19 - 1.0).abs() <= 1e-14);
+/// ```
+/// # See also
+/// [`canonical_process_fidelity`], [`average_gate_infidelity`].
+pub fn canonical_average_gate_infidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, Error> {
+    let [(sa, ca), (sb, cb), (sc, _)] = canonical_trig(c, e)?;
+    let (sa2, ca2, sb2, cb2, sc2) = (sa * sa, ca * ca, sb * sb, cb * cb, sc * sc);
+    let s = sa2 + ca2 * sb2 + ca2 * cb2 * sc2 - sa2 * sb2 * sc2;
+    canonical_result(T::from_usize(4) * s / T::from_usize(5))
+}
+
 /// The modulus `|t|` and the dimension as a float. `trace_overlap` checks the inputs.
 fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<(T, T), Error> {
     let t = crate::overlap::trace_overlap(d, u, v)?;
