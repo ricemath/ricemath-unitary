@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Replay decomposition, invariant, and slice results through both precisions."""
 
@@ -78,7 +79,7 @@ def test_replay() -> None:
         if int(code):
             with pytest.raises(unitary.UnitaryError) as caught:
                 function(*args)
-            equal((row, caught.value.code, caught.value.name), (row, int(code), field))
+            equal((row, caught.value.code, caught.value.name or "-"), (row, int(code), field))
             continue
         result = function(*args)
         flat = flatten(result)
