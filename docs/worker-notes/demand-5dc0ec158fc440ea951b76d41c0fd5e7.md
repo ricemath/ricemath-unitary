@@ -6,3 +6,4 @@ Checked replay helpers and native prototypes; the empty CodeGraph index required
 Added example/document checks and thread tests first; running expected failing example test before writing its implementation.
 Release C library built; reran example tests to establish missing-doc failure before implementation.
 Implemented the example, full API guide, and exact scoped root-file additions; copied the existing C output block without typing reference values.
+All 31 Python tests passed in 0.79 s, including thread replay and exact Python/C example agreement. Fixing strict lint findings before the full gate.

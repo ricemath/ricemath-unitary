@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the documented Python example against its C counterpart."""
 
@@ -37,7 +38,8 @@ def test_example_matches_documents() -> None:
     expected = expected_output("docs/python.md", "python/examples/example.py")
     equal(expected, expected_output("docs/c-api.md", "capi/examples/example.c"))
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         capture_output=True,
         env=os.environ.copy(),
         check=False,
