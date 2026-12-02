@@ -19,6 +19,10 @@ def test_exports() -> None:
     names = {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}
     names.update(a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names)
     for node in tree.body:
+        if isinstance(node, ast.ClassDef):
+            names.add(node.name)
+            fields = [n.target.id for n in node.body if isinstance(n, ast.AnnAssign)]
+            equal(list(inspect.signature(getattr(unitary, node.name)).parameters), fields)
         if isinstance(node, ast.FunctionDef):
             names.add(node.name)
             equal(

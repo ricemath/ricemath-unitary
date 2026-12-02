@@ -26,30 +26,22 @@ def load() -> ct.CDLL:
 
 def layouts(real: type) -> dict:
     """Build every C layout; fields use name:type followed by array dimensions."""
-    types = {
-        "r": real,
-        "n": ct.c_size_t,
-        "i32": ct.c_int32,
-        "u32": ct.c_uint32,
-        "u64": ct.c_uint64,
-        "double": ct.c_double,
-        "char": ct.c_char,
-    }
-    detail = "error_detail code:i32 set:u32 expected:u64 found:u64 index:u64 "
+    scalars = "size_t int32 uint32 uint64 double char"
+    types = {n: getattr(ct, "c_" + n) for n in scalars.split()}
+    types["r"] = real
+    types["n"] = ct.c_size_t
+    detail = "error_detail code:int32 set:uint32 expected:uint64 found:uint64 index:uint64 "
     detail += "expected_value:double found_value:double field:char,32 reason:char,128"
-    definitions = (
-        detail
-        + """
-chamber_move kind:i32 a:i32 b:i32
+    definitions = f"""{detail}
+chamber_move kind:int32 a:int32 b:int32
 complex re:r im:r
 mat2 m:complex,2,2
 mat4 m:complex,4,4
 euler_angles theta:r phi:r lambda:r phase:r
 symmetric_eigen phases:r,4 o:r,4,4
-chamber_reduction theta:r,4 raw:r,3 c:r,3 moves:chamber_move,10 count:u32
+chamber_reduction theta:r,4 raw:r,3 c:r,3 moves:chamber_move,10 count:uint32
 local_factors phase:r a:mat2 b:mat2
 kak_decomposition phase:r a0:mat2 a1:mat2 c:r,3 b0:mat2 b1:mat2"""
-    )
     for definition in definitions.splitlines():
         name, *fields = definition.split()
         members = []
@@ -135,8 +127,6 @@ class NoValueError(UnitaryError, ArithmeticError):
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the exception associated with a nonzero native status."""
     if code:
-        error = {1: InvalidInputError, 2: NoValueError}.get(
-            LIB.rm_unitary_error_kind(code),
-            UnitaryError,
-        )
+        status = LIB.rm_unitary_error_kind(code)
+        error = {1: InvalidInputError, 2: NoValueError}.get(status, UnitaryError)
         raise error(code, detail)
