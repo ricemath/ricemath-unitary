@@ -5,7 +5,7 @@ One instance serves one thread, allocates argument/result lists, and traps on a 
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports, 19 fixed-size functions | done |
-| 2 | The 7 slice functions | planned |
+| 2 | The 7 slice functions | done |
 | 3 | JavaScript wrapper wasm/js/ with types | planned |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
@@ -15,14 +15,15 @@ All exports below have the prefix `rm_unitary_wasm_`; addresses are unsigned 32-
 `function_count() -> u32` returns 26; `function_name(function: u32) -> u32` returns a static NUL-terminated name or 0 for unknown numbers. `kind_name(code: i32) -> u32` and `version() -> u32` return static NUL-terminated kind/core-version strings.
 Call order: call `args(count)`, refresh the memory view and fill that many f64 values, call `call(number)` or `call_f32(number)`, then read results on status 0 or detail on error. Refresh views after calls that may grow memory; copy results before the next call. Argument addresses last until the next `args`; result addresses last until the next call; the detail is overwritten by each call. Empty results have length zero; do not dereference their address.
 Matrices are re, im pairs in row-major order (Mat2: 8 f64 values; Mat4: 32). Every input is rounded to the computation type and every result converted to f64; angles are radians. No function takes a callback.
+Slice calls start with `d, u_len`, both exact whole numbers from 0 through 256, followed by `2 * u_len` values for `u` as re, im pairs. Two-slice calls take the remaining values as `v`; the remaining count must be even and `v_len` is half that count. Each slice has at most 256 complex entries. `unitarity_defect` accepts no remainder. A missing header, invalid integer, length beyond the supplied values, odd remainder, or excessive slice length returns 100 with empty results. Empty slices pass to the core, which checks dimensions and matrix lengths and returns its own error. For fixture replay, `d` is the `ints` column and `u` takes the first `min(2 * d * d, count)` argument values; `u_len` is half that split count.
 Detail layout (208 bytes): code i32 at 0, set u32 at 4, expected/found/index u64 at 8/16/24, expected_value/found_value f64 at 32/40, field NUL-terminated UTF-8 char[32] at 48, reason char[128] at 80. Numeric fields and set are currently zero. Success clears the entire detail; errors empty the results.
 Codes are kind + 256 * (position + 1) for a known zero-based C argument position, otherwise kind alone: 0 ok, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error, 100 bad_call. Core errors preserve the C argument names and codes; `kind_name` decodes the low byte, returning `unknown` for other kinds. A wasm panic traps. Unknown numbers, wrong counts, and part 2 calls return 100 with an empty field and an explanatory reason.
 | Number | Function | Arguments | Results |
 |---|---|---|---|
-| 0 | average_gate_fidelity | part 2 | part 2 |
-| 1 | average_gate_infidelity | part 2 | part 2 |
+| 0 | average_gate_fidelity | d, u_len, u..., v... | scalar (1) |
+| 1 | average_gate_infidelity | d, u_len, u..., v... | scalar (1) |
 | 2 | canonical_gate | a, b, c | Mat4 |
-| 3 | frobenius_distance | part 2 | part 2 |
+| 3 | frobenius_distance | d, u_len, u..., v... | scalar (1) |
 | 4 | from_magic_basis | y: Mat4 | Mat4 |
 | 5 | kak_decompose | u: Mat4 | phase, a0: Mat2, a1: Mat2, c[3], b0: Mat2, b1: Mat2 (36) |
 | 6 | kron | a: Mat2, b: Mat2 | Mat4 |
@@ -30,17 +31,17 @@ Codes are kind + 256 * (position + 1) for a known zero-based C argument position
 | 8 | magic_basis | u: Mat4 | Mat4 |
 | 9 | makhlin_from_weyl | c[3] | re G1, im G1, G2 |
 | 10 | makhlin_invariants | u: Mat4 | re G1, im G1, G2 |
-| 11 | phase_invariant_distance | part 2 | part 2 |
-| 12 | process_fidelity | part 2 | part 2 |
+| 11 | phase_invariant_distance | d, u_len, u..., v... | scalar (1) |
+| 12 | process_fidelity | d, u_len, u..., v... | scalar (1) |
 | 13 | rx | theta | Mat2 |
 | 14 | ry | theta | Mat2 |
 | 15 | rz | theta | Mat2 |
 | 16 | special_unitary | u: Mat4 | x: Mat4, g (33) |
 | 17 | symmetric_unitary_eigen | m: Mat4 | phases[4], o[4][4] real row-major (20) |
-| 18 | trace_overlap | part 2 | part 2 |
+| 18 | trace_overlap | d, u_len, u..., v... | re, im (2) |
 | 19 | u3 | theta, phi, lambda | Mat2 |
 | 20 | u3_angles | u: Mat2 | theta, phi, lambda, phase |
-| 21 | unitarity_defect | part 2 | part 2 |
+| 21 | unitarity_defect | d, u_len, u... | scalar (1) |
 | 22 | weyl_chamber | phases[4] | theta[4], raw[3], c[3], moves[10] as kind/a/b, count (41) |
 | 23 | weyl_coordinates | u: Mat4 | c[3] |
 | 24 | zxz_angles | u: Mat2 | theta, phi, lambda, phase |
