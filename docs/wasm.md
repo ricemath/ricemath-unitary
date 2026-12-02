@@ -7,7 +7,7 @@ One instance serves one thread, allocates argument/result lists, and traps on a 
 | 1 | Crate wasm/: call exports, 19 fixed-size functions | done |
 | 2 | The 7 slice functions | done |
 | 3 | JavaScript wrapper wasm/js/ with types | done |
-| 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 5 | Document, Node example, README | planned |
 ## Module ABI
 All exports below have the prefix `rm_unitary_wasm_`; addresses are unsigned 32-bit byte offsets in exported `memory`.
@@ -85,3 +85,14 @@ const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemat
 const g = m.f64.canonicalGate(0.1, 0.2, 0.3);
 console.log(m.f64.weylCoordinates(g));
 ```
+
+## Tests and proof of equal bits
+The gate step `WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)` follows the C library checks. It builds the release module, copies it to `target/wasm/ricemath_unitary_wasm.wasm`, and runs these three files:
+
+- `wasm/tests/check-types.mjs` compares JavaScript exports, value declarations and the `Functions`/`Unitary` members with the loaded wrapper, and checks the private dependency-free package metadata.
+- `wasm/examples/fixture_results.rs` reads both fixture tables by column name. It compares every native dispatcher result with the corresponding C entry point: result bits on success, code and field on error. Oracle columns are checked by the core tests.
+- `wasm/tests/replay.mjs` checks that the module has no imports and replays every native row through its raw exports, comparing result counts and bits or error codes and fields. It also checks named wrapper members against `call`, exceptions and the core version.
+
+The native stream has tab-separated fields `R`, precision (`f64`/`f32`), function name, row id (`file:line`), comma-separated argument bits, status code, comma-separated result bits (`-` for errors), and detail field (`-` when empty). Bits are 16-digit f64 hex, including widened f32 results. The last line is `END 738`: 369 rows per table and all 26 function names are required.
+
+Successful checks print `types check: 3 exports, 13 declarations, 59 members match` and `wasm replay: 738 fixture rows with equal bits (f64 369, f32 369), 25 wrapper checks`. If Node or the Wasm target is absent, the step prints its `SKIPPED:` reason. The gate still finishes with `GATE GREEN` when all available checks pass.
