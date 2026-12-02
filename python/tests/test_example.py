@@ -55,5 +55,10 @@ def test_document_covers_api() -> None:
     text = (ROOT / "docs/python.md").read_text()
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         equal(f"## {section}\n" in text, expected=True)
+    api = text.split("## API\n", 1)[1].split("\nEntries use", 1)[0]
     for name in unitary.__all__:
         equal(f"`{name}`" in text, expected=True)
+        if name.islower() and name != "__version__":
+            equal(f"`{name}`" in api, expected=True)
+            base = name.removesuffix("_f32")
+            equal(f"`rm_unitary_{base}`" in api, expected=True)
