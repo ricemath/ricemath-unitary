@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, UnitaryError } from '../js/unitary.js';
+try {
+  const module = new WebAssembly.Module(readFileSync(process.argv[2]));
+  assert.deepEqual(WebAssembly.Module.imports(module), [], 'module imports');
+  const m = await load(module), e = m.exports, failures = [], counts = { f64: 0, f32: 0 }, names = new Set();
+  const bits = values => {
+    const a = Float64Array.from(values);
+    return [...new BigUint64Array(a.buffer)].map(x => x.toString(16).padStart(16, '0')).join(',');
+  };
+  const values = text => {
+    const a = BigUint64Array.from(text === '-' ? [] : text.split(','), x => BigInt(`0x${x}`));
+    return new Float64Array(a.buffer);
+  };
+  let end, total = 0, ended = false;
+  for (const line of readFileSync(0, 'utf8').trimEnd().split('\n')) {
+    if (line.startsWith('END ')) { assert(!ended, 'duplicate END'); end = Number(line.slice(4)); ended = true; continue; }
+    assert(!ended, 'row after END');
+    const [tag, type, name, row, args, code, expected, field, ...extra] = line.split('\t');
+    assert(tag === 'R' && Object.hasOwn(counts, type) && extra.length === 0, `bad row: ${line}`);
+    counts[type]++; total++; names.add(name);
+    try {
+      const id = m.functionNames.indexOf(name); assert(id >= 0, 'unknown function');
+      const input = values(args), pointer = e.rm_unitary_wasm_args(input.length);
+      new Float64Array(e.memory.buffer, pointer, input.length).set(input);
+      const actual = (type === 'f64' ? e.rm_unitary_wasm_call : e.rm_unitary_wasm_call_f32)(id);
+      assert.equal(actual, Number(code), 'code');
+      if (actual === 0) {
+        const result = new Float64Array(e.memory.buffer, e.rm_unitary_wasm_result_ptr(), e.rm_unitary_wasm_result_len());
+        assert.equal(result.length, values(expected).length, 'result count');
+        assert.equal(bits(result), expected, 'result bits');
+      } else {
+        const bytes = new Uint8Array(e.memory.buffer, e.rm_unitary_wasm_detail_ptr() + 48, 32);
+        const actualField = new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
+        assert.equal(actualField || '-', field, 'error field');
+      }
+    } catch (error) { failures.push(`${type} ${name} ${row}: ${error.message}`); }
+  }
+  assert.equal(total, end, 'END count'); assert.equal(total, 738, 'fixture count');
+  assert.equal(counts.f64, 369, 'f64 count'); assert.equal(counts.f32, 369, 'f32 count');
+  assert.equal(m.functionNames.length, 26, 'function count');
+  for (const name of m.functionNames) assert(names.has(name), `no fixture row: ${name}`);
+  if (failures.length) throw new Error(`${failures.length} replay differences:\n${failures.slice(0, 20).join('\n')}`);
+  let checks = 0;
+  const flat = value => {
+    if (typeof value === 'number') return [value];
+    if (Array.isArray(value)) return value.flatMap(flat);
+    return Object.values(value).flatMap(flat);
+  };
+  for (const type of ['f64', 'f32']) {
+    const f = m[type], local = f.kron(f.rx(0.3), f.ry(0.4)), gate = f.canonicalGate(0.1, 0.05, 0.025);
+    const cases = [
+      ['rx', 'rx', [0.3]], ['u3', 'u3', [0.3, 0.4, 0.5]],
+      ['canonicalGate', 'canonical_gate', [0.1, 0.05, 0.025]], ['zyzAngles', 'zyz_angles', [f.rx(0.3)]], ['weylChamber', 'weyl_chamber', [[0.1, 0.2, -0.1, -0.2]]],
+      ['weylCoordinates', 'weyl_coordinates', [gate]], ['kakDecompose', 'kak_decompose', [gate]], ['kronFactor', 'kron_factor', [local]], ['specialUnitary', 'special_unitary', [gate]],
+      ['traceOverlap', 'trace_overlap', [4, gate.flat(), gate.flat()]], ['processFidelity', 'process_fidelity', [4, gate.flat(), gate.flat()]],
+    ];
+    for (const [member, name, args] of cases) {
+      const input = args.flatMap(flat);
+      if (['traceOverlap', 'processFidelity'].includes(member)) input.splice(1, 0, args[1].length);
+      let expected = [...f.call(name, input)];
+      if (member === 'weylChamber') { const count = expected.at(-1); expected = [...expected.slice(0, 10 + 3 * count), count]; }
+      assert.equal(bits(flat(f[member](...args))), bits(expected), `${type}.${member}`); checks++;
+    }
+  }
+  assert.throws(() => m.f64.kronFactor(m.f64.canonicalGate(0.5, 0.25, 0.125)), error => error instanceof UnitaryError && error.kind === 2); checks++;
+  assert.throws(() => m.f64.rx(NaN), error => error instanceof UnitaryError && error.code === 257 && error.field === 'theta'); checks++;
+  const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+  assert.equal(m.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)[1]); checks++;
+  console.log(`wasm replay: ${total} fixture rows with equal bits (f64 ${counts.f64}, f32 ${counts.f32}), ${checks} wrapper checks`);
+} catch (error) {
+  console.error(`wasm replay: ${error.message}`); process.exitCode = 1;
+}
