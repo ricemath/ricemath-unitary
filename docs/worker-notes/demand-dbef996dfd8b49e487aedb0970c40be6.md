@@ -11,3 +11,4 @@ Reduced duplicate matrix construction using independent parity-block canonical g
 Go lint now passes. Review caught and corrected maxDiff4 to subtract in T before converting to float64, matching the Rust helper for float32; final gate must be rerun after this correction.
 Focused race tests remain green after the helper correction. The gate has passed fixture/spec checks, Rust lint/tests, and validation-report comparison and is compiling the no_std test suite.
 The complete implementation and focused tests are present, with no third-party dependency. File-size review still exceeds the 400-line cap; further simplification must preserve all shared-helper semantics and chamber property coverage.
+Commit-message note for the launcher: test-first build failed on missing symbols; scaling WeylChamber results by 1+2^-40 rejected nine value rows, then the unmodified implementation passed. The same recording-sink test also rejects 1+1e-6.
