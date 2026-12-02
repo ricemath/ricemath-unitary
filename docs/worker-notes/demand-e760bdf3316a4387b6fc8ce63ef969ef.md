@@ -3,3 +3,4 @@ Read repository plan and C ABI before implementation; preserve existing gate ste
 Start with package tests, replay native result bits, then run the full project gate.
 Initial tests fail without bindings, as required. C ABI and replay format reviewed; implementing shared layouts and table-driven calls.
 Shared ABI types, error classes, generated wrappers, stubs, and both gate steps are written. Native build and focused replay are running.
+Focused replay passes for all 18 gate/precision combinations; package tests also pass. Tightening lint compliance and keeping the implementation within the row limit.
