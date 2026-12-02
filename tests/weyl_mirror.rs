@@ -65,31 +65,49 @@ fn invalid_coordinates_name_c() {
 
 #[test]
 fn oracle_rows_both_types() {
-    // Matrix rows are generated from the independent mpmath definition.
     replay::<f64>(include_str!("data/weyl_mirror.tsv"));
     replay::<f32>(include_str!("data/weyl_mirror_f32.tsv"));
 }
+
 fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|x| !x.starts_with('#')).skip(1) {
-        if line.contains("\terror\t") {
-            continue;
-        }
         let fields: Vec<_> = line.split('\t').collect();
-        let nums: Vec<T> = fields[2]
-            .split(';')
-            .map(|v| T::from_f64(v.parse().unwrap()))
-            .collect();
-        let mut u = [[Complex::zero(); 4]; 4];
-        for k in 0..16 {
-            u[k / 4][k % 4] = Complex::new(nums[2 * k], nums[2 * k + 1]);
-        }
-        let Ok(got) = mirror_weyl_coordinates(&u) else {
+        if fields[4] != "-" {
+            let nums: Vec<T> = fields[2]
+                .split(';')
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect();
+            let mut u = [[Complex::zero(); 4]; 4];
+            for k in 0..16 {
+                u[k / 4][k % 4] = Complex::new(nums[2 * k], nums[2 * k + 1]);
+            }
+            assert!(matches!(
+                mirror_weyl_coordinates(&u),
+                Err(Error::InvalidInput { name: "u", .. })
+            ));
             continue;
-        };
+        }
         let want: Vec<T> = fields[5]
             .split(';')
             .map(|v| T::from_f64(v.parse().unwrap()))
             .collect();
+        let got = if fields[0] == "mirror_from_weyl" {
+            let c: Vec<T> = fields[2]
+                .split(';')
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect();
+            mirror_from_weyl([c[0], c[1], c[2]]).unwrap()
+        } else {
+            let nums: Vec<T> = fields[2]
+                .split(';')
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect();
+            let mut u = [[Complex::zero(); 4]; 4];
+            for k in 0..16 {
+                u[k / 4][k % 4] = Complex::new(nums[2 * k], nums[2 * k + 1]);
+            }
+            mirror_weyl_coordinates(&u).unwrap()
+        };
         for i in 0..3 {
             assert!(
                 common::close(got[i], want[i], 8192.0),
