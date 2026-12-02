@@ -61,8 +61,7 @@ int main(void) {
     CHECK(RM_UNITARY_MAX_MOVES == 10 && RM_UNITARY_MAX_DIM == 16 && RM_UNITARY_MOVE_NONE == 0 && RM_UNITARY_MOVE_SHIFT == 1 && RM_UNITARY_MOVE_SWAP == 2 && RM_UNITARY_MOVE_FLIP == 3);
     CHECK(rm_unitary_error_kind(257) == 1 && strcmp(rm_unitary_error_kind_name(257), "invalid_input") == 0);
     for (int32_t i = 0; i <= 5; ++i) { CHECK(strcmp(rm_unitary_error_kind_name(i), names[i]) == 0); }
-    CHECK(strcmp(rm_unitary_error_kind_name(99), "unknown") == 0);
-    CHECK(strlen(rm_unitary_version()) > 0);
+    CHECK(strcmp(rm_unitary_error_kind_name(99), "unknown") == 0 && strlen(rm_unitary_version()) > 0);
     (void)printf("%u checks\n", checks);
     return failed;
 }
