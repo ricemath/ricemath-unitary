@@ -7,3 +7,4 @@ Focused replay passes for all 18 gate/precision combinations; package tests also
 All focused tests pass in 0.14 seconds. Exact native error reasons are checked; resolving remaining ALL-rule formatting issues before the full gate.
 Strict ruff checks now pass. Full gate is running; replacing dynamic value classes with annotated frozen dataclasses and typed stub re-exports.
 Full gate has passed Rust, fixture, C, and documentation checks so far. Reviewing typed exports and final line budget before the final gate run.
+- 2026-12-02T14:57:07Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: docs/worker-notes/demand-e760bdf3316a4387b6fc8ce63ef969ef.md, python/ricemath_unitary/__init__.py, python/ricemath_unitary/__init__.pyi, python/ricemath_unitary/_functions.py, python/ricemath_unitary/_native.py, python/ricemath_unitary/py.typed, python/tests/test_gates.py, python/tests/test_package.py, tools/gate.sh.
