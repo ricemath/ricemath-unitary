@@ -5,3 +5,5 @@ The launcher owns commits; this note will record validation and timing for its c
 - 2026-12-02T12:03:48Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-cd535f6f699d4ba1b97183fac766fa6f.md, tools/gate.sh.
 The new gate check failed as expected before the example existed. Added the example and API document; README's existing licence heading is 'Citations and licence', so the new section precedes it without renaming it.
 Focused check passed for static and shared linking; added gate step took 0.363 s. Changing one expected number failed with a diff (exit 1); restored the captured output. Simulated missing cc: skip message and GATE GREEN verified.
+The full gate stopped at GCC's analyzer: generated coordinate output declarations are const, so GCC treats the arrays as uninitialized. Initialized the example arrays; the documented outputs still come from the successful library calls. Running the full gate again.
+GCC now passes. clang-tidy required one variable declaration per statement; split the three declarations, keeping the example under 50 lines. Checking C lint directly before repeating the gate.
