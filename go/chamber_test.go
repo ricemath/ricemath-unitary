@@ -1,0 +1,125 @@
+package unitary
+
+import (
+	"fmt"
+	"math"
+	"strings"
+	"testing"
+)
+
+func TestWeylChamberReplay(t *testing.T) { chamberReplay[float64](t); chamberReplay[float32](t) }
+func chamberReplay[T Float](t *testing.T) {
+	t.Helper()
+	r := replay[T](t, "weyl_chamber", func(_ string, _ []int, a []T) ([]T, error) { c, err := WeylChamber([4]T(a)); return c.C[:], err })
+	assertChecks(t, r.rows == 12, r.errorRows == 2)
+	t.Logf("%+v", r)
+}
+
+func TestWeylChamberIdentityAndSwapClasses(t *testing.T) {
+	a, b := split([]int{1, 2}, 1)
+	id := m2(flat2(Mat2[float64]{{{Re: 1}}, {{}, {Re: 1}}}))
+	assertChecks(t, len(a) == 1, len(b) == 1, closeValue(mul2(id, id)[0][0].Re, 1, 1), defect4(testCanonical([3]float64{})) <= 0)
+	r := must(WeylChamber([4]float64{}))
+	assertChecks(t, r.Count == 0, maxDiff(r.C[:], []float64{0, 0, 0}) <= 0)
+	h := math.Pi / 2
+	r = must(WeylChamber([4]float64{h, h, h, -3 * h}))
+	assertChecks(t, maxDiff(r.C[:], []float64{math.Pi / 4, math.Pi / 4, math.Pi / 4}) < 1e-15)
+}
+
+func TestWeylChamberSnapAndErrors(t *testing.T) {
+	r, err := WeylChamber(chamberPhases(math.Pi/4, 0.1, -0.2))
+	assertChecks(t, err == nil, math.Abs(r.C[0]-math.Pi/4) < 1e-15, math.Abs(r.C[1]-0.2) < 1e-15, math.Abs(r.C[2]-0.1) < 1e-15)
+	for _, m := range r.Moves[:r.Count] {
+		assertChecks(t, m.Kind != ChamberMoveNone)
+	}
+	for _, p := range [][4]float64{{0.5, 0, 0, 0}, {math.NaN(), 0, 0, 0}, {math.Inf(1), 0, 0, 0}, {0.5, 0, math.NaN(), 0}} {
+		_, err := WeylChamber(p)
+		assertChecks(t, errorMatches(err, "InvalidInput:phases"))
+	}
+	_, err = WeylChamber([4]float32{float32(math.NaN())})
+	assertChecks(t, errorMatches(err, "InvalidInput:phases"))
+}
+
+func chamberPhases(a, b, c float64) [4]float64 {
+	return [4]float64{2 * (a - b + c), 2 * (a + b - c), 2 * (-a - b - c), 2 * (-a + b + c)}
+}
+
+// The commuting Pauli exponentials give two parity blocks with angles a-b and a+b.
+func testCanonical(c [3]float64) Mat4[float64] {
+	e, o := ComplexCis(c[2]), ComplexCis(-c[2])
+	x, y := e.Scale(math.Cos(c[0]-c[1])), e.Scale(math.Sin(c[0]-c[1])).MulI()
+	z, w := o.Scale(math.Cos(c[0]+c[1])), o.Scale(math.Sin(c[0]+c[1])).MulI()
+	return Mat4[float64]{{x, {}, {}, y}, {{}, z, w, {}}, {{}, w, z, {}}, {y, {}, {}, x}}
+}
+
+func testKron(a, b Mat2[float64]) Mat4[float64] {
+	return m4(flat(generate(16, func(n int) Complex[float64] { return a[n/8][n%4/2].Mul(b[n/4%2][n%2]) })))
+}
+
+func TestWeylChamberStepsAreGateIdentities(t *testing.T) {
+	shifted := 0
+	for _, abc := range [][3]float64{{0.5, 0.25, -0.125}, {1.1, -0.4, 0.3}, {-0.2, 0.7, -0.65}, {2, 1.3, -0.9}, {math.Pi / 4, 0.3, -0.2}, {-1.4, -0.2, 0.75}, {0.3, 0.1, -0.05}} {
+		p := chamberPhases(abc[0], abc[1], abc[2])
+		for i, x := range p {
+			p[i] = x - 2*math.Pi*math.Floor((x+math.Pi)/(2*math.Pi))
+		}
+		r := must(WeylChamber(p))
+		old := r.Raw
+		for _, m := range r.Moves[:r.Count] {
+			next, v, rr := old, testCanonical([3]float64{}), testCanonical([3]float64{})
+			switch m.Kind {
+			case ChamberMoveShift:
+				next[m.Axis] -= float64(m.K) * math.Pi / 2
+				shift := [3]float64{}
+				shift[m.Axis] = float64(m.K) * math.Pi / 2
+				rr = testCanonical(shift)
+			case ChamberMoveSwap:
+				next[m.I], next[m.J] = next[m.J], next[m.I]
+				q := math.Sqrt(0.5)
+				rot := [3]Mat2[float64]{{{{Re: q}, {Im: -q}}, {{Im: -q}, {Re: q}}}, {{{Re: q}, {Re: -q}}, {{Re: q}, {Re: q}}}, {{{Re: q, Im: -q}, {}}, {{}, {Re: q, Im: q}}}}[3-m.I-m.J]
+				v = testKron(rot, rot)
+			case ChamberMoveFlip:
+				next[m.I], next[m.J] = -next[m.I], -next[m.J]
+				// The global i in i*P cancels in V Can V-dagger.
+				o, l, i := ComplexZero[float64](), ComplexOne[float64](), NewComplex(0.0, 1.0)
+				p := [3]Mat2[float64]{{{o, l}, {l, o}}, {{o, i.Neg()}, {i, o}}, {{l, o}, {o, l.Neg()}}}[3-m.I-m.J]
+				v = testKron(p, Mat2[float64]{{{Re: 1}, {}}, {{}, {Re: 1}}})
+			case ChamberMoveNone:
+				t.Fatal("unused move in active list")
+			}
+			if m.Kind == ChamberMoveShift && m.Axis == 0 && m.K == 1 {
+				shifted++
+			}
+			assertChecks(t, maxDiff4(testCanonical(old), mul4(v, mul4(testCanonical(next), mul4(adjoint4(v), rr)))) < 64*eps[float64]())
+			old = next
+		}
+		assertChecks(t, maxDiff(old[:], r.C[:]) < 1e-15, r.C[0] <= math.Pi/4+4096*eps[float64](), r.C[0] >= r.C[1], r.C[1] >= math.Abs(r.C[2]))
+	}
+	assertChecks(t, shifted > 0)
+}
+
+// A recording sink proves failure aggregation without failing the enclosing test.
+type replayRecorder struct{ messages []string }
+
+func (*replayRecorder) Helper() {}
+func (r *replayRecorder) Errorf(f string, a ...any) {
+	r.messages = append(r.messages, fmt.Sprintf(f, a...))
+}
+
+func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
+	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
+		sink := new(replayRecorder)
+		r := replay[float64](sink, "weyl_chamber", func(_ string, _ []int, a []float64) ([]float64, error) {
+			c, e := WeylChamber([4]float64(a))
+			return mapValues(c.C[:], func(v float64) float64 { return v * factor }), e
+		})
+		assertChecks(t, r.rows == 12, len(sink.messages) == 1, strings.HasPrefix(sink.messages[0], "failed rows"))
+		t.Logf("factor %.17g: %s", factor, sink.messages[0])
+	}
+	sink := new(replayRecorder)
+	replay[float32](sink, "missing", func(_ string, _ []int, _ []float32) ([]float32, error) {
+		t.Fatal("unexpected callback")
+		return nil, nil
+	})
+	assertChecks(t, len(sink.messages) == 1, strings.Contains(sink.messages[0], "no rows"), !errorMatches(invalid("wrong", ""), "InvalidInput:phases"), errorMatches(noValue(""), "NoValue"))
+}
