@@ -1,0 +1,115 @@
+//! Native dispatcher/C comparison and bit stream for the Node fixture replay.
+use core::ffi::c_char;
+use ricemath_unitary::Float;
+use ricemath_unitary_capi::*;
+use ricemath_unitary_wasm::{FUNCTION_NAMES, Fault, call};
+use std::io::{self, Write};
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+trait Value: Sized {
+    fn read(a: &mut impl Iterator<Item = f64>) -> Self;
+    fn flat(&self) -> Vec<f64>;
+}
+macro_rules! real {
+    ($($t:ty),*) => { $(impl Value for $t {
+        fn read(a: &mut impl Iterator<Item = f64>) -> Self { Self::from_f64(a.next().unwrap_or(0.0)) }
+        fn flat(&self) -> Vec<f64> { vec![self.to_f64()] }
+    })* };
+}
+real!(f64, f32);
+impl<V: Value, const N: usize> Value for [V; N] {
+    fn read(a: &mut impl Iterator<Item = f64>) -> Self { core::array::from_fn(|_| V::read(a)) }
+    fn flat(&self) -> Vec<f64> { self.iter().flat_map(Value::flat).collect() }
+}
+macro_rules! fields {
+    ($name:ident; $($f:ident),*) => { impl<T: Value> Value for $name<T> {
+        fn read(a: &mut impl Iterator<Item = f64>) -> Self { Self { $($f: Value::read(a),)* } }
+        fn flat(&self) -> Vec<f64> { [$(self.$f.flat(),)*].concat() }
+    } };
+}
+fields!(RmUnitaryComplex; re, im);
+fields!(RmUnitaryMat2; m);
+fields!(RmUnitaryMat4; m);
+fields!(RmUnitaryEulerAngles; theta, phi, lambda, phase);
+fields!(RmUnitarySymmetricEigen; phases, o);
+fields!(RmUnitaryLocalFactors; phase, a, b);
+fields!(RmUnitaryKakDecomposition; phase, a0, a1, c, b0, b1);
+fields!(RmUnitaryChamberReduction; theta, raw, c, moves, count);
+impl Value for RmUnitaryChamberMove {
+    fn read(_: &mut impl Iterator<Item = f64>) -> Self { Self { kind: 0, a: 0, b: 0 } }
+    fn flat(&self) -> Vec<f64> { [self.kind, self.a, self.b].map(f64::from).to_vec() }
+}
+impl Value for u32 {
+    fn read(_: &mut impl Iterator<Item = f64>) -> Self { 0 }
+    fn flat(&self) -> Vec<f64> { vec![f64::from(*self)] }
+}
+fn empty<V: Value>() -> V { V::read(&mut core::iter::empty()) }
+macro_rules! input {
+    (scalar, $v:ident) => { $v };
+    (pointer, $v:ident) => { core::ptr::from_ref(&$v).cast() };
+}
+macro_rules! fixed {
+    ($f:ident, $t:ty, $args:ident, $detail:ident; $($v:ident: $kind:ident: $ty:ty),* => $out:ty) => {{
+        let mut a = $args.iter().copied();
+        $(let $v: $ty = Value::read(&mut a);)*
+        let mut out: $out = empty();
+        // SAFETY: inputs are live typed objects; output and detail are disjoint writable objects.
+        let code = unsafe { $f($(input!($kind, $v),)* &raw mut out, $detail) };
+        (code, out.flat())
+    }};
+}
+macro_rules! slice {
+    ($f:ident, $t:ty, $args:ident, $d:ident, $detail:ident, $out:ty $(, $two:ident)?) => {{
+        let split = (2 * $d * $d).min($args.len());
+        let (u, v) = $args.split_at(split);
+        let read = |a: &[f64]| a.chunks_exact(2).map(|p| RmUnitaryComplex::<$t>::read(&mut p.iter().copied())).collect::<Vec<_>>();
+        let (u, _v) = (read(u), read(v));
+        let mut out: $out = empty();
+        // SAFETY: vectors have live aligned entries (including empty slices), outputs are disjoint.
+        let code = unsafe { $f($d, u.as_ptr(), u.len(), $(_v.as_ptr(), _v.len(),)? &raw mut out, $detail) };
+        (code, out.flat())
+    }};
+}
+macro_rules! precision {
+    ($fn:ident, $t:ty; $f0:ident, $f1:ident, $f2:ident, $f3:ident, $f4:ident, $f5:ident, $f6:ident, $f7:ident, $f8:ident, $f9:ident, $f10:ident, $f11:ident, $f12:ident, $f13:ident, $f14:ident, $f15:ident, $f16:ident, $f17:ident, $f18:ident, $f19:ident, $f20:ident, $f21:ident, $f22:ident, $f23:ident, $f24:ident, $f25:ident) => {
+        fn $fn(id: usize, args: &[f64], d: usize, detail: &mut RmUnitaryErrorDetail) -> (i32, Vec<f64>) {
+            type T = $t;
+            match id {
+                0 => slice!($f0, T, args, d, detail, T, two),
+                1 => slice!($f1, T, args, d, detail, T, two),
+                2 => fixed!($f2, T, args, detail; a: scalar: T, b: scalar: T, c: scalar: T => RmUnitaryMat4<T>),
+                3 => slice!($f3, T, args, d, detail, T, two),
+                4 => fixed!($f4, T, args, detail; a: pointer: RmUnitaryMat4<T> => RmUnitaryMat4<T>),
+                5 => fixed!($f5, T, args, detail; a: pointer: RmUnitaryMat4<T> => RmUnitaryKakDecomposition<T>),
+                6 => fixed!($f6, T, args, detail; a: pointer: RmUnitaryMat2<T>, b: pointer: RmUnitaryMat2<T> => RmUnitaryMat4<T>),
+                7 => fixed!($f7, T, args, detail; a: pointer: RmUnitaryMat4<T> => RmUnitaryLocalFactors<T>),
+                8 => fixed!($f8, T, args, detail; a: pointer: RmUnitaryMat4<T> => RmUnitaryMat4<T>),
+                9 => fixed!($f9, T, args, detail; a: pointer: [T; 3] => [T; 3]),
+                10 => fixed!($f10, T, args, detail; a: pointer: RmUnitaryMat4<T> => [T; 3]),
+                11 => slice!($f11, T, args, d, detail, T, two),
+                12 => slice!($f12, T, args, d, detail, T, two),
+                13 => fixed!($f13, T, args, detail; a: scalar: T => RmUnitaryMat2<T>),
+                14 => fixed!($f14, T, args, detail; a: scalar: T => RmUnitaryMat2<T>),
+                15 => fixed!($f15, T, args, detail; a: scalar: T => RmUnitaryMat2<T>),
+                16 => {
+                    let u = RmUnitaryMat4::<T>::read(&mut args.iter().copied());
+                    let (mut x, mut g): (RmUnitaryMat4<T>, T) = (empty(), empty());
+                    // SAFETY: live matrix input and disjoint typed outputs and detail.
+                    let code = unsafe { $f16(&raw const u, &raw mut x, &raw mut g, detail) };
+                    (code, [x.flat(), g.flat()].concat())
+                },
+                17 => fixed!($f17, T, args, detail; a: pointer: RmUnitaryMat4<T> => RmUnitarySymmetricEigen<T>),
+                18 => slice!($f18, T, args, d, detail, RmUnitaryComplex<T>, two),
+                19 => fixed!($f19, T, args, detail; a: scalar: T, b: scalar: T, c: scalar: T => RmUnitaryMat2<T>),
+                20 => fixed!($f20, T, args, detail; a: pointer: RmUnitaryMat2<T> => RmUnitaryEulerAngles<T>),
+                21 => slice!($f21, T, args, d, detail, T),
+                22 => fixed!($f22, T, args, detail; a: pointer: [T; 4] => RmUnitaryChamberReduction<T>),
+                23 => fixed!($f23, T, args, detail; a: pointer: RmUnitaryMat4<T> => [T; 3]),
+                24 => fixed!($f24, T, args, detail; a: pointer: RmUnitaryMat2<T> => RmUnitaryEulerAngles<T>),
+                25 => fixed!($f25, T, args, detail; a: pointer: RmUnitaryMat2<T> => RmUnitaryEulerAngles<T>),
+                _ => (100, Vec::new()),
+            }
+        }
+    };
+}
+precision!(c64, f64; rm_unitary_average_gate_fidelity, rm_unitary_average_gate_infidelity, rm_unitary_canonical_gate, rm_unitary_frobenius_distance, rm_unitary_from_magic_basis, rm_unitary_kak_decompose, rm_unitary_kron, rm_unitary_kron_factor, rm_unitary_magic_basis, rm_unitary_makhlin_from_weyl, rm_unitary_makhlin_invariants, rm_unitary_phase_invariant_distance, rm_unitary_process_fidelity, rm_unitary_rx, rm_unitary_ry, rm_unitary_rz, rm_unitary_special_unitary, rm_unitary_symmetric_unitary_eigen, rm_unitary_trace_overlap, rm_unitary_u3, rm_unitary_u3_angles, rm_unitary_unitarity_defect, rm_unitary_weyl_chamber, rm_unitary_weyl_coordinates, rm_unitary_zxz_angles, rm_unitary_zyz_angles);
+precision!(c32, f32; rm_unitary_average_gate_fidelity_f32, rm_unitary_average_gate_infidelity_f32, rm_unitary_canonical_gate_f32, rm_unitary_frobenius_distance_f32, rm_unitary_from_magic_basis_f32, rm_unitary_kak_decompose_f32, rm_unitary_kron_f32, rm_unitary_kron_factor_f32, rm_unitary_magic_basis_f32, rm_unitary_makhlin_from_weyl_f32, rm_unitary_makhlin_invariants_f32, rm_unitary_phase_invariant_distance_f32, rm_unitary_process_fidelity_f32, rm_unitary_rx_f32, rm_unitary_ry_f32, rm_unitary_rz_f32, rm_unitary_special_unitary_f32, rm_unitary_symmetric_unitary_eigen_f32, rm_unitary_trace_overlap_f32, rm_unitary_u3_f32, rm_unitary_u3_angles_f32, rm_unitary_unitarity_defect_f32, rm_unitary_weyl_chamber_f32, rm_unitary_weyl_coordinates_f32, rm_unitary_zxz_angles_f32, rm_unitary_zyz_angles_f32);
