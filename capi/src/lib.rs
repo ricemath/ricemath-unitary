@@ -26,21 +26,19 @@ pub const RM_UNITARY_UNKNOWN_ERROR: i32 = 5;
 /// Maximum dimension accepted by the core slice functions.
 pub const RM_UNITARY_MAX_DIM: usize = ricemath_unitary::MAX_DIM;
 macro_rules! c_struct {
-    ($name:ident, $core:ident, $doc:literal, {$($(#[$field_doc:meta])* $field:ident),*}) => {
+    ($name:ident, $core:ident, $doc:literal, {$($field:ident: $field_doc:literal),*}) => {
         #[doc = $doc]
         #[repr(C)]
         #[derive(Clone, Copy, Debug, PartialEq)]
-        pub struct $name<T> { $($(#[$field_doc])* pub $field: T,)* }
+        pub struct $name<T> { $(#[doc = $field_doc] pub $field: T,)* }
         impl<T> From<$core<T>> for $name<T> {
             fn from(value: $core<T>) -> Self { Self { $($field: value.$field,)* } }
         }
     };
 }
 c_struct!(RmUnitaryComplex, Complex, "A C complex number.", {
-    /// Real part.
-    re,
-    /// Imaginary part.
-    im
+    re: "Real part.",
+    im: "Imaginary part."
 });
 impl<T> From<RmUnitaryComplex<T>> for Complex<T> {
     fn from(z: RmUnitaryComplex<T>) -> Self {
@@ -82,14 +80,10 @@ macro_rules! matrix {
 matrix!(RmUnitaryMat2, Mat2, 2, "A row-major one-qubit C matrix.");
 matrix!(RmUnitaryMat4, Mat4, 4, "A row-major two-qubit C matrix.");
 c_struct!(RmUnitaryEulerAngles, EulerAngles, "Euler decomposition angles, all in radians.", {
-    /// Middle rotation angle.
-    theta,
-    /// Last (left) rotation angle.
-    phi,
-    /// First (right) rotation angle.
-    lambda,
-    /// Global phase.
-    phase
+    theta: "Middle rotation angle.",
+    phi: "Last (left) rotation angle.",
+    lambda: "First (right) rotation angle.",
+    phase: "Global phase."
 });
 /// Encode an error kind plus 256 times its one-based argument position, if known.
 #[must_use]
@@ -218,6 +212,7 @@ mod tests {
         RmUnitaryMat4 as C4,
     };
     use core::mem::{offset_of, size_of};
+    use ricemath_unitary::{euler_zxz, euler_zyz, gates};
     macro_rules! call {
         ($f:ident($($arg:expr),* $(,)?)) => {{
             // SAFETY: test arguments are live aligned objects or deliberately null pointers.
@@ -247,11 +242,11 @@ mod tests {
                     let mut out = C2::from([[Complex::zero(); 2]; 2]);
                     for theta in [0.0, 0.5, <$t as Float>::PI] {
                         assert_eq!(call!($rx(theta, &mut out)), 0);
-                        matrix(out.m, ricemath_unitary::gates::rx(theta)?);
+                        matrix(out.m, gates::rx(theta)?);
                         assert_eq!(call!($ry(theta, &mut out)), 0);
-                        matrix(out.m, ricemath_unitary::gates::ry(theta)?);
+                        matrix(out.m, gates::ry(theta)?);
                         assert_eq!(call!($rz(theta, &mut out)), 0);
-                        matrix(out.m, ricemath_unitary::gates::rz(theta)?);
+                        matrix(out.m, gates::rz(theta)?);
                     }
                     assert_eq!(call!($rx(0.0, &mut out)), 0);
                     for (i, row) in out.m.iter().enumerate() {
@@ -262,32 +257,23 @@ mod tests {
                         }
                     }
                     assert_eq!(call!($u3(0.1, 0.2, 0.3, &mut out)), 0);
-                    matrix(out.m, ricemath_unitary::gates::u3(0.1, 0.2, 0.3)?);
+                    matrix(out.m, gates::u3(0.1, 0.2, 0.3)?);
                     let mut large = C4::from([[Complex::zero(); 4]; 4]);
                     assert_eq!(call!($can(0.1, 0.2, 0.3, &mut large)), 0);
-                    matrix(
-                        large.m,
-                        ricemath_unitary::gates::canonical_gate(0.1, 0.2, 0.3)?,
-                    );
-                    let a = C2::from(ricemath_unitary::gates::rx(0.5)?);
-                    let b = C2::from(ricemath_unitary::gates::ry(0.3)?);
+                    matrix(large.m, gates::canonical_gate(0.1, 0.2, 0.3)?);
+                    let a = C2::from(gates::rx(0.5)?);
+                    let b = C2::from(gates::ry(0.3)?);
                     assert_eq!(call!($kron(&a, &b, &mut large)), 0);
-                    matrix(
-                        large.m,
-                        ricemath_unitary::gates::kron(&a.into(), &b.into())?,
-                    );
-                    for u in [
-                        ricemath_unitary::gates::u3(0.1, 0.2, 0.3)?,
-                        ricemath_unitary::gates::rz(0.7)?,
-                    ] {
+                    matrix(large.m, gates::kron(&a.into(), &b.into())?);
+                    for u in [gates::u3(0.1, 0.2, 0.3)?, gates::rz(0.7)?] {
                         let input = C2::from(u);
                         let mut out = CEuler::from(EulerAngles::default());
                         assert_eq!(call!($zyz(&input, &mut out)), 0);
-                        angles(out, ricemath_unitary::euler_zyz::zyz_angles(&u)?);
+                        angles(out, euler_zyz::zyz_angles(&u)?);
                         assert_eq!(call!($ua(&input, &mut out)), 0);
-                        angles(out, ricemath_unitary::euler_zyz::u3_angles(&u)?);
+                        angles(out, euler_zyz::u3_angles(&u)?);
                         assert_eq!(call!($zxz(&input, &mut out)), 0);
-                        angles(out, ricemath_unitary::euler_zxz::zxz_angles(&u)?);
+                        angles(out, euler_zxz::zxz_angles(&u)?);
                     }
                     Ok(())
                 }
@@ -304,7 +290,7 @@ mod tests {
                     let bad = C2::from([[Complex::new(<$t>::NAN, 0.0); 2]; 2]);
                     assert_eq!(call!($kron(&marker, &bad, &mut large)), 513);
                     matrix(large.m, saved.into());
-                    let mut bad = ricemath_unitary::gates::rx(0.0)?;
+                    let mut bad = gates::rx(0.0)?;
                     for z in bad.iter_mut().flatten() {
                         *z = z.scale(1.01);
                     }
