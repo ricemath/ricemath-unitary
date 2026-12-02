@@ -7,3 +7,5 @@ The focused race test is running; next reduce repeated helper construction witho
 Shared the matrix multiplication loop and matrix difference helper; removed duplicate identity construction and inlined replay value checks.
 Removed redundant helper smoke tests while retaining all required chamber tests, replay guards, and gate identities; running the reduced implementation next.
 Focused race tests pass: both 12-row replays, identities, errors, and both perturbation guards (nine rejected rows each); three Go files now fit 399 lines. Running the full gate.
+The three Go files total 399 lines; formatting and diff checks pass. The gate has passed fixture checks, Rust/C lints, and workspace tests and continues through platform checks.
+The gate reached Go linting, then staticcheck could not write its default cache; rerunning with XDG and lint caches under /tmp.
