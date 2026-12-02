@@ -1,4 +1,6 @@
-/** Status kinds; an encoded status may also contain an argument position. */
+/** Status kinds; an encoded status may also contain an argument position.
+ * @type {Readonly<{ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100 }>}
+ */
 export const KIND = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100 });
 
 /** An encoded module error, or a wrapper shape/name error (BAD_CALL). */
