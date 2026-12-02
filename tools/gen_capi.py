@@ -94,6 +94,8 @@ def structs(source: str) -> tuple[list[str], set[str]]:
     if leftover:
         fail(leftover[0])
     items = re.findall(r"pub struct (RmUnitary\w+)(<T>)? \{(.*?)\}", source, re.DOTALL)
+    if len(re.findall(r"pub struct RmUnitary\w+", source)) != len(items):
+        fail("\n".join(line for line in source.splitlines() if "pub struct RmUnitary" in line))
     known = {name for name, _, _ in items}
     output = []
     for name, generic, body in items:
