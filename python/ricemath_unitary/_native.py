@@ -13,7 +13,7 @@ class LibraryNotFoundError(OSError):
 
 def load() -> ct.CDLL:
     """Load an explicit library path, otherwise the repository release build."""
-    libraries = dict(darwin="libricemath_unitary_capi.dylib", win32="ricemath_unitary_capi.dll")
+    libraries = {"darwin": "libricemath_unitary_capi.dylib", "win32": "ricemath_unitary_capi.dll"}
     filename = libraries.get(sys.platform, "libricemath_unitary_capi.so")
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     configured = os.environ.get("RICEMATH_UNITARY_LIB")
@@ -26,15 +26,15 @@ def load() -> ct.CDLL:
 
 def layouts(real: type) -> dict:
     """Build every C layout; fields use name:type followed by array dimensions."""
-    types = dict(
-        r=real,
-        n=ct.c_size_t,
-        i32=ct.c_int32,
-        u32=ct.c_uint32,
-        u64=ct.c_uint64,
-        double=ct.c_double,
-        char=ct.c_char,
-    )
+    types = {
+        "r": real,
+        "n": ct.c_size_t,
+        "i32": ct.c_int32,
+        "u32": ct.c_uint32,
+        "u64": ct.c_uint64,
+        "double": ct.c_double,
+        "char": ct.c_char,
+    }
     detail = "error_detail code:i32 set:u32 expected:u64 found:u64 index:u64 "
     detail += "expected_value:double found_value:double field:char,32 reason:char,128"
     definitions = (
@@ -87,8 +87,10 @@ for names, kinds, out in [
     ("unitarity_defect", "n *complex n", "r"),
     ("trace_overlap", "n *complex n *complex n", "complex"),
     (
-        "process_fidelity average_gate_fidelity average_gate_infidelity "
-        "frobenius_distance phase_invariant_distance",
+        (
+            "process_fidelity average_gate_fidelity average_gate_infidelity "
+            "frobenius_distance phase_invariant_distance"
+        ),
         "n *complex n *complex n",
         "r",
     ),
@@ -139,6 +141,7 @@ def check(code: int, detail: ct.Structure) -> None:
     """Raise the exception associated with a nonzero native status."""
     if code:
         error = {1: InvalidInputError, 2: NoValueError}.get(
-            LIB.rm_unitary_error_kind(code), UnitaryError
+            LIB.rm_unitary_error_kind(code),
+            UnitaryError,
         )
         raise error(code, detail)
