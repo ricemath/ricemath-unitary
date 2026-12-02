@@ -1,4 +1,4 @@
-"""Typed public ctypes gate API."""
+# Copyright 2026 Kevin J. Rice
 
 from collections.abc import Sequence
 from dataclasses import dataclass

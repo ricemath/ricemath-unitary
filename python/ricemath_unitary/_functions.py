@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Python values and table-driven gate calls; row-major basis index is 2 q0 + q1."""
 
 import ctypes as ct

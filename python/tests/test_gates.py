@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright 2026 Kevin J. Rice
 """Replay native gate results and check input errors."""
 
 import os
