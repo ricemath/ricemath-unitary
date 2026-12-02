@@ -12,78 +12,58 @@ import formulas as f
 import mirror
 
 mp = f.mp
-mp.mp.dps = 60
-
-
-def angles(c: list, pi: object) -> list:
-    """Angle rule, usable in arbitrary precision or rounded arithmetic."""
-    return [pi/2-2*c[2], 2*c[0]-pi/2, pi/2-2*c[1]]
-
-
-def circuit(t: list) -> list:
-    """Arbitrary precision literal product, rightmost gate first."""
-    one = f.pauli(0)
-    c12 = [[int(j == (0, 1, 3, 2)[i]) for j in range(4)] for i in range(4)]
-    c21 = [[int(j == (0, 3, 2, 1)[i]) for j in range(4)] for i in range(4)]
-    gates = [f.kron(one, f.g_rz(mp.pi/2)), c21,
-             f.kron(f.g_rz(t[0]), f.g_ry(t[1])), c12,
-             f.kron(one, f.g_ry(t[2])), c21, f.kron(f.g_rz(-mp.pi/2), one)]
-    u = gates[0]
-    for gate in gates[1:]:
-        u = f.mul(u, gate)
-    return u
-
-
-def reference(fn: str, a: list) -> tuple:
-    """O uses mpmath; X uses numpy/scipy and an independent exponential."""
-    if fn == "three_cnot_angles":
-        return angles(list(map(mp.mpf, a)), mp.pi), angles(a, np.pi)
-    if fn == "synthesize":
-        o = f.polar(f.to_mat(a, 4))
-        raw = np.array(a[::2])+1j*np.array(a[1::2])
-        x = f.scipy.linalg.polar(raw.reshape(4, 4))[0]
-    else:
-        o = circuit(list(map(mp.mpf, a)))
-        c = [(a[1]+np.pi/2)/2, (np.pi/2-a[2])/2, (np.pi/2-a[0])/2]
-        h = sum(v*np.kron(f.pauli(k), f.pauli(k))
-                for k, v in enumerate(c, 1))
-        x = f.scipy.linalg.expm(1j*h)
-        # Independent circuit product must match the canonical exponential up to phase.
-        raw = numpy_circuit(a, np.float64)
-        phase = np.vdot(x, raw)/4
-        assert np.max(np.abs(raw-phase*x)) < 1e-12
-        return f.flat(o), f.flat(raw.tolist())
-    return f.flat([[f.cis(-mp.pi/4)*z for z in r] for r in o]), f.flat(
-        (np.exp(-1j*np.pi/4)*x).tolist())
-
-
-def numpy_circuit(t: list, dtype: type) -> np.ndarray:
-    """Independent numpy product, also used as the rounded circuit mirror."""
-    def rotation(axis: str, value: float) -> np.ndarray:
-        h = dtype(value)*dtype(0.5)
-        c, s = np.cos(h), np.sin(h)
-        return np.array([[c, -s], [s, c]] if axis == "y"
-                        else [[c-1j*s, 0], [0, c+1j*s]],
-                        dtype=np.complex64 if dtype is np.float32 else np.complex128)
-    one = np.eye(2, dtype=dtype)
-    c12 = np.eye(4, dtype=dtype)[[0, 1, 3, 2]]
-    c21 = np.eye(4, dtype=dtype)[[0, 3, 2, 1]]
-    u = np.kron(one, rotation("z", np.pi/2))
-    for gate in [c21, np.kron(rotation("z", t[0]), rotation("y", t[1])), c12,
-                 np.kron(one, rotation("y", t[2])), c21,
-                 np.kron(rotation("z", -np.pi/2), one)]:
-        u = u @ gate
-    return u
 
 
 def row(fn: str, name: str, a: list, dtype: type) -> str:
-    """Apply C9 bounds from independent rounded angle arithmetic, with gate budget."""
-    o, x = reference(fn, a)
+    """Compute independent O/X references and C9 bounds from rounded arithmetic."""
     k = mirror.M(dtype)
-    y = [k.pi2-k.t(2)*k.t(a[2]), k.t(2)*k.t(a[0])-k.pi2,
-         k.pi2-k.t(2)*k.t(a[1])] if fn == "three_cnot_angles" else o
-    if fn == "three_cnot_circuit":
-        y = f.flat(numpy_circuit(a, dtype).tolist())
+    if fn == "three_cnot_angles":
+        c = list(map(mp.mpf, a))
+        o = [mp.pi/2-2*c[2], 2*c[0]-mp.pi/2, mp.pi/2-2*c[1]]
+        x = [np.pi/2-2*a[2], 2*a[0]-np.pi/2, np.pi/2-2*a[1]]
+        y = [k.pi2-k.t(2)*k.t(a[2]), k.t(2)*k.t(a[0])-k.pi2,
+             k.pi2-k.t(2)*k.t(a[1])]
+    elif fn == "synthesize":
+        o = f.polar(f.to_mat(a, 4))
+        o = f.flat([[f.cis(-mp.pi/4)*z for z in r] for r in o])
+        raw = np.array(a[::2])+1j*np.array(a[1::2])
+        x = f.flat((np.exp(-1j*np.pi/4)*f.scipy.linalg.polar(raw.reshape(4, 4))[0]).tolist())
+        y = o
+    else:
+        t = list(map(mp.mpf, a))
+        one = f.pauli(0)
+        c12 = [[int(j == (0, 1, 3, 2)[i]) for j in range(4)] for i in range(4)]
+        c21 = [[int(j == (0, 3, 2, 1)[i]) for j in range(4)] for i in range(4)]
+        product = f.kron(one, f.g_rz(mp.pi/2))
+        for gate in (c21, f.kron(f.g_rz(t[0]), f.g_ry(t[1])), c12,
+                     f.kron(one, f.g_ry(t[2])), c21, f.kron(f.g_rz(-mp.pi/2), one)):
+            product = f.mul(product, gate)
+        o = f.flat(product)
+        # Independent numpy products in float64 (X) and rounded arithmetic (mirror).
+        products = []
+        for precision in (np.float64, dtype):
+            rotations = []
+            for axis, value in (("z", np.pi/2), ("z", a[0]), ("y", a[1]),
+                                ("y", a[2]), ("z", -np.pi/2)):
+                half = precision(value)*precision(0.5)
+                co, si = np.cos(half), np.sin(half)
+                rotations.append(np.array([[co, -si], [si, co]] if axis == "y"
+                                          else [[co-1j*si, 0], [0, co+1j*si]],
+                                          dtype=np.complex64 if precision is np.float32
+                                          else np.complex128))
+            eye = np.eye(2, dtype=precision)
+            raw = np.kron(eye, rotations[0])
+            for gate in (c21, np.kron(rotations[1], rotations[2]), c12,
+                         np.kron(eye, rotations[3]), c21, np.kron(rotations[4], eye)):
+                raw = raw @ gate
+            products.append(raw)
+        raw, rounded = products
+        c = [(a[1]+np.pi/2)/2, (np.pi/2-a[2])/2, (np.pi/2-a[0])/2]
+        h = sum(v*np.kron(f.pauli(j), f.pauli(j)) for j, v in enumerate(c, 1))
+        canonical = f.scipy.linalg.expm(1j*h)
+        phase = np.vdot(canonical, raw)/4
+        assert np.max(np.abs(raw-phase*canonical)) < 1e-12
+        x, y = f.flat(raw.tolist()), f.flat(rounded.tolist())
     scale = max(1, *map(abs, a), *(abs(float(v)) for v in o))
     units = max(abs(float(v)-float(w)) for v, w in zip(y, o, strict=True))
     units /= float(k.eps)*scale
@@ -120,16 +100,17 @@ def main() -> None:
                  "function\tcase\targs\terror\to\tscale\tk\tx"]
         for name, c in points:
             a = [float(np.float32(v)) for v in c]
-            t = [float(np.float32(v)) for v in angles(a, np.pi)]
+            t = [float(np.float32(v)) for v in
+                 (np.pi/2-2*a[2], 2*a[0]-np.pi/2, np.pi/2-2*a[1])]
             u = f.mul(f.kron(f.g_rx(mp.mpf("0.37")), f.g_rz(mp.mpf("-0.81"))),
                       f.g_can(*map(mp.mpf, a)))
             u = f.mul(u, f.kron(f.g_ry(mp.mpf("0.23")), f.g_rx(mp.mpf("0.61"))))
             u = [[f.cis(mp.mpf("0.41"))*z for z in r] for r in u]
-            for fn, args in [("three_cnot_angles", a), ("three_cnot_circuit", t),
-                             ("synthesize", [float(np.float32(v)) for v in f.flat(u)])]:
+            for fn, args in (("three_cnot_angles", a), ("three_cnot_circuit", t),
+                             ("synthesize", [float(np.float32(v)) for v in f.flat(u)])):
                 lines.append(row(fn, name, args, dtype))
-        for fn, arg, size in [("three_cnot_angles", "c", 3),
-                              ("three_cnot_circuit", "angles", 3), ("synthesize", "u", 32)]:
+        for fn, arg, size in (("three_cnot_angles", "c", 3),
+                              ("three_cnot_circuit", "angles", 3), ("synthesize", "u", 32)):
             for pos in range(3):
                 for bad in (float("nan"), float("inf"), -float("inf")):
                     a = [0.0]*size
