@@ -64,38 +64,33 @@ kak_decomposition phase:r a0:mat2 a1:mat2 c:r,3 b0:mat2 b1:mat2"""
     return types
 
 
-# Entries are (public name, parameter names, input kinds, output kind, C suffix).
-GATES = (
-    [(n, "theta", "r", "mat2", n) for n in ("rx", "ry", "rz")]
-    + [
-        ("u3", "theta phi lambda_", "r r r", "mat2", "u3"),
-        ("canonical_gate", "a b c", "r r r", "mat4", "canonical_gate"),
-        ("kron", "a b", "mat2 mat2", "mat4", "kron"),
-    ]
-    + [(n, "u", "mat2", "euler_angles", n) for n in ("zyz_angles", "u3_angles", "zxz_angles")]
-)
-PROTOTYPES = [(c, kinds, out) for _, _, kinds, out, c in GATES]
-for names, kinds, out in [
-    ("magic_basis from_magic_basis", "mat4", "mat4"),
-    ("symmetric_unitary_eigen", "mat4", "symmetric_eigen"),
-    ("weyl_chamber", "*r", "chamber_reduction"),
-    ("weyl_coordinates makhlin_invariants", "mat4", "r"),
-    ("makhlin_from_weyl", "*r", "r"),
-    ("kak_decompose", "mat4", "kak_decomposition"),
-    ("kron_factor", "mat4", "local_factors"),
-    ("special_unitary", "mat4 *mat4", "r"),
-    ("unitarity_defect", "n *complex n", "r"),
-    ("trace_overlap", "n *complex n *complex n", "complex"),
-    (
-        (
-            "process_fidelity average_gate_fidelity average_gate_infidelity "
-            "frobenius_distance phase_invariant_distance"
-        ),
-        "n *complex n *complex n",
-        "r",
-    ),
+# Shared schemas: Python name/parameters/input kinds/output kind/C suffix.
+GATES = []
+for names, parameters, kinds, out in [
+    ("rx ry rz", "theta", "r", "mat2"),
+    ("u3", "theta phi lambda_", "r r r", "mat2"),
+    ("canonical_gate", "a b c", "r r r", "mat4"),
+    ("kron", "a b", "mat2 mat2", "mat4"),
+    ("zyz_angles u3_angles zxz_angles", "u", "mat2", "euler_angles"),
 ]:
-    PROTOTYPES.extend((n, kinds, out) for n in names.split())
+    GATES.extend((n, parameters, kinds, out, n) for n in names.split())
+PROTOTYPES = [(c, kinds, out) for _, _, kinds, out, c in GATES]
+_SCHEMAS = """magic_basis,from_magic_basis mat4 mat4
+symmetric_unitary_eigen mat4 symmetric_eigen
+weyl_chamber *r chamber_reduction
+weyl_coordinates,makhlin_invariants mat4 r
+makhlin_from_weyl *r r
+kak_decompose mat4 kak_decomposition
+kron_factor mat4 local_factors
+special_unitary mat4,*mat4 r
+unitarity_defect n,*complex,n r
+trace_overlap n,*complex,n,*complex,n complex
+"""
+_SCHEMAS += "process_fidelity,average_gate_fidelity,average_gate_infidelity,"
+_SCHEMAS += "frobenius_distance,phase_invariant_distance n,*complex,n,*complex,n r"
+for schema in _SCHEMAS.splitlines():
+    names, kinds, out = schema.split()
+    PROTOTYPES.extend((n, kinds.replace(",", " "), out) for n in names.split(","))
 LIB = load()
 TYPES = {"": layouts(ct.c_double), "_f32": layouts(ct.c_float)}
 Detail = TYPES[""]["error_detail"]
