@@ -49,11 +49,6 @@ func testCanonical(c [3]float64) Mat4[float64] {
 	return Mat4[float64]{{x, {}, {}, y}, {{}, z, w, {}}, {{}, w, z, {}}, {y, {}, {}, x}}
 }
 
-func testPauli(k int) Mat2[float64] {
-	o, l, i := ComplexZero[float64](), ComplexOne[float64](), NewComplex(0.0, 1.0)
-	return [3]Mat2[float64]{{{o, l}, {l, o}}, {{o, i.Neg()}, {i, o}}, {{l, o}, {o, l.Neg()}}}[k]
-}
-
 func testKron(a, b Mat2[float64]) Mat4[float64] {
 	return m4(flat(generate(16, func(n int) Complex[float64] { return a[n/8][n%4/2].Mul(b[n/4%2][n%2]) })))
 }
@@ -69,7 +64,28 @@ func TestWeylChamberStepsAreGateIdentities(t *testing.T) {
 		assertChecks(t, err == nil)
 		old := r.Raw
 		for _, m := range r.Moves[:r.Count] {
-			next, v, rr := testChamberStep(t, old, m)
+			next := old
+			v, rr := testCanonical([3]float64{}), testCanonical([3]float64{})
+			switch m.Kind {
+			case ChamberMoveShift:
+				next[m.Axis] -= float64(m.K) * math.Pi / 2
+				shift := [3]float64{}
+				shift[m.Axis] = float64(m.K) * math.Pi / 2
+				rr = testCanonical(shift)
+			case ChamberMoveSwap:
+				next[m.I], next[m.J] = next[m.J], next[m.I]
+				q := math.Sqrt(0.5)
+				rot := [3]Mat2[float64]{{{{Re: q}, {Im: -q}}, {{Im: -q}, {Re: q}}}, {{{Re: q}, {Re: -q}}, {{Re: q}, {Re: q}}}, {{{Re: q, Im: -q}, {}}, {{}, {Re: q, Im: q}}}}[3-m.I-m.J]
+				v = testKron(rot, rot)
+			case ChamberMoveFlip:
+				next[m.I], next[m.J] = -next[m.I], -next[m.J]
+				// The global i in i*P cancels in V Can V-dagger.
+				o, l, i := ComplexZero[float64](), ComplexOne[float64](), NewComplex(0.0, 1.0)
+				p := [3]Mat2[float64]{{{o, l}, {l, o}}, {{o, i.Neg()}, {i, o}}, {{l, o}, {o, l.Neg()}}}[3-m.I-m.J]
+				v = testKron(p, Mat2[float64]{{{Re: 1}, {}}, {{}, {Re: 1}}})
+			case ChamberMoveNone:
+				t.Fatal("unused move in active list")
+			}
 			if m.Kind == ChamberMoveShift && m.Axis == 0 && m.K == 1 {
 				shifted++
 			}
@@ -105,29 +121,4 @@ func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 		return nil, nil
 	})
 	assertChecks(t, len(sink.messages) == 1, strings.Contains(sink.messages[0], "no rows"), !errorMatches(invalid("wrong", ""), "InvalidInput:phases"), errorMatches(noValue(""), "NoValue"))
-}
-
-func testChamberStep(t *testing.T, old [3]float64, m ChamberMove) ([3]float64, Mat4[float64], Mat4[float64]) {
-	t.Helper()
-	next := old
-	v, rr := testCanonical([3]float64{}), testCanonical([3]float64{})
-	switch m.Kind {
-	case ChamberMoveShift:
-		next[m.Axis] -= float64(m.K) * math.Pi / 2
-		shift := [3]float64{}
-		shift[m.Axis] = float64(m.K) * math.Pi / 2
-		rr = testCanonical(shift)
-	case ChamberMoveSwap:
-		next[m.I], next[m.J] = next[m.J], next[m.I]
-		q := math.Sqrt(0.5)
-		rot := [3]Mat2[float64]{{{{Re: q}, {Im: -q}}, {{Im: -q}, {Re: q}}}, {{{Re: q}, {Re: -q}}, {{Re: q}, {Re: q}}}, {{{Re: q, Im: -q}, {}}, {{}, {Re: q, Im: q}}}}[3-m.I-m.J]
-		v = testKron(rot, rot)
-	case ChamberMoveFlip:
-		next[m.I], next[m.J] = -next[m.I], -next[m.J]
-		// The global i in i*P cancels in V Can V-dagger.
-		v = testKron(testPauli(3-m.I-m.J), Mat2[float64]{{{Re: 1}, {}}, {{}, {Re: 1}}})
-	case ChamberMoveNone:
-		t.Fatal("unused move in active list")
-	}
-	return next, v, rr
 }
