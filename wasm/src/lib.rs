@@ -435,6 +435,7 @@ mod tests {
                 vec![],
                 vec![1.0],
                 vec![1.5, 0.0],
+                vec![1.000_000_000_01, 0.0],
                 vec![257.0, 0.0],
                 vec![f64::NAN, 0.0],
                 vec![-1.0, 0.0],
@@ -446,6 +447,7 @@ mod tests {
                 vec![1.0, 1.0],
                 vec![1.0, 0.0, 0.0],
                 [vec![1.0, 0.0], vec![0.0; 514]].concat(),
+                [vec![1.0, 257.0], vec![0.0; 514]].concat(),
             ] {
                 for single in [false, true] {
                     STATE.with_borrow_mut(|s| *s = (args.clone(), vec![99.0], empty_detail()));
