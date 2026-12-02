@@ -11,8 +11,8 @@ y = unitary.ry(0.5)
 gate = unitary.canonical_gate(0.1, 0.2, 0.3)
 c = unitary.weyl_coordinates(gate)
 kak = unitary.kak_decompose(gate)
-u = tuple(entry for row in x for entry in row)
-v = tuple(entry for row in y for entry in row)
+u = x[0] + x[1]
+v = y[0] + y[1]
 fidelity = unitary.process_fidelity(2, u, v)
 c32 = unitary.weyl_coordinates_f32(unitary.canonical_gate_f32(0.1, 0.2, 0.3))
 sys.stdout.write(
