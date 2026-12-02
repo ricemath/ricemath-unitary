@@ -137,3 +137,23 @@ def test_errors(suffix: str) -> None:
         with pytest.raises(unitary.InvalidInputError) as caught:
             getattr(unitary, name + suffix)(*args)
         equal(caught.value.name, field)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(("name", "size"), [("weyl_chamber", 4), ("makhlin_from_weyl", 3)])
+def test_vector_shape(suffix: str, name: str, size: int) -> None:
+    """Given a wrong vector length, when called, then reject it before C reads it."""
+    for length in (0, size - 1, size + 1):
+        with pytest.raises(ValueError, match="vector length"):
+            getattr(unitary, name + suffix)([0.0] * length)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_owned_results(suffix: str) -> None:
+    """Given saved results, when later calls run, then their copied values persist."""
+    gate = getattr(unitary, "canonical_gate" + suffix)(0.5, 0.25, 0.125)
+    function = getattr(unitary, "kak_decompose" + suffix)
+    saved = function(u=gate)
+    before = flatten(saved)
+    function(getattr(unitary, "canonical_gate" + suffix)(0.1, 0.2, 0.3))
+    equal(flatten(saved), before)

@@ -142,7 +142,7 @@ def bind(entry: tuple, suffix: str) -> object:
         "n": int,
         "slice": Sequence[complex],
         "mat2": Mat2,
-        "mat4": Mat4,
+        "mat4": Sequence[Sequence[complex]],
         "v3": Sequence[float],
         "v4": Sequence[float],
     }
