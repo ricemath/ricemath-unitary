@@ -50,7 +50,11 @@ for _schema in _RECORDS.splitlines():
 def matrix(value: object, kind: type[ct.Structure]) -> ct.Structure:
     """Validate row count and column count before converting numeric entries."""
     size = len(kind().m)
-    if len(value) != size or any(len(row) != size for row in value):
+    try:
+        valid = len(value) == size and all(len(row) == size for row in value)
+    except TypeError:
+        valid = False
+    if not valid:
         message = f"matrix shape must be {size} x {size}"
         raise ValueError(message)
     out = kind()
