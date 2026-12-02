@@ -97,44 +97,9 @@ func TestWeylChamberStepsAreGateIdentities(t *testing.T) {
 		assertChecks(t, err == nil)
 		old := r.Raw
 		for _, m := range r.Moves[:r.Count] {
-			next := old
-			v, rr := testIdentity(), testIdentity()
-			switch m.Kind {
-			case ChamberMoveShift:
-				next[m.Axis] -= float64(m.K) * math.Pi / 2
-				pp := testKron(testPauli(m.Axis), testPauli(m.Axis))
-				angle := float64(m.K) * math.Pi / 2
-				for n := 0; n < 16; n++ {
-					i, j := n/4, n%4
-					rr[i][j] = rr[i][j].Scale(math.Cos(angle)).Add(pp[i][j].Scale(math.Sin(angle)).MulI())
-				}
-				if m.Axis == 0 && m.K == 1 {
-					shifted++
-				}
-			case ChamberMoveSwap:
-				next[m.I], next[m.J] = next[m.J], next[m.I]
-				axis := 3 - m.I - m.J
-				pauli := testPauli(axis)
-				var rot Mat2[float64]
-				for n := 0; n < 4; n++ {
-					i, j := n/2, n%2
-					rot[i][j] = pauli[i][j].Scale(-math.Sin(math.Pi / 4)).MulI()
-					if i == j {
-						rot[i][j] = rot[i][j].Add(ComplexReal(math.Cos(math.Pi / 4)))
-					}
-				}
-				v = testKron(rot, rot)
-			case ChamberMoveFlip:
-				next[m.I], next[m.J] = -next[m.I], -next[m.J]
-				pauli := testPauli(3 - m.I - m.J)
-				for i := range pauli {
-					for j := range pauli[i] {
-						pauli[i][j] = pauli[i][j].MulI()
-					}
-				}
-				v = testKron(pauli, Mat2[float64]{{{Re: 1}, {}}, {{}, {Re: 1}}})
-			case ChamberMoveNone:
-				t.Fatal("unused move in active list")
+			next, v, rr := testChamberStep(t, old, m)
+			if m.Kind == ChamberMoveShift && m.Axis == 0 && m.K == 1 {
+				shifted++
 			}
 			assertChecks(t, maxDiff4(testCanonical(old), mul4(v, mul4(testCanonical(next), mul4(adjoint4(v), rr)))) < 64*eps[float64]())
 			old = next
@@ -179,4 +144,45 @@ func TestReplayHelpers(t *testing.T) {
 	id := m4(flat(z))
 	two := m2(flat2(testPauli(0)))
 	assertChecks(t, len(a) == 2, len(b) == 0, len(cm([]float64{1, 2, 3})) == 1, len(nums("-"))+len(ints("-")) == 0, within(num("1.5"), 2), !within(math.NaN(), 2), eps[float32]() > eps[float64](), closeValue(mul2(two, two)[0][0].Re, 1, 1), defect4(id) <= 0, math.IsInf(maxDiff([]float64{}, []float64{0}), 1))
+}
+
+func testChamberStep(t *testing.T, old [3]float64, m ChamberMove) ([3]float64, Mat4[float64], Mat4[float64]) {
+	t.Helper()
+	next := old
+	v, rr := testIdentity(), testIdentity()
+	switch m.Kind {
+	case ChamberMoveShift:
+		next[m.Axis] -= float64(m.K) * math.Pi / 2
+		pp := testKron(testPauli(m.Axis), testPauli(m.Axis))
+		angle := float64(m.K) * math.Pi / 2
+		for n := 0; n < 16; n++ {
+			i, j := n/4, n%4
+			rr[i][j] = rr[i][j].Scale(math.Cos(angle)).Add(pp[i][j].Scale(math.Sin(angle)).MulI())
+		}
+	case ChamberMoveSwap:
+		next[m.I], next[m.J] = next[m.J], next[m.I]
+		axis := 3 - m.I - m.J
+		pauli := testPauli(axis)
+		var rot Mat2[float64]
+		for n := 0; n < 4; n++ {
+			i, j := n/2, n%2
+			rot[i][j] = pauli[i][j].Scale(-math.Sin(math.Pi / 4)).MulI()
+			if i == j {
+				rot[i][j] = rot[i][j].Add(ComplexReal(math.Cos(math.Pi / 4)))
+			}
+		}
+		v = testKron(rot, rot)
+	case ChamberMoveFlip:
+		next[m.I], next[m.J] = -next[m.I], -next[m.J]
+		pauli := testPauli(3 - m.I - m.J)
+		for i := range pauli {
+			for j := range pauli[i] {
+				pauli[i][j] = pauli[i][j].MulI()
+			}
+		}
+		v = testKron(pauli, Mat2[float64]{{{Re: 1}, {}}, {{}, {Re: 1}}})
+	case ChamberMoveNone:
+		t.Fatal("unused move in active list")
+	}
+	return next, v, rr
 }
