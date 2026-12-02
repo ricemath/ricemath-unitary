@@ -33,8 +33,12 @@ fn properties<T: Float>() {
             assert!(common::close(s, T::from_f64(w), 32.0));
         }
     }
-    for n in 0..32 {
-        let c = [0.37, -0.21, 0.13].map(|v| T::from_f64(v * f64::from(n)));
+    let mut seed = 1907_u32;
+    for _ in 0..32 {
+        let c = [T::ZERO; 3].map(|_| {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            T::from_f64(4.0 * f64::from(seed) / f64::from(u32::MAX) - 2.0)
+        });
         let [a, b, d] = c;
         let u = common::mul4(&local, &ricemath_unitary::canonical_gate(a, b, d).unwrap());
         let s = operator_schmidt_from_weyl(c).unwrap();
@@ -80,11 +84,7 @@ fn replay<T: Float>(text: &str) {
             "operator_entanglement" => operator_entanglement(&common::m4(&a)).map(|v| vec![v]),
             _ => panic!("unknown function"),
         };
-        if r[3] != "-" {
-            assert!(
-                matches!(result, Err(Error::InvalidInput {name,..}) if r[3] == format!("InvalidInput:{name}"))
-            );
-        } else {
+        if r[3] == "-" {
             let o = common::nums(r[4]);
             let x = common::nums(r[7]);
             let y = result.unwrap();
@@ -95,6 +95,10 @@ fn replay<T: Float>(text: &str) {
                 assert!(common::within((v - o).abs(), bound), "{line}: {v}");
                 assert!(common::within((v - x).abs(), bound + (o - x).abs()));
             }
+        } else {
+            assert!(
+                matches!(result, Err(Error::InvalidInput {name,..}) if r[3] == format!("InvalidInput:{name}"))
+            );
         }
         count += 1;
     }
