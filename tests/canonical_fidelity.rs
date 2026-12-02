@@ -1,27 +1,45 @@
 //! Canonical coordinate fidelity oracle replay and independent matrix properties.
 #[cfg(test)]
 mod common;
-use ricemath_unitary::fidelity::{canonical_average_gate_infidelity, canonical_overlap, canonical_process_fidelity};
+use ricemath_unitary::fidelity::{
+    canonical_average_gate_infidelity, canonical_overlap, canonical_process_fidelity,
+};
 use ricemath_unitary::{Complex, Error, Float};
 
 fn values<T: Float>(c: [T; 3], e: [T; 3]) -> Result<[T; 4], Error> {
     let z = canonical_overlap(c, e)?;
-    Ok([z.re, z.im, canonical_process_fidelity(c, e)?, canonical_average_gate_infidelity(c, e)?])
+    Ok([
+        z.re,
+        z.im,
+        canonical_process_fidelity(c, e)?,
+        canonical_average_gate_infidelity(c, e)?,
+    ])
 }
 fn replay<T: Float>(text: &str) {
     let mut count = 0;
-    for line in text.lines().filter(|s| !s.starts_with('#') && !s.starts_with("case")) {
+    for line in text
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.starts_with("case"))
+    {
         let r: Vec<_> = line.split('\t').collect();
         let a = common::args::<T>(r[1]);
         let c = [a[0], a[1], a[2]];
         let e = [a[3], a[4], a[5]];
         if r[2] != "-" {
-            for result in [canonical_overlap(c, e).map(|_| T::ZERO), canonical_process_fidelity(c, e), canonical_average_gate_infidelity(c, e)] {
-                assert!(match result {
-                    Err(Error::InvalidInput { name, .. }) => r[2] == format!("InvalidInput:{name}"),
-                    Err(Error::NoValue { .. }) => r[2] == "NoValue",
-                    _ => false,
-                }, "{line}");
+            for result in [
+                canonical_overlap(c, e).map(|_| T::ZERO),
+                canonical_process_fidelity(c, e),
+                canonical_average_gate_infidelity(c, e),
+            ] {
+                assert!(
+                    match result {
+                        Err(Error::InvalidInput { name, .. }) =>
+                            r[2] == format!("InvalidInput:{name}"),
+                        Err(Error::NoValue { .. }) => r[2] == "NoValue",
+                        _ => false,
+                    },
+                    "{line}"
+                );
             }
             continue;
         }
@@ -46,11 +64,23 @@ fn properties<T: Float>() {
         let z = canonical_overlap(c, e).unwrap();
         let rev = canonical_overlap(e, c).unwrap();
         assert!((z - rev.conj()).abs() <= T::EPSILON);
-        assert!(common::close(canonical_process_fidelity(c, c).unwrap(), T::ONE, 0.0));
-        assert!(common::close(canonical_average_gate_infidelity(c, c).unwrap(), T::ZERO, 0.0));
+        assert!(common::close(
+            canonical_process_fidelity(c, c).unwrap(),
+            T::ONE,
+            0.0
+        ));
+        assert!(common::close(
+            canonical_average_gate_infidelity(c, c).unwrap(),
+            T::ZERO,
+            0.0
+        ));
         let mut shifted = e;
         shifted[0] = shifted[0] + T::PI;
-        assert!(common::close(canonical_process_fidelity(c, e).unwrap(), canonical_process_fidelity(c, shifted).unwrap(), 32.0));
+        assert!(common::close(
+            canonical_process_fidelity(c, e).unwrap(),
+            canonical_process_fidelity(c, shifted).unwrap(),
+            32.0
+        ));
         let inf = canonical_average_gate_infidelity(c, e).unwrap();
         assert!(inf >= T::ZERO && inf <= T::from_f64(0.8));
         let [a, b, d] = c;
@@ -65,7 +95,10 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn coordinate_properties_both_precisions() { properties::<f64>(); properties::<f32>(); }
+fn coordinate_properties_both_precisions() {
+    properties::<f64>();
+    properties::<f32>();
+}
 #[test]
 fn oracle_rows_both_precisions() {
     replay::<f64>(include_str!("data/canonical_fidelity.tsv"));
