@@ -11,46 +11,35 @@ import (
 )
 
 // Numeric fields accept nan, inf and -inf; dash lists are empty; args round to T.
-func num(s string) float64 {
-	v, e := strconv.ParseFloat(s, 64)
-	if e != nil {
-		panic(e)
+func must[V any](v V, err error) V {
+	if err != nil {
+		panic(err)
 	}
 	return v
 }
 
-func nums(s string) []float64 {
-	v, e := fixture.Floats(s, ";")
-	if e != nil {
-		panic(e)
+func mapValues[A, B any](a []A, f func(A) B) []B {
+	out := make([]B, len(a))
+	for i, v := range a {
+		out[i] = f(v)
 	}
-	return v
+	return out
 }
-
+func num(s string) float64    { return must(strconv.ParseFloat(s, 64)) }
+func nums(s string) []float64 { return must(fixture.Floats(s, ";")) }
 func ints(s string) []int {
 	if s == "-" {
 		return nil
 	}
-	a := strings.Split(s, ";")
-	out := make([]int, len(a))
-	for i, v := range a {
-		n, e := strconv.ParseUint(v, 10, 0)
-		if e != nil {
-			panic(e)
+	return mapValues(strings.Split(s, ";"), func(v string) int {
+		n := must(strconv.Atoi(v))
+		if n < 0 {
+			panic("negative integer")
 		}
-		out[i] = int(n)
-	}
-	return out
+		return n
+	})
 }
-
-func args[T Float](s string) []T {
-	a := nums(s)
-	out := make([]T, len(a))
-	for i, v := range a {
-		out[i] = T(v)
-	}
-	return out
-}
+func args[T Float](s string) []T { return mapValues(nums(s), func(v float64) T { return T(v) }) }
 
 // within is false for NaN. eps is T's machine epsilon as float64.
 func within(err, bound float64) bool { return err <= bound }
@@ -66,9 +55,9 @@ func cm[T Float](a []T) []Complex[T] {
 }
 
 func flat[T Float](z []Complex[T]) []T {
-	a := make([]T, 2*len(z))
-	for i, v := range z {
-		a[2*i], a[2*i+1] = v.Re, v.Im
+	a := make([]T, 0, 2*len(z))
+	for _, v := range z {
+		a = append(a, v.Re, v.Im)
 	}
 	return a
 }
@@ -76,7 +65,7 @@ func flat[T Float](z []Complex[T]) []T {
 // split clamps n to len(a); zeros returns n complex zeros.
 func split[T any](a []T, n int) ([]T, []T) { n = min(n, len(a)); return a[:n], a[n:] }
 func zeros[T Float](n int) []Complex[T]    { return make([]Complex[T], n) }
-func m2[T Float](a []T) Mat2[T] { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
+func m2[T Float](a []T) Mat2[T]            { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
 
 func m4[T Float](a []T) (m Mat4[T]) {
 	for k, z := range cm(a) {
@@ -127,7 +116,7 @@ func defect4[T Float](u Mat4[T]) float64 {
 }
 
 // close: |a-b| <= k*eps*max(1,|b|), evaluated in float64.
-func close[T Float](a, b T, k float64) bool {
+func closeValue[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Max(1, math.Abs(float64(b))))
 }
 
@@ -199,25 +188,7 @@ func replay[T Float](t replaySink, function string, f func(string, []int, []T) (
 			failures = append(failures, fmt.Sprintf("%s: expected a value, got %v", at, err))
 			continue
 		}
-		y := make([]float64, len(got))
-		for i, v := range got {
-			y[i] = float64(v)
-		}
-		o := nums(field("o"))
-		unit := eps[T]() * num(field("scale"))
-		bound := num(field("k")) * unit
-		e := maxDiff(y, o)
-		report.worst = math.Max(report.worst, e/unit)
-		if !within(e, bound) {
-			failures = append(failures, fmt.Sprintf("%s: route O: error %e, bound %e (%d values, oracle %d)", at, e, bound, len(y), len(o)))
-		}
-		if field("x") != "-" {
-			report.xRows++
-			x := nums(field("x"))
-			if !within(maxDiff(y, x), bound+maxDiff(x, o)) {
-				failures = append(failures, fmt.Sprintf("%s: route X: error %e", at, maxDiff(y, x)))
-			}
-		}
+		failures = append(failures, replayValues(&report, at, got, field("o"), field("scale"), field("k"), field("x"))...)
 	}
 	if report.rows == 0 {
 		failures = append(failures, file+": no rows of "+function)
@@ -231,4 +202,25 @@ func finish(t replaySink, file string, failures []string) {
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
 	}
+}
+
+func replayValues[T Float](report *replayReport, at string, got []T, oField, scaleField, kField, xField string) []string {
+	var failures []string
+	y := mapValues(got, func(v T) float64 { return float64(v) })
+	o := nums(oField)
+	unit := eps[T]() * num(scaleField)
+	bound := num(kField) * unit
+	e := maxDiff(y, o)
+	report.worst = math.Max(report.worst, e/unit)
+	if !within(e, bound) {
+		failures = append(failures, fmt.Sprintf("%s: route O: error %e, bound %e (%d values, oracle %d)", at, e, bound, len(y), len(o)))
+	}
+	if xField != "-" {
+		report.xRows++
+		x := nums(xField)
+		if !within(maxDiff(y, x), bound+maxDiff(x, o)) {
+			failures = append(failures, fmt.Sprintf("%s: route X: error %e", at, maxDiff(y, x)))
+		}
+	}
+	return failures
 }
