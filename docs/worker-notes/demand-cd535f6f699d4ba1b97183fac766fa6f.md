@@ -9,3 +9,4 @@ The full gate stopped at GCC's analyzer: generated coordinate output declaration
 GCC now passes. clang-tidy required one variable declaration per statement; split the three declarations, keeping the example under 50 lines. Checking C lint directly before repeating the gate.
 The 42-line example now passes GCC, clang-tidy and cppcheck. Its output still matches the captured block for static and shared linking. The full gate has passed C and script lint and is compiling/running the Rust tests.
 The full gate is still in its first Rust test compilation with no new output; no check failure has been reported. Documentation contains all 26 function rows, the complete detail layout and the generated output; whitespace checks pass.
+Workspace tests, C ABI detail tests, fixture replay, thread tests and doctests passed; the validation report matches. The full gate is compiling the no_std host test configuration next.
