@@ -120,12 +120,12 @@ class UnitaryError(Exception):
 
     def __init__(self, code: int, detail: ct.Structure) -> None:
         """Copy details before the caller releases its C record."""
-        self.code = code
-        self.status = LIB.rm_unitary_error_kind(code)
-        self.status_name = LIB.rm_unitary_error_kind_name(code).decode()
-        self.position = (code >> 8) - 1 if code >> 8 else None
-        self.name = detail.field.decode()
-        self.reason = detail.reason.decode()
+        self.code: int = code
+        self.status: int = LIB.rm_unitary_error_kind(code)
+        self.status_name: str = LIB.rm_unitary_error_kind_name(code).decode()
+        self.position: int | None = (code >> 8) - 1 if code >> 8 else None
+        self.name: str = detail.field.decode()
+        self.reason: str = detail.reason.decode()
         super().__init__(f"{self.status_name}: {self.name}: {self.reason}")
 
 
