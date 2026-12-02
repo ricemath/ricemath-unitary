@@ -3,34 +3,15 @@ import argparse
 import math
 import pathlib
 import platform
+import sys
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.linalg import expm
 
-mp.mp.dps = 60
-PAULIS = (mp.matrix([[0, 1], [1, 0]]), mp.matrix([[0, -1j], [1j, 0]]),
-          mp.matrix([[1, 0], [0, -1]]))
-GENERATORS = [mp.matrix([[p[i//2, j//2]*p[i % 2, j % 2] for j in range(4)]
-                         for i in range(4)]) for p in PAULIS]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import formulas as f
 
-
-def references(args: list[float]) -> tuple[list[float], list[float]]:
-    """O: 60-digit matrix trace; X: scipy expm and numpy trace."""
-    operators, cross = [], []
-    for coordinates in (args[:3], args[3:]):
-        h = sum((mp.mpf(v)*g for v, g in zip(coordinates, GENERATORS, strict=True)),
-                mp.zeros(4))
-        operators.append(mp.expm(1j*h))
-        cross.append(expm(1j*np.array(h.tolist(), dtype=complex)))
-    product = operators[0].H*operators[1]
-    t = sum(product[i, i] for i in range(4))
-    p = abs(t)**2/16
-    x = np.trace(cross[0].conj().T @ cross[1])
-    xp = abs(x)**2/16
-    return [float(mp.re(t)), float(mp.im(t)), float(p), float(4*(1-p)/5)], [
-        x.real, x.imag, xp, 4*(1-xp)/5]
+mp = f.mp
+GENERATORS = np.array([f.kron(f.pauli(k), f.pauli(k)) for k in (1, 2, 3)], dtype=complex)
 
 
 def mirror(args: list[float], dtype: type) -> list:
@@ -62,7 +43,7 @@ def main() -> None:
         eps = float(np.finfo(dtype).eps)
         lines = [(f"# generator: gen_canonical_fidelity.py v1; date {date}; "
                   f"Python {platform.python_version()}; mpmath {mp.__version__}; "
-                  f"numpy {np.__version__}; scipy {scipy.__version__}"),
+                  f"numpy {np.__version__}; scipy {f.scipy.__version__}"),
                  ("# precision: 60 digits; inputs rounded to target type; "
                   "O matrix trace; X scipy expm/np.trace."),
                  ("# |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|), "
@@ -72,7 +53,18 @@ def main() -> None:
                  "function\tcase\targs\terror\to\tx\tscale\tk"]
         for name, inputs in pairs:
             args = [float(dtype(v)) for v in inputs]
-            o, x = references(args)
+            # O: high-precision matrix exponentials and adjoint product.
+            u, v = [f.g_can_s(*map(mp.mpf, c)) for c in (args[:3], args[3:])]
+            product = f.mul(f.adj(u), v)
+            t = sum(product[i][i] for i in range(4))
+            p = abs(t)**2/16
+            o = [float(mp.re(t)), float(mp.im(t)), float(p), float(4*(1-p)/5)]
+            # X: independent float64 exponentials and numpy trace.
+            u, v = [f.scipy.linalg.expm(1j*np.einsum("i,ijk->jk", c, GENERATORS))
+                    for c in (args[:3], args[3:])]
+            trace = np.trace(u.conj().T @ v)
+            xp = abs(trace)**2/16
+            x = [trace.real, trace.imag, xp, 4*(1-xp)/5]
             y = mirror(args, dtype)
             scale = [max(1, abs(v), *map(abs, args)) for v in o[:3]]+[max(abs(o[3]), eps)]
             assert all(abs(a-b) <= 1e-6*max(1, abs(a)) for a, b in zip(o, x, strict=True))
@@ -86,10 +78,10 @@ def main() -> None:
             error = "InvalidInput:"+("c" if i < 3 else "e")
             lines.append("\t".join(["invalid", ";".join(map(str, args)), error]+["-"]*4))
         maximum = float(np.finfo(dtype).max)
-        for name, args, error in [
+        for name, args, error in (
                 ("precedence", [0.0, 0.0, float("nan"), float("inf"), 0.0, 0.0],
                  "InvalidInput:c"),
-                                  ("overflow", [-maximum, 0.0, 0.0, maximum, 0.0, 0.0], "NoValue")]:
+                                  ("overflow", [-maximum, 0.0, 0.0, maximum, 0.0, 0.0], "NoValue")):
             lines.append("\t".join([name, ";".join(map(str, args)), error]+["-"]*4))
         functions = ["canonical_overlap", "canonical_process_fidelity",
                      "canonical_average_gate_infidelity"]
@@ -100,4 +92,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
