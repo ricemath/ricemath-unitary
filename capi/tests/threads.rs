@@ -9,34 +9,6 @@ mod common {
         bits: Vec<u64>,
         detail: Vec<u64>,
     }
-    trait Bits {
-        fn bits(&self) -> Vec<u64>;
-    }
-    macro_rules! real {
-        ($t:ty) => {
-            impl Bits for $t {
-                fn bits(&self) -> Vec<u64> {
-                    vec![u64::from(self.to_bits())]
-                }
-            }
-        };
-    }
-    real!(f64);
-    real!(f32);
-    impl<T: Bits, const N: usize> Bits for [T; N] {
-        fn bits(&self) -> Vec<u64> {
-            self.iter().flat_map(Bits::bits).collect()
-        }
-    }
-    macro_rules! fields {
-    ($name:ident; $($f:ident),+) => { impl<T: Bits> Bits for $name<T> {
-        fn bits(&self) -> Vec<u64> { [$(self.$f.bits(),)+].concat() }
-    } };
-}
-    fields!(RmUnitaryComplex; re, im);
-    fields!(RmUnitaryMat2; m);
-    fields!(RmUnitaryLocalFactors; phase, a, b);
-    fields!(RmUnitaryKakDecomposition; phase, a0, a1, c, b0, b1);
     fn dirty() -> RmUnitaryErrorDetail {
         RmUnitaryErrorDetail {
             code: -1,
@@ -106,55 +78,111 @@ mod common {
             })
             .collect()
     }
-    macro_rules! calls {
-    ($r:ident, $t:ty, $kak:ident, $process:ident, $local:ident) => {{
-        let a: Vec<$t> = $r.args.iter().map(|v| <$t as ricemath_unitary::Float>::from_f64(*v)).collect();
-        let cm = |a: &[$t]| a.chunks_exact(2).map(|p| RmUnitaryComplex { re: p[0], im: p[1] }).collect::<Vec<_>>();
-        let zero = RmUnitaryComplex { re: 0.0, im: 0.0 };
-        let m2 = RmUnitaryMat2 { m: [[zero; 2]; 2] };
-        let mut d = dirty();
-        if $r.function == "process_fidelity" {
-            let (u, v) = a.split_at((2 * $r.dim * $r.dim).min(a.len()));
-            let (u, v) = (cm(u), cm(v));
-            let mut out: $t = 0.0;
-            // SAFETY: Vec pointers are non-null even for empty slices; all outputs are local and disjoint.
-            let code = unsafe { $process($r.dim, u.as_ptr(), u.len(), v.as_ptr(), v.len(), &mut out, &mut d) };
-            snapshot(code, out.bits(), &d)
-        } else {
-            let values = cm(&a);
-            let u = RmUnitaryMat4 { m: core::array::from_fn(|i| core::array::from_fn(|j| values[4 * i + j])) };
-            if $r.function == "kak_decompose" {
-                let mut out = RmUnitaryKakDecomposition { phase: 0.0, a0: m2, a1: m2, c: [0.0; 3], b0: m2, b1: m2 };
-                // SAFETY: input and disjoint writable outputs are live local objects.
-                let code = unsafe { $kak(&u, &mut out, &mut d) };
-                snapshot(code, out.bits(), &d)
-            } else {
-                let mut out = RmUnitaryLocalFactors { phase: 0.0, a: m2, b: m2 };
-                // SAFETY: input and disjoint writable outputs are live local objects.
-                let code = unsafe { $local(&u, &mut out, &mut d) };
-                snapshot(code, out.bits(), &d)
+    macro_rules! precision {
+        ($name:ident, $t:ty, $kak:ident, $process:ident, $local:ident) => {
+            fn $name(r: &Row<'_>) -> Snapshot {
+                let a: Vec<$t> = r
+                    .args
+                    .iter()
+                    .map(|v| <$t as ricemath_unitary::Float>::from_f64(*v))
+                    .collect();
+                let cm = |a: &[$t]| {
+                    a.chunks_exact(2)
+                        .map(|p| RmUnitaryComplex { re: p[0], im: p[1] })
+                        .collect::<Vec<_>>()
+                };
+                let bits = |a: &[$t]| a.iter().map(|v| u64::from(v.to_bits())).collect::<Vec<_>>();
+                let flat = |m: RmUnitaryMat2<$t>| {
+                    m.m.iter()
+                        .flatten()
+                        .flat_map(|z| [z.re, z.im])
+                        .collect::<Vec<_>>()
+                };
+                let zero = RmUnitaryComplex { re: 0.0, im: 0.0 };
+                let m2 = RmUnitaryMat2 { m: [[zero; 2]; 2] };
+                let mut d = dirty();
+                if r.function == "process_fidelity" {
+                    let (u, v) = a.split_at((2 * r.dim * r.dim).min(a.len()));
+                    let (u, v) = (cm(u), cm(v));
+                    let mut out: $t = 0.0;
+                    // SAFETY: live slices (non-null even when empty) and disjoint local outputs.
+                    let code = unsafe {
+                        $process(
+                            r.dim,
+                            u.as_ptr(),
+                            u.len(),
+                            v.as_ptr(),
+                            v.len(),
+                            &mut out,
+                            &mut d,
+                        )
+                    };
+                    snapshot(code, bits(&[out]), &d)
+                } else {
+                    let values = cm(&a);
+                    let u = RmUnitaryMat4 {
+                        m: core::array::from_fn(|i| core::array::from_fn(|j| values[4 * i + j])),
+                    };
+                    if r.function == "kak_decompose" {
+                        let mut out = RmUnitaryKakDecomposition {
+                            phase: 0.0,
+                            a0: m2,
+                            a1: m2,
+                            c: [0.0; 3],
+                            b0: m2,
+                            b1: m2,
+                        };
+                        // SAFETY: live input and disjoint local outputs.
+                        let code = unsafe { $kak(&u, &mut out, &mut d) };
+                        snapshot(
+                            code,
+                            bits(
+                                &[
+                                    vec![out.phase],
+                                    flat(out.a0),
+                                    flat(out.a1),
+                                    out.c.to_vec(),
+                                    flat(out.b0),
+                                    flat(out.b1),
+                                ]
+                                .concat(),
+                            ),
+                            &d,
+                        )
+                    } else {
+                        let mut out = RmUnitaryLocalFactors {
+                            phase: 0.0,
+                            a: m2,
+                            b: m2,
+                        };
+                        // SAFETY: live input and disjoint local outputs.
+                        let code = unsafe { $local(&u, &mut out, &mut d) };
+                        snapshot(
+                            code,
+                            bits(&[vec![out.phase], flat(out.a), flat(out.b)].concat()),
+                            &d,
+                        )
+                    }
+                }
             }
-        }
-    }};
-}
+        };
+    }
+    precision!(
+        wide,
+        f64,
+        rm_unitary_kak_decompose,
+        rm_unitary_process_fidelity,
+        rm_unitary_kron_factor
+    );
+    precision!(
+        narrow,
+        f32,
+        rm_unitary_kak_decompose_f32,
+        rm_unitary_process_fidelity_f32,
+        rm_unitary_kron_factor_f32
+    );
     fn call(r: &Row<'_>) -> Snapshot {
-        if r.wide {
-            calls!(
-                r,
-                f64,
-                rm_unitary_kak_decompose,
-                rm_unitary_process_fidelity,
-                rm_unitary_kron_factor
-            )
-        } else {
-            calls!(
-                r,
-                f32,
-                rm_unitary_kak_decompose_f32,
-                rm_unitary_process_fidelity_f32,
-                rm_unitary_kron_factor_f32
-            )
-        }
+        if r.wide { wide(r) } else { narrow(r) }
     }
     #[test]
     fn four_threads_match_sequential_rows() {
