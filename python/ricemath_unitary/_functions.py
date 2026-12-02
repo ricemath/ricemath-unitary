@@ -2,7 +2,7 @@
 """Python values and table-driven gate calls; row-major basis index is 2 q0 + q1."""
 
 import ctypes as ct
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from typing import TypeAlias
@@ -22,63 +22,29 @@ class MoveKind(IntEnum):
     FLIP = 3
 
 
-@dataclass(frozen=True)
-class EulerAngles:
-    """Immutable EulerAngles value returned by native decompositions."""
-
-    theta: float
-    phi: float
-    lambda_: float
-    phase: float
-
-
-@dataclass(frozen=True)
-class SymmetricEigen:
-    """Immutable SymmetricEigen value returned by native decompositions."""
-
-    phases: tuple[float, ...]
-    o: tuple[tuple[float, ...], ...]
-
-
-@dataclass(frozen=True)
-class ChamberMove:
-    """Immutable ChamberMove value returned by native decompositions."""
-
-    kind: MoveKind
-    a: int
-    b: int
-
-
-@dataclass(frozen=True)
-class ChamberReduction:
-    """Immutable ChamberReduction value returned by native decompositions."""
-
-    theta: tuple[float, ...]
-    raw: tuple[float, ...]
-    c: tuple[float, ...]
-    moves: tuple[ChamberMove, ...]
-    count: int
-
-
-@dataclass(frozen=True)
-class LocalFactors:
-    """Immutable LocalFactors value returned by native decompositions."""
-
-    phase: float
-    a: Mat2
-    b: Mat2
-
-
-@dataclass(frozen=True)
-class KakDecomposition:
-    """Immutable KakDecomposition value returned by native decompositions."""
-
-    phase: float
-    a0: Mat2
-    a1: Mat2
-    c: tuple[float, ...]
-    b0: Mat2
-    b1: Mat2
+# Record schemas share the same field order as the public stubs.
+_RECORDS = """EulerAngles theta:real phi:real lambda_:real phase:real
+SymmetricEigen phases:vector o:rows
+ChamberMove kind:move a:integer b:integer
+ChamberReduction theta:vector raw:vector c:vector moves:moves count:integer
+LocalFactors phase:real a:matrix b:matrix
+KakDecomposition phase:real a0:matrix a1:matrix c:vector b0:matrix b1:matrix"""
+_fields = {
+    "real": float,
+    "integer": int,
+    "move": MoveKind,
+    "vector": tuple[float, ...],
+    "rows": tuple[tuple[float, ...], ...],
+    "matrix": Mat2,
+}
+for _schema in _RECORDS.splitlines():
+    _name, *_members = _schema.split()
+    _items = [(n, _fields[t]) for n, t in (m.split(":") for m in _members)]
+    _record = make_dataclass(_name, _items, frozen=True)
+    _record.__module__ = __name__
+    globals()[_name] = _record
+    if _name == "ChamberMove":
+        _fields["moves"] = tuple[_record, ...]
 
 
 def matrix(value: object, kind: type[ct.Structure]) -> ct.Structure:
@@ -100,7 +66,7 @@ def bind(entry: tuple, suffix: str) -> object:
     name, parameters, kinds, output, c_name = entry
     kinds = kinds.split()
     types = native.TYPES[suffix]
-    returns = EulerAngles if output == "euler_angles" else globals()[output.title()]
+    returns = globals()["EulerAngles"] if output == "euler_angles" else globals()[output.title()]
     signature = Signature(
         [
             Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float if k == "r" else Mat2)
@@ -121,7 +87,7 @@ def bind(entry: tuple, suffix: str) -> object:
         code = function(*inputs, ct.byref(result), ct.byref(detail))
         native.check(code, detail)
         if output == "euler_angles":
-            return EulerAngles(result.theta, result.phi, getattr(result, "lambda"), result.phase)
+            return returns(result.theta, result.phi, getattr(result, "lambda"), result.phase)
         return tuple(tuple(complex(z.re, z.im) for z in row) for row in result.m)
 
     call.__name__ = call.__qualname__ = name + suffix

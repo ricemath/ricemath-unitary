@@ -4,7 +4,6 @@
 
 import os
 import struct
-from dataclasses import astuple
 from pathlib import Path
 
 import pytest
@@ -45,7 +44,7 @@ def test_replay() -> None:
             continue
         result = function(*values)
         flat = (
-            astuple(result)
+            tuple(vars(result).values())
             if isinstance(result, unitary.EulerAngles)
             else tuple(v for r in result for z in r for v in (z.real, z.imag))
         )
