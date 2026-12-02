@@ -25,8 +25,8 @@ func WeylChamber[T Float](phases [4]T) (ChamberReduction[T], error) {
 			theta[k] -= T(direction * T(math.Pi))
 		}
 	}
-	if err := require(!(abs(chamberSum(theta)) > unitaryTolerance[T]()), "phases", "must be the phases of a matrix of determinant 1"); err != nil {
-		return r, err
+	if abs(chamberSum(theta)) > unitaryTolerance[T]() {
+		return r, invalid("phases", "must be the phases of a matrix of determinant 1")
 	}
 	r.Theta = theta
 	r.Raw = [3]T{T((theta[0] + theta[1]) * T(0.5)), T((theta[1] + theta[3]) * T(0.5)), T((theta[0] + theta[3]) * T(0.5))}

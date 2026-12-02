@@ -10,3 +10,4 @@ Focused race tests pass: both 12-row replays, identities, errors, and both pertu
 The three Go files total 399 lines; formatting and diff checks pass. The gate has passed fixture checks, Rust/C lints, and workspace tests and continues through platform checks.
 The gate reached Go linting, then staticcheck could not write its default cache; rerunning with XDG and lint caches under /tmp.
 Staticcheck found retained replay helpers unused after the smoke-test reduction; added their identity checks to the existing identity test and kept the three files at 398 lines.
+Go lint required avoiding a uint-to-int cast and a negated comparison; restored direct checked integer parsing and the Rust error condition, reaching exactly 400 Go lines.
