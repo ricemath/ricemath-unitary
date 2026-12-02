@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as wrapper from '../js/unitary.js';
-
 try {
   const js = readFileSync(new URL('../js/unitary.js', import.meta.url), 'utf8');
   const types = readFileSync(new URL('../js/unitary.d.ts', import.meta.url), 'utf8');
@@ -22,12 +21,10 @@ try {
   same(functions, Object.keys(m.f64), 'Functions f64 members');
   same(functions, Object.keys(m.f32), 'Functions f32 members');
   same(unitary, Object.keys(m), 'Unitary members');
-  assert.equal(pkg.private, true, 'package private');
-  assert.equal(pkg.name, '@ricemath/unitary', 'package name');
+  assert.equal(pkg.private, true, 'package private'); assert.equal(pkg.name, '@ricemath/unitary', 'package name');
   assert.equal(pkg.type, 'module', 'package type');
   assert(!Object.hasOwn(pkg, 'dependencies'), 'package must have no dependencies');
   console.log(`types check: ${names.length} exports, ${declarations.length} declarations, ${functions.length * 2 + unitary.length} members match`);
 } catch (error) {
-  console.error(`types check: ${error.message}`);
-  process.exitCode = 1;
+  console.error(`types check: ${error.message}`); process.exitCode = 1;
 }

@@ -23,8 +23,7 @@ try {
     assert(tag === 'R' && Object.hasOwn(counts, type) && extra.length === 0, `bad row: ${line}`);
     counts[type]++; total++; names.add(name);
     try {
-      const id = m.functionNames.indexOf(name);
-      assert(id >= 0, 'unknown function');
+      const id = m.functionNames.indexOf(name); assert(id >= 0, 'unknown function');
       const input = values(args), pointer = e.rm_unitary_wasm_args(input.length);
       new Float64Array(e.memory.buffer, pointer, input.length).set(input);
       const actual = (type === 'f64' ? e.rm_unitary_wasm_call : e.rm_unitary_wasm_call_f32)(id);
@@ -79,6 +78,5 @@ try {
   assert.equal(m.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)[1]); checks++;
   console.log(`wasm replay: ${total} fixture rows with equal bits (f64 ${counts.f64}, f32 ${counts.f32}), ${checks} wrapper checks`);
 } catch (error) {
-  console.error(`wasm replay: ${error.message}`);
-  process.exitCode = 1;
+  console.error(`wasm replay: ${error.message}`); process.exitCode = 1;
 }
