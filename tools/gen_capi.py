@@ -149,9 +149,8 @@ def explicit_functions(signatures: list[tuple[str, str, str]], known: set[str]) 
     return output
 
 
-def functions(source: str, known: set[str]) -> list[str]:
-    """Translate supported export invocations and all explicit C declarations."""
-    output, previous = [], ""
+def checked_signatures(source: str) -> list[tuple[str, str, str]]:
+    """Reject exports whose ABI templates no longer match the supported shapes."""
     signatures = re.findall(r'pub (?:unsafe )?extern "C" fn ([\w$]+)\((.*?)\)\s*->\s*([^\{]+)\{',
                             source, re.DOTALL)
     if source.count("#[unsafe(no_mangle)]") != len(signatures):
@@ -161,6 +160,13 @@ def functions(source: str, known: set[str]) -> list[str]:
         fail("export template return type must be i32")
     if templates != [re.sub(r"\s", "", args) for args in TEMPLATES]:
         fail("\n".join(args for name, args, _ in signatures if name == "$name"))
+    return signatures
+
+
+def functions(source: str, known: set[str]) -> list[str]:
+    """Translate supported export invocations and all explicit C declarations."""
+    output, previous = [], ""
+    signatures = checked_signatures(source)
     pattern = r'^(export|slice_export)!\("[^"]*", (\w+), (\w+), (\w+)::\w+, \((.*?)\) -> (\w+)\);$'
     for line in source.splitlines():
         match = re.fullmatch(pattern, line)
