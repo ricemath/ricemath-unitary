@@ -37,9 +37,9 @@ func TestErrors(t *testing.T) {
 	invalid := &InvalidInputError{Name: "u", Reason: "must be finite"}
 	none := &NoValueError{Reason: "did not converge"}
 	for _, tc := range []struct {
-		err error
+		err        error
 		own, other error
-		text string
+		text       string
 	}{
 		{invalid, ErrInvalidInput, ErrNoValue, "invalid input u: must be finite"},
 		{none, ErrNoValue, ErrInvalidInput, "no value: did not converge"},
