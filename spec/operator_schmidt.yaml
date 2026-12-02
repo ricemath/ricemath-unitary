@@ -1,0 +1,28 @@
+name: operator_schmidt
+module: local
+status: implemented
+row: OPERATOR-SCHMIDT-AND-ENTANGLEMENT
+functions: [operator_schmidt_from_weyl, operator_entanglement_from_weyl, operator_entanglement]
+signatures: |
+  pub fn operator_schmidt_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 4], Error>
+  pub fn operator_entanglement_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error>
+  pub fn operator_entanglement<T: Float>(u: &Mat4<T>) -> Result<T, Error>
+summary: "Normalized operator Schmidt coefficients and operator linear entropy"
+fixture: ../data/operator_schmidt.tsv all
+formula: "s=sorted sqrt of Pauli coefficient squared magnitudes; E=1-sum s^4=1-Tr((R R^dagger)^2)/16, R[(i,k),(j,l)]=u[(i,j),(k,l)]"
+range_note: "c finite, unrestricted radians; u finite and C4 unitary, polished by C6; sum s^2=1, s descending and nonnegative; 0<=E<=3/4 up to rounding"
+citations:
+  - source: "Zanardi (2001)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit commuting-factor magnitudes, independently checked against reshuffle purity; polar factor for rounded matrices; errors"
+    test: tests/operator_schmidt.rs
+  - route: X
+    what: "numpy SVD of reshuffled canonical operators and rounded operators after scipy polar projection; sigma/2 and linear entropy"
+    test: tests/operator_schmidt.rs
+  - route: P
+    what: "local and SWAP values, normalization and ordering, Weyl agreement, deterministic diverse operators and entangling-power identity in both precisions"
+    test: tests/operator_schmidt.rs
+types: [f32, f64]
