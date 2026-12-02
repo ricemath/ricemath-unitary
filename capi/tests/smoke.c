@@ -33,8 +33,7 @@ static void check(int ok, const char *name) {
     CHECK(offsetof(TYPE(chamber_reduction, S), moves) == 10 * n && offsetof(TYPE(chamber_reduction, S), count) == 10 * n + 120 && sizeof(((TYPE(chamber_reduction, S) *)0)->count) == sizeof(uint32_t)); \
     CHECK(sizeof(TYPE(local_factors, S)) == 17 * n && offsetof(TYPE(local_factors, S), phase) == 0 && offsetof(TYPE(local_factors, S), a) == n && offsetof(TYPE(local_factors, S), b) == 9 * n); \
     CHECK(sizeof(TYPE(kak_decomposition, S)) == 36 * n && offsetof(TYPE(kak_decomposition, S), phase) == 0 && offsetof(TYPE(kak_decomposition, S), a0) == n); \
-    CHECK(offsetof(TYPE(kak_decomposition, S), a1) == 9 * n && offsetof(TYPE(kak_decomposition, S), c) == 17 * n && offsetof(TYPE(kak_decomposition, S), b0) == 20 * n); \
-    CHECK(offsetof(TYPE(kak_decomposition, S), b1) == 28 * n); \
+    CHECK(offsetof(TYPE(kak_decomposition, S), a1) == 9 * n && offsetof(TYPE(kak_decomposition, S), c) == 17 * n && offsetof(TYPE(kak_decomposition, S), b0) == 20 * n && offsetof(TYPE(kak_decomposition, S), b1) == 28 * n); \
     CHECK(TYPE(rx, S)((T)0, &u, NULL) == 0); \
     IDENTITY(u, flat2, 2, T) \
     CHECK(TYPE(kron, S)(&u, &u, &v, NULL) == 0); \
@@ -59,8 +58,7 @@ int main(void) {
     rm_unitary_check_precision();
     rm_unitary_check_precision_f32();
     CHECK(sizeof(rm_unitary_chamber_move) == 12 && offsetof(rm_unitary_chamber_move, b) == 8);
-    CHECK(RM_UNITARY_MAX_MOVES == 10 && RM_UNITARY_MAX_DIM == 16);
-    CHECK(RM_UNITARY_MOVE_NONE == 0 && RM_UNITARY_MOVE_SHIFT == 1 && RM_UNITARY_MOVE_SWAP == 2 && RM_UNITARY_MOVE_FLIP == 3);
+    CHECK(RM_UNITARY_MAX_MOVES == 10 && RM_UNITARY_MAX_DIM == 16 && RM_UNITARY_MOVE_NONE == 0 && RM_UNITARY_MOVE_SHIFT == 1 && RM_UNITARY_MOVE_SWAP == 2 && RM_UNITARY_MOVE_FLIP == 3);
     CHECK(rm_unitary_error_kind(257) == 1 && strcmp(rm_unitary_error_kind_name(257), "invalid_input") == 0);
     for (int32_t i = 0; i <= 5; ++i) { CHECK(strcmp(rm_unitary_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_unitary_error_kind_name(99), "unknown") == 0);
