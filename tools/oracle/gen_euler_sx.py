@@ -4,7 +4,6 @@ import math
 import pathlib
 import platform
 import sys
-from typing import Any
 
 import numpy as np
 
@@ -15,7 +14,7 @@ import mirror
 mp = f.mp
 
 
-def convert(e: list, basis: str, pi: Any) -> list:
+def convert(e: list, basis: str, pi: mp.mpf | np.float32 | np.float64) -> list:
     """Convert U3 angles, including Rz sign changes on wrapping."""
     theta, phi, lam, phase = e
     half = type(pi)(0.5)
