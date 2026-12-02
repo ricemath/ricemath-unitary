@@ -1,7 +1,8 @@
 //! Oracle replay and properties for Weyl coordinates of mirror gates.
 #[cfg(test)]
 mod common;
-use ricemath_unitary::gates::{canonical_gate, swap};
+use ricemath_unitary::gates::canonical_gate;
+use ricemath_unitary::{Complex, Mat4};
 use ricemath_unitary::invariants::makhlin_invariants;
 use ricemath_unitary::weyl::{mirror_from_weyl, mirror_weyl_coordinates, weyl_coordinates};
 use ricemath_unitary::{Error, Float};
@@ -19,7 +20,9 @@ fn properties<T: Float>() {
     let twice = mirror(mirror(c));
     for i in 0..3 { assert!(common::close(twice[i], c[i], 512.0)); }
     let u = canonical_gate(c[0], c[1], c[2]).unwrap();
-    let sw = swap::<T>().unwrap();
+    let mut sw: Mat4<T> = [[Complex::zero(); 4]; 4];
+    sw[0][0] = Complex::one(); sw[1][2] = Complex::one();
+    sw[2][1] = Complex::one(); sw[3][3] = Complex::one();
     let us = common::mul4(&u, &sw);
     let out = mirror_weyl_coordinates(&u).unwrap();
     let a = makhlin_invariants(&us).unwrap();
