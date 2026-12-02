@@ -13,13 +13,8 @@ class LibraryNotFoundError(OSError):
 
 def load() -> ct.CDLL:
     """Load an explicit library path, otherwise the repository release build."""
-    filename = {
-        "darwin": "libricemath_unitary_capi.dylib",
-        "win32": "ricemath_unitary_capi.dll",
-    }.get(
-        sys.platform,
-        "libricemath_unitary_capi.so",
-    )
+    libraries = dict(darwin="libricemath_unitary_capi.dylib", win32="ricemath_unitary_capi.dll")
+    filename = libraries.get(sys.platform, "libricemath_unitary_capi.so")
     default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     configured = os.environ.get("RICEMATH_UNITARY_LIB")
     try:
@@ -29,66 +24,43 @@ def load() -> ct.CDLL:
         raise LibraryNotFoundError(message) from error
 
 
-def structure(name: str, fields: list) -> type[ct.Structure]:
-    """Define a C record without duplicating layouts across precisions."""
-    return type(name, (ct.Structure,), {"_fields_": fields})
-
-
-Detail = structure(
-    "rm_unitary_error_detail",
-    list(
-        zip(
-            [
-                "code",
-                "set",
-                "expected",
-                "found",
-                "index",
-                "expected_value",
-                "found_value",
-                "field",
-                "reason",
-            ],
-            [
-                ct.c_int32,
-                ct.c_uint32,
-                ct.c_uint64,
-                ct.c_uint64,
-                ct.c_uint64,
-                ct.c_double,
-                ct.c_double,
-                ct.c_char * 32,
-                ct.c_char * 128,
-            ],
-            strict=True,
-        )
-    ),
-)
-Move = structure("rm_unitary_chamber_move", [(n, ct.c_int32) for n in ["kind", "a", "b"]])
-
-
 def layouts(real: type) -> dict:
-    """Construct every precision-dependent C record from one definition."""
-    types = {"r": real, "n": ct.c_size_t, "chamber_move": Move, "error_detail": Detail}
-    for name, fields in [
-        ("complex", "re:r im:r"),
-        ("mat2", "m:complex,2,2"),
-        ("mat4", "m:complex,4,4"),
-        ("euler_angles", "theta:r phi:r lambda:r phase:r"),
-        ("symmetric_eigen", "phases:r,4 o:r,4,4"),
-        ("chamber_reduction", "theta:r,4 raw:r,3 c:r,3 moves:chamber_move,10 count:u32"),
-        ("local_factors", "phase:r a:mat2 b:mat2"),
-        ("kak_decomposition", "phase:r a0:mat2 a1:mat2 c:r,3 b0:mat2 b1:mat2"),
-    ]:
+    """Build every C layout; fields use name:type followed by array dimensions."""
+    types = dict(
+        r=real,
+        n=ct.c_size_t,
+        i32=ct.c_int32,
+        u32=ct.c_uint32,
+        u64=ct.c_uint64,
+        double=ct.c_double,
+        char=ct.c_char,
+    )
+    detail = "error_detail code:i32 set:u32 expected:u64 found:u64 index:u64 "
+    detail += "expected_value:double found_value:double field:char,32 reason:char,128"
+    definitions = (
+        detail
+        + """
+chamber_move kind:i32 a:i32 b:i32
+complex re:r im:r
+mat2 m:complex,2,2
+mat4 m:complex,4,4
+euler_angles theta:r phi:r lambda:r phase:r
+symmetric_eigen phases:r,4 o:r,4,4
+chamber_reduction theta:r,4 raw:r,3 c:r,3 moves:chamber_move,10 count:u32
+local_factors phase:r a:mat2 b:mat2
+kak_decomposition phase:r a0:mat2 a1:mat2 c:r,3 b0:mat2 b1:mat2"""
+    )
+    for definition in definitions.splitlines():
+        name, *fields = definition.split()
         members = []
-        for field in fields.split():
+        for field in fields:
             member, kind = field.split(":")
             base, *dimensions = kind.split(",")
-            ctype = ct.c_uint32 if base == "u32" else types[base]
+            ctype = types[base]
             for dimension in reversed(dimensions):
                 ctype *= int(dimension)
             members.append((member, ctype))
-        types[name] = structure(name, members)
+        types[name] = type(name, (ct.Structure,), {"_fields_": members})
     return types
 
 
@@ -102,35 +74,29 @@ GATES = (
     ]
     + [(n, "u", "mat2", "euler_angles", n) for n in ("zyz_angles", "u3_angles", "zxz_angles")]
 )
-PROTOTYPES = (
-    [(c, kinds, out) for _, _, kinds, out, c in GATES]
-    + [
-        ("magic_basis", "mat4", "mat4"),
-        ("from_magic_basis", "mat4", "mat4"),
-        ("symmetric_unitary_eigen", "mat4", "symmetric_eigen"),
-        ("weyl_chamber", "*r", "chamber_reduction"),
-        ("weyl_coordinates", "mat4", "r"),
-        ("makhlin_invariants", "mat4", "r"),
-        ("makhlin_from_weyl", "*r", "r"),
-        ("kak_decompose", "mat4", "kak_decomposition"),
-        ("kron_factor", "mat4", "local_factors"),
-        ("special_unitary", "mat4 *mat4", "r"),
-        ("unitarity_defect", "n *complex n", "r"),
-        ("trace_overlap", "n *complex n *complex n", "complex"),
-    ]
-    + [
-        (n, "n *complex n *complex n", "r")
-        for n in (
-            "process_fidelity",
-            "average_gate_fidelity",
-            "average_gate_infidelity",
-            "frobenius_distance",
-            "phase_invariant_distance",
-        )
-    ]
-)
+PROTOTYPES = [(c, kinds, out) for _, _, kinds, out, c in GATES]
+for names, kinds, out in [
+    ("magic_basis from_magic_basis", "mat4", "mat4"),
+    ("symmetric_unitary_eigen", "mat4", "symmetric_eigen"),
+    ("weyl_chamber", "*r", "chamber_reduction"),
+    ("weyl_coordinates makhlin_invariants", "mat4", "r"),
+    ("makhlin_from_weyl", "*r", "r"),
+    ("kak_decompose", "mat4", "kak_decomposition"),
+    ("kron_factor", "mat4", "local_factors"),
+    ("special_unitary", "mat4 *mat4", "r"),
+    ("unitarity_defect", "n *complex n", "r"),
+    ("trace_overlap", "n *complex n *complex n", "complex"),
+    (
+        "process_fidelity average_gate_fidelity average_gate_infidelity "
+        "frobenius_distance phase_invariant_distance",
+        "n *complex n *complex n",
+        "r",
+    ),
+]:
+    PROTOTYPES.extend((n, kinds, out) for n in names.split())
 LIB = load()
 TYPES = {"": layouts(ct.c_double), "_f32": layouts(ct.c_float)}
+Detail = TYPES[""]["error_detail"]
 for suffix, types in TYPES.items():
     for name, kinds, output in PROTOTYPES:
         function = getattr(LIB, "rm_unitary_" + name + suffix)
