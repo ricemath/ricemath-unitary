@@ -213,7 +213,7 @@ pub const RM_UNITARY_MAX_MOVES: usize = ricemath_unitary::MAX_MOVES;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RmUnitaryChamberMove {
-    /// One of the RM_UNITARY_MOVE constants.
+    /// One of the `RM_UNITARY_MOVE` constants.
     pub kind: i32,
     /// Shift axis or first coordinate index.
     pub a: i32,
@@ -1195,6 +1195,9 @@ mod tests {
         ($module:ident, $t:ty; $chamber:ident, $weyl:ident, $inv:ident, $from:ident, $kak:ident, $local:ident) => {
             mod $module {
                 use super::*;
+                type CCall =
+                    unsafe extern "C" fn(*const C4<$t>, *mut $t, *mut RmUnitaryErrorDetail) -> i32;
+                type CoreCall = fn(&Mat4<$t>) -> Result<[$t; 3], Error>;
                 fn bits(a: impl IntoIterator<Item = $t>, b: impl IntoIterator<Item = $t>) {
                     assert!(
                         a.into_iter()
@@ -1254,12 +1257,6 @@ mod tests {
                     for u in [g, k] {
                         let input = C4::from(u);
                         let mut out = [7.0; 3];
-                        type CCall = unsafe extern "C" fn(
-                            *const C4<$t>,
-                            *mut $t,
-                            *mut RmUnitaryErrorDetail,
-                        ) -> i32;
-                        type CoreCall = fn(&Mat4<$t>) -> Result<[$t; 3], Error>;
                         let calls: [(CCall, CoreCall); 2] = [
                             ($weyl, ricemath_unitary::weyl_coordinates::<$t>),
                             ($inv, ricemath_unitary::makhlin_invariants::<$t>),
