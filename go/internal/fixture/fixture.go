@@ -16,6 +16,7 @@ type Table struct {
 
 // Read skips comment lines and rejects missing headers and ragged rows.
 func Read(path string) (*Table, error) {
+	//nolint:gosec // Callers select a local fixture path; this helper accepts no remote input.
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
