@@ -41,46 +41,24 @@ def phase_x(phases: list) -> float:
     return float(2 * np.sin(arc / 2)) if arc < np.pi else 2.0
 
 
-def mats(args: list) -> tuple:
-    """Build the two 2 x 2 matrices of a row, as mpmath matrices and numpy arrays."""
-    z = [mp.mpc(args[i], args[i + 1]) for i in range(0, 16, 2)]
-    um, vm = mp.matrix(2, 2), mp.matrix(2, 2)
-    for k in range(4):
-        um[k // 2, k % 2], vm[k // 2, k % 2] = z[k], z[4 + k]
-    c = np.array(args[::2]) + 1j * np.array(args[1::2])
-    return um, vm, c[:4].reshape(2, 2), c[4:].reshape(2, 2)
-
-
-def qubit_o(args: list) -> mp.mpf:
-    """Route O: eigenvalues of W = U^dagger V by trace and determinant, then the phase form."""
-    um, vm, _, _ = mats(args)
-    w = um.H * vm
-    h = (w[0, 0] + w[1, 1]) / 2
-    det = w[0, 0] * w[1, 1] - w[0, 1] * w[1, 0]
-    s = mp.sqrt(h * h - det)
-    return phase_o([mp.arg(h + s), mp.arg(h - s)])
-
-
-def qubit_x(args: list) -> float:
-    """Route X: numpy.linalg.eigvals of W and the gap rule on numpy angles."""
-    _, _, u, v = mats(args)
-    return phase_x(list(np.angle(np.linalg.eigvals(u.conj().T @ v))))
-
-
-def qubit_float(args: list, dtype: type) -> float:
-    """Float mirror: W in the working precision, eigenphases by trace and determinant."""
+def qubit(args: list, dtype: type) -> tuple:
+    """Return O, X and the float mirror for W = U^dagger V of a row of 16 values."""
+    w = f.mul(f.adj(f.to_mat(args[:8], 2)), f.to_mat(args[8:], 2))
+    h = (w[0][0] + w[1][1]) / 2
+    s = mp.sqrt(h * h - f.det(w))
+    o = phase_o([f.arg(h + s), f.arg(h - s)])
     ctype = np.complex64 if dtype is np.float32 else np.complex128
-    _, _, u, v = mats(args)
-    u, v = u.astype(ctype), v.astype(ctype)
-    w = u.conj().T @ v
-    h = (w[0, 0] + w[1, 1]) / ctype(2)
-    det = w[0, 0] * w[1, 1] - w[0, 1] * w[1, 0]
-    s = np.sqrt(h * h - det)
-    if (np.conj(h) * s).real < 0:
-        s = -s
-    l1 = h + s
-    l2 = det / l1
-    return phase_float([np.angle(l1), np.angle(l2)], dtype)
+    c = np.array(args[::2]) + 1j * np.array(args[1::2])
+    u, v = c[:4].reshape(2, 2), c[4:].reshape(2, 2)
+    x = phase_x(list(np.angle(np.linalg.eigvals(u.conj().T @ v))))
+    m = u.astype(ctype).conj().T @ v.astype(ctype)
+    hh = (m[0, 0] + m[1, 1]) / ctype(2)
+    det = m[0, 0] * m[1, 1] - m[0, 1] * m[1, 0]
+    t = np.sqrt(hh * hh - det)
+    if (np.conj(hh) * t).real < 0:
+        t = -t
+    l1 = hh + t
+    return o, x, phase_float([np.angle(l1), np.angle(det / l1)], dtype)
 
 
 def row(fn: str, name: str, args: list, dtype: type) -> str:
@@ -88,7 +66,7 @@ def row(fn: str, name: str, args: list, dtype: type) -> str:
     if fn == "diamond_distance_from_phases":
         o, x, y = phase_o(args), phase_x(args), phase_float(args, dtype)
     else:
-        o, x, y = qubit_o(args), qubit_x(args), qubit_float(args, dtype)
+        o, x, y = qubit(args, dtype)
     scale = max(1, abs(float(o)), *map(abs, args))
     assert abs(x - float(o)) <= 1e-6 * scale, (fn, name, x, o)
     units = abs(y - float(o)) / (float(np.finfo(dtype).eps) * scale)
@@ -112,29 +90,27 @@ def flat(m: np.ndarray) -> list:
     return [float(np.float32(t)) for z in m.ravel() for t in (z.real, z.imag)]
 
 
-def rz(t: float) -> np.ndarray:
-    """Return the z rotation by t."""
-    return np.diag([np.exp(-0.5j * t), np.exp(0.5j * t)])
-
-
 def main() -> None:
     """Write deterministic float32 and float64 tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     rng = np.random.default_rng(2026)
+    rz = lambda t: np.diag(np.exp(np.array([-0.5j, 0.5j]) * t))
     pi = float(np.pi)
     cases = []
     for n in (1, 2, 3, 5, 8, 12, 16):
-        cases.append((f"equal{n}", [0.3] * n))
-        cases.append((f"narrow{n}", rng.uniform(-0.9, 1.6, n).tolist()))
+        cases.extend(
+            (
+                (f"equal{n}", [0.3] * n),
+                (f"narrow{n}", rng.uniform(-0.9, 1.6, n).tolist()),
+            )
+        )
         wide = rng.uniform(-3.0, 3.0, n).tolist()
         if n > 1:
             wide[1] = 7.0
-        cases.append((f"wide{n}", wide))
-        cases.append(
-            (f"nearpi{n}", ([0.0, pi - 1e-9] + [0.5] * (n - 2))[:n] if n > 1 else [pi])
-        )
+        near = ([0.0, pi - 1e-9] + [0.5] * (n - 2))[:n] if n > 1 else [pi]
+        cases.extend(((f"wide{n}", wide), (f"nearpi{n}", near)))
     x = np.array([[0, 1], [1, 0]], dtype=complex)
     z = np.diag([1.0, -1.0]).astype(complex)
     h = np.array([[1, 1], [1, -1]], dtype=complex) / np.sqrt(2)
@@ -175,9 +151,11 @@ def main() -> None:
             ("diamond_distance_one_qubit", ident + bad, "v"),
         ]
         for value in (float("nan"), float("inf"), -float("inf")):
-            errors.append(("diamond_distance_from_phases", [0.0, value], "phases"))
-            errors.append(
-                ("diamond_distance_one_qubit", [value, *ident[1:], *ident], "u")
+            errors.extend(
+                (
+                    ("diamond_distance_from_phases", [0.0, value], "phases"),
+                    ("diamond_distance_one_qubit", [value, *ident[1:], *ident], "u"),
+                )
             )
         lines += [
             "\t".join(
