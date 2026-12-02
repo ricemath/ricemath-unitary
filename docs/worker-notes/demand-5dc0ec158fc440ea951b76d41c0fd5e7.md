@@ -9,3 +9,4 @@ Implemented the example, full API guide, and exact scoped root-file additions; c
 All 31 Python tests passed in 0.79 s, including thread replay and exact Python/C example agreement. Fixing strict lint findings before the full gate.
 Strict ruff checks now pass; full gate has passed fixture/spec checks and clippy and reached workspace tests. Strengthened API table coverage checks.
 Reviewed base diff: only the four requested new files, exact three root-file additions, and required worker notes. Gate workspace compilation is still running.
+Focused final tests passed: concurrent replay 0.49 s, checked example 0.12 s, all four new checks 0.65 s. Workspace tests and all 17 doc_examples tests passed; gate now checks no_std.
