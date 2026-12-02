@@ -66,9 +66,7 @@ func replayDefects[T Float](t *testing.T, file string) {
 		}
 		count++
 	}
-	if count != 7 {
-		t.Fatalf("replayed %d rows", count)
-	}
+	assertChecks(t, count == 7)
 	t.Logf("%s: replayed %d defect value rows (route O)", file, count)
 }
 
@@ -82,21 +80,15 @@ func fixtureNumbers(t *testing.T, text string) []float64 {
 }
 
 func TestComplexFloatHelpersAndChecks(t *testing.T) {
-	nan := math.NaN()
-	negzero := math.Copysign(0, -1)
-	for _, ok := range []bool{is32[float32](), !is32[float64](), epsilon[float32]() == 0x1p-23, epsilon[float64]() == 0x1p-52, fromF64[float32](0.5) == 0.5, fromU32[float32](3) == 3, fromUsize[float64](64) == 64, toF64(float32(0.5)) == 0.5, sqrt(4.0) == 2, sqrt(float32(9)) == 3, floor(-0.5) == -1, floor(float32(2.5)) == 2, fmin(nan, 2) == 2, isNaN(fmin(2, nan)), fmax(nan, 2) == 2, isNaN(fmax(2, nan)), math.Signbit(fmin(0.0, negzero)), !math.Signbit(abs(negzero)), errors.Is(noValue("r"), ErrNoValue)} {
-		assertChecks(t, ok)
-	}
+	nan, negzero := math.NaN(), math.Copysign(0, -1)
+	assertChecks(t, is32[float32](), !is32[float64](), epsilon[float32]() == 0x1p-23, epsilon[float64]() == 0x1p-52, fromF64[float32](0.5) == 0.5, fromU32[float32](3) == 3, fromUsize[float64](64) == 64, toF64(float32(0.5)) == 0.5, sqrt(4.0) == 2, sqrt(float32(9)) == 3, floor(-0.5) == -1, floor(float32(2.5)) == 2, fmin(nan, 2) == 2, isNaN(fmin(2, nan)), fmax(nan, 2) == 2, isNaN(fmax(2, nan)), math.Signbit(fmin(0.0, negzero)), !math.Signbit(abs(negzero)), errors.Is(noValue("r"), ErrNoValue))
 }
 
 func TestComplexValidation(t *testing.T) {
 	nan := math.NaN()
 	u := []Complex[float64]{{0, 0}, {1, 0}, {1, 0}, {0, 0}}
-	for _, err := range []error{checkFinite("t", float32(1)), checkDim("d", 1), checkDim("d", 16), checkUnitary("u", 2, u), checkSliceUnitary("u", 2, u)} {
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
+	assertChecks(t, checkFinite("t", float32(1)) == nil, checkDim("d", 1) == nil, checkDim("d", 16) == nil, checkUnitary("u", 2, u) == nil, checkSliceUnitary("u", 2, u) == nil)
+
 	for _, tc := range []struct {
 		err    error
 		reason string
