@@ -144,7 +144,7 @@ mod common {
         }
     }
     fn verify<R: Image, O: Image>(
-        result: Result<R, Error>,
+        result: &Result<R, Error>,
         error: &str,
         names: &[&str],
         positions: &[usize],
@@ -159,7 +159,11 @@ mod common {
             let code = call(
                 &mut out,
                 null,
-                if optional { ptr::null_mut() } else { &mut d },
+                if optional {
+                    ptr::null_mut()
+                } else {
+                    &raw mut d
+                },
             );
             let (want, bits, expected) = if null != 0 {
                 let code = 3 + 256 * i32::try_from(null).expect("argument position");
@@ -173,7 +177,7 @@ mod common {
                 }
                 (code, before, expected)
             } else {
-                match &result {
+                match result {
                     Ok(value) => {
                         ok &= error == "-";
                         (0, value.bits(), detail(false))
@@ -278,7 +282,7 @@ mod common {
         let names = &[$(stringify!($arg),)* "out"];
         let end = names.len();
         let positions: Vec<_> = [$(($pos, stringify!($k) != "T"),)* (end, true)].into_iter().filter(|(_, p)| *p).map(|(p, _)| p).collect();
-        verify(result, $r.error, names, &positions, $nulls, |out: &mut ctype!($out, $t), n, d| {
+        verify(&result, $r.error, names, &positions, $nulls, |out: &mut ctype!($out, $t), n, d| {
             // SAFETY: all arguments are live aligned objects, or the one deliberately null pointer.
             unsafe { $c($(pass!($k, $arg, $pos, n),)* output(out, end, n).cast(), d) }
         })
@@ -294,7 +298,7 @@ mod common {
         let (u, v) = (cv(u), cv(v));
         let names = if $two { &["d", "u", "u_len", "v", "v_len", "out"][..] } else { &["d", "u", "u_len", "out"][..] };
         let positions = if $two { &[2, 4, 6][..] } else { &[2, 4][..] };
-        verify(result, $r.error, names, positions, $nulls, |out: &mut ctype!($out, $t), n, d| {
+        verify(&result, $r.error, names, positions, $nulls, |out: &mut ctype!($out, $t), n, d| {
             let up = if n == 2 { ptr::null() } else { u.as_ptr() };
             let vp = if n == 4 { ptr::null() } else { v.as_ptr() };
             slice_c!($two, $c, dim, up, u.len(), vp, v.len(), output(out, names.len(), n), d)
@@ -304,7 +308,7 @@ mod common {
         let u = matrix::<$t, 4>(&mut $r.args.iter().copied().map(<$t>::from_f64));
         let result = math::$m::$f(&u);
         let u = RmUnitaryMat4::from(u);
-        verify(result, $r.error, &["u", "out_x", "out_g"], &[1, 2, 3], $nulls, |out: &mut (RmUnitaryMat4<$t>, $t), n, d| {
+        verify(&result, $r.error, &["u", "out_x", "out_g"], &[1, 2, 3], $nulls, |out: &mut (RmUnitaryMat4<$t>, $t), n, d| {
             // SAFETY: valid disjoint objects, except the deliberately null argument.
             unsafe { $c(pointer(&u, 1, n), output(&mut out.0, 2, n), output(&mut out.1, 3, n), d) }
         })
@@ -330,8 +334,8 @@ mod common {
     }};
 }
     macro_rules! choose {
-    (wide, $t:ty, $r:ident, $n:ident, $m:ident::$f:ident, ($c:ident, $c32:ident), $($rest:tt)*) => { row!($t, $r, $n, $m::$f, $c, $($rest)*) };
-    (narrow, $t:ty, $r:ident, $n:ident, $m:ident::$f:ident, ($c:ident, $c32:ident), $($rest:tt)*) => { row!($t, $r, $n, $m::$f, $c32, $($rest)*) };
+    (wide, $t:ty, $r:ident, $n:ident, $m:ident::$f:ident, ($c:ident, $c32:ident), $($rest:tt)*) => {{ fn check($r: &Row<'_>, $n: bool) -> bool { row!($t, $r, $n, $m::$f, $c, $($rest)*) } check(&$r, $n) }};
+    (narrow, $t:ty, $r:ident, $n:ident, $m:ident::$f:ident, ($c:ident, $c32:ident), $($rest:tt)*) => {{ fn check($r: &Row<'_>, $n: bool) -> bool { row!($t, $r, $n, $m::$f, $c32, $($rest)*) } check(&$r, $n) }};
 }
     macro_rules! table {
     ($t:ty, $r:ident, $n:ident, $which:ident) => { match $r.function {
