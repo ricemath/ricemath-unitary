@@ -18,7 +18,9 @@ func must[V any](v V, err error) V {
 	return v
 }
 
-func mapValues[A,B any](a []A,f func(A) B) []B { return generate(len(a),func(i int) B { return f(a[i]) }) }
+func mapValues[A, B any](a []A, f func(A) B) []B {
+	return generate(len(a), func(i int) B { return f(a[i]) })
+}
 func num(s string) float64    { return must(strconv.ParseFloat(s, 64)) }
 func nums(s string) []float64 { return must(fixture.Floats(s, ";")) }
 func ints(s string) []int {
