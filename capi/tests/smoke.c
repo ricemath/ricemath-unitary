@@ -17,6 +17,23 @@ static void check(int ok, const char *name) {
     CHECK((matrix).m[k / (N)][k % (N)].re == (T)(k / (N) == k % (N)) && (matrix).m[k / (N)][k % (N)].im == (T)0); \
     (flat)[k] = (matrix).m[k / (N)][k % (N)]; \
 }
+/* Every success must replace all bytes, including text left by an earlier error. */
+#define SUCCESS(call) do { \
+    (void)memset(&d, 0x5a, sizeof(d)); \
+    CHECK((call) == 0); \
+    CHECK(memcmp(&d, &zero, sizeof(d)) == 0); \
+} while (0)
+#define FINITE_MATRIX(matrix, N) do { \
+    for (size_t row = 0; row < (N); ++row) { \
+        for (size_t col = 0; col < (N); ++col) { \
+            CHECK(isfinite((double)(matrix).m[row][col].re) && isfinite((double)(matrix).m[row][col].im)); \
+        } \
+    } \
+} while (0)
+#define FINITE_ARRAY(values, N) do { \
+    for (size_t i = 0; i < (N); ++i) { CHECK(isfinite((double)(values)[i])); } \
+} while (0)
+#define FINITE_ANGLES(angles) CHECK(isfinite((double)(angles).theta) && isfinite((double)(angles).phi) && isfinite((double)(angles).lambda) && isfinite((double)(angles).phase))
 #define PRECISION(T, S, tolerance) static void TYPE(check_precision, S)(void) { \
     const size_t n = sizeof(T); \
     TYPE(mat2, S) u = {0}; \
@@ -50,11 +67,78 @@ static void check(int ok, const char *name) {
     CHECK(TYPE(process_fidelity, S)(4, flat4, 16, NULL, 0, &out, NULL) == 1027); \
     CHECK(TYPE(canonical_gate, S)((T)0.1, (T)0.2, (T)0.3, &v, NULL) == 0); \
     CHECK(TYPE(kron_factor, S)(&v, &local, NULL) == 2); \
+    rm_unitary_error_detail d, zero; \
+    TYPE(mat2, S) marker = u; \
+    TYPE(mat4, S) magic = {0}, restored = {0}; \
+    TYPE(euler_angles, S) angles = {0}; \
+    TYPE(symmetric_eigen, S) eigen = {0}; \
+    TYPE(chamber_reduction, S) chamber = {0}; \
+    TYPE(kak_decomposition, S) kak = {0}; \
+    T coordinates[3] = {0}, invariants[3] = {0}; \
+    (void)memset(&zero, 0, sizeof(zero)); \
+    (void)memset(&d, 0x5a, sizeof(d)); \
+    CHECK(TYPE(rx, S)((T)NAN, &u, &d) == 257); \
+    CHECK(d.code == 257 && d.set == 0 && strcmp(d.field, "theta") == 0 && strcmp(d.reason, "must be finite") == 0); \
+    CHECK(memcmp(&u, &marker, sizeof(u)) == 0); \
+    CHECK(TYPE(rx, S)((T)0.5, &u, &d) == 0); \
+    CHECK(memcmp(&d, &zero, sizeof(d)) == 0); \
+    FINITE_MATRIX(u, 2); \
+    (void)memset(&d, 0x5a, sizeof(d)); \
+    CHECK(TYPE(process_fidelity, S)(2, flat2, 4, NULL, 0, &out, &d) == 1027); \
+    CHECK(d.code == 1027 && d.set == 0 && strcmp(d.field, "v") == 0 && strcmp(d.reason, "the pointer is null") == 0); \
+    (void)memset(&d, 0x5a, sizeof(d)); \
+    CHECK(TYPE(kron_factor, S)(&v, &local, &d) == 2); \
+    CHECK(d.code == 2 && d.set == 0 && strcmp(d.field, "") == 0 && strcmp(d.reason, "not a product of one-qubit operators") == 0); \
+    SUCCESS(TYPE(rx, S)((T)0.5, &u, &d)); FINITE_MATRIX(u, 2); \
+    SUCCESS(TYPE(ry, S)((T)0.5, &u, &d)); FINITE_MATRIX(u, 2); \
+    SUCCESS(TYPE(rz, S)((T)0.5, &u, &d)); FINITE_MATRIX(u, 2); \
+    SUCCESS(TYPE(u3, S)((T)0.1, (T)0.2, (T)0.3, &u, &d)); FINITE_MATRIX(u, 2); \
+    SUCCESS(TYPE(zyz_angles, S)(&u, &angles, &d)); FINITE_ANGLES(angles); \
+    SUCCESS(TYPE(u3_angles, S)(&u, &angles, &d)); FINITE_ANGLES(angles); \
+    SUCCESS(TYPE(zxz_angles, S)(&u, &angles, &d)); FINITE_ANGLES(angles); \
+    SUCCESS(TYPE(kron, S)(&u, &u, &v, &d)); FINITE_MATRIX(v, 4); \
+    SUCCESS(TYPE(kron_factor, S)(&v, &local, &d)); \
+    CHECK(isfinite((double)local.phase)); FINITE_MATRIX(local.a, 2); FINITE_MATRIX(local.b, 2); \
+    SUCCESS(TYPE(canonical_gate, S)((T)0.1, (T)0.2, (T)0.3, &v, &d)); FINITE_MATRIX(v, 4); \
+    SUCCESS(TYPE(special_unitary, S)(&v, &restored, &out, &d)); \
+    FINITE_MATRIX(restored, 4); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(magic_basis, S)(&v, &magic, &d)); FINITE_MATRIX(magic, 4); \
+    SUCCESS(TYPE(from_magic_basis, S)(&magic, &restored, &d)); FINITE_MATRIX(restored, 4); \
+    SUCCESS(TYPE(symmetric_unitary_eigen, S)(&v, &eigen, &d)); FINITE_ARRAY(eigen.phases, 4); \
+    for (size_t row = 0; row < 4; ++row) { FINITE_ARRAY(eigen.o[row], 4); } \
+    SUCCESS(TYPE(weyl_chamber, S)(eigen.phases, &chamber, &d)); \
+    FINITE_ARRAY(chamber.theta, 4); FINITE_ARRAY(chamber.raw, 3); FINITE_ARRAY(chamber.c, 3); \
+    CHECK(chamber.count <= RM_UNITARY_MAX_MOVES); \
+    SUCCESS(TYPE(weyl_coordinates, S)(&v, coordinates, &d)); FINITE_ARRAY(coordinates, 3); \
+    SUCCESS(TYPE(makhlin_invariants, S)(&v, invariants, &d)); FINITE_ARRAY(invariants, 3); \
+    SUCCESS(TYPE(makhlin_from_weyl, S)(coordinates, invariants, &d)); FINITE_ARRAY(invariants, 3); \
+    SUCCESS(TYPE(kak_decompose, S)(&v, &kak, &d)); CHECK(isfinite((double)kak.phase)); \
+    FINITE_ARRAY(kak.c, 3); FINITE_MATRIX(kak.a0, 2); FINITE_MATRIX(kak.a1, 2); \
+    FINITE_MATRIX(kak.b0, 2); FINITE_MATRIX(kak.b1, 2); \
+    SUCCESS(TYPE(unitarity_defect, S)(2, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(trace_overlap, S)(2, flat2, 4, flat2, 4, &z, &d)); \
+    CHECK(isfinite((double)z.re) && isfinite((double)z.im)); \
+    SUCCESS(TYPE(process_fidelity, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(average_gate_fidelity, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(average_gate_infidelity, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(frobenius_distance, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(phase_invariant_distance, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
 }
 PRECISION(double, , 1e-12)
 PRECISION(float, _f32, 1e-5)
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
+    CHECK(sizeof(rm_unitary_error_detail) == 208);
+    CHECK(offsetof(rm_unitary_error_detail, code) == 0);
+    CHECK(offsetof(rm_unitary_error_detail, set) == 4);
+    CHECK(offsetof(rm_unitary_error_detail, expected) == 8);
+    CHECK(offsetof(rm_unitary_error_detail, found) == 16);
+    CHECK(offsetof(rm_unitary_error_detail, index) == 24);
+    CHECK(offsetof(rm_unitary_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_unitary_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_unitary_error_detail, field) == 48);
+    CHECK(offsetof(rm_unitary_error_detail, reason) == 88);
+    CHECK(RM_UNITARY_DETAIL_EXPECTED == 1 && RM_UNITARY_DETAIL_FOUND == 2 && RM_UNITARY_DETAIL_INDEX == 4 && RM_UNITARY_DETAIL_EXPECTED_VALUE == 8 && RM_UNITARY_DETAIL_FOUND_VALUE == 16);
     rm_unitary_check_precision();
     rm_unitary_check_precision_f32();
     CHECK(sizeof(rm_unitary_chamber_move) == 12 && offsetof(rm_unitary_chamber_move, b) == 8);
