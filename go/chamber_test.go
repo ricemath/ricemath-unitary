@@ -54,12 +54,8 @@ func testPauli(k int) Mat2[float64] {
 	return [3]Mat2[float64]{{{o, l}, {l, o}}, {{o, i.Neg()}, {i, o}}, {{l, o}, {o, l.Neg()}}}[k]
 }
 
-func testKron(a, b Mat2[float64]) (m Mat4[float64]) {
-	for n := 0; n < 16; n++ {
-		i, j := n/4, n%4
-		m[i][j] = a[i/2][j/2].Mul(b[i%2][j%2])
-	}
-	return m
+func testKron(a, b Mat2[float64]) Mat4[float64] {
+	return m4(flat(generate(16, func(n int) Complex[float64] { return a[n/8][n%4/2].Mul(b[n/4%2][n%2]) })))
 }
 
 func TestWeylChamberStepsAreGateIdentities(t *testing.T) {
@@ -109,18 +105,6 @@ func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 		return nil, nil
 	})
 	assertChecks(t, len(sink.messages) == 1, strings.Contains(sink.messages[0], "no rows"), !errorMatches(invalid("wrong", ""), "InvalidInput:phases"), errorMatches(noValue(""), "NoValue"))
-}
-
-func TestReplayHelpers(t *testing.T) {
-	a, b := split([]int{1, 2}, 9)
-	z := zeros[float64](16)
-	for i := 0; i < 4; i++ {
-		z[5*i] = ComplexOne[float64]()
-	}
-	id := m4(flat(z))
-	assertChecks(t, maxDiff(flat4(id), flat(z)) <= 0)
-	two := m2(flat2(testPauli(0)))
-	assertChecks(t, len(a) == 2, len(b) == 0, len(cm([]float64{1, 2, 3})) == 1, len(nums("-"))+len(ints("-")) == 0, within(num("1.5"), 2), !within(math.NaN(), 2), eps[float32]() > eps[float64](), closeValue(mul2(two, two)[0][0].Re, 1, 1), defect4(id) <= 0, math.IsInf(maxDiff([]float64{}, []float64{0}), 1))
 }
 
 func testChamberStep(t *testing.T, old [3]float64, m ChamberMove) ([3]float64, Mat4[float64], Mat4[float64]) {

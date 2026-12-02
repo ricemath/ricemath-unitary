@@ -90,10 +90,7 @@ func maxDiff4[T Float](a, b Mat4[T]) float64 {
 }
 
 func defect4[T Float](u Mat4[T]) float64 {
-	var id Mat4[T]
-	for k := range id {
-		id[k][k] = ComplexOne[T]()
-	}
+	id := Mat4[T]{{{Re: 1}, {}, {}, {}}, {{}, {Re: 1}, {}, {}}, {{}, {}, {Re: 1}, {}}, {{}, {}, {}, {Re: 1}}}
 	return maxDiff4(mul4(adjoint4(u), u), id)
 }
 
