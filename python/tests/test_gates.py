@@ -65,7 +65,17 @@ def test_example_and_errors() -> None:
         equal((error.code, error.position, error.name), (257, 0, "theta"))
         equal((error.status, error.status_name), (1, "invalid_input"))
         equal(error.reason, "must be finite")
-        with pytest.raises(unitary.InvalidInputError, match="phi"):
+        with pytest.raises(unitary.InvalidInputError, match="phi") as caught:
             getattr(unitary, "u3" + suffix)(0.0, float("inf"), 0.0)
+        equal((caught.value.code, caught.value.position, caught.value.name), (513, 1, "phi"))
+        equal(caught.value.reason, "must be finite")
         with pytest.raises(ValueError, match="shape"):
             getattr(unitary, "zyz_angles" + suffix)(((0,) * 3,) * 3)
+
+
+@pytest.mark.parametrize("value", [None, 0, [0, 0], [[0, 0], [0]], []])
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_invalid_matrix_shape(value: object, suffix: str) -> None:
+    """Given malformed rows, reject their shape before entering the native function."""
+    with pytest.raises(ValueError, match="shape"):
+        getattr(unitary, "zyz_angles" + suffix)(value)
