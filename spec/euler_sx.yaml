@@ -1,0 +1,28 @@
+# Spec of the two-SX one-qubit circuits.
+name: euler_sx
+module: euler_zyz
+status: implemented
+row: ZSX-PSX-EULER-CIRCUITS
+functions: [zsx_angles, psx_angles]
+signatures: |
+  pub fn zsx_angles<T: Float>(u: &Mat2<T>) -> Result<[T; 4], Error>
+  pub fn psx_angles<T: Float>(u: &Mat2<T>) -> Result<[T; 4], Error>
+summary: "ZSX and PSX one-qubit circuits with two sqrt(X) gates"
+fixture: ../data/euler_sx.tsv zsx_angles
+formula: "[a2,a1,a0] = [phi+pi,theta+pi,lambda] from U3, wrapped; ZSX phase = g+(phi+lambda)/2+pi/2 plus pi per Rz wrap; PSX phase = g-(theta+pi)/2"
+range_note: "finite C4 input (else InvalidInput u); no polish; all four outputs in (-pi,pi]; U3 pole convention"
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath U3 conversion; numpy mirror sets C9 k and scale; both precisions and InvalidInput rows: Given generated inputs, When replay_f64 or replay_f32 runs, Then angles meet row bounds"
+    test: tests/euler_sx.rs
+  - route: X
+    what: "numpy circuit reconstruction residual versus input, compared to Rust circuit residual in replay_f64 and replay_f32"
+    test: tests/euler_sx.rs
+  - route: P
+    what: "Given poles and wrap cases, When endpoints_wraps_and_f32_agreement runs, Then full circuits rebuild inputs and f32 agrees with f64; replay also checks a1 agreement and ranges"
+    test: tests/euler_sx.rs
+types: [f32, f64]
