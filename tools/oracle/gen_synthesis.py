@@ -40,7 +40,8 @@ def reference(fn: str, a: list) -> tuple:
         return angles(list(map(mp.mpf, a)), mp.pi), angles(a, np.pi)
     if fn == "synthesize":
         o = f.polar(f.to_mat(a, 4))
-        x = f.scipy.linalg.polar(np.array(o, dtype=complex))[0]
+        raw = np.array(a[::2])+1j*np.array(a[1::2])
+        x = f.scipy.linalg.polar(raw.reshape(4, 4))[0]
     else:
         o = circuit(list(map(mp.mpf, a)))
         c = [(a[1]+np.pi/2)/2, (np.pi/2-a[2])/2, (np.pi/2-a[0])/2]
@@ -48,12 +49,31 @@ def reference(fn: str, a: list) -> tuple:
                 for k, v in enumerate(c, 1))
         x = f.scipy.linalg.expm(1j*h)
         # Independent circuit product must match the canonical exponential up to phase.
-        raw = np.array(o, dtype=complex)
+        raw = numpy_circuit(a, np.float64)
         phase = np.vdot(x, raw)/4
         assert np.max(np.abs(raw-phase*x)) < 1e-12
-        return f.flat(o), f.flat((np.exp(-1j*np.pi/4)*x).tolist())
+        return f.flat(o), f.flat(raw.tolist())
     return f.flat([[f.cis(-mp.pi/4)*z for z in r] for r in o]), f.flat(
         (np.exp(-1j*np.pi/4)*x).tolist())
+
+
+def numpy_circuit(t: list, dtype: type) -> np.ndarray:
+    """Independent numpy product, also used as the rounded circuit mirror."""
+    def rotation(axis: str, value: float) -> np.ndarray:
+        h = dtype(value)*dtype(0.5)
+        c, s = np.cos(h), np.sin(h)
+        return np.array([[c, -s], [s, c]] if axis == "y"
+                        else [[c-1j*s, 0], [0, c+1j*s]],
+                        dtype=np.complex64 if dtype is np.float32 else np.complex128)
+    one = np.eye(2, dtype=dtype)
+    c12 = np.eye(4, dtype=dtype)[[0, 1, 3, 2]]
+    c21 = np.eye(4, dtype=dtype)[[0, 3, 2, 1]]
+    u = np.kron(one, rotation("z", np.pi/2))
+    for gate in [c21, np.kron(rotation("z", t[0]), rotation("y", t[1])), c12,
+                 np.kron(one, rotation("y", t[2])), c21,
+                 np.kron(rotation("z", -np.pi/2), one)]:
+        u = u @ gate
+    return u
 
 
 def row(fn: str, name: str, a: list, dtype: type) -> str:
@@ -62,7 +82,9 @@ def row(fn: str, name: str, a: list, dtype: type) -> str:
     k = mirror.M(dtype)
     y = [k.pi2-k.t(2)*k.t(a[2]), k.t(2)*k.t(a[0])-k.pi2,
          k.pi2-k.t(2)*k.t(a[1])] if fn == "three_cnot_angles" else o
-    scale = max(1, *map(abs, a), *map(lambda v: abs(float(v)), o))
+    if fn == "three_cnot_circuit":
+        y = f.flat(numpy_circuit(a, dtype).tolist())
+    scale = max(1, *map(abs, a), *(abs(float(v)) for v in o))
     units = max(abs(float(v)-float(w)) for v, w in zip(y, o, strict=True))
     units /= float(k.eps)*scale
     bound = max(256 if fn == "synthesize" else 32,
@@ -87,8 +109,9 @@ def main() -> None:
         c[2] *= (-1)**i
         points.append((f"random{i}", c))
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [f"# generator: gen_synthesis.py v1; date {date}; Python {platform.python_version()};"
-                 f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {f.scipy.__version__}",
+        lines = [(f"# generator: gen_synthesis.py v1; date {date}; "
+                  f"Python {platform.python_version()}; mpmath {mp.__version__}; "
+                  f"numpy {np.__version__}; scipy {f.scipy.__version__}"),
                  "# precision: 60 digits; all inputs rounded to f32 in both files.",
                  "# args/o/x: semicolon numbers; matrices: row-major re,im pairs.",
                  "# O: max|y-o| <= k*eps*scale; scale=max(1,max|args|,max|o|).",
