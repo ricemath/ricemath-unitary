@@ -3,7 +3,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_unitary::{Complex, Error, EulerAngles, Float, Mat2, Mat4};
-#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
     // A firmware image links one Rust static library, which must hold the handler.
@@ -25,6 +25,103 @@ pub const RM_UNITARY_PANIC: i32 = 4;
 pub const RM_UNITARY_UNKNOWN_ERROR: i32 = 5;
 /// Maximum dimension accepted by the core slice functions.
 pub const RM_UNITARY_MAX_DIM: usize = ricemath_unitary::MAX_DIM;
+/// The expected count is present.
+pub const RM_UNITARY_DETAIL_EXPECTED: u32 = 1;
+/// The found count is present.
+pub const RM_UNITARY_DETAIL_FOUND: u32 = 2;
+/// The index is present.
+pub const RM_UNITARY_DETAIL_INDEX: u32 = 4;
+/// The expected real value is present.
+pub const RM_UNITARY_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The found real value is present.
+pub const RM_UNITARY_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned details shared by both floating-point precisions.
+/// Numeric fields are valid only when their corresponding `set` bit is set; otherwise zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmUnitaryErrorDetail {
+    /// Encoded status, including the C argument position when known.
+    pub code: i32,
+    /// Valid numeric fields; currently always zero.
+    pub set: u32,
+    /// Expected count, if present.
+    pub expected: u64,
+    /// Observed count, if present.
+    pub found: u64,
+    /// Index, if present.
+    pub index: u64,
+    /// Expected real value, if present.
+    pub expected_value: f64,
+    /// Observed real value, if present.
+    pub found_value: f64,
+    /// Core argument name, as terminated UTF-8.
+    pub field: [c_char; 32],
+    /// Explanation, as terminated UTF-8.
+    pub reason: [c_char; 128],
+}
+/// Small error carried until the C boundary writes the caller's detail struct.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+impl Fault {
+    /// Build terminated UTF-8 details without numeric fields.
+    #[must_use]
+    pub fn detail(&self) -> RmUnitaryErrorDetail {
+        let mut detail = RmUnitaryErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(self.field, &mut detail.field);
+        copy_text(self.reason, &mut detail.reason);
+        detail
+    }
+}
+fn copy_text(text: &str, target: &mut [c_char]) {
+    let mut len = text.len().min(target.len().saturating_sub(1));
+    while !text.is_char_boundary(len) {
+        len = len.saturating_sub(1);
+    }
+    for (slot, byte) in target.iter_mut().zip(text.bytes().take(len)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
+/// Preserve the core field and reason alongside the encoded C status.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+// Called only with the optional writable, nonoverlapping pointer from the C boundary.
+fn finish(result: Result<(), Fault>, detail: *mut RmUnitaryErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: the C caller guarantees alignment and a disjoint writable struct.
+        unsafe { detail.write(fault.detail()) };
+    }
+    fault.code
+}
 macro_rules! c_struct {
     ($name:ident, $core:ident, $doc:literal, {$($field:ident: $field_doc:literal),*}) => {
         #[doc = $doc]
@@ -98,13 +195,16 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
         _ => RM_UNITARY_UNKNOWN_ERROR,
     }
 }
-fn invoke<R>(inputs: &[&str], f: impl FnOnce() -> Result<R, Error>) -> Result<R, i32> {
+fn invoke(inputs: &[&str], f: impl FnOnce() -> Result<(), Error>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
-    let result =
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| RM_UNITARY_PANIC)?;
+    let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| Fault {
+        code: RM_UNITARY_PANIC,
+        field: "",
+        reason: "the library had an internal error",
+    })?;
     #[cfg(not(feature = "std"))]
     let result = f();
-    result.map_err(|e| error_code(&e, inputs))
+    result.map_err(|e| fault_of(&e, inputs))
 }
 macro_rules! ctype {
     (T, $t:ty) => { $t };
@@ -138,20 +238,23 @@ macro_rules! export {
         /// # Safety
         /// Non-null inputs must point to aligned readable initialized structs. A non-null
         /// output must point to aligned writable storage. Inputs are copied before output.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does
+        /// not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: argument!(type $kind, $t),)* out: *mut ctype!($out, $t)) -> i32 {
-            if let Some((_, pos)) = [$(argument!(null $kind, $arg),)* out.is_null()].into_iter().zip(1_i32..).find(|(is_null, _)| *is_null) {
-                return RM_UNITARY_NULL_POINTER + 256 * pos;
-            }
-            $(let $arg = argument!(read $kind, $arg);)*
-            match invoke(&[$(stringify!($arg),)* "out"], || ricemath_unitary::$module::$core($(argument!(borrow $kind, $arg)),*)) {
-                Ok(value) => {
+        pub unsafe extern "C" fn $name($($arg: argument!(type $kind, $t),)* out: *mut ctype!($out, $t), detail: *mut RmUnitaryErrorDetail) -> i32 {
+            let result = if let Some(((field, _), pos)) = [$( (stringify!($arg), argument!(null $kind, $arg)),)* ("out", out.is_null())].into_iter().zip(1_i32..).find(|((_, is_null), _)| *is_null) {
+                Err(Fault { code: RM_UNITARY_NULL_POINTER + 256 * pos, field, reason: "the pointer is null" })
+            } else {
+                $(let $arg = argument!(read $kind, $arg);)*
+                invoke(&[$(stringify!($arg),)* "out"], || {
+                    let value = ricemath_unitary::$module::$core($(argument!(borrow $kind, $arg)),*)?;
                     // SAFETY: checked non-null above; the caller guarantees aligned writable storage.
                     unsafe { out.write(value.into()) };
-                    RM_UNITARY_OK
-                }
-                Err(code) => code,
-            }
+                    Ok(())
+                })
+            };
+            finish(result, detail)
         }
     };
 }
@@ -214,7 +317,176 @@ mod tests {
     macro_rules! call {
         ($f:ident($($arg:expr),* $(,)?)) => {{
             // SAFETY: test arguments are live aligned objects or deliberately null pointers.
-            unsafe { $f($($arg),*) }
+            unsafe { $f($($arg,)* core::ptr::null_mut()) }
+        }};
+    }
+    fn text<const N: usize>(bytes: &[c_char; N], expected: &str) {
+        let bytes = bytes.map(|b| {
+            let [byte] = b.to_ne_bytes();
+            byte
+        });
+        let end = bytes.iter().position(|b| *b == 0).expect("terminator");
+        assert_eq!(
+            core::str::from_utf8(bytes.get(..end).expect("text")),
+            Ok(expected)
+        );
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
+    }
+    fn check_detail(d: &RmUnitaryErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0);
+        assert_eq!(d.found_value.to_bits(), 0);
+        text(&d.field, field);
+        text(&d.reason, reason);
+    }
+    fn dirty_detail() -> RmUnitaryErrorDetail {
+        RmUnitaryErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: u64::MAX,
+            found: u64::MAX,
+            index: u64::MAX,
+            expected_value: 7.0,
+            found_value: 8.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmUnitaryErrorDetail>(), 208);
+        assert_eq!(
+            [
+                offset_of!(RmUnitaryErrorDetail, code),
+                offset_of!(RmUnitaryErrorDetail, set),
+                offset_of!(RmUnitaryErrorDetail, expected),
+                offset_of!(RmUnitaryErrorDetail, found),
+                offset_of!(RmUnitaryErrorDetail, index),
+                offset_of!(RmUnitaryErrorDetail, expected_value),
+                offset_of!(RmUnitaryErrorDetail, found_value),
+                offset_of!(RmUnitaryErrorDetail, field),
+                offset_of!(RmUnitaryErrorDetail, reason),
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        assert_eq!(
+            [
+                RM_UNITARY_DETAIL_EXPECTED,
+                RM_UNITARY_DETAIL_FOUND,
+                RM_UNITARY_DETAIL_INDEX,
+                RM_UNITARY_DETAIL_EXPECTED_VALUE,
+                RM_UNITARY_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
+    }
+    #[test]
+    fn core_faults_and_text_boundaries() {
+        let e = Error::InvalidInput {
+            name: "phi",
+            reason: "must be finite",
+        };
+        check_detail(
+            &fault_of(&e, &["theta", "phi", "lambda", "out"]).detail(),
+            513,
+            "phi",
+            "must be finite",
+        );
+        check_detail(
+            &fault_of(&e, &["theta"]).detail(),
+            1,
+            "phi",
+            "must be finite",
+        );
+        let reason = "not a product of one-qubit operators";
+        check_detail(
+            &fault_of(&Error::NoValue { reason }, &[]).detail(),
+            2,
+            "",
+            reason,
+        );
+        for (field, expected) in [
+            (
+                "1234567890123456789012345678901",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "12345678901234567890123456789012",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "1234567890123456789012345678901234567890",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
+        ] {
+            let d = Fault {
+                code: 1,
+                field,
+                reason: field,
+            }
+            .detail();
+            check_detail(&d, 1, expected, field);
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut d = dirty_detail();
+        let result = invoke(&[], || panic!("test panic"));
+        assert_eq!(finish(result, &raw mut d), 4);
+        check_detail(&d, 4, "", "the library had an internal error");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_threads() {
+        let threads = [0, 1, 2, 3].map(|i| {
+            std::thread::spawn(move || {
+                let mut d = dirty_detail();
+                let mut out64 = C2::from([[Complex::<f64>::zero(); 2]; 2]);
+                let mut out32 = C2::from([[Complex::<f32>::zero(); 2]; 2]);
+                let code = match i {
+                    // SAFETY: both pointers refer to live disjoint writable objects.
+                    0 => unsafe { rm_unitary_rx(f64::NAN, &raw mut out64, &raw mut d) },
+                    // SAFETY: both pointers refer to live disjoint writable objects.
+                    1 => unsafe {
+                        rm_unitary_u3_f32(0.0, f32::NAN, 0.0, &raw mut out32, &raw mut d)
+                    },
+                    // SAFETY: both pointers refer to live disjoint writable objects.
+                    2 => unsafe { rm_unitary_u3(0.0, 0.0, f64::NAN, &raw mut out64, &raw mut d) },
+                    // SAFETY: output is deliberately null; details are writable.
+                    _ => unsafe { rm_unitary_rx_f32(0.0, core::ptr::null_mut(), &raw mut d) },
+                };
+                (code, d)
+            })
+        });
+        for ((thread, name), code) in threads
+            .into_iter()
+            .zip(["theta", "phi", "lambda", "out"])
+            .zip([257, 513, 769, 515])
+        {
+            let (actual, d) = thread.join().expect("thread");
+            assert_eq!(actual, code);
+            let reason = if name == "out" {
+                "the pointer is null"
+            } else {
+                "must be finite"
+            };
+            check_detail(&d, code, name, reason);
+        }
+    }
+
+    macro_rules! failed {
+        ($d:ident, $ptr:ident, $with:ident, $code:expr, $field:literal, $reason:literal, $f:ident($($arg:expr),*)) => {{
+            $d = dirty_detail();
+            // SAFETY: pointers refer to live disjoint objects, or are null.
+            assert_eq!(unsafe { $f($($arg,)* $ptr) }, $code);
+            if $with { check_detail(&$d, $code, $field, $reason); }
+            else { assert_eq!($d, dirty_detail()); }
         }};
     }
     macro_rules! precision {
@@ -303,6 +575,85 @@ mod tests {
                     let null = core::ptr::null();
                     assert_eq!(call!($kron(null, null, core::ptr::null_mut())), 259);
                     assert_eq!(call!($kron(&marker, core::ptr::null(), &mut large)), 515);
+                    Ok(())
+                }
+                #[test]
+                fn caller_details() -> Result<(), Error> {
+                    let marker = C2::from([[Complex::<$t>::new(7.0, 8.0); 2]; 2]);
+                    let mut large = C4::from([[Complex::<$t>::real(7.0); 4]; 4]);
+                    let saved = large;
+                    let bad = C2::from([[Complex::new(<$t>::NAN, 0.0); 2]; 2]);
+                    let mut u = gates::rx(0.0)?;
+                    for z in u.iter_mut().flatten() {
+                        *z = z.scale(1.01);
+                    }
+                    let u = C2::from(u);
+                    let angles_marker = EulerAngles {
+                        theta: 7.0,
+                        ..EulerAngles::default()
+                    };
+                    let mut a = CEuler::from(angles_marker);
+                    for with_detail in [true, false] {
+                        let mut out = marker;
+                        let mut d = dirty_detail();
+                        let ptr = if with_detail {
+                            &raw mut d
+                        } else {
+                            core::ptr::null_mut()
+                        };
+                        failed!(
+                            d,
+                            ptr,
+                            with_detail,
+                            257,
+                            "theta",
+                            "must be finite",
+                            $rx(<$t>::NAN, &mut out)
+                        );
+                        matrix(out.m, marker.into());
+                        failed!(
+                            d,
+                            ptr,
+                            with_detail,
+                            513,
+                            "b",
+                            "each entry must be finite",
+                            $kron(&marker, &bad, &mut large)
+                        );
+                        matrix(large.m, saved.into());
+                        failed!(
+                            d,
+                            ptr,
+                            with_detail,
+                            257,
+                            "u",
+                            "must be unitary",
+                            $zyz(&u, &mut a)
+                        );
+                        angles(a, angles_marker);
+                        failed!(
+                            d,
+                            ptr,
+                            with_detail,
+                            515,
+                            "out",
+                            "the pointer is null",
+                            $rx(0.0, core::ptr::null_mut())
+                        );
+                        failed!(
+                            d,
+                            ptr,
+                            with_detail,
+                            259,
+                            "a",
+                            "the pointer is null",
+                            $kron(core::ptr::null(), &marker, &mut large)
+                        );
+                        matrix(large.m, saved.into());
+                        // SAFETY: output and detail are live disjoint writable objects.
+                        assert_eq!(unsafe { $rx(0.5, &mut out, &mut d) }, 0);
+                        check_detail(&d, 0, "", "");
+                    }
                     Ok(())
                 }
                 #[test]
