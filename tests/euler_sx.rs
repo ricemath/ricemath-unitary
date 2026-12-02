@@ -123,7 +123,8 @@ fn endpoints_wraps_and_f32_agreement() {
                     u.map(|r| r.map(|v| Complex::new(f32::from_f64(v.re), f32::from_f64(v.im))));
                 let b = angles(name, &rounded).unwrap();
                 assert!(residual(&rounded, &operator(name, b)) <= 128.0 * f64::from(f32::EPSILON));
-                if theta > 1e-5 && theta < core::f64::consts::PI - 1e-5 {
+                // At poles and the outer-angle wrap, compare reconstructed circuits instead.
+                if theta > 1e-5 && theta < core::f64::consts::PI - 1e-5 && phi.abs() > 1e-5 {
                     for (x, y) in a.into_iter().zip(b) {
                         let d = (x - f64::from(y)).abs();
                         assert!(
