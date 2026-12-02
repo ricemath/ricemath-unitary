@@ -124,7 +124,7 @@ pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
 /// use ricemath_unitary::{Complex, weyl::mirror_weyl_coordinates};
 /// let mut u = [[Complex::zero(); 4]; 4];
 /// for k in 0..4 { u[k][k] = Complex::one(); }
-/// let c = mirror_weyl_coordinates(&u).unwrap();
+/// let c = mirror_weyl_coordinates::<f64>(&u).unwrap();
 /// assert!((c[0] - core::f64::consts::FRAC_PI_4).abs() < 1e-12);
 /// ```
 ///
