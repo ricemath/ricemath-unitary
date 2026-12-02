@@ -87,7 +87,7 @@ func TestComplexFloatHelpersAndChecks(t *testing.T) {
 	nan := math.NaN()
 	negzero := math.Copysign(0, -1)
 	for _, ok := range []bool{is32[float32](), !is32[float64](), epsilon[float32]() == 0x1p-23, epsilon[float64]() == 0x1p-52, fromF64[float32](0.5) == 0.5, fromU32[float32](3) == 3, fromUsize[float64](64) == 64, toF64(float32(0.5)) == 0.5, sqrt(4.0) == 2, sqrt(float32(9)) == 3, floor(-0.5) == -1, floor(float32(2.5)) == 2, fmin(nan, 2) == 2, isNaN(fmin(2, nan)), fmax(nan, 2) == 2, isNaN(fmax(2, nan)), math.Signbit(fmin(0.0, negzero)), !math.Signbit(abs(negzero)), errors.Is(noValue("r"), ErrNoValue)} {
-		assertChecks(t, !(!ok))
+		assertChecks(t, ok)
 	}
 }
 
@@ -111,7 +111,7 @@ func TestComplexValidation(t *testing.T) {
 	assertChecks(t, !(checkUnitary("u", 1, []Complex[float64]{{1 + 1e-4, 0}}) != nil))
 	var m Mat4[float64]
 	m[2][0] = ComplexReal(0.5)
-	assertChecks(t, !(checkSymmetric("m", m) == nil))
+	assertChecks(t, checkSymmetric("m", m) != nil)
 	m[0][2] = m[2][0]
 	if err := checkSymmetric("m", m); err != nil {
 		t.Fatal(err)
