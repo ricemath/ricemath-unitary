@@ -14,46 +14,44 @@ import mirror
 mp = f.mp
 
 
-def reshuffle(u: list) -> list:
-    """Group the row and column indices of each local operator."""
-    return [[u[2*(i//2)+j//2][2*(i%2)+j%2] for j in range(4)] for i in range(4)]
-
-
-def coefficients(c: list, cos: object, sin: object, sqrt: object) -> list:
-    """Expand the commuting Pauli factors and sort their magnitudes."""
-    a, b, c = [(cos(v)*cos(v), sin(v)*sin(v)) for v in c]
-    return sorted([sqrt(a[0]*b[0]*c[0]+a[1]*b[1]*c[1]),
-                   sqrt(a[0]*b[1]*c[1]+a[1]*b[0]*c[0]),
-                   sqrt(a[1]*b[0]*c[1]+a[0]*b[1]*c[0]),
-                   sqrt(a[1]*b[1]*c[0]+a[0]*b[0]*c[1])], reverse=True)
-
-
 def row(fn: str, args: list, dtype: type) -> str:
     """Calculate 60-digit O, numpy SVD X, and the C9 float mirror bound."""
     m = mirror.M(dtype)
+    oracle_s = []
     if fn == "operator_entanglement":
         u = f.polar(f.to_mat(args, 4))
-        r = reshuffle(m.polish(m.mat(args, 4)))
+        polished = m.polish(m.mat(args, 4))
+        r = [[polished[2*(i//2)+j//2][2*(i%2)+j%2] for j in range(4)] for i in range(4)]
         q = m.mm(r, m.adj(r))
-        y = [dtype(1)-sum((m.norm_sqr(z) for line in q for z in line), dtype(0))/dtype(16)]
+        y = [dtype(1)-sum((dtype(m.norm_sqr(z)) for line in q for z in line),
+                          dtype(0))/dtype(16)]
     else:
         c = list(map(mp.mpf, args))
         u = f.g_can(*c)
-        s = coefficients(list(map(dtype, args)), np.cos, np.sin, np.sqrt)
+        coefficients = []
+        for backend, angles in ((np, list(map(dtype, args))), (mp, c)):
+            a, b, d = [(backend.cos(v)*backend.cos(v), backend.sin(v)*backend.sin(v))
+                       for v in angles]
+            coefficients.append(sorted([
+                backend.sqrt(a[0]*b[0]*d[0]+a[1]*b[1]*d[1]),
+                backend.sqrt(a[0]*b[1]*d[1]+a[1]*b[0]*d[0]),
+                backend.sqrt(a[1]*b[0]*d[1]+a[0]*b[1]*d[0]),
+                backend.sqrt(a[1]*b[1]*d[0]+a[0]*b[0]*d[1])], reverse=True))
+        s, oracle_s = coefficients
         y = s if fn == "operator_schmidt_from_weyl" else [dtype(1)-sum(
             (v*v*v*v for v in s), dtype(0))]
-    r = reshuffle(u)
+    r = [[u[2*(i//2)+j//2][2*(i%2)+j%2] for j in range(4)] for i in range(4)]
     q = f.mul(r, f.adj(r))
     entropy = mp.re(1-sum(z*z.conjugate() for line in q for z in line)/16)
     xu = (f.scipy.linalg.polar(np.array(f.to_mat(args, 4), dtype=complex))[0]
           if len(args) == 32 else u)
-    singular = np.linalg.svd(np.array(reshuffle(xu), dtype=complex), compute_uv=False)/2
+    xr = np.array(xu, dtype=complex).reshape(2, 2, 2, 2).transpose(0, 2, 1, 3).reshape(4, 4)
+    singular = np.linalg.svd(xr, compute_uv=False)/2
     if fn == "operator_entanglement":
         o, x = [entropy], [1-sum(singular**4)]
     else:
-        s = coefficients(list(map(mp.mpf, args)), mp.cos, mp.sin, mp.sqrt)
-        assert abs(entropy-(1-sum(v**4 for v in s))) < mp.mpf("1e-50")
-        o = s if fn == "operator_schmidt_from_weyl" else [entropy]
+        assert abs(entropy-(1-sum(v**4 for v in oracle_s))) < mp.mpf("1e-50")
+        o = oracle_s if fn == "operator_schmidt_from_weyl" else [entropy]
         x = singular if fn == "operator_schmidt_from_weyl" else [1-sum(singular**4)]
     scale = max(1, *map(abs, args), *(abs(float(v)) for v in o))
     error = max(abs(float(a)-float(b)) for a, b in zip(y, o, strict=True))
