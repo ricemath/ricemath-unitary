@@ -839,6 +839,16 @@ mod tests {
         ($module:ident, $t:ty; $defect:ident, $trace:ident, $pf:ident, $af:ident, $ai:ident, $fd:ident, $pd:ident, $su:ident, $magic:ident, $from:ident, $eigen:ident) => {
             mod $module {
                 use super::*;
+                type CCall = unsafe extern "C" fn(
+                    usize,
+                    *const CComplex<$t>,
+                    usize,
+                    *const CComplex<$t>,
+                    usize,
+                    *mut $t,
+                    *mut RmUnitaryErrorDetail,
+                ) -> i32;
+                type CoreCall = fn(usize, &[Complex<$t>], &[Complex<$t>]) -> Result<$t, Error>;
                 fn matrix(a: C4<$t>, b: Mat4<$t>) {
                     for (x, y) in a.m.iter().flatten().zip(b.iter().flatten()) {
                         assert_eq!(
@@ -848,7 +858,7 @@ mod tests {
                     }
                 }
                 #[test]
-                fn slice_and_special_bits() -> Result<(), Error> {
+                fn slice_bits() -> Result<(), Error> {
                     let a = gates::rx::<$t>(0.5)?;
                     let b = gates::ry::<$t>(0.3)?;
                     let g = gates::canonical_gate::<$t>(0.1, 0.2, 0.3)?;
@@ -883,20 +893,24 @@ mod tests {
                             (z.re.to_bits(), z.im.to_bits()),
                             (expected.re.to_bits(), expected.im.to_bits())
                         );
-                        for (c, core) in [
-                            (
-                                $pf as unsafe extern "C" fn(_, _, _, _, _, _, _) -> _,
-                                ricemath_unitary::process_fidelity::<$t> as fn(_, _, _) -> _,
-                            ),
+                        let calls: [(CCall, CoreCall); 5] = [
+                            ($pf, ricemath_unitary::process_fidelity::<$t>),
                             ($af, ricemath_unitary::average_gate_fidelity::<$t>),
                             ($ai, ricemath_unitary::average_gate_infidelity::<$t>),
                             ($fd, ricemath_unitary::frobenius_distance::<$t>),
                             ($pd, ricemath_unitary::phase_invariant_distance::<$t>),
-                        ] {
+                        ];
+                        for (c, core) in calls {
                             assert_eq!(call!(c(d, cu.as_ptr(), n, cv.as_ptr(), n, &mut out)), 0);
                             assert_eq!(out.to_bits(), core(d, us, vs)?.to_bits());
                         }
                     }
+                    Ok(())
+                }
+                #[test]
+                fn special_bits_and_layout() -> Result<(), Error> {
+                    let g = gates::canonical_gate::<$t>(0.1, 0.2, 0.3)?;
+                    let k = gates::kron(&gates::rx::<$t>(0.5)?, &gates::ry::<$t>(0.3)?)?;
                     let mut out = C4::from([[Complex::<$t>::zero(); 4]; 4]);
                     let mut phase: $t = 7.0;
                     for u in [g, k] {
