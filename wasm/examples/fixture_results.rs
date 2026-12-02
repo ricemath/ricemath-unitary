@@ -1,10 +1,14 @@
 //! Native dispatcher/C comparison and bit stream for the Node fixture replay.
 use core::ffi::c_char;
 use ricemath_unitary::Float;
-use ricemath_unitary_capi::*;
+use ricemath_unitary_capi::{
+    self as capi, RmUnitaryChamberMove, RmUnitaryChamberReduction, RmUnitaryComplex,
+    RmUnitaryErrorDetail, RmUnitaryEulerAngles, RmUnitaryKakDecomposition, RmUnitaryLocalFactors,
+    RmUnitaryMat2, RmUnitaryMat4, RmUnitarySymmetricEigen,
+};
 use ricemath_unitary_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::{self, Write};
-type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+type Result<T> = core::result::Result<T, Box<dyn core::error::Error>>;
 trait Value: Sized {
     fn read(a: &mut impl Iterator<Item = f64>) -> Self;
     fn flat(&self) -> Vec<f64>;
@@ -75,7 +79,7 @@ macro_rules! fixed {
         $(let $v: $ty = Value::read(&mut a);)*
         let mut out: $out = empty();
         // SAFETY: inputs are live typed objects; output and detail are disjoint writable objects.
-        let code = unsafe { $f($(input!($kind, $v),)* (&raw mut out).cast(), $detail) };
+        let code = unsafe { capi::$f($(input!($kind, $v),)* (&raw mut out).cast(), $detail) };
         (code, out.flat())
     }};
 }
@@ -87,7 +91,7 @@ macro_rules! slice {
         let (u, _v) = (read(u), read(v));
         let mut out: $out = empty();
         // SAFETY: vectors have live aligned entries (including empty slices), outputs are disjoint.
-        let code = unsafe { $f($d, u.as_ptr(), u.len(), $({ let _ = stringify!($two); _v.as_ptr() }, _v.len(),)? (&raw mut out).cast(), $detail) };
+        let code = unsafe { capi::$f($d, u.as_ptr(), u.len(), $({ let _ = stringify!($two); _v.as_ptr() }, _v.len(),)? (&raw mut out).cast(), $detail) };
         (code, out.flat())
     }};
 }
@@ -116,7 +120,7 @@ macro_rules! precision {
                     let u = RmUnitaryMat4::<T>::read(&mut args.iter().copied());
                     let (mut x, mut g): (RmUnitaryMat4<T>, T) = (empty(), empty());
                     // SAFETY: live matrix input and disjoint typed outputs and detail.
-                    let code = unsafe { $f16(&raw const u, &raw mut x, &raw mut g, detail) };
+                    let code = unsafe { capi::$f16(&raw const u, &raw mut x, &raw mut g, detail) };
                     (code, [x.flat(), g.flat()].concat())
                 },
                 17 => fixed!($f17, T, args, detail; a: pointer: RmUnitaryMat4<T> => RmUnitarySymmetricEigen<T>),
@@ -149,11 +153,28 @@ fn field(detail: &RmUnitaryErrorDetail) -> String {
         .map(|c| char::from(c_char::to_ne_bytes(*c)[0]))
         .collect()
 }
-fn replay<T: Float>(
-    file: &str,
-    text: &str,
-    c: fn(usize, &[f64], usize, &mut RmUnitaryErrorDetail) -> (i32, Vec<f64>),
-) -> Result<usize> {
+fn arguments(row: &[&str], ac: usize, ic: usize) -> Result<(Vec<f64>, u16)> {
+    let args = row.get(ac).ok_or("missing args")?;
+    let args: Vec<f64> = if *args == "-" {
+        Vec::new()
+    } else {
+        args.split(';')
+            .map(str::parse::<f64>)
+            .collect::<core::result::Result<_, _>>()?
+    };
+    let d = row
+        .get(ic)
+        .ok_or("missing ints")?
+        .split(';')
+        .next()
+        .filter(|s| *s != "-")
+        .map(str::parse::<u16>)
+        .transpose()?
+        .unwrap_or(0);
+    Ok((args, d))
+}
+type CCall = fn(usize, &[f64], usize, &mut RmUnitaryErrorDetail) -> (i32, Vec<f64>);
+fn replay<T: Float>(file: &str, text: &str, c: CCall) -> Result<usize> {
     let mut lines = text
         .lines()
         .enumerate()
@@ -175,37 +196,23 @@ fn replay<T: Float>(
             .iter()
             .position(|s| s.to_bytes() == name.as_bytes())
             .ok_or("unknown function")?;
-        let args = row.get(ac).ok_or("missing args")?;
-        let args: Vec<f64> = if *args == "-" {
-            Vec::new()
-        } else {
-            args.split(';')
-                .map(str::parse::<f64>)
-                .collect::<std::result::Result<_, _>>()?
-        };
-        let d = row
-            .get(ic)
-            .ok_or("missing ints")?
-            .split(';')
-            .next()
-            .filter(|s| *s != "-")
-            .map(str::parse::<u16>)
-            .transpose()?
-            .unwrap_or(0);
+        let (args, d) = arguments(&row, ac, ic)?;
         let mut input = args.clone();
         if matches!(id, 0 | 1 | 3 | 11 | 12 | 18 | 21) {
             let u_len = (2 * usize::from(d) * usize::from(d)).min(args.len()) / 2;
-            if id == 21 { input.truncate(2 * u_len); }
+            if id == 21 {
+                input.truncate(2 * u_len);
+            }
             input.splice(0..0, [f64::from(d), f64::from(u16::try_from(u_len)?)]);
         }
         let mut out = Vec::new();
         let (code, detail) = match call::<T>(u32::try_from(id)?, &input, &mut out) {
             Ok(()) => (
                 0,
-                fault_of(&ricemath_unitary::Error::NoValue { reason: "" }, &[]).detail(),
+                capi::fault_of(&ricemath_unitary::Error::NoValue { reason: "" }, &[]).detail(),
             ),
             Err(Fault::Core(e, names)) => {
-                let d = fault_of(&e, names).detail();
+                let d = capi::fault_of(&e, names).detail();
                 (d.code, d)
             }
             Err(Fault::BadCall(reason)) => {
@@ -236,14 +243,18 @@ fn replay<T: Float>(
         } else {
             field(&detail)
         };
+        let precision = if T::MANTISSA_DIGITS == 53 {
+            "f64"
+        } else {
+            "f32"
+        };
+        let row_id = format!("{file}:{}", line + 1);
+        let input = hex(&input);
+        let result = if code == 0 { hex(&out) } else { "-".into() };
+        let field = if field.is_empty() { "-" } else { &field };
         writeln!(
             io::stdout(),
-            "R\tf{}\t{name}\t{file}:{}\t{}\t{code}\t{}\t{}",
-            T::MANTISSA_DIGITS + if T::MANTISSA_DIGITS == 53 { 11 } else { 8 },
-            line + 1,
-            hex(&input),
-            if code == 0 { hex(&out) } else { "-".into() },
-            if field.is_empty() { "-" } else { &field }
+            "R\t{precision}\t{name}\t{row_id}\t{input}\t{code}\t{result}\t{field}"
         )?;
         count += 1;
     }
