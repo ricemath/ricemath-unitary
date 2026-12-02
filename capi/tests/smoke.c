@@ -5,7 +5,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-
 static unsigned checks;
 static int failed;
 static void check(int ok, const char *name)
@@ -58,10 +57,8 @@ static void check(int ok, const char *name)
     CHECK(FN(canonical_gate, S)((T)0.1, (T)0.2, (T)0.3, &v, NULL) == 0); \
     CHECK(FN(kron_factor, S)(&v, &local, NULL) == 2); \
 }
-
 PRECISION(double, , 1e-12)
 PRECISION(float, _f32, 1e-5)
-
 int main(void)
 {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
