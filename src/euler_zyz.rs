@@ -186,7 +186,7 @@ pub fn u3_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// Multiplying the five factors gives `-i Rz(phi) Ry(theta) Rz(lambda)`;
 /// since `U3 = e^(i(phi+lambda)/2) Rz(phi) Ry(theta) Rz(lambda)`,
 /// the phase is `g + (phi+lambda)/2 + pi/2`. Each Rz angle wrap adds pi.
-/// A middle angle rounded to `-pi` is moved to the adjacent interior value.
+/// A middle angle rounded to `-pi` is moved to an interior value.
 /// The input is not polished; free angles follow [`u3_angles`] at the poles.
 ///
 /// # Errors
