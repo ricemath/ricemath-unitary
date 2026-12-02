@@ -50,7 +50,8 @@ GROUPS = {"gates": "gates", "euler_zyz": "Euler angles", "euler_zxz": "Euler ang
 
 def fail(item: str) -> None:
     """Reject an unsupported source item with its original text."""
-    raise ValueError(f"cannot map: {item}")
+    print(f"gen_capi: cannot map: {item}", file=sys.stderr)
+    sys.exit(2)
 
 
 def snake(name: str) -> str:
@@ -132,12 +133,32 @@ def export_args(macro: str, inputs: str, result: str, scalar: str,
     return args
 
 
+def explicit_functions(signatures: list[tuple[str, str, str]], known: set[str]) -> list[str]:
+    """Translate explicit functions, checking the optional detail contract."""
+    output = []
+    for name, args, result in signatures:
+        if name == "$name":
+            continue
+        if name not in FIXED and not re.search(r"detail:\s*\*mut RmUnitaryErrorDetail,?\s*$", args):
+            fail(f"{name}({args})")
+        scalar = "float" if name.endswith("_f32") else "double"
+        params = [cdecl(kind, arg.strip(), scalar, known)
+                  for arg, kind in (arg.split(":", 1) for arg in args.split(",") if arg.strip())]
+        output.append(cdecl(result.strip(), name, scalar, known)
+                      + f"({', '.join(params) or 'void'});")
+    return output
+
+
 def functions(source: str, known: set[str]) -> list[str]:
     """Translate supported export invocations and all explicit C declarations."""
     output, previous = [], ""
     signatures = re.findall(r'pub (?:unsafe )?extern "C" fn ([\w$]+)\((.*?)\)\s*->\s*([^\{]+)\{',
                             source, re.DOTALL)
+    if source.count("#[unsafe(no_mangle)]") != len(signatures):
+        fail("unsupported #[unsafe(no_mangle)] declaration")
     templates = [re.sub(r"\s", "", args) for name, args, _ in signatures if name == "$name"]
+    if any(result.strip() != "i32" for name, _, result in signatures if name == "$name"):
+        fail("export template return type must be i32")
     if templates != [re.sub(r"\s", "", args) for args in TEMPLATES]:
         fail("\n".join(args for name, args, _ in signatures if name == "$name"))
     pattern = r'^(export|slice_export)!\("[^"]*", (\w+), (\w+), (\w+)::\w+, \((.*?)\) -> (\w+)\);$'
@@ -157,21 +178,13 @@ def functions(source: str, known: set[str]) -> list[str]:
         for name, scalar in [(f64, "double"), (f32, "float")]:
             args = export_args(macro, inputs, result, scalar, known)
             output.append(f"int32_t {name}({', '.join(args)});")
+    output.append("/* special */")
     for name, scalar in re.findall(r"^special_export!\((\w+), (f64|f32)\);$", source, re.MULTILINE):
         args = [cdecl(kind, arg, {"f64": "double", "f32": "float"}[scalar], known)
                 for arg, kind in [("u", "*const RmUnitaryMat4<T>"),
                                   ("out_x", "*mut RmUnitaryMat4<T>"), ("out_g", "*mut T")]]
-        output += ["/* special */", f"int32_t {name}({', '.join([*args, DETAIL])});"]
-    for name, args, result in signatures:
-        if name == "$name":
-            continue
-        if name not in FIXED and not re.search(r"detail:\s*\*mut RmUnitaryErrorDetail,?\s*$", args):
-            fail(f"{name}({args})")
-        params = [cdecl(kind, arg.strip(), "double", known)
-                  for arg, kind in (arg.split(":", 1) for arg in args.split(",") if arg.strip())]
-        output.append(cdecl(result.strip(), name, "double", known)
-                      + f"({', '.join(params) or 'void'});")
-    return output
+        output += [f"int32_t {name}({', '.join([*args, DETAIL])});"]
+    return output + explicit_functions(signatures, known)
 
 
 def main() -> int:

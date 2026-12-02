@@ -122,7 +122,6 @@ int32_t rm_unitary_phase_invariant_distance(size_t d, const rm_unitary_complex *
 int32_t rm_unitary_phase_invariant_distance_f32(size_t d, const rm_unitary_complex_f32 *u, size_t u_len, const rm_unitary_complex_f32 *v, size_t v_len, float *out, rm_unitary_error_detail *detail);
 /* special */
 int32_t rm_unitary_special_unitary(const rm_unitary_mat4 *u, rm_unitary_mat4 *out_x, double *out_g, rm_unitary_error_detail *detail);
-/* special */
 int32_t rm_unitary_special_unitary_f32(const rm_unitary_mat4_f32 *u, rm_unitary_mat4_f32 *out_x, float *out_g, rm_unitary_error_detail *detail);
 int32_t rm_unitary_error_kind(int32_t code);
 const char *rm_unitary_error_kind_name(int32_t code);
