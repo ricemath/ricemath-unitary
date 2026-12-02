@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright 2026 Kevin J. Rice
 """Check package exports, native loading, and typed signatures."""
 
 import ast

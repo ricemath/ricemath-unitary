@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Standard-library ctypes bindings for ricemath-unitary, in f64 and f32."""
 
 from . import _functions, _native

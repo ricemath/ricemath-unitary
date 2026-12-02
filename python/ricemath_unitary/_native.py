@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Stateless ctypes ABI, shared layouts, prototypes, and error conversion."""
 
 import ctypes as ct
