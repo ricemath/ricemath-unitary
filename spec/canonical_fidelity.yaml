@@ -1,0 +1,28 @@
+name: canonical_fidelity
+module: fidelity
+status: implemented
+row: WEYL-TRACE-FIDELITY
+functions: [canonical_overlap, canonical_process_fidelity, canonical_average_gate_infidelity]
+signatures: |
+  pub fn canonical_overlap<T: Float>(c: [T; 3], e: [T; 3]) -> Result<Complex<T>, Error>
+  pub fn canonical_process_fidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, Error>
+  pub fn canonical_average_gate_infidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, Error>
+summary: Canonical gate overlap and fidelity without matrix construction
+fixture: ../data/canonical_fidelity.tsv all
+formula: "Delta=e-c; overlap=4(prod cos Delta+i prod sin Delta); Fpro=prod cos^2 Delta+prod sin^2 Delta; infidelity=4(sA^2+cA^2 sB^2+cA^2 cB^2 sC^2-sA^2 sB^2 sC^2)/5"
+range_note: "Finite c then e, else InvalidInput with argument name; non-finite result gives NoValue. Angles in radians, no chamber restriction. Infidelity scale=max(|o|,eps); other values follow C9. Matrix property bounds: coordinate 32*eps*max(inf,eps), matrix 128*eps*max(matrix_inf,eps); compare their sum."
+citations:
+  - source: Nielsen and Chuang
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: 60-digit mpmath matrix exponentials and trace, generated errors and near-equal inputs
+    test: tests/canonical_fidelity.rs
+  - route: X
+    what: scipy matrix exponentials and numpy trace with independent Pauli generators
+    test: tests/canonical_fidelity.rs
+  - route: P
+    what: "Both precisions: equality, conjugate swap, pi periodicity, range, matrix infidelity agreement within summed bounds"
+    test: tests/canonical_fidelity.rs
+types: [f32, f64]
