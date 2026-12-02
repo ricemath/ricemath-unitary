@@ -83,9 +83,8 @@ fn replay<T: Float>(text: &str) {
         for k in 0..16 {
             u[k / 4][k % 4] = Complex::new(nums[2 * k], nums[2 * k + 1]);
         }
-        let got = match mirror_weyl_coordinates(&u) {
-            Ok(v) => v,
-            Err(_) => continue,
+        let Ok(got) = mirror_weyl_coordinates(&u) else {
+            continue;
         };
         let want: Vec<T> = fields[5]
             .split(';')
