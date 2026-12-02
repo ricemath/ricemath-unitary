@@ -107,7 +107,6 @@ pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
     Ok(r.c)
 }
 
-
 /// Weyl coordinates of `u SWAP`, the mirror of `u` under qubit relabeling.
 ///
 /// SWAP and `u SWAP` have the same local equivalence class because
