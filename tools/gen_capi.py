@@ -98,14 +98,13 @@ def structs(source: str) -> tuple[list[str], set[str]]:
 
 def expand(match: re.Match[str]) -> str:
     """Expand an invocation into ordinary Rust signatures for the shared parser."""
-    line = match[0]
-    if line.startswith("special_export!"):
-        name, scalar = matched(r"special_export!\((\w+), (f64|f32)\);", line).groups()
+    if match[0].startswith("special_export!"):
+        name, scalar = matched(r"special_export!\((\w+), (f64|f32)\);", match[0]).groups()
         args = TEMPLATES[2].replace("$t", scalar)
         return f'/* special */\npub extern "C" fn {name}({args}) -> i32 {{'
     macro, f64, f32, module, inputs, result = matched(
         r'(export|slice_export)!\("[^"]*", (\w+), (\w+), (\w+)::\w+, \((.*?)\) -> (\w+)\);',
-        line).groups()
+        match[0]).groups()
     shapes = {"T": "T", "In3": "[T; 3]", "In4": "[T; 4]", "Out3": "[T; 3]"}
     if macro == "slice_export":
         matched(r"(?:v, v_len)?", inputs)
@@ -117,7 +116,7 @@ def expand(match: re.Match[str]) -> str:
                        for arg, kind in params)
     out = shapes.get(result, f"RmUnitary{result}<T>")
     args += f"out: {out if result == 'Out3' else '*mut ' + out}, detail: *mut RmUnitaryErrorDetail"
-    output = [f"/* {(GROUPS.get(module) or fail(line))} */"]
+    output = [f"/* {(GROUPS.get(module) or fail(match[0]))} */"]
     for name, scalar in ((f64, "f64"), (f32, "f32")):
         params = re.sub(r"\bT\b", scalar, args)
         output.append(f'pub extern "C" fn {name}({params}) -> i32 {{')
