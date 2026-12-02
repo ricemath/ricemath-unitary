@@ -1,0 +1,1 @@
+- cut gen_diamond.py to 6 functions (dropped flat, lambda; reuse f.g_rz); regenerated data; diamond tests pass.
