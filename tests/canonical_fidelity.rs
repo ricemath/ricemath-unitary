@@ -19,9 +19,9 @@ fn replay<T: Float>(text: &str) {
     let mut count = 0;
     for line in text
         .lines()
-        .filter(|s| !s.starts_with('#') && !s.starts_with("case"))
+        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
-        let r: Vec<_> = line.split('\t').collect();
+        let r: Vec<_> = line.split('\t').skip(1).collect();
         let a = common::args::<T>(r[1]);
         let c = [a[0], a[1], a[2]];
         let e = [a[3], a[4], a[5]];
@@ -58,9 +58,14 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(count, 18);
 }
 fn properties<T: Float>() {
-    for i in 0..40 {
-        let c = [0.013 * f64::from(i), -0.21, 0.17].map(T::from_f64);
-        let e = [-0.18, 0.007 * f64::from(i), -0.11].map(T::from_f64);
+    let mut state = 2701_u32;
+    let mut angle = || {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        T::from_f64(f64::from(state) / f64::from(u32::MAX) - 0.5)
+    };
+    for _ in 0..40 {
+        let c = core::array::from_fn(|_| angle());
+        let e = core::array::from_fn(|_| angle());
         let z = canonical_overlap(c, e).unwrap();
         let rev = canonical_overlap(e, c).unwrap();
         assert!((z - rev.conj()).abs() <= T::EPSILON);
