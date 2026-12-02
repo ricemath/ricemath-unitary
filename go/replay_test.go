@@ -6,7 +6,6 @@ import (
 	"math"
 	"strconv"
 	"strings"
-	"testing"
 
 	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
 )
@@ -19,6 +18,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func nums(s string) []float64 {
 	v, e := fixture.Floats(s, ";")
 	if e != nil {
@@ -26,6 +26,7 @@ func nums(s string) []float64 {
 	}
 	return v
 }
+
 func ints(s string) []int {
 	if s == "-" {
 		return nil
@@ -75,7 +76,8 @@ func flat[T Float](z []Complex[T]) []T {
 // split clamps n to len(a); zeros returns n complex zeros.
 func split[T any](a []T, n int) ([]T, []T) { n = min(n, len(a)); return a[:n], a[n:] }
 func zeros[T Float](n int) []Complex[T]    { return make([]Complex[T], n) }
-func m2[T Float](a []T) Mat2[T]            { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
+func m2[T Float](a []T) Mat2[T] { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
+
 func m4[T Float](a []T) (m Mat4[T]) {
 	for k, z := range cm(a) {
 		if k >= 16 {
@@ -87,55 +89,34 @@ func m4[T Float](a []T) (m Mat4[T]) {
 }
 func flat2[T Float](m Mat2[T]) []T { return flat(append(m[0][:], m[1][:]...)) }
 func flat4[T Float](m Mat4[T]) []T {
-	var z []Complex[T]
-	for _, r := range m {
-		z = append(z, r[:]...)
-	}
-	return flat(z)
+	return flat(append(append(append(m[0][:], m[1][:]...), m[2][:]...), m[3][:]...))
 }
 
 func mul2[T Float](a, b Mat2[T]) (m Mat2[T]) {
-	for i := range m {
-		for j := range m[i] {
-			for k := 0; k < 2; k++ {
-				m[i][j] = m[i][j].Add(a[i][k].Mul(b[k][j]))
-			}
-		}
+	for n := 0; n < 8; n++ {
+		i, j, k := n/4, n/2%2, n%2
+		m[i][j] = m[i][j].Add(a[i][k].Mul(b[k][j]))
 	}
 	return m
 }
 
 func mul4[T Float](a, b Mat4[T]) (m Mat4[T]) {
-	for i := range m {
-		for j := range m[i] {
-			for k := 0; k < 4; k++ {
-				m[i][j] = m[i][j].Add(a[i][k].Mul(b[k][j]))
-			}
-		}
+	for n := 0; n < 64; n++ {
+		i, j, k := n/16, n/4%4, n%4
+		m[i][j] = m[i][j].Add(a[i][k].Mul(b[k][j]))
 	}
 	return m
 }
 
 func adjoint4[T Float](a Mat4[T]) (m Mat4[T]) {
-	for i := range m {
-		for j := range m[i] {
-			m[i][j] = a[j][i].Conj()
-		}
+	for n := 0; n < 16; n++ {
+		i, j := n/4, n%4
+		m[i][j] = a[j][i].Conj()
 	}
 	return m
 }
 
-func maxDiff4[T Float](a, b Mat4[T]) float64 {
-	return maxDiff(args[float64](numberText(flat4(a))), args[float64](numberText(flat4(b))))
-}
-
-func numberText[T Float](a []T) string {
-	s := make([]string, len(a))
-	for i, v := range a {
-		s[i] = strconv.FormatFloat(float64(v), 'g', -1, 64)
-	}
-	return strings.Join(s, ";")
-}
+func maxDiff4[T Float](a, b Mat4[T]) float64 { return maxDiff(flat4(a), flat4(b)) }
 
 func defect4[T Float](u Mat4[T]) float64 {
 	var id Mat4[T]
