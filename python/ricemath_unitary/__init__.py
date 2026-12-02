@@ -3,9 +3,20 @@
 from . import _functions, _native
 
 __all__ = [
-    "ChamberMove", "ChamberReduction", "EulerAngles", "InvalidInputError", "KakDecomposition",
-    "LibraryNotFoundError", "LocalFactors", "Mat2", "Mat4", "MoveKind", "NoValueError",
-    "SymmetricEigen", "UnitaryError", "__version__",
+    "ChamberMove",
+    "ChamberReduction",
+    "EulerAngles",
+    "InvalidInputError",
+    "KakDecomposition",
+    "LibraryNotFoundError",
+    "LocalFactors",
+    "Mat2",
+    "Mat4",
+    "MoveKind",
+    "NoValueError",
+    "SymmetricEigen",
+    "UnitaryError",
+    "__version__",
 ] + [entry[0] + suffix for entry in _native.GATES for suffix in _native.TYPES]
 for _name in __all__:
     if _name != "__version__":

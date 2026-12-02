@@ -6,7 +6,6 @@ from dataclasses import astuple
 from pathlib import Path
 
 import pytest
-
 import ricemath_unitary as unitary
 
 
@@ -26,16 +25,21 @@ def test_replay() -> None:
         values = [struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")]
         if name in {"kron", "zyz_angles", "u3_angles", "zxz_angles"}:
             entries = [complex(*values[i : i + 2]) for i in range(0, len(values), 2)]
-            values = [tuple(tuple(entries[i + j : i + j + 2]) for j in (0, 2))
-                      for i in range(0, len(entries), 4)]
+            values = [
+                tuple(tuple(entries[i + j : i + j + 2]) for j in (0, 2))
+                for i in range(0, len(entries), 4)
+            ]
         try:
             result = function(*values)
         except unitary.UnitaryError as error:
             assert (error.code, error.name) == (int(code), field), row
         else:
             assert int(code) == 0, row
-            flat = (astuple(result) if isinstance(result, unitary.EulerAngles) else
-                    tuple(v for r in result for z in r for v in (z.real, z.imag)))
+            flat = (
+                astuple(result)
+                if isinstance(result, unitary.EulerAngles)
+                else tuple(v for r in result for z in r for v in (z.real, z.imag))
+            )
             assert ",".join(struct.pack("<d", v)[::-1].hex() for v in flat) == expected, row
     assert len(seen) == 18
 
@@ -44,7 +48,9 @@ def test_example_and_errors() -> None:
     """Given documented and invalid angles, preserve text and per-call details."""
     matrix = unitary.rx(0.5)
     actual = "rx: " + " ".join("%.17g" % v for z in matrix[0] for v in (z.real, z.imag))
-    expected = next(x for x in Path("docs/c-api.md").read_text().splitlines() if x.startswith("rx:"))
+    expected = next(
+        x for x in Path("docs/c-api.md").read_text().splitlines() if x.startswith("rx:")
+    )
     assert actual == expected
     for suffix in ("", "_f32"):
         with pytest.raises(unitary.InvalidInputError) as caught:

@@ -27,12 +27,20 @@ for _name, _fields in {
     "SymmetricEigen": [("phases", tuple[float, ...]), ("o", tuple[tuple[float, ...], ...])],
     "ChamberMove": [("kind", MoveKind), ("a", int), ("b", int)],
     "ChamberReduction": [(n, tuple[float, ...]) for n in ("theta", "raw", "c")]
-                        + [("moves", tuple), ("count", int)],
+    + [("moves", tuple), ("count", int)],
     "LocalFactors": [("phase", float), ("a", Mat2), ("b", Mat2)],
-    "KakDecomposition": [("phase", float), ("a0", Mat2), ("a1", Mat2),
-                         ("c", tuple[float, ...]), ("b0", Mat2), ("b1", Mat2)],
+    "KakDecomposition": [
+        ("phase", float),
+        ("a0", Mat2),
+        ("a1", Mat2),
+        ("c", tuple[float, ...]),
+        ("b0", Mat2),
+        ("b1", Mat2),
+    ],
 }.items():
-    globals()[_name] = make_dataclass(_name, _fields, frozen=True, namespace={"__module__": __name__})
+    globals()[_name] = make_dataclass(
+        _name, _fields, frozen=True, namespace={"__module__": __name__}
+    )
 
 
 def matrix(value: object, kind: type[ct.Structure]) -> ct.Structure:
@@ -54,25 +62,44 @@ def bind(entry: tuple, suffix: str) -> object:
     name, parameters, kinds, output, c_name = entry
     kinds = kinds.split()
     types = native.TYPES[suffix]
-    annotations = dict(zip(parameters.split(), (float if k == "r" else Mat2 for k in kinds), strict=True))
-    annotations["return"] = globals()["EulerAngles"] if output == "euler_angles" else globals()[output.title()]
-    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotations[p])
-                           for p in parameters.split()], return_annotation=annotations["return"])
+    annotations = dict(
+        zip(parameters.split(), (float if k == "r" else Mat2 for k in kinds), strict=True)
+    )
+    annotations["return"] = (
+        globals()["EulerAngles"] if output == "euler_angles" else globals()[output.title()]
+    )
+    signature = Signature(
+        [
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotations[p])
+            for p in parameters.split()
+        ],
+        return_annotation=annotations["return"],
+    )
 
     def call(*args: object, **kwargs: object) -> object:
         """Return the native result or raise its per-call error."""
         bound = signature.bind(*args, **kwargs)
-        inputs = [v if k == "r" else ct.byref(matrix(v, types[k]))
-                  for k, v in zip(kinds, bound.arguments.values(), strict=True)]
+        inputs = [
+            v if k == "r" else ct.byref(matrix(v, types[k]))
+            for k, v in zip(kinds, bound.arguments.values(), strict=True)
+        ]
         result, detail = types[output](), native.Detail()
-        native.check(getattr(native.LIB, "rm_unitary_" + c_name + suffix)(
-            *inputs, ct.byref(result), ct.byref(detail)), detail)
+        native.check(
+            getattr(native.LIB, "rm_unitary_" + c_name + suffix)(
+                *inputs, ct.byref(result), ct.byref(detail)
+            ),
+            detail,
+        )
         if output == "euler_angles":
-            return globals()["EulerAngles"](*(getattr(result, p) for p in ("theta", "phi", "lambda", "phase")))
+            return globals()["EulerAngles"](
+                *(getattr(result, p) for p in ("theta", "phi", "lambda", "phase"))
+            )
         return tuple(tuple(complex(z.re, z.im) for z in row) for row in result.m)
 
     call.__name__ = call.__qualname__ = name + suffix
-    call.__doc__ = f"Compute {name} in {suffix.lstrip(chr(95)) or 'f64'} precision; angles are radians."
+    call.__doc__ = (
+        f"Compute {name} in {suffix.lstrip(chr(95)) or 'f64'} precision; angles are radians."
+    )
     call.__signature__ = signature
     call.__annotations__ = annotations
     return call
