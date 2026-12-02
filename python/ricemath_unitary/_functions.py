@@ -30,18 +30,14 @@ for _name, _fields in {
     "ChamberReduction": [(n, tuple[float, ...]) for n in ("theta", "raw", "c")]
     + [("moves", tuple), ("count", int)],
     "LocalFactors": [("phase", float), ("a", Mat2), ("b", Mat2)],
-    "KakDecomposition": [
-        ("phase", float),
-        ("a0", Mat2),
-        ("a1", Mat2),
-        ("c", tuple[float, ...]),
-        ("b0", Mat2),
-        ("b1", Mat2),
-    ],
+    "KakDecomposition": [("phase", float)]
+    + [(n, Mat2) for n in ["a0", "a1"]]
+    + [("c", tuple[float, ...])]
+    + [(n, Mat2) for n in ["b0", "b1"]],
 }.items():
-    globals()[_name] = make_dataclass(
-        _name, _fields, frozen=True, namespace={"__module__": __name__}
-    )
+    _record = make_dataclass(_name, _fields, frozen=True)
+    _record.__module__ = __name__
+    globals()[_name] = _record
 
 
 def matrix(value: object, kind: type[ct.Structure]) -> ct.Structure:
@@ -63,9 +59,9 @@ def bind(entry: tuple, suffix: str) -> object:
     name, parameters, kinds, output, c_name = entry
     kinds = kinds.split()
     types = native.TYPES[suffix]
-    annotations = dict(
-        zip(parameters.split(), (float if k == "r" else Mat2 for k in kinds), strict=True)
-    )
+    annotations = {
+        p: float if k == "r" else Mat2 for p, k in zip(parameters.split(), kinds, strict=True)
+    }
     annotations["return"] = (
         globals()["EulerAngles"] if output == "euler_angles" else globals()[output.title()]
     )
@@ -87,20 +83,21 @@ def bind(entry: tuple, suffix: str) -> object:
         result, detail = types[output](), native.Detail()
         native.check(
             getattr(native.LIB, "rm_unitary_" + c_name + suffix)(
-                *inputs, ct.byref(result), ct.byref(detail)
+                *inputs,
+                ct.byref(result),
+                ct.byref(detail),
             ),
             detail,
         )
         if output == "euler_angles":
             return globals()["EulerAngles"](
-                *(getattr(result, p) for p in ("theta", "phi", "lambda", "phase"))
+                *(getattr(result, p) for p in ("theta", "phi", "lambda", "phase")),
             )
         return tuple(tuple(complex(z.re, z.im) for z in row) for row in result.m)
 
     call.__name__ = call.__qualname__ = name + suffix
-    call.__doc__ = (
-        f"Compute {name} in {suffix.lstrip(chr(95)) or 'f64'} precision; angles are radians."
-    )
+    precision = "f32" if suffix else "f64"
+    call.__doc__ = f"Compute {name} in {precision} precision; angles are radians."
     call.__signature__ = signature
     call.__annotations__ = annotations
     return call
