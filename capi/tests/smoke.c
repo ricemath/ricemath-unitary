@@ -58,7 +58,6 @@ static void same_bytes(const void *actual, const void *expected, size_t size) {
     CHECK(TYPE(process_fidelity, S)(4, flat4, 16, NULL, 0, &out, NULL) == 1027); \
     CHECK(TYPE(canonical_gate, S)((T)0.1, (T)0.2, (T)0.3, &v, NULL) == 0); \
     CHECK(TYPE(kron_factor, S)(&v, &local, NULL) == 2); \
-
 }
 PRECISION(double, , 1e-12)
 PRECISION(float, _f32, 1e-5)
