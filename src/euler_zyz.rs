@@ -240,7 +240,7 @@ fn sx_angles<T: Float>(u: &Mat2<T>, phase_gates: bool) -> Result<[T; 4], Error> 
     };
     let mut wrap_phase = T::ZERO;
     let a2 = wrap_outer(e.phi + T::PI, &mut wrap_phase);
-    let a1 = wrap_outer(e.theta + T::PI, &mut wrap_phase);
+    let a1 = sx_shift(e.theta, &mut wrap_phase);
     if !phase_gates {
         phase = phase + wrap_phase;
     }
@@ -251,4 +251,15 @@ fn sx_angles<T: Float>(u: &Mat2<T>, phase_gates: bool) -> Result<[T; 4], Error> 
         phase = phase + T::TAU;
     }
     Ok([a2, a1, e.lambda, phase])
+}
+
+// Decide the wrap before adding pi, which can erase a tiny positive angle.
+fn sx_shift<T: Float>(angle: T, phase: &mut T) -> T {
+    if angle > T::ZERO {
+        *phase = *phase + T::PI;
+        // Keep the rounded result inside the open lower endpoint.
+        (angle - T::PI).max(-T::PI + T::EPSILON * T::PI)
+    } else {
+        angle + T::PI
+    }
 }
