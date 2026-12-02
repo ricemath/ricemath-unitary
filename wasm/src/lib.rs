@@ -246,6 +246,9 @@ mod tests {
             5: &vi => [vec![k.phase.to_f64()], matrix(k.a0), matrix(k.a1), k.c.map(Float::to_f64).to_vec(), matrix(k.b0), matrix(k.b1)].concat();
             7: &product => [vec![l.phase.to_f64()], matrix(l.a), matrix(l.b)].concat();
         }
+    }
+    fn chamber_bits<T: Float>() {
+        let t = T::from_f64;
         let c = chamber::weyl_chamber([t(0.3), t(-0.1), t(0.2), t(-0.4)]).unwrap();
         let mut expected: Vec<f64> = c
             .theta
@@ -265,6 +268,8 @@ mod tests {
     fn fixed_bits() {
         fixed::<f64>();
         fixed::<f32>();
+        chamber_bits::<f64>();
+        chamber_bits::<f32>();
     }
     #[test]
     fn errors_and_state() {
