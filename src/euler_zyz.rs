@@ -177,3 +177,90 @@ pub fn u3_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     }
     Ok(e)
 }
+/// Extracts `[a2, a1, a0, phase]` for `u = e^(i phase) Rz(a2) SX Rz(a1) SX Rz(a0)`.
+///
+/// # Usage
+/// Pass a finite one-qubit matrix satisfying C4. Angles are in `(-pi, pi]`.
+/// `SX = ((1+i, 1-i), (1-i, 1+i))/2 = e^(i pi/4) Rx(pi/2)`.
+/// For U3 angles `(theta, phi, lambda, g)`, use `(phi+pi, theta+pi, lambda)`.
+/// Multiplying the five factors gives `-i Rz(phi) Ry(theta) Rz(lambda)`;
+/// since `U3 = e^(i(phi+lambda)/2) Rz(phi) Ry(theta) Rz(lambda)`,
+/// the phase is `g + (phi+lambda)/2 + pi/2`. Each Rz angle wrap adds pi.
+/// A middle angle rounded to `-pi` is moved to an interior value.
+/// The input is not polished; free angles follow [`u3_angles`] at the poles.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::gates::u3(0.8_f64, 0.2, -0.4).unwrap();
+/// let a = ricemath_unitary::euler_zyz::zsx_angles(&u).unwrap();
+/// assert!((a[1] - (0.8 - core::f64::consts::PI)).abs() < 1e-14);
+/// ```
+///
+/// # See also
+/// [`psx_angles`] for phase gates instead of Rz gates.
+pub fn zsx_angles<T: Float>(u: &Mat2<T>) -> Result<[T; 4], Error> {
+    sx_angles(u, false)
+}
+
+/// Extracts `[a2, a1, a0, phase]` for `u = e^(i phase) P(a2) SX P(a1) SX P(a0)`.
+///
+/// # Usage
+/// Pass a finite one-qubit matrix satisfying C4; `P(x) = diag(1, e^(ix))`.
+/// All angles are in `(-pi, pi]`, with the pole convention of [`u3_angles`].
+/// Starting from [`zsx_angles`], `P(x) = e^(ix/2) Rz(x)` subtracts half the
+/// sum of the three unwrapped angles from the global phase. This gives
+/// `u3_phase - (theta+pi)/2`. Phase gates are periodic, so their wraps add no phase.
+/// The input is not polished.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"u"` for nonfinite entries or a C4 violation.
+///
+/// # Examples
+/// ```
+/// let u = ricemath_unitary::gates::u3(0.8_f64, 0.2, -0.4).unwrap();
+/// let a = ricemath_unitary::euler_zyz::psx_angles(&u).unwrap();
+/// assert!((a[3] + (0.8 + core::f64::consts::PI)/2.0).abs() < 1e-14);
+/// ```
+///
+/// # See also
+/// [`zsx_angles`] for Rz gates and the definition of SX.
+pub fn psx_angles<T: Float>(u: &Mat2<T>) -> Result<[T; 4], Error> {
+    sx_angles(u, true)
+}
+
+fn sx_angles<T: Float>(u: &Mat2<T>, phase_gates: bool) -> Result<[T; 4], Error> {
+    // u3_angles checks C4 on the original input before extracting any angles.
+    let e = u3_angles(u)?;
+    let mut phase = if phase_gates {
+        e.phase - (e.theta + T::PI) * T::HALF
+    } else {
+        e.phase + (e.phi + e.lambda) * T::HALF + T::FRAC_PI_2
+    };
+    let mut wrap_phase = T::ZERO;
+    let a2 = wrap_outer(e.phi + T::PI, &mut wrap_phase);
+    let a1 = sx_shift(e.theta, &mut wrap_phase);
+    if !phase_gates {
+        phase = phase + wrap_phase;
+    }
+    while phase > T::PI {
+        phase = phase - T::TAU;
+    }
+    while phase <= -T::PI {
+        phase = phase + T::TAU;
+    }
+    Ok([a2, a1, e.lambda, phase])
+}
+
+// Decide the wrap before adding pi, which can erase a tiny positive angle.
+fn sx_shift<T: Float>(angle: T, phase: &mut T) -> T {
+    if angle > T::ZERO {
+        *phase = *phase + T::PI;
+        // Keep the rounded result inside the open lower endpoint.
+        (angle - T::PI).max(-T::PI + T::EPSILON * T::PI)
+    } else {
+        angle + T::PI
+    }
+}
