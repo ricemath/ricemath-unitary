@@ -20,6 +20,12 @@ def test_exports() -> None:
         node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
     assignments = {node.target.id for node in tree.body if isinstance(node, ast.AnnAssign)}
+    assignments.update(
+        alias.asname
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+    )
     for name in unitary.__all__:
         equal(name in definitions or name in assignments, expected=True)
         if isinstance(definitions.get(name), ast.FunctionDef):

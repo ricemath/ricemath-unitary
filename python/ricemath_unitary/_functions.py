@@ -2,7 +2,7 @@
 """Python values and table-driven gate calls; row-major basis index is 2 q0 + q1."""
 
 import ctypes as ct
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from typing import TypeAlias
@@ -22,22 +22,51 @@ class MoveKind(IntEnum):
     FLIP = 3
 
 
-# Frozen records also describe results added by later binding rows.
-for _name, _fields in {
-    "EulerAngles": [(n, float) for n in ("theta", "phi", "lambda_", "phase")],
-    "SymmetricEigen": [("phases", tuple[float, ...]), ("o", tuple[tuple[float, ...], ...])],
-    "ChamberMove": [("kind", MoveKind), ("a", int), ("b", int)],
-    "ChamberReduction": [(n, tuple[float, ...]) for n in ("theta", "raw", "c")]
-    + [("moves", tuple), ("count", int)],
-    "LocalFactors": [("phase", float), ("a", Mat2), ("b", Mat2)],
-    "KakDecomposition": [("phase", float)]
-    + [(n, Mat2) for n in ["a0", "a1"]]
-    + [("c", tuple[float, ...])]
-    + [(n, Mat2) for n in ["b0", "b1"]],
-}.items():
-    _record = make_dataclass(_name, _fields, frozen=True)
-    _record.__module__ = __name__
-    globals()[_name] = _record
+@dataclass(frozen=True)
+class EulerAngles:
+    theta: float
+    phi: float
+    lambda_: float
+    phase: float
+
+
+@dataclass(frozen=True)
+class SymmetricEigen:
+    phases: tuple[float, ...]
+    o: tuple[tuple[float, ...], ...]
+
+
+@dataclass(frozen=True)
+class ChamberMove:
+    kind: MoveKind
+    a: int
+    b: int
+
+
+@dataclass(frozen=True)
+class ChamberReduction:
+    theta: tuple[float, ...]
+    raw: tuple[float, ...]
+    c: tuple[float, ...]
+    moves: tuple[ChamberMove, ...]
+    count: int
+
+
+@dataclass(frozen=True)
+class LocalFactors:
+    phase: float
+    a: Mat2
+    b: Mat2
+
+
+@dataclass(frozen=True)
+class KakDecomposition:
+    phase: float
+    a0: Mat2
+    a1: Mat2
+    c: tuple[float, ...]
+    b0: Mat2
+    b1: Mat2
 
 
 def matrix(value: object, kind: type[ct.Structure]) -> ct.Structure:
@@ -59,19 +88,15 @@ def bind(entry: tuple, suffix: str) -> object:
     name, parameters, kinds, output, c_name = entry
     kinds = kinds.split()
     types = native.TYPES[suffix]
-    annotations = {
-        p: float if k == "r" else Mat2 for p, k in zip(parameters.split(), kinds, strict=True)
-    }
-    annotations["return"] = (
-        globals()["EulerAngles"] if output == "euler_angles" else globals()[output.title()]
-    )
+    returns = EulerAngles if output == "euler_angles" else globals()[output.title()]
     signature = Signature(
         [
-            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotations[p])
-            for p in parameters.split()
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float if k == "r" else Mat2)
+            for p, k in zip(parameters.split(), kinds, strict=True)
         ],
-        return_annotation=annotations["return"],
+        return_annotation=returns,
     )
+    function = getattr(native.LIB, "rm_unitary_" + c_name + suffix)
 
     def call(*args: object, **kwargs: object) -> object:
         """Return the native result or raise its per-call error."""
@@ -81,25 +106,18 @@ def bind(entry: tuple, suffix: str) -> object:
             for k, v in zip(kinds, bound.arguments.values(), strict=True)
         ]
         result, detail = types[output](), native.Detail()
-        native.check(
-            getattr(native.LIB, "rm_unitary_" + c_name + suffix)(
-                *inputs,
-                ct.byref(result),
-                ct.byref(detail),
-            ),
-            detail,
-        )
+        code = function(*inputs, ct.byref(result), ct.byref(detail))
+        native.check(code, detail)
         if output == "euler_angles":
-            return globals()["EulerAngles"](
-                *(getattr(result, p) for p in ("theta", "phi", "lambda", "phase")),
-            )
+            return EulerAngles(result.theta, result.phi, getattr(result, "lambda"), result.phase)
         return tuple(tuple(complex(z.re, z.im) for z in row) for row in result.m)
 
     call.__name__ = call.__qualname__ = name + suffix
     precision = "f32" if suffix else "f64"
     call.__doc__ = f"Compute {name} in {precision} precision; angles are radians."
     call.__signature__ = signature
-    call.__annotations__ = annotations
+    call.__annotations__ = {p: v.annotation for p, v in signature.parameters.items()}
+    call.__annotations__["return"] = returns
     return call
 
 
