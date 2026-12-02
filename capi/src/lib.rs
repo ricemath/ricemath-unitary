@@ -90,10 +90,11 @@ c_struct!(RmUnitaryEulerAngles, EulerAngles, "Euler decomposition angles, all in
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
         Error::InvalidInput { name, .. } => {
-            let pos = inputs
-                .iter()
-                .zip(1_i32..)
-                .find_map(|(input, pos)| (*input == *name).then_some(256 * pos));
+            let indexed = inputs.iter().zip(1_i32..);
+            let pos = indexed
+                .filter(|(input, _)| *input == name)
+                .map(|(_, pos)| 256 * pos)
+                .next();
             RM_UNITARY_INVALID_INPUT + pos.unwrap_or(0)
         }
         Error::NoValue { .. } => RM_UNITARY_NO_VALUE,
@@ -296,9 +297,7 @@ mod tests {
                     }
                     let expected = EulerAngles {
                         theta: 7.0,
-                        phi: 7.0,
-                        lambda: 7.0,
-                        phase: 7.0,
+                        ..EulerAngles::default()
                     };
                     let mut out = CEuler::from(expected);
                     assert_eq!(call!($zyz(&bad.into(), &mut out)), 257);
@@ -320,14 +319,10 @@ mod tests {
                     assert_eq!(size_of::<C4<$t>>(), 32 * unit);
                     let m2 = C2::from([[Complex::<$t>::zero(); 2]; 2]);
                     let m4 = C4::from([[Complex::<$t>::zero(); 4]; 4]);
-                    assert_eq!(
-                        core::ptr::addr_of!(m2.m[1][0]) as usize - core::ptr::addr_of!(m2) as usize,
-                        4 * unit
-                    );
-                    assert_eq!(
-                        core::ptr::addr_of!(m4.m[1][0]) as usize - core::ptr::addr_of!(m4) as usize,
-                        8 * unit
-                    );
+                    let base2 = core::ptr::addr_of!(m2) as usize;
+                    let base4 = core::ptr::addr_of!(m4) as usize;
+                    assert_eq!(core::ptr::addr_of!(m2.m[1][0]) as usize - base2, 4 * unit);
+                    assert_eq!(core::ptr::addr_of!(m4.m[1][0]) as usize - base4, 8 * unit);
                     assert_eq!(size_of::<CEuler<$t>>(), 4 * unit);
                     assert_eq!(offset_of!(CEuler<$t>, phase), 3 * unit);
                 }
