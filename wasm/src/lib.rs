@@ -195,6 +195,7 @@ mod tests {
         )* };
     }
     fn fixed<T: Float>() {
+        chamber_bits::<T>();
         let t = T::from_f64;
         let ui = matrix(gates::rx(0.5_f64).unwrap());
         let vi = matrix(gates::canonical_gate(0.1_f64, 0.2, 0.3).unwrap());
@@ -236,27 +237,22 @@ mod tests {
     }
     fn chamber_bits<T: Float>() {
         let t = T::from_f64;
-        let c = chamber::weyl_chamber([t(0.3), t(-0.1), t(0.2), t(-0.4)]).unwrap();
-        let mut expected: Vec<f64> = c
-            .theta
-            .into_iter()
-            .chain(c.raw)
-            .chain(c.c)
-            .map(Float::to_f64)
-            .collect();
-        for m in c.moves {
-            let m = ricemath_unitary_capi::RmUnitaryChamberMove::from(m);
-            expected.extend([f64::from(m.kind), f64::from(m.a), f64::from(m.b)]);
+        checks! { T;
+            22: &[0.3, -0.1, 0.2, -0.4] => {
+                let c = chamber::weyl_chamber([t(0.3), t(-0.1), t(0.2), t(-0.4)]).unwrap();
+                let mut v: Vec<_> = c.theta.into_iter().chain(c.raw).chain(c.c).map(Float::to_f64).collect();
+                for m in c.moves {
+                    let m = ricemath_unitary_capi::RmUnitaryChamberMove::from(m);
+                    v.extend([f64::from(m.kind), f64::from(m.a), f64::from(m.b)]);
+                }
+                v.push(f64::from(u32::try_from(c.count).unwrap())); v
+            };
         }
-        expected.push(f64::from(u32::try_from(c.count).unwrap()));
-        checks! { T; 22: &[0.3, -0.1, 0.2, -0.4] => expected; }
     }
     #[test]
     fn fixed_bits() {
         fixed::<f64>();
         fixed::<f32>();
-        chamber_bits::<f64>();
-        chamber_bits::<f32>();
     }
     #[test]
     fn errors_and_state() {
@@ -280,9 +276,7 @@ mod tests {
             STATE.with_borrow_mut(|s| *s = (args, vec![1.0], empty_detail()));
             assert_eq!(run::<f64>(id), 100);
             STATE.with_borrow(|s| {
-                assert_eq!(s.1.len(), 0);
-                assert_eq!(s.2.code, 100);
-                assert!(s.2.field.iter().all(|b| *b == 0));
+                assert_eq!((s.1.len(), s.2.code, s.2.field), (0, 100, [0; 32]));
                 let reason = s.2.reason.map(|b| b.to_ne_bytes()[0]);
                 assert_eq!(&reason[..text.len()], text.as_bytes());
                 assert!(reason[text.len()..].iter().all(|b| *b == 0));
@@ -294,10 +288,7 @@ mod tests {
         assert_eq!(run::<f64>(7), 2);
         STATE.with_borrow_mut(|s| s.0 = vec![0.5]);
         assert_eq!(run::<f32>(13), 0);
-        STATE.with_borrow(|s| {
-            assert_eq!(s.2, empty_detail());
-            assert_eq!(s.1.len(), 8);
-        });
+        STATE.with_borrow(|s| assert_eq!((s.2, s.1.len()), (empty_detail(), 8)));
     }
     #[test]
     fn names_and_layout() {
