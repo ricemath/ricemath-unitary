@@ -1,6 +1,5 @@
 """Generate the C99 ABI header from the supported Rust declarations, failing closed."""
 
-import argparse
 import pathlib
 import re
 import sys
@@ -43,12 +42,10 @@ GROUPS = {"gates": "gates", "euler_zyz": "Euler angles", "euler_zxz": "Euler ang
           "special": "special", "symunitary": "symmetric unitary", "chamber": "chamber",
           "weyl": "Weyl", "invariants": "invariants", "kak": "KAK", "local": "local"}
 
-
 def fail(item: str) -> NoReturn:
     """Reject an unsupported source item with its original text."""
     print(f"gen_capi: cannot map: {item}", file=sys.stderr)
     sys.exit(2)
-
 
 def matched(pattern: str, text: str) -> re.Match[str]:
     """Require a supported declaration and retain the original on failure."""
@@ -56,7 +53,6 @@ def matched(pattern: str, text: str) -> re.Match[str]:
     if match is None:
         fail(text)
     return match
-
 
 def cdecl(kind: str, name: str, scalar: str, known: set[str]) -> str:
     """Map one Rust type and declarator, recursively preserving array order."""
@@ -68,9 +64,9 @@ def cdecl(kind: str, name: str, scalar: str, known: set[str]) -> str:
     if pointer:
         return ("const " if pointer[1] == "const" else "") + cdecl(
             pointer[2], "*" + name, scalar, known)
-    types = {"T": scalar, "$t": scalar, "f64": "double", "f32": "float",
-             "i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t",
-             "usize": "size_t", "c_char": "char"}
+    types = dict(zip(("T", "$t", "f64", "f32", "i32", "u32", "u64", "usize", "c_char"),
+                     (scalar, scalar, "double", "float", "int32_t", "uint32_t", "uint64_t",
+                      "size_t", "char"), strict=True))
     base = re.sub(r"<(?:T|\$t|f64|f32)>", "", kind)
     if base in known:
         suffix = "_f32" if "<f32>" in kind or ("<T>" in kind and scalar == "float") else ""
@@ -78,7 +74,6 @@ def cdecl(kind: str, name: str, scalar: str, known: set[str]) -> str:
     if kind not in types:
         fail(f"{name}: {kind}")
     return f"{types[kind]} {name}".strip()
-
 
 def structs(source: str) -> tuple[list[str], set[str]]:
     """Expand the two struct macros and translate ABI structs in source order."""
@@ -103,10 +98,10 @@ def structs(source: str) -> tuple[list[str], set[str]]:
             fields = [cdecl(kind, field, scalar, known) + ";"
                       for field, kind in (matched(r"\s*pub (\w+):\s*(.*?)\s*", text).groups()
                                           for text in fields_text.split(",") if text.strip())]
-            cname = re.sub(r"(?<!^)([A-Z])", r"_\1", name).lower() + ("_f32" if scalar == "float" else "")
+            cname = re.sub(r"(?<!^)([A-Z])", r"_\1", name).lower()
+            cname += "_f32" if scalar == "float" else ""
             output.append(f"typedef struct {cname} {{ {' '.join(fields)} }} {cname};")
     return output, known
-
 
 def expand(match: re.Match[str]) -> str:
     """Expand an invocation into ordinary Rust signatures for the shared parser."""
@@ -135,7 +130,6 @@ def expand(match: re.Match[str]) -> str:
         output.append(f'pub extern "C" fn {name}({params}) -> i32 {{')
     return "\n".join(output)
 
-
 def functions(source: str, known: set[str]) -> list[str]:
     """Validate macro ABIs, then translate expanded and explicit signatures in order."""
     pattern = r'pub (?:unsafe )?extern "C" fn ([\w$]+)\((.*?)\)\s*->\s*([^\{]+)\{'
@@ -163,18 +157,16 @@ def functions(source: str, known: set[str]) -> list[str]:
         scalar = "float" if name.endswith("_f32") else "double"
         params = [cdecl(kind, arg.strip(), scalar, known)
                   for arg, kind in (arg.split(":", 1) for arg in args.split(",") if arg.strip())]
-        params = [("const " + arg if "[" in arg and not arg.startswith("*out")
-                   and not arg.startswith("out[") else arg) for arg in params]
+        params = [("const " + arg if "[" in arg and not arg.startswith(("*out", "out[")) else arg) for arg in params]
         output.append(cdecl(result.strip(), name, scalar, known)
                       + f"({', '.join(params) or 'void'});")
     return output
 
-
 def main() -> int:
     """Write the header or compare it without writing in check mode."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    check = parser.parse_args().check
+    if sys.argv[1:] not in ([], ["--check"]):
+        fail("usage: python3 -I tools/gen_capi.py [--check]")
+    check = bool(sys.argv[1:])
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
     models, known = structs(source)
     constants = []
@@ -194,7 +186,6 @@ def main() -> int:
     if not check:
         HEADER.write_text(content, encoding="utf-8")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
