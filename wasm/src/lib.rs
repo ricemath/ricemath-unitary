@@ -20,7 +20,7 @@ names! {
     c"u3_angles", c"unitarity_defect", c"weyl_chamber", c"weyl_coordinates",
     c"zxz_angles", c"zyz_angles",
 }
-/// Invalid function number, argument count, or a function reserved for part 2.
+/// Invalid function number, argument count, or slice encoding.
 pub const RM_UNITARY_WASM_BAD_CALL: i32 = 100;
 /// Failure before or during a core call.
 #[derive(Debug)]
@@ -44,6 +44,55 @@ fn matrix<T: Float, const N: usize>(out: &mut Vec<f64>, m: [[Complex<T>; N]; N])
         values(out, [z.re, z.im]);
     }
 }
+// The bounded search accepts exact integers, including signed zero, without a lossy cast.
+fn bounded_integer(value: f64) -> Result<usize, Fault> {
+    (0_u16..=256)
+        .find(|n| f64::from(*n).to_bits() == (value + 0.0).to_bits())
+        .map(usize::from)
+        .ok_or(Fault::BadCall("dimension or length"))
+}
+fn slice_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let [d, u_len, rest @ ..] = args else {
+        return Err(Fault::BadCall("missing dimension or length"));
+    };
+    let (d, u_len) = (bounded_integer(*d)?, bounded_integer(*u_len)?);
+    let (u, v) = rest
+        .split_at_checked(2 * u_len)
+        .ok_or(Fault::BadCall("slice length exceeds arguments"))?;
+    if v.len() % 2 != 0 || v.len() / 2 > 256 || (function == 21 && !v.is_empty()) {
+        return Err(Fault::BadCall("slice remainder"));
+    }
+    let read = |a: &[f64]| {
+        let mut a = a.iter().copied().map(T::from_f64);
+        (0..a.len() / 2)
+            .map(|_| Complex::new(next(&mut a), next(&mut a)))
+            .collect::<Vec<_>>()
+    };
+    let (u, v) = (read(u), read(v));
+    let names: &[&str] = if function == 21 {
+        &["d", "u", "u_len", "out"]
+    } else {
+        &["d", "u", "u_len", "v", "v_len", "out"]
+    };
+    let scalar = match function {
+        0 => ricemath_unitary::fidelity::average_gate_fidelity(d, &u, &v),
+        1 => ricemath_unitary::fidelity::average_gate_infidelity(d, &u, &v),
+        3 => ricemath_unitary::distance::frobenius_distance(d, &u, &v),
+        11 => ricemath_unitary::distance::phase_invariant_distance(d, &u, &v),
+        12 => ricemath_unitary::fidelity::process_fidelity(d, &u, &v),
+        18 => {
+            let z = ricemath_unitary::overlap::trace_overlap(d, &u, &v)
+                .map_err(|e| Fault::Core(e, names))?;
+            values(out, [z.re, z.im]);
+            return Ok(());
+        }
+        21 => ricemath_unitary::overlap::unitarity_defect(d, &u),
+        _ => return Err(Fault::BadCall("unknown slice function")),
+    }
+    .map_err(|e| Fault::Core(e, names))?;
+    values(out, [scalar]);
+    Ok(())
+}
 macro_rules! dispatch {
     ($out:ident, $v:ident; $($id:literal: $module:ident::$f:ident ($($name:literal: $arg:ident),*) [$count:literal; $($outname:literal),+] => $body:expr;)*) => {
         /// Call a numbered function with flat f64 arguments, rounded to T first.
@@ -59,7 +108,7 @@ macro_rules! dispatch {
                         .map_err(|e| Fault::Core(e, &[$($name,)* $($outname),+]))?;
                     $body;
                 },)*
-                0 | 1 | 3 | 11 | 12 | 18 | 21 => return Err(Fault::BadCall("part 2")),
+                0 | 1 | 3 | 11 | 12 | 18 | 21 => slice_call::<T>(function, args, $out)?,
                 _ => return Err(Fault::BadCall("unknown function")),
             }
             Ok(())
@@ -269,11 +318,10 @@ mod tests {
         };
         assert_eq!(code, 257);
         STATE.with_borrow(|s| assert_eq!(s.2, detail));
-        for id in [0, 1, 3, 11, 12, 18, 21, 26, 13] {
+        for id in [26, 13] {
             let (args, text) = match id {
                 26 => (vec![], "unknown function"),
-                13 => (vec![0.0; 2], "argument count"),
-                _ => (vec![], "part 2"),
+                _ => (vec![0.0; 2], "argument count"),
             };
             STATE.with_borrow_mut(|s| *s = (args, vec![1.0], empty_detail()));
             assert_eq!(run::<f64>(id), 100);
@@ -291,6 +339,133 @@ mod tests {
         STATE.with_borrow_mut(|s| s.0 = vec![0.5]);
         assert_eq!(run::<f32>(13), 0);
         STATE.with_borrow(|s| assert_eq!((s.2, s.1.len()), (empty_detail(), 8)));
+    }
+    fn slice_parity<T: Float>(
+        id: u32,
+        args: Vec<f64>,
+        expected: Result<Vec<f64>, ricemath_unitary::Error>,
+        code: i32,
+        detail: RmUnitaryErrorDetail,
+        c_out: &[f64],
+    ) {
+        STATE.with_borrow_mut(|s| *s = (args, vec![99.0], empty_detail()));
+        assert_eq!(run::<T>(id), code, "function {id}");
+        STATE.with_borrow(|s| {
+            assert_eq!(s.2, detail, "function {id}");
+            match expected {
+                Ok(out) => {
+                    assert_eq!(code, 0);
+                    let bits = |v: &[f64]| v.iter().copied().map(f64::to_bits).collect::<Vec<_>>();
+                    assert_eq!(bits(&s.1), bits(&out), "core function {id}");
+                    assert_eq!(bits(&s.1), bits(c_out), "C function {id}");
+                }
+                Err(e) => {
+                    let names: &[&str] = if id == 21 {
+                        &["d", "u", "u_len", "out"]
+                    } else {
+                        &["d", "u", "u_len", "v", "v_len", "out"]
+                    };
+                    assert_eq!(detail, ricemath_unitary_capi::fault_of(&e, names).detail());
+                    assert_eq!(s.1.len(), 0);
+                }
+            }
+        });
+    }
+    macro_rules! slice_precision {
+        ($name:ident, $t:ty, $defect:ident, $trace:ident; $($id:literal: $module:ident::$core:ident, $c:ident;)*) => {
+            #[test]
+            fn $name() {
+                use ricemath_unitary_capi::*;
+                let u = rounded::<$t, 2>(gates::rx(0.5_f64).unwrap()).into_iter().flatten().collect::<Vec<_>>();
+                let v = rounded::<$t, 2>(gates::ry(0.5_f64).unwrap()).into_iter().flatten().collect::<Vec<_>>();
+                let one = vec![Complex::new(<$t>::ZERO, <$t>::ONE)];
+                let full = (0..256).map(|i| if i / 16 == i % 16 { Complex::one() } else { Complex::zero() }).collect::<Vec<_>>();
+                for (d, u, v) in [(2_u16, u.clone(), v.clone()), (1, one.clone(), one), (16, full.clone(), full),
+                    (17, u.clone(), v.clone()), (0, u.clone(), v.clone()),
+                    (2, u.clone(), v.iter().copied().take(3).collect()),
+                    (2, vec![], v.clone()), (2, u.clone(), vec![])] {
+                    let cu = u.iter().copied().map(RmUnitaryComplex::from).collect::<Vec<_>>();
+                    let cv = v.iter().copied().map(RmUnitaryComplex::from).collect::<Vec<_>>();
+                    let flat = |a: &[Complex<$t>]| a.iter().flat_map(|z| [z.re.to_f64(), z.im.to_f64()]).collect::<Vec<_>>();
+                    let mut args = vec![f64::from(d), f64::from(u32::try_from(u.len()).unwrap())];
+                    args.extend(flat(&u));
+                    let single = args.clone();
+                    args.extend(flat(&v));
+                    $(
+                        let mut detail = empty_detail();
+                        let mut out = <$t>::ZERO;
+                        // SAFETY: live readable slices (also when empty) and disjoint writable outputs.
+                        let code = unsafe { $c(usize::from(d), cu.as_ptr(), cu.len(), cv.as_ptr(), cv.len(), &raw mut out, &raw mut detail) };
+                        let expected = ricemath_unitary::$module::$core(usize::from(d), &u, &v).map(|x| vec![x.to_f64()]);
+                        slice_parity::<$t>($id, args.clone(), expected, code, detail, &[out.to_f64()]);
+                    )*
+                    let mut detail = empty_detail();
+                    let mut out = RmUnitaryComplex { re: <$t>::ZERO, im: <$t>::ZERO };
+                    // SAFETY: live readable slices and disjoint writable outputs.
+                    let code = unsafe { $trace(usize::from(d), cu.as_ptr(), cu.len(), cv.as_ptr(), cv.len(), &raw mut out, &raw mut detail) };
+                    let expected = ricemath_unitary::overlap::trace_overlap(usize::from(d), &u, &v).map(|z| vec![z.re.to_f64(), z.im.to_f64()]);
+                    slice_parity::<$t>(18, args, expected, code, detail, &[out.re.to_f64(), out.im.to_f64()]);
+                    let mut out = <$t>::ZERO;
+                    // SAFETY: live readable slice and disjoint writable outputs.
+                    let code = unsafe { $defect(usize::from(d), cu.as_ptr(), cu.len(), &raw mut out, &raw mut detail) };
+                    let expected = ricemath_unitary::overlap::unitarity_defect(usize::from(d), &u).map(|x| vec![x.to_f64()]);
+                    slice_parity::<$t>(21, single, expected, code, detail, &[out.to_f64()]);
+                }
+            }
+        };
+    }
+    slice_precision! { slice_f64, f64, rm_unitary_unitarity_defect, rm_unitary_trace_overlap;
+        0: fidelity::average_gate_fidelity, rm_unitary_average_gate_fidelity;
+        1: fidelity::average_gate_infidelity, rm_unitary_average_gate_infidelity;
+        3: distance::frobenius_distance, rm_unitary_frobenius_distance;
+        11: distance::phase_invariant_distance, rm_unitary_phase_invariant_distance;
+        12: fidelity::process_fidelity, rm_unitary_process_fidelity;
+    }
+    slice_precision! { slice_f32, f32, rm_unitary_unitarity_defect_f32, rm_unitary_trace_overlap_f32;
+        0: fidelity::average_gate_fidelity, rm_unitary_average_gate_fidelity_f32;
+        1: fidelity::average_gate_infidelity, rm_unitary_average_gate_infidelity_f32;
+        3: distance::frobenius_distance, rm_unitary_frobenius_distance_f32;
+        11: distance::phase_invariant_distance, rm_unitary_phase_invariant_distance_f32;
+        12: fidelity::process_fidelity, rm_unitary_process_fidelity_f32;
+    }
+    #[test]
+    fn malformed_slice_calls() {
+        for id in [0, 1, 3, 11, 12, 18, 21] {
+            for args in [
+                vec![],
+                vec![1.0],
+                vec![1.5, 0.0],
+                vec![1.000_000_000_01, 0.0],
+                vec![257.0, 0.0],
+                vec![f64::NAN, 0.0],
+                vec![-1.0, 0.0],
+                vec![f64::INFINITY, 0.0],
+                vec![1.0, 1.5],
+                vec![1.0, f64::NAN],
+                vec![1.0, -1.0],
+                vec![1.0, 257.0],
+                vec![1.0, 1.0],
+                vec![1.0, 0.0, 0.0],
+                [vec![1.0, 0.0], vec![0.0; 514]].concat(),
+                [vec![1.0, 257.0], vec![0.0; 514]].concat(),
+            ] {
+                for single in [false, true] {
+                    STATE.with_borrow_mut(|s| *s = (args.clone(), vec![99.0], empty_detail()));
+                    assert_eq!(
+                        if single {
+                            run::<f32>(id)
+                        } else {
+                            run::<f64>(id)
+                        },
+                        100
+                    );
+                    STATE.with_borrow(|s| assert_eq!(s.1.len(), 0));
+                }
+            }
+        }
+        STATE.with_borrow_mut(|s| s.0 = vec![1.0, 0.0, 1.0, 0.0]);
+        assert_eq!(run::<f64>(21), 100);
+        STATE.with_borrow(|s| assert_eq!(s.1.len(), 0));
     }
     #[test]
     fn names_and_layout() {
