@@ -148,3 +148,14 @@ It prints f64 values with `toPrecision(17)` and f32 values with `toPrecision(9)`
 The final line shows the `UnitaryError` for dimension 17; the example exits successfully.
 The gate step `WebAssembly: example of docs/wasm.md, output as in the document` compares
 its output with the block below. It skips when Node or the Wasm target is absent.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+rx: 0.96891242171064473 0.0000000000000000 0.0000000000000000 -0.24740395925452294
+weyl: 0.29999999999999993 0.20000000000000001 0.099999999999999950
+kak: -2.5589592874528697e-20 0.29999999999999993 0.20000000000000001 0.099999999999999950
+process fidelity: 0.88132906917870368
+weyl f32: 0.299999982 0.200000003 0.0999999791
+zyz: 0.29999999999999999 0.0000000000000000 0.0000000000000000 0.0000000000000000
+error: 257 1 invalid_input d must be in 1 ..= MAX_DIM
+```
