@@ -28,11 +28,7 @@ func ints(s string) []int {
 		return nil
 	}
 	return mapValues(strings.Split(s, ";"), func(v string) int {
-		n := must(strconv.Atoi(v))
-		if n < 0 {
-			panic("negative integer")
-		}
-		return n
+		return int(must(strconv.ParseUint(v, 10, strconv.IntSize-1)))
 	})
 }
 func args[T Float](s string) []T { return mapValues(nums(s), func(v float64) T { return T(v) }) }
@@ -117,16 +113,14 @@ func maxDiff[T Float](a, b []T) float64 {
 	return e
 }
 
-type (
-	replayReport struct {
-		rows, errorRows, xRows int
-		worst                  float64
-	}
-	replaySink interface {
-		Helper()
-		Errorf(string, ...any)
-	}
-)
+type replayReport struct {
+	rows, errorRows, xRows int
+	worst                  float64
+}
+type replaySink interface {
+	Helper()
+	Errorf(string, ...any)
+}
 
 func errorMatches(err error, want string) bool {
 	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
