@@ -24,6 +24,8 @@ func TestComplexModulusAndFlags(t *testing.T) {
 	z := NewComplex(float32(3), float32(4))
 	assertChecks(t, !(z.Abs() != 5 || z.NormSqr() != 25 || !NewComplex(float32(3e30), float32(4e30)).IsFinite() || !isFinite(NewComplex(float32(3e30), float32(4e30)).Abs()) || !z.IsFinite() || NewComplex(1.0, math.NaN()).IsFinite()))
 	sameComplex(t, Complex[float64]{}, ComplexZero[float64]())
+	nan, negzero := math.NaN(), math.Copysign(0, -1)
+	assertChecks(t, is32[float32](), !is32[float64](), epsilon[float32]() == 0x1p-23, epsilon[float64]() == 0x1p-52, fromF64[float32](0.5) == 0.5, fromU32[float32](3) == 3, fromUsize[float64](64) == 64, toF64(float32(0.5)) == 0.5, sqrt(4.0) == 2, sqrt(float32(9)) == 3, floor(-0.5) == -1, floor(float32(2.5)) == 2, fmin(nan, 2) == 2, isNaN(fmin(2, nan)), fmax(nan, 2) == 2, isNaN(fmax(2, nan)), math.Signbit(fmin(0.0, negzero)), !math.Signbit(abs(negzero)), errors.Is(noValue("r"), ErrNoValue))
 }
 
 func TestComplexArgumentAndUnitNumbers(t *testing.T) {
@@ -77,11 +79,6 @@ func fixtureNumbers(t *testing.T, text string) []float64 {
 		t.Fatal(err)
 	}
 	return v
-}
-
-func TestComplexFloatHelpersAndChecks(t *testing.T) {
-	nan, negzero := math.NaN(), math.Copysign(0, -1)
-	assertChecks(t, is32[float32](), !is32[float64](), epsilon[float32]() == 0x1p-23, epsilon[float64]() == 0x1p-52, fromF64[float32](0.5) == 0.5, fromU32[float32](3) == 3, fromUsize[float64](64) == 64, toF64(float32(0.5)) == 0.5, sqrt(4.0) == 2, sqrt(float32(9)) == 3, floor(-0.5) == -1, floor(float32(2.5)) == 2, fmin(nan, 2) == 2, isNaN(fmin(2, nan)), fmax(nan, 2) == 2, isNaN(fmax(2, nan)), math.Signbit(fmin(0.0, negzero)), !math.Signbit(abs(negzero)), errors.Is(noValue("r"), ErrNoValue))
 }
 
 func TestComplexValidation(t *testing.T) {

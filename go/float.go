@@ -1,11 +1,10 @@
+// Package unitary uses exact abs/floor and correctly rounded sqrt, also for float32, matching libm for finite inputs.
+// hypot, sin, cos and atan2 use Go algorithms rather than libm; float32 rounds float64 intermediates.
+// Results agree with Rust within fixture tolerances, not necessarily bits.
 package unitary
 
 import "math"
 
-// abs and floor are exact, and sqrt is correctly rounded (also for float32),
-// matching libm for finite inputs. hypot, sin, cos and atan2 use Go algorithms
-// rather than libm; float32 uses float64 intermediates then rounds to float32.
-// These wrappers agree with Rust within fixture tolerances, not necessarily bits.
 func is32[T Float]() bool { return T(1)+T(1.0/16777216) == T(1) }
 
 func epsilon[T Float]() T {
