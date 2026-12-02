@@ -21,14 +21,25 @@ def test_replay() -> None:
     path = os.environ.get("RICEMATH_UNITARY_RESULTS")
     if not path:
         pytest.fail("RICEMATH_UNITARY_RESULTS must name the native replay file")
+    functions = {
+        "rx",
+        "ry",
+        "rz",
+        "u3",
+        "canonical_gate",
+        "kron",
+        "zyz_angles",
+        "u3_angles",
+        "zxz_angles",
+    }
     seen = set()
     for line in Path(path).read_text().splitlines():
         if not line.startswith("R\t"):
             continue
         _, precision, name, row, arguments, code, expected, field = line.split("\t")
-        function = getattr(unitary, name + ("_f32" if precision == "f32" else ""), None)
-        if function is None:
+        if name not in functions:
             continue
+        function = getattr(unitary, name + ("_f32" if precision == "f32" else ""))
         seen.add((name, precision))
         values = [struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")]
         if name in {"kron", "zyz_angles", "u3_angles", "zxz_angles"}:
@@ -49,7 +60,7 @@ def test_replay() -> None:
             else tuple(v for r in result for z in r for v in (z.real, z.imag))
         )
         equal((row, ",".join(struct.pack("<d", v)[::-1].hex() for v in flat)), (row, expected))
-    equal(len(seen), 18)
+    equal(seen, {(name, precision) for name in functions for precision in ("f64", "f32")})
 
 
 def test_example_and_errors() -> None:
