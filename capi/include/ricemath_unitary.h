@@ -84,13 +84,13 @@ int32_t rm_unitary_symmetric_unitary_eigen_f32(const rm_unitary_mat4_f32 *m, rm_
 int32_t rm_unitary_weyl_chamber(const double phases[4], rm_unitary_chamber_reduction *out, rm_unitary_error_detail *detail);
 int32_t rm_unitary_weyl_chamber_f32(const float phases[4], rm_unitary_chamber_reduction_f32 *out, rm_unitary_error_detail *detail);
 /* Weyl */
-int32_t rm_unitary_weyl_coordinates(const rm_unitary_mat4 *u, double out[3], rm_unitary_error_detail *detail);
-int32_t rm_unitary_weyl_coordinates_f32(const rm_unitary_mat4_f32 *u, float out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_weyl_coordinates(const rm_unitary_mat4 *u, const double out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_weyl_coordinates_f32(const rm_unitary_mat4_f32 *u, const float out[3], rm_unitary_error_detail *detail);
 /* invariants */
-int32_t rm_unitary_makhlin_invariants(const rm_unitary_mat4 *u, double out[3], rm_unitary_error_detail *detail);
-int32_t rm_unitary_makhlin_invariants_f32(const rm_unitary_mat4_f32 *u, float out[3], rm_unitary_error_detail *detail);
-int32_t rm_unitary_makhlin_from_weyl(const double c[3], double out[3], rm_unitary_error_detail *detail);
-int32_t rm_unitary_makhlin_from_weyl_f32(const float c[3], float out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_makhlin_invariants(const rm_unitary_mat4 *u, const double out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_makhlin_invariants_f32(const rm_unitary_mat4_f32 *u, const float out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_makhlin_from_weyl(const double c[3], const double out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_makhlin_from_weyl_f32(const float c[3], const float out[3], rm_unitary_error_detail *detail);
 /* KAK */
 int32_t rm_unitary_kak_decompose(const rm_unitary_mat4 *u, rm_unitary_kak_decomposition *out, rm_unitary_error_detail *detail);
 int32_t rm_unitary_kak_decompose_f32(const rm_unitary_mat4_f32 *u, rm_unitary_kak_decomposition_f32 *out, rm_unitary_error_detail *detail);
