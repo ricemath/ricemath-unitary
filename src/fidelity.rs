@@ -64,15 +64,12 @@ fn canonical_result<T: Float>(value: T) -> Result<T, Error> {
 }
 
 /// Trace overlap `Tr(Can(c)^dagger Can(e))` from canonical coordinates.
-///
 /// # Usage
 /// Pass finite angles in radians, using `Can(c) = exp(i(c0 XX + c1 YY + c2 ZZ))`.
 /// Coordinates need not lie in the Weyl chamber. No matrix construction is needed.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for non-finite entries, checking `"c"` before `"e"`.
 /// Returns [`Error::NoValue`] if subtraction or the result is non-finite.
-///
 /// # Examples
 /// ```
 /// use ricemath_unitary::fidelity::canonical_overlap;
@@ -91,15 +88,12 @@ pub fn canonical_overlap<T: Float>(c: [T; 3], e: [T; 3]) -> Result<Complex<T>, E
 }
 
 /// Process fidelity of two canonical gates, `|Tr(Can(c)^dagger Can(e))|^2 / 16`.
-///
 /// # Usage
 /// Pass finite canonical coordinates in radians. The result ignores global phase.
 /// Use [`canonical_average_gate_infidelity`] to retain accuracy near equality.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for non-finite entries, checking `"c"` before `"e"`.
 /// Returns [`Error::NoValue`] for a non-finite result.
-///
 /// # Examples
 /// ```
 /// use ricemath_unitary::fidelity::canonical_process_fidelity;
@@ -114,15 +108,12 @@ pub fn canonical_process_fidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, E
 }
 
 /// Average gate infidelity of canonical gates, evaluated without subtracting from one.
-///
 /// # Usage
 /// Pass finite canonical coordinates in radians. The stable sine-square expression
 /// retains relative accuracy for nearly equal coordinates. The range is `0..=4/5`.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for non-finite entries, checking `"c"` before `"e"`.
 /// Returns [`Error::NoValue`] for a non-finite result.
-///
 /// # Examples
 /// ```
 /// use ricemath_unitary::fidelity::canonical_average_gate_infidelity;
