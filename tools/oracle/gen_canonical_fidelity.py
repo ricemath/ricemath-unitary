@@ -63,12 +63,12 @@ def main() -> None:
         lines = [(f"# generator: gen_canonical_fidelity.py v1; date {date}; "
                   f"Python {platform.python_version()}; mpmath {mp.__version__}; "
                   f"numpy {np.__version__}; scipy {scipy.__version__}"),
-                 "# precision: 60 digits; inputs rounded to target type; "
-                 "O matrix trace; X scipy expm/np.trace.",
-                 "# |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|), "
-                 "except infidelity max(|o|,eps).",
-                 "# k: power of two >=8*mirror error/(eps*scale), floor 32 (C9); "
-                 "X bound adds |o-x|; columns re,im,process,infidelity.",
+                 ("# precision: 60 digits; inputs rounded to target type; "
+                  "O matrix trace; X scipy expm/np.trace."),
+                 ("# |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|), "
+                  "except infidelity max(|o|,eps)."),
+                 ("# k: power of two >=8*mirror error/(eps*scale), floor 32 (C9); "
+                  "X bound adds |o-x|; columns re,im,process,infidelity."),
                  "function\tcase\targs\terror\to\tx\tscale\tk"]
         for name, inputs in pairs:
             args = [float(dtype(v)) for v in inputs]
