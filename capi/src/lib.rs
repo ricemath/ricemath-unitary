@@ -1048,4 +1048,127 @@ mod tests {
         assert_eq!(version.to_bytes(), ricemath_unitary::VERSION.as_bytes());
         assert_eq!(RM_UNITARY_MAX_DIM, 16);
     }
+    macro_rules! decomposition_precision {
+        ($module:ident, $t:ty; $chamber:ident, $weyl:ident, $inv:ident, $from:ident, $kak:ident, $local:ident) => {
+            mod $module {
+                use super::*;
+                fn bits(a: impl IntoIterator<Item = $t>, b: impl IntoIterator<Item = $t>) {
+                    let a: std::vec::Vec<_> = a.into_iter().map(<$t>::to_bits).collect();
+                    let b: std::vec::Vec<_> = b.into_iter().map(<$t>::to_bits).collect();
+                    assert_eq!(a, b);
+                }
+                fn matrix(a: C2<$t>, b: Mat2<$t>) {
+                    bits(a.m.into_iter().flatten().flat_map(|z| [z.re, z.im]),
+                        b.into_iter().flatten().flat_map(|z| [z.re, z.im]));
+                }
+                fn reduction(a: RmUnitaryChamberReduction<$t>, b: ricemath_unitary::ChamberReduction<$t>) {
+                    bits(a.theta, b.theta); bits(a.raw, b.raw); bits(a.c, b.c);
+                    assert_eq!(usize::try_from(a.count), Ok(b.count));
+                    for (x, y) in a.moves.into_iter().zip(b.moves) {
+                        let expected = match y {
+                            ricemath_unitary::ChamberMove::None => (0, 0, 0),
+                            ricemath_unitary::ChamberMove::Shift { axis, k } => (1, i32::try_from(axis).unwrap(), k),
+                            ricemath_unitary::ChamberMove::Swap { i, j } => (2, i32::try_from(i).unwrap(), i32::try_from(j).unwrap()),
+                            ricemath_unitary::ChamberMove::Flip { i, j } => (3, i32::try_from(i).unwrap(), i32::try_from(j).unwrap()),
+                        };
+                        assert_eq!((x.kind, x.a, x.b), expected);
+                    }
+                }
+                fn kak_bits(a: RmUnitaryKakDecomposition<$t>, b: ricemath_unitary::KakDecomposition<$t>) {
+                    bits([a.phase], [b.phase]); bits(a.c, b.c);
+                    for (x, y) in [(a.a0, b.a0), (a.a1, b.a1), (a.b0, b.b0), (a.b1, b.b1)] { matrix(x, y); }
+                }
+                fn local_bits(a: RmUnitaryLocalFactors<$t>, b: ricemath_unitary::LocalFactors<$t>) {
+                    bits([a.phase], [b.phase]); matrix(a.a, b.a); matrix(a.b, b.b);
+                }
+                #[test]
+                fn decomposition_bits() -> Result<(), Error> {
+                    let g = gates::canonical_gate::<$t>(0.1, 0.2, 0.3)?;
+                    let k = gates::kron(&gates::rx::<$t>(0.5)?, &gates::ry::<$t>(0.3)?)?;
+                    for u in [g, k] {
+                        let input = C4::from(u);
+                        let mut out = [7.0; 3];
+                        for (c, core) in [($weyl as unsafe extern "C" fn(_, _, _) -> _, ricemath_unitary::weyl_coordinates::<$t> as fn(_) -> _),
+                                          ($inv, ricemath_unitary::makhlin_invariants::<$t>)] {
+                            assert_eq!(call!(c(&input, out.as_mut_ptr())), 0);
+                            bits(out, core(&u)?);
+                        }
+                        let mut out = RmUnitaryKakDecomposition::from(ricemath_unitary::KakDecomposition::<$t>::default());
+                        assert_eq!(call!($kak(&input, &mut out)), 0);
+                        kak_bits(out, ricemath_unitary::kak_decompose(&u)?);
+                    }
+                    let mut out = RmUnitaryLocalFactors::from(ricemath_unitary::LocalFactors::<$t>::default());
+                    assert_eq!(call!($local(&C4::from(k), &mut out)), 0);
+                    local_bits(out, ricemath_unitary::kron_factor(&k)?);
+                    let c: [$t; 3] = [0.3, 0.2, 0.1];
+                    let mut out = [7.0; 3];
+                    assert_eq!(call!($from(c.as_ptr(), out.as_mut_ptr())), 0);
+                    bits(out, ricemath_unitary::makhlin_from_weyl(c)?);
+                    let y = ricemath_unitary::magic_basis(&g)?;
+                    let mut m = [[Complex::zero(); 4]; 4];
+                    for (i, row) in m.iter_mut().enumerate() {
+                        for (j, z) in row.iter_mut().enumerate() {
+                            for yr in &y { *z = *z + yr[i] * yr[j]; }
+                        }
+                    }
+                    let phases = ricemath_unitary::symmetric_unitary_eigen(&m)?.phases;
+                    let mut out = RmUnitaryChamberReduction::from(ricemath_unitary::ChamberReduction::<$t>::default());
+                    assert_eq!(call!($chamber(phases.as_ptr(), &mut out)), 0);
+                    reduction(out, ricemath_unitary::weyl_chamber(phases)?);
+                    Ok(())
+                }
+                #[test]
+                fn decomposition_errors() -> Result<(), Error> {
+                    let phases: [$t; 4] = [0.5, 0.0, 0.0, 0.0];
+                    let marker = ricemath_unitary::ChamberReduction { theta: [7.0; 4], ..Default::default() };
+                    let mut out = RmUnitaryChamberReduction::from(marker);
+                    let g = C4::from(gates::canonical_gate::<$t>(0.1, 0.2, 0.3)?);
+                    let local_marker = ricemath_unitary::LocalFactors { phase: 7.0, ..Default::default() };
+                    let mut local = RmUnitaryLocalFactors::from(local_marker);
+                    for with in [true, false] {
+                        let mut d = dirty_detail();
+                        let ptr = if with { &raw mut d } else { core::ptr::null_mut() };
+                        failed!(d, ptr, with, 257, "phases", "must be the phases of a matrix of determinant 1", $chamber(phases.as_ptr(), &mut out));
+                        reduction(out, marker);
+                        failed!(d, ptr, with, 2, "", "not a product of one-qubit operators", $local(&g, &mut local));
+                        local_bits(local, local_marker);
+                        // SAFETY: all pointers refer to disjoint live objects of the required sizes.
+                        assert_eq!(unsafe { $chamber([0.0; 4].as_ptr(), &mut out, ptr) }, 0);
+                        if with { check_detail(&d, 0, "", ""); }
+                        out = marker.into();
+                    }
+                    assert_eq!(call!($chamber(core::ptr::null(), &mut out)), 259);
+                    reduction(out, marker);
+                    let mut array: [$t; 3] = [7.0; 3];
+                    assert_eq!(call!($from([<$t>::NAN, 0.0, 0.0].as_ptr(), array.as_mut_ptr())), 257);
+                    bits(array, [7.0; 3]);
+                    let mut bad = gates::canonical_gate::<$t>(0.0, 0.0, 0.0)?;
+                    for z in bad.iter_mut().flatten() { *z = z.scale(1.01); }
+                    let marker = ricemath_unitary::KakDecomposition { phase: 7.0, ..Default::default() };
+                    let mut out = RmUnitaryKakDecomposition::from(marker);
+                    assert_eq!(call!($kak(&C4::from(bad), &mut out)), 257);
+                    kak_bits(out, marker);
+                    assert_eq!(call!($kak(&g, core::ptr::null_mut())), 515);
+                    Ok(())
+                }
+                #[test]
+                fn decomposition_layouts() {
+                    let n = size_of::<$t>();
+                    assert_eq!(size_of::<RmUnitaryChamberMove>(), 12);
+                    assert_eq!(offset_of!(RmUnitaryChamberMove, b), 8);
+                    assert_eq!([RM_UNITARY_MOVE_NONE, RM_UNITARY_MOVE_SHIFT, RM_UNITARY_MOVE_SWAP, RM_UNITARY_MOVE_FLIP], [0, 1, 2, 3]);
+                    assert_eq!(RM_UNITARY_MAX_MOVES, 10);
+                    assert_eq!(size_of::<RmUnitaryChamberReduction<$t>>(), if n == 8 { 208 } else { 164 });
+                    assert_eq!([offset_of!(RmUnitaryChamberReduction<$t>, theta), offset_of!(RmUnitaryChamberReduction<$t>, raw), offset_of!(RmUnitaryChamberReduction<$t>, c), offset_of!(RmUnitaryChamberReduction<$t>, moves), offset_of!(RmUnitaryChamberReduction<$t>, count)], [0, 4*n, 7*n, 10*n, 10*n+120]);
+                    assert_eq!(size_of::<RmUnitaryLocalFactors<$t>>(), 17*n);
+                    assert_eq!([offset_of!(RmUnitaryLocalFactors<$t>, phase), offset_of!(RmUnitaryLocalFactors<$t>, a), offset_of!(RmUnitaryLocalFactors<$t>, b)], [0, n, 9*n]);
+                    assert_eq!(size_of::<RmUnitaryKakDecomposition<$t>>(), 36*n);
+                    assert_eq!([offset_of!(RmUnitaryKakDecomposition<$t>, phase), offset_of!(RmUnitaryKakDecomposition<$t>, a0), offset_of!(RmUnitaryKakDecomposition<$t>, a1), offset_of!(RmUnitaryKakDecomposition<$t>, c), offset_of!(RmUnitaryKakDecomposition<$t>, b0), offset_of!(RmUnitaryKakDecomposition<$t>, b1)], [0, n, 9*n, 17*n, 20*n, 28*n]);
+                }
+            }
+        };
+    }
+    decomposition_precision!(decomp64, f64; rm_unitary_weyl_chamber, rm_unitary_weyl_coordinates, rm_unitary_makhlin_invariants, rm_unitary_makhlin_from_weyl, rm_unitary_kak_decompose, rm_unitary_kron_factor);
+    decomposition_precision!(decomp32, f32; rm_unitary_weyl_chamber_f32, rm_unitary_weyl_coordinates_f32, rm_unitary_makhlin_invariants_f32, rm_unitary_makhlin_from_weyl_f32, rm_unitary_kak_decompose_f32, rm_unitary_kron_factor_f32);
+
 }
