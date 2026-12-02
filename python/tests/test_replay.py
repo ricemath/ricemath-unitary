@@ -128,7 +128,10 @@ def flatten(value: object) -> list[float]:
         )
     if is_dataclass(value):
         return [v for field in fields(value) for v in flatten(getattr(value, field.name))]
-    return [v for item in value for v in flatten(item)]
+    if isinstance(value, (tuple, list)):
+        return [v for item in value for v in flatten(item)]
+    message = f"Unsupported replay result type: {type(value).__name__}"
+    raise TypeError(message)
 
 
 def replay_line(line: str) -> None:
@@ -174,7 +177,8 @@ def test_fixture_rows_replay() -> None:
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then all 26 public functions have both types."""
     rows = [line.split("\t") for line in fixture_rows()]
-    public = {name for name in unitary.__all__ if name.islower() and not name.endswith("_f32")}
+    exports: list[str] = vars(unitary)["__all__"]
+    public = {name for name in exports if name.islower() and not name.endswith("_f32")}
     public.discard("__version__")
     names = {row[2] for row in rows}
     equal(len(public), FUNCTION_COUNT)
