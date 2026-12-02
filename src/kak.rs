@@ -253,8 +253,11 @@ pub fn three_cnot_angles<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
         crate::error::check_finite("c", v)?;
     }
     let [a, b, d] = c;
-    Ok([T::FRAC_PI_2 - T::TWO * d, T::TWO * a - T::FRAC_PI_2,
-        T::FRAC_PI_2 - T::TWO * b])
+    Ok([
+        T::FRAC_PI_2 - T::TWO * d,
+        T::TWO * a - T::FRAC_PI_2,
+        T::FRAC_PI_2 - T::TWO * b,
+    ])
 }
 
 /// Evaluate the three-CNOT circuit as a row-major matrix.
@@ -293,8 +296,14 @@ pub fn three_cnot_circuit<T: Float>(angles: [T; 3]) -> Result<Mat4<T>, Error> {
         }
     }
     let mut u = kron(&one, &rz(T::FRAC_PI_2)?)?;
-    for gate in [c21, kron(&rz(t1)?, &ry(t2)?)?, c12,
-        kron(&one, &ry(t3)?)?, c21, kron(&rz(-T::FRAC_PI_2)?, &one)?] {
+    for gate in [
+        c21,
+        kron(&rz(t1)?, &ry(t2)?)?,
+        c12,
+        kron(&one, &ry(t3)?)?,
+        c21,
+        kron(&rz(-T::FRAC_PI_2)?, &one)?,
+    ] {
         u = mul(&u, &gate);
     }
     Ok(u)

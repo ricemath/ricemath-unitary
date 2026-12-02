@@ -1,0 +1,28 @@
+name: synthesis
+module: kak
+status: implemented
+row: CANONICAL-GATE-THREE-CNOT-CIRCUIT
+functions: [three_cnot_angles, three_cnot_circuit, synthesize]
+signatures: |
+  pub fn three_cnot_angles<T: Float>(c: [T; 3]) -> Result<[T; 3], Error>
+  pub fn three_cnot_circuit<T: Float>(angles: [T; 3]) -> Result<Mat4<T>, Error>
+  pub fn synthesize<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error>
+summary: "three-CNOT canonical circuit and synthesis from KAK factors, up to global phase"
+fixture: ../data/synthesis.tsv three_cnot_angles
+formula: "t=[pi/2-2c2,2c0-pi/2,pi/2-2c1]; circuit=(I x Rz(pi/2)) C21 (Rz(t1) x Ry(t2)) C12 (I x Ry(t3)) C21 (Rz(-pi/2) x I) = exp(-i pi/4) Can(c); synthesize=exp(i phase) kron(a0,a1) circuit kron(b0,b1)"
+range_note: "finite c and angles; InvalidInput c or angles otherwise; u follows kak_decompose, including polar polishing and NoValue; output retains fixed phase exp(-i pi/4)"
+citations:
+  - source: "Vatan, F. and Williams, C., Optimal quantum circuits for general two-qubit gates (2004)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath angles, literal circuit product, phase times polar factor; both precisions and error rows"
+    test: tests/synthesis.rs
+  - route: X
+    what: "numpy/scipy canonical exponential, circuit product and polar factor; phase-invariant max norm check"
+    test: tests/synthesis.rs
+  - route: P
+    what: "canonical equivalence, random locally dressed operators and global phases, f32 near f64"
+    test: tests/synthesis.rs
+types: [f32, f64]
