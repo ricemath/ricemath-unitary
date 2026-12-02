@@ -142,6 +142,12 @@ route P tests properties. The largest bound per function is 32 `eps * scale`, ex
 `special_unitary` in `f64` (64) and `average_gate_infidelity` (512 in `f32`, 268435456 in `f64`).
 The XYX, XZX and YZY functions are tested in `tests/euler_other.rs` and are not in the report.
 
+## C library
+
+The C library `capi/` exposes every function in f64 and f32 with the bits of the Rust result,
+also without `std` for microcontrollers. It uses `unsafe` only at the C boundary; the Rust
+crate has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The specs in `spec/` cite these sources. All are recorded as `read: none` (the text was not read):
