@@ -159,10 +159,13 @@ pub fn operator_schmidt_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 4], Error> 
         crate::error::check_finite("c", v)?;
     }
     let [a, b, c] = c.map(|v| (v.cos() * v.cos(), v.sin() * v.sin()));
-    let mut s = [a.0 * b.0 * c.0 + a.1 * b.1 * c.1,
+    let mut s = [
+        a.0 * b.0 * c.0 + a.1 * b.1 * c.1,
         a.0 * b.1 * c.1 + a.1 * b.0 * c.0,
         a.1 * b.0 * c.1 + a.0 * b.1 * c.0,
-        a.1 * b.1 * c.0 + a.0 * b.0 * c.1].map(Float::sqrt);
+        a.1 * b.1 * c.0 + a.0 * b.0 * c.1,
+    ]
+    .map(Float::sqrt);
     s.sort_unstable_by(|a, b| b.partial_cmp(a).unwrap_or(core::cmp::Ordering::Equal));
     Ok(s)
 }
@@ -208,10 +211,18 @@ pub fn operator_entanglement<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
     let mut r = [[Complex::zero(); 4]; 4];
     for i in 0..4 {
         for j in 0..4 {
-            put(&mut r, i, j, at(&x, 2 * (i / 2) + j / 2, 2 * (i % 2) + j % 2));
+            put(
+                &mut r,
+                i,
+                j,
+                at(&x, 2 * (i / 2) + j / 2, 2 * (i % 2) + j % 2),
+            );
         }
     }
     let q = crate::linalg::mul(&r, &crate::linalg::adjoint(&r));
-    let purity = q.iter().flatten().fold(T::ZERO, |sum, z| sum + z.norm_sqr());
+    let purity = q
+        .iter()
+        .flatten()
+        .fold(T::ZERO, |sum, z| sum + z.norm_sqr());
     Ok(T::ONE - purity / T::from_usize(16))
 }
