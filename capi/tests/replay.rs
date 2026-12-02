@@ -16,14 +16,6 @@ mod common {
         })+ };
     }
     real!(f64: 0x7ff4_dead_beef_0001, f32: 0x7fa0_beef);
-    impl<T: Image, const N: usize> Image for [T; N] {
-        fn marker() -> Self {
-            core::array::from_fn(|_| T::marker())
-        }
-        fn bits(&self) -> Vec<u64> {
-            self.iter().flat_map(Image::bits).collect()
-        }
-    }
     macro_rules! fields {
     ($name:path; $($f:ident),+) => {
         impl<T: Image> Image for $name {
@@ -53,49 +45,6 @@ mod common {
         })+ };
     }
     integer!(i32, u32);
-    impl Image for usize {
-        fn marker() -> Self {
-            0
-        }
-        fn bits(&self) -> Vec<u64> {
-            u32::try_from(*self).expect("count").bits()
-        }
-    }
-    impl Image for RmUnitaryChamberMove {
-        fn marker() -> Self {
-            Self {
-                kind: -1,
-                a: -1,
-                b: -1,
-            }
-        }
-        fn bits(&self) -> Vec<u64> {
-            [self.kind.bits(), self.a.bits(), self.b.bits()].concat()
-        }
-    }
-    impl Image for math::ChamberMove {
-        fn marker() -> Self {
-            Self::None
-        }
-        fn bits(&self) -> Vec<u64> {
-            let idx = |i| i32::try_from(i).expect("coordinate");
-            let (kind, a, b) = match *self {
-                Self::None => (0, 0, 0),
-                Self::Shift { axis, k } => (1, idx(axis), k),
-                Self::Swap { i, j } => (2, idx(i), idx(j)),
-                Self::Flip { i, j } => (3, idx(i), idx(j)),
-            };
-            [kind.bits(), a.bits(), b.bits()].concat()
-        }
-    }
-    impl<A: Image, B: Image> Image for (A, B) {
-        fn marker() -> Self {
-            (A::marker(), B::marker())
-        }
-        fn bits(&self) -> Vec<u64> {
-            [self.0.bits(), self.1.bits()].concat()
-        }
-    }
     macro_rules! take {
         (T, $a:ident) => {{ $a.next().expect("angle") }};
         (M2, $a:ident) => {{ matrix::<_, 2>(&mut $a) }};
@@ -222,6 +171,17 @@ mod common {
 
     macro_rules! checks {
         ($($test:ident: $nulls:literal),+) => {
+        impl<T: Image, const N: usize> Image for [T; N] { fn marker() -> Self { core::array::from_fn(|_| T::marker())
+        } fn bits(&self) -> Vec<u64> { self.iter().flat_map(Image::bits).collect() } } impl Image for usize {
+        fn marker() -> Self { 0 } fn bits(&self) -> Vec<u64> { u32::try_from(*self).expect("count").bits() } }
+        impl Image for RmUnitaryChamberMove { fn marker() -> Self { Self { kind: -1, a: -1, b: -1, } }
+        fn bits(&self) -> Vec<u64> { [self.kind.bits(), self.a.bits(), self.b.bits()].concat() } }
+        impl Image for math::ChamberMove { fn marker() -> Self { Self::None } fn bits(&self) -> Vec<u64> {
+        let idx = |i| i32::try_from(i).expect("coordinate"); let (kind, a, b) = match *self { Self::None => (0, 0, 0),
+        Self::Shift { axis, k } => (1, idx(axis), k), Self::Swap { i, j } => (2, idx(i), idx(j)),
+        Self::Flip { i, j } => (3, idx(i), idx(j)), }; [kind.bits(), a.bits(), b.bits()].concat() } }
+        impl<A: Image, B: Image> Image for (A, B) { fn marker() -> Self { (A::marker(), B::marker()) }
+        fn bits(&self) -> Vec<u64> { [self.0.bits(), self.1.bits()].concat() } }
         fn detail(dirty: bool) -> RmUnitaryErrorDetail { let v = u64::from(dirty); RmUnitaryErrorDetail {
         code: i32::from(dirty), set: u32::from(dirty), expected: v, found: v, index: v,
         expected_value: if dirty { 7.0 } else { 0.0 }, found_value: if dirty { 8.0 } else { 0.0 },
