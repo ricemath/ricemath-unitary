@@ -228,3 +228,101 @@ fn conjugate<T: Float>(v: &Mat4<T>, left: &mut Mat4<T>, right: &mut Mat4<T>) {
     *left = mul(left, v);
     *right = mul(&adjoint(v), right);
 }
+
+/// Rotation angles for a three-CNOT realization of `Can(c)`.
+///
+/// # Usage
+/// Pass finite canonical coordinates in radians (no chamber restriction).
+/// Returns `[pi/2 - 2 c2, 2 c0 - pi/2, pi/2 - 2 c1]`.
+/// The circuit equals `exp(-i pi/4) Can(c)`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"c"` for nonfinite coordinates.
+///
+/// # Examples
+/// ```
+/// use ricemath_unitary::kak::three_cnot_angles;
+/// let t = three_cnot_angles([0.0_f64; 3]).unwrap();
+/// assert!((t[1] + core::f64::consts::FRAC_PI_2).abs() <= f64::EPSILON);
+/// ```
+///
+/// # See also
+/// [`three_cnot_circuit`] evaluates the circuit; [`synthesize`] adds local factors.
+pub fn three_cnot_angles<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
+    for v in c {
+        crate::error::check_finite("c", v)?;
+    }
+    let [a, b, d] = c;
+    Ok([T::FRAC_PI_2 - T::TWO * d, T::TWO * a - T::FRAC_PI_2,
+        T::FRAC_PI_2 - T::TWO * b])
+}
+
+/// Evaluate the three-CNOT circuit as a row-major matrix.
+///
+/// # Usage
+/// Angles are radians. Products act on column vectors, rightmost gate first:
+/// `(I x Rz(pi/2)) CNOT21 (Rz(t1) x Ry(t2)) CNOT12
+/// (I x Ry(t3)) CNOT21 (Rz(-pi/2) x I)`.
+/// `CNOT12` controls the most significant qubit; `CNOT21` swaps its qubits.
+/// For [`three_cnot_angles`], the result is `exp(-i pi/4) Can(c)`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"angles"` for nonfinite angles.
+///
+/// # Examples
+/// ```
+/// use ricemath_unitary::kak::{three_cnot_angles, three_cnot_circuit};
+/// let u = three_cnot_circuit(three_cnot_angles([0.0_f32; 3]).unwrap()).unwrap();
+/// assert!((u[0][0].norm_sqr() - 1.0).abs() < 8.0 * f32::EPSILON);
+/// ```
+///
+/// # See also
+/// [`three_cnot_angles`] maps coordinates to rotations; [`synthesize`] handles any unitary.
+pub fn three_cnot_circuit<T: Float>(angles: [T; 3]) -> Result<Mat4<T>, Error> {
+    for v in angles {
+        crate::error::check_finite("angles", v)?;
+    }
+    let [t1, t2, t3] = angles;
+    let one = identity2();
+    let c12 = crate::gates::controlled(&pauli(0))?;
+    let mut c21 = c12;
+    let swap = [0, 2, 1, 3];
+    for (i, &p) in swap.iter().enumerate() {
+        for (j, &q) in swap.iter().enumerate() {
+            put(&mut c21, i, j, at(&c12, p, q));
+        }
+    }
+    let mut u = kron(&one, &rz(T::FRAC_PI_2)?)?;
+    for gate in [c21, kron(&rz(t1)?, &ry(t2)?)?, c12,
+        kron(&one, &ry(t3)?)?, c21, kron(&rz(-T::FRAC_PI_2)?, &one)?] {
+        u = mul(&u, &gate);
+    }
+    Ok(u)
+}
+
+/// Synthesize a two-qubit operator from its KAK factors and three CNOTs.
+///
+/// # Usage
+/// Returns `exp(i phase) kron(a0,a1) circuit kron(b0,b1)` from [`kak_decompose`].
+/// It equals the unitary polar factor of `u` up to the fixed phase `exp(-i pi/4)`.
+/// Input acceptance and polishing follow [`kak_decompose`].
+///
+/// # Errors
+/// Propagates [`kak_decompose`] errors, including [`Error::InvalidInput`] named `"u"`.
+///
+/// # Examples
+/// ```
+/// use ricemath_unitary::{canonical_gate, kak::synthesize};
+/// let u = canonical_gate(0.4_f64, 0.2, -0.1).unwrap();
+/// let v = synthesize(&u).unwrap();
+/// assert!((v[0][0].abs() - u[0][0].abs()).abs() < 1e-13);
+/// ```
+///
+/// # See also
+/// [`three_cnot_circuit`] evaluates just the canonical circuit.
+pub fn synthesize<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
+    let k = kak_decompose(u)?;
+    let circuit = three_cnot_circuit(three_cnot_angles(k.c)?)?;
+    let result = mul(&mul(&kron(&k.a0, &k.a1)?, &circuit), &kron(&k.b0, &k.b1)?);
+    Ok(result.map(|row| row.map(|z| Complex::cis(k.phase) * z)))
+}
