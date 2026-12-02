@@ -96,7 +96,16 @@ func mul4[T Float](a, b Mat4[T]) (m Mat4[T]) {
 func adjoint4[T Float](a Mat4[T]) Mat4[T] {
 	return m4(flat(generate(16, func(n int) Complex[T] { return a[n%4][n/4].Conj() })))
 }
-func maxDiff4[T Float](a, b Mat4[T]) float64 { return maxDiff(flat4(a), flat4(b)) }
+
+func maxDiff4[T Float](a, b Mat4[T]) float64 {
+	var e float64
+	for n := 0; n < 16; n++ {
+		d := a[n/4][n%4].Sub(b[n/4][n%4])
+		e = fmax(float64(abs(d.Im)), fmax(float64(abs(d.Re)), e))
+	}
+	return e
+}
+
 func defect4[T Float](u Mat4[T]) float64 {
 	var id Mat4[T]
 	for k := range id {
@@ -116,10 +125,7 @@ func maxDiff[T Float](a, b []T) float64 {
 	}
 	var e float64
 	for i, v := range a {
-		d := math.Abs(float64(v) - float64(b[i]))
-		if !math.IsNaN(d) {
-			e = math.Max(e, d)
-		}
+		e = fmax(math.Abs(float64(v)-float64(b[i])), e)
 	}
 	return e
 }
@@ -169,9 +175,7 @@ func replay[T Float](t replaySink, function string, f func(string, []int, []T) (
 		got, err := f(field("variant"), ints(field("ints")), args[T](field("args")))
 		if field("error") != "-" {
 			report.errorRows++
-			if !errorMatches(err, field("error")) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, field("error"), err))
-			}
+			failures = checkReplay(failures, errorMatches(err, field("error")), "%s: expected %s, got %v", at, field("error"), err)
 			continue
 		}
 		if err != nil {
@@ -202,15 +206,18 @@ func replayValues[T Float](report *replayReport, at string, got []T, oField, sca
 	bound := num(kField) * unit
 	e := maxDiff(y, o)
 	report.worst = math.Max(report.worst, e/unit)
-	if !within(e, bound) {
-		failures = append(failures, fmt.Sprintf("%s: route O: error %e, bound %e (%d values, oracle %d)", at, e, bound, len(y), len(o)))
-	}
+	failures = checkReplay(failures, within(e, bound), "%s: route O: error %e, bound %e (%d values, oracle %d)", at, e, bound, len(y), len(o))
 	if xField != "-" {
 		report.xRows++
 		x := nums(xField)
-		if !within(maxDiff(y, x), bound+maxDiff(x, o)) {
-			failures = append(failures, fmt.Sprintf("%s: route X: error %e", at, maxDiff(y, x)))
-		}
+		failures = checkReplay(failures, within(maxDiff(y, x), bound+maxDiff(x, o)), "%s: route X: error %e", at, maxDiff(y, x))
 	}
 	return failures
+}
+
+func checkReplay(f []string, ok bool, format string, a ...any) []string {
+	if !ok {
+		return append(f, fmt.Sprintf(format, a...))
+	}
+	return f
 }
