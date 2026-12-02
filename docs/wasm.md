@@ -8,7 +8,24 @@ One instance serves one thread, allocates argument/result lists, and traps on a 
 | 2 | The 7 slice functions | done |
 | 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 5 | Document, Node example, README | planned |
+| 5 | Document, Node example, README | done |
+## Build
+
+From the repository root, the owner installs the Rust target once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+The gate does not install the target. Build the standalone module with:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-unitary-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_unitary_wasm.wasm`.
+No wasm-bindgen, wasm-pack or npm is needed.
+
 ## Module ABI
 All exports below have the prefix `rm_unitary_wasm_`; addresses are unsigned 32-bit byte offsets in exported `memory`.
 `args(count: u32) -> u32` allocates/zeros arguments; `call(function: u32) -> i32` and `call_f32(function: u32) -> i32` compute in f64/f32 respectively, both reading/writing f64 lists. `result_ptr() -> u32` and `result_len() -> u32` return the result address and f64 count; `detail_ptr() -> u32` returns the last-call detail address.
@@ -78,6 +95,10 @@ A complex number is `{ re, im }`. A matrix is an array of rows of complex number
 `weylChamber` returns only the first `count` moves, each `{ kind, a, b }`, using the move codes in Module ABI. `f32` rounds each float input to f32 inside the module; every float result is an f32 value represented as a JavaScript number. `call` uses the same flat f64 ABI lists for both precisions.
 `UnitaryError` has `name = "UnitaryError"`, the returned `code`, `kind = code & 255`, zero-based `position` (or -1 when absent), module `kindName`, and detail `field` and `reason`. Its message is `kindName (code N)` followed by nonempty field/reason text separated by `: `. An unknown function name or invalid matrix shape throws code 100 (`KIND.BAD_CALL`) before any module call. Core validation errors preserve their encoded argument position and detail, for example code 257 and field `d` for dimension 17. WASM traps propagate as native exceptions.
 
+## Use from Node
+
+Run an ES module from the repository root, using `readFileSync` to pass bytes to `load`:
+
 ```js
 import { load } from './wasm/js/unitary.js';
 import { readFileSync } from 'node:fs';
@@ -85,6 +106,23 @@ const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemat
 const g = m.f64.canonicalGate(0.1, 0.2, 0.3);
 console.log(m.f64.weylCoordinates(g));
 ```
+
+## Rules
+
+- One instance is for one thread. Use a separate instance per worker; calls reuse instance storage.
+- The module has no imports.
+- The `f32` object rounds each float input to f32 and returns f32 values as JavaScript numbers.
+- Inputs need not be exactly unitary: every real and imaginary part of `U^dagger U - I`
+  must have magnitude at most `2^-10`, as specified by `PLAN.md` C4. Non-finite entries are rejected.
+  `unitarityDefect` measures this defect without requiring unitarity.
+- Matrices are row-major; the `|q0 q1>` basis index is `2 q0 + q1`.
+  Slice functions take dimension `d` from 1 to 16 and `d * d` complex entries per slice.
+- Angles, phases and Weyl coordinates are radians; other numerical results are dimensionless.
+- Core error codes and detail fields equal those of [the C library](c-api.md).
+  Invalid wrapper shapes or ABI encodings use the additional `bad_call` code 100.
+- A Rust panic is a `WebAssembly.RuntimeError`.
+- `@ricemath/unitary` in `wasm/js/package.json` is private and not published.
+- Release 0.2 functions that the C library does not export are not in the module yet.
 
 ## Tests and proof of equal bits
 The gate step `WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)` follows the C library checks. It builds the release module, copies it to `target/wasm/ricemath_unitary_wasm.wasm`, and runs these three files:
@@ -96,3 +134,17 @@ The gate step `WebAssembly: module builds; types check and fixture replay under 
 The native stream has tab-separated fields `R`, precision (`f64`/`f32`), function name, row id (`file:line`), comma-separated argument bits, status code, comma-separated result bits (`-` for errors), and detail field (`-` when empty). Bits are 16-digit f64 hex, including widened f32 results. The last line is `END 738`: 369 rows per table and all 26 function names are required.
 
 Successful checks print `types check: 3 exports, 13 declarations, 59 members match` and `wasm replay: 738 fixture rows with equal bits (f64 369, f32 369), 25 wrapper checks`. If Node or the Wasm target is absent, the step prints its `SKIPPED:` reason. The gate still finishes with `GATE GREEN` when all available checks pass.
+
+## Example
+
+Source: [wasm/js/example.mjs](../wasm/js/example.mjs), an ES module using only the Node standard library
+and the local wrapper. After the gate builds and copies the module, run:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_unitary_wasm.wasm
+```
+
+It prints f64 values with `toPrecision(17)` and f32 values with `toPrecision(9)`.
+The final line shows the `UnitaryError` for dimension 17; the example exits successfully.
+The gate step `WebAssembly: example of docs/wasm.md, output as in the document` compares
+its output with the block below. It skips when Node or the Wasm target is absent.
