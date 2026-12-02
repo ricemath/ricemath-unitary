@@ -53,8 +53,9 @@ def row(fn: str, name: str, a: list, dtype: type) -> str:
                                           else np.complex128))
             eye = np.eye(2, dtype=precision)
             raw = np.kron(eye, rotations[0])
-            for gate in (c21, np.kron(rotations[1], rotations[2]), c12,
-                         np.kron(eye, rotations[3]), c21, np.kron(rotations[4], eye)):
+            for gate in (np.array(c21, dtype=precision), np.kron(rotations[1], rotations[2]),
+                         np.array(c12, dtype=precision), np.kron(eye, rotations[3]),
+                         np.array(c21, dtype=precision), np.kron(rotations[4], eye)):
                 raw = raw @ gate
             products.append(raw)
         raw, rounded = products
@@ -124,4 +125,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
