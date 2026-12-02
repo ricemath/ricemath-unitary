@@ -10,9 +10,7 @@ import (
 
 func sameComplex[T Float](t *testing.T, got, want Complex[T]) {
 	t.Helper()
-	if math.Float64bits(float64(got.Re)) != math.Float64bits(float64(want.Re)) || math.Float64bits(float64(got.Im)) != math.Float64bits(float64(want.Im)) {
-		t.Fatalf("got %v, want %v", got, want)
-	}
+	assertChecks(t, math.Float64bits(float64(got.Re)) == math.Float64bits(float64(want.Re)), math.Float64bits(float64(got.Im)) == math.Float64bits(float64(want.Im)))
 }
 
 func TestComplexArithmetic(t *testing.T) {

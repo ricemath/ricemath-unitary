@@ -14,16 +14,14 @@ type (
 		Phase T
 		A, B  Mat2[T]
 	}
-	// KakDecomposition represents u = exp(i*Phase) kron(A0,A1) Can(C) kron(B0,B1).
-	// Phase is in (-pi,pi] radians; pi/4 >= C[0] >= C[1] >= abs(C[2]); factors in SU(2). No validation or errors.
+	// KakDecomposition represents u = exp(i*Phase) kron(A0,A1) Can(C) kron(B0,B1); Phase is in (-pi,pi] radians; pi/4 >= C[0] >= C[1] >= abs(C[2]); factors in SU(2). No validation or errors.
 	KakDecomposition[T Float] struct {
 		Phase  T
 		A0, A1 Mat2[T]
 		C      [3]T
 		B0, B1 Mat2[T]
 	}
-	// SymmetricEigen represents m = O diag(exp(i*Phases)) O transpose.
-	// Phases ascend in [-pi,pi] radians; O is real orthogonal with determinant 1. No validation or errors.
+	// SymmetricEigen represents m = O diag(exp(i*Phases)) O transpose; Phases ascend in [-pi,pi] radians; O is real orthogonal with determinant 1. No validation or errors.
 	SymmetricEigen[T Float] struct {
 		Phases [4]T
 		O      RealMat4[T]
