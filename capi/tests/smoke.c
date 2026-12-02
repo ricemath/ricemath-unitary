@@ -7,15 +7,17 @@
 #include <stdint.h>
 static unsigned checks;
 static int failed;
-static void check(int ok, const char *name)
-{
+static void check(int ok, const char *name) {
     ++checks;
     if (!ok) { (void)printf("FAIL: %s\n", name); failed = 1; }
 }
 #define CHECK(expr) check((expr), #expr)
 #define TYPE(name, suffix) rm_unitary_##name##suffix
-#define FN(name, suffix) rm_unitary_##name##suffix
-#define PRECISION(T, S, tolerance) static void FN(check_precision, S)(void) { \
+#define IDENTITY(matrix, flat, N, T) for (size_t k = 0; k < (N) * (N); ++k) { \
+    CHECK((matrix).m[k / (N)][k % (N)].re == (T)(k / (N) == k % (N)) && (matrix).m[k / (N)][k % (N)].im == (T)0); \
+    (flat)[k] = (matrix).m[k / (N)][k % (N)]; \
+}
+#define PRECISION(T, S, tolerance) static void TYPE(check_precision, S)(void) { \
     const size_t n = sizeof(T); \
     TYPE(mat2, S) u = {0}; \
     TYPE(mat4, S) v = {0}; \
@@ -32,35 +34,26 @@ static void check(int ok, const char *name)
     CHECK(sizeof(TYPE(kak_decomposition, S)) == 36 * n && offsetof(TYPE(kak_decomposition, S), phase) == 0 && offsetof(TYPE(kak_decomposition, S), a0) == n); \
     CHECK(offsetof(TYPE(kak_decomposition, S), a1) == 9 * n && offsetof(TYPE(kak_decomposition, S), c) == 17 * n && offsetof(TYPE(kak_decomposition, S), b0) == 20 * n); \
     CHECK(offsetof(TYPE(kak_decomposition, S), b1) == 28 * n); \
-    CHECK(FN(rx, S)((T)0, &u, NULL) == 0); \
-    for (size_t k = 0; k < 4; ++k) { \
-        const size_t i = k / 2, j = k % 2; \
-        CHECK(u.m[i][j].re == (T)(i == j) && u.m[i][j].im == (T)0); \
-        flat2[2 * i + j] = u.m[i][j]; \
-    } \
-    CHECK(FN(kron, S)(&u, &u, &v, NULL) == 0); \
-    for (size_t k = 0; k < 16; ++k) { \
-        const size_t i = k / 4, j = k % 4; \
-        CHECK(v.m[i][j].re == (T)(i == j) && v.m[i][j].im == (T)0); \
-        flat4[4 * i + j] = v.m[i][j]; \
-    } \
-    CHECK(FN(unitarity_defect, S)(2, flat2, 4, &out, NULL) == 0 && out == (T)0); \
-    CHECK(FN(trace_overlap, S)(4, flat4, 16, flat4, 16, &z, NULL) == 0); \
+    CHECK(TYPE(rx, S)((T)0, &u, NULL) == 0); \
+    IDENTITY(u, flat2, 2, T) \
+    CHECK(TYPE(kron, S)(&u, &u, &v, NULL) == 0); \
+    IDENTITY(v, flat4, 4, T) \
+    CHECK(TYPE(unitarity_defect, S)(2, flat2, 4, &out, NULL) == 0 && out == (T)0); \
+    CHECK(TYPE(trace_overlap, S)(4, flat4, 16, flat4, 16, &z, NULL) == 0); \
     CHECK(z.re == (T)4 && z.im == (T)0); \
-    CHECK(FN(process_fidelity, S)(4, flat4, 16, flat4, 16, &out, NULL) == 0); \
+    CHECK(TYPE(process_fidelity, S)(4, flat4, 16, flat4, 16, &out, NULL) == 0); \
     CHECK(fabs((double)out - 1.0) <= (tolerance)); \
     u.m[0][0].re = (T)7; \
-    CHECK(FN(rx, S)((T)NAN, &u, NULL) == 257 && u.m[0][0].re == (T)7); \
-    CHECK(FN(rx, S)((T)0, NULL, NULL) == 515); \
-    CHECK(FN(process_fidelity, S)(17, flat4, 16, flat4, 16, &out, NULL) == 257); \
-    CHECK(FN(process_fidelity, S)(4, flat4, 16, NULL, 0, &out, NULL) == 1027); \
-    CHECK(FN(canonical_gate, S)((T)0.1, (T)0.2, (T)0.3, &v, NULL) == 0); \
-    CHECK(FN(kron_factor, S)(&v, &local, NULL) == 2); \
+    CHECK(TYPE(rx, S)((T)NAN, &u, NULL) == 257 && u.m[0][0].re == (T)7); \
+    CHECK(TYPE(rx, S)((T)0, NULL, NULL) == 515); \
+    CHECK(TYPE(process_fidelity, S)(17, flat4, 16, flat4, 16, &out, NULL) == 257); \
+    CHECK(TYPE(process_fidelity, S)(4, flat4, 16, NULL, 0, &out, NULL) == 1027); \
+    CHECK(TYPE(canonical_gate, S)((T)0.1, (T)0.2, (T)0.3, &v, NULL) == 0); \
+    CHECK(TYPE(kron_factor, S)(&v, &local, NULL) == 2); \
 }
 PRECISION(double, , 1e-12)
 PRECISION(float, _f32, 1e-5)
-int main(void)
-{
+int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     rm_unitary_check_precision();
     rm_unitary_check_precision_f32();

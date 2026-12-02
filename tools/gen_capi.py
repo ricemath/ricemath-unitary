@@ -64,7 +64,7 @@ def cdecl(kind: str, name: str, scalar: str, known: set[str]) -> str:
     if pointer:
         return ("const " if pointer[1] == "const" else "") + cdecl(
             pointer[2], "*" + name, scalar, known)
-    types = dict(zip(("T", "$t", "f64", "f32", "i32", "u32", "u64", "usize", "c_char"),
+    types: dict[str, str] = dict(zip(("T", "$t", "f64", "f32", "i32", "u32", "u64", "usize", "c_char"),
                      (scalar, scalar, "double", "float", "int32_t", "uint32_t", "uint64_t",
                       "size_t", "char"), strict=True))
     base = re.sub(r"<(?:T|\$t|f64|f32)>", "", kind)
@@ -157,7 +157,8 @@ def functions(source: str, known: set[str]) -> list[str]:
         scalar = "float" if name.endswith("_f32") else "double"
         params = [cdecl(kind, arg.strip(), scalar, known)
                   for arg, kind in (arg.split(":", 1) for arg in args.split(",") if arg.strip())]
-        params = [("const " + arg if "[" in arg and not arg.startswith(("*out", "out[")) else arg) for arg in params]
+        params = [("const " + arg if "[" in arg and not arg.startswith("out[") else arg)
+                  for arg in params]
         output.append(cdecl(result.strip(), name, scalar, known)
                       + f"({', '.join(params) or 'void'});")
     return output
