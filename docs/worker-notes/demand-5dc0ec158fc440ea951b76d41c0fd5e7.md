@@ -4,3 +4,4 @@ Add a checked Python example and document the full API and thread contract.
 Run focused Python checks and the project gate; leave git writes to the launcher.
 Checked replay helpers and native prototypes; the empty CodeGraph index required direct reads. Adding tests first.
 Added example/document checks and thread tests first; running expected failing example test before writing its implementation.
+Release C library built; reran example tests to establish missing-doc failure before implementation.
