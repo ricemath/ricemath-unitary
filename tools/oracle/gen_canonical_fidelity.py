@@ -16,7 +16,7 @@ GENERATORS = [mp.matrix([[p[i//2, j//2]*p[i % 2, j % 2] for j in range(4)]
                          for i in range(4)]) for p in PAULIS]
 
 
-def references(args):
+def references(args: list[float]) -> tuple[list[float], list[float]]:
     """O: 60-digit matrix trace; X: scipy expm and numpy trace."""
     operators, cross = [], []
     for coordinates in (args[:3], args[3:]):
@@ -29,10 +29,11 @@ def references(args):
     p = abs(t)**2/16
     x = np.trace(cross[0].conj().T @ cross[1])
     xp = abs(x)**2/16
-    return [float(mp.re(t)), float(mp.im(t)), float(p), float(4*(1-p)/5)], [x.real, x.imag, xp, 4*(1-xp)/5]
+    return [float(mp.re(t)), float(mp.im(t)), float(p), float(4*(1-p)/5)], [
+        x.real, x.imag, xp, 4*(1-xp)/5]
 
 
-def mirror(args, dtype):
+def mirror(args: list[float], dtype: type) -> list:
     """Float mirror in the specified Rust operation order, independent of Rust."""
     a, b, c = [dtype(args[i+3])-dtype(args[i]) for i in range(3)]
     sa, sb, sc = np.sin(a), np.sin(b), np.sin(c)
@@ -43,7 +44,7 @@ def mirror(args, dtype):
             ca*ca*cb*cb*cc*cc + sa*sa*sb*sb*sc*sc, dtype(4)*s/dtype(5)]
 
 
-def main():
+def main() -> None:
     """Write both deterministic tables; no fixture value is entered by hand."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -59,10 +60,15 @@ def main():
     pairs += [(f"random{i}", rng.uniform(-1, 1, 6).tolist()) for i in range(10)]
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         eps = float(np.finfo(dtype).eps)
-        lines = [f"# generator: gen_canonical_fidelity.py v1; date {date}; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-                 "# precision: 60 digits; inputs rounded to target type; O matrix trace; X scipy expm/np.trace.",
-                 "# |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|), except infidelity max(|o|,eps).",
-                 "# k: power of two >=8*mirror error/(eps*scale), floor 32 (C9); X bound adds |o-x|; columns re,im,process,infidelity.",
+        lines = [(f"# generator: gen_canonical_fidelity.py v1; date {date}; "
+                  f"Python {platform.python_version()}; mpmath {mp.__version__}; "
+                  f"numpy {np.__version__}; scipy {scipy.__version__}"),
+                 "# precision: 60 digits; inputs rounded to target type; "
+                 "O matrix trace; X scipy expm/np.trace.",
+                 "# |y-o| <= k*eps*scale; scale=max(1,|o|,max|args|), "
+                 "except infidelity max(|o|,eps).",
+                 "# k: power of two >=8*mirror error/(eps*scale), floor 32 (C9); "
+                 "X bound adds |o-x|; columns re,im,process,infidelity.",
                  "function\tcase\targs\terror\to\tx\tscale\tk"]
         for name, inputs in pairs:
             args = [float(dtype(v)) for v in inputs]
@@ -77,14 +83,19 @@ def main():
         for i in range(6):
             args = [0.0]*6
             args[i] = [float("nan"), float("inf"), -float("inf")][i % 3]
-            lines.append("\t".join(["invalid", ";".join(map(str, args)), "InvalidInput:"+("c" if i < 3 else "e")]+["-"]*4))
+            error = "InvalidInput:"+("c" if i < 3 else "e")
+            lines.append("\t".join(["invalid", ";".join(map(str, args)), error]+["-"]*4))
         maximum = float(np.finfo(dtype).max)
-        for name, args, error in [("precedence", [0.0, 0.0, float("nan"), float("inf"), 0.0, 0.0], "InvalidInput:c"),
+        for name, args, error in [
+                ("precedence", [0.0, 0.0, float("nan"), float("inf"), 0.0, 0.0],
+                 "InvalidInput:c"),
                                   ("overflow", [-maximum, 0.0, 0.0, maximum, 0.0, 0.0], "NoValue")]:
             lines.append("\t".join([name, ";".join(map(str, args)), error]+["-"]*4))
-        functions = ["canonical_overlap", "canonical_process_fidelity", "canonical_average_gate_infidelity"]
+        functions = ["canonical_overlap", "canonical_process_fidelity",
+                     "canonical_average_gate_infidelity"]
         lines[5:] = [functions[i % 3]+"\t"+line for i, line in enumerate(lines[5:])]
-        path = pathlib.Path(__file__).resolve().parents[2]/"tests"/"data"/f"canonical_fidelity{suffix}.tsv"
+        path = pathlib.Path(__file__).resolve().parents[2]/"tests"/"data"
+        path = path/f"canonical_fidelity{suffix}.tsv"
         path.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
