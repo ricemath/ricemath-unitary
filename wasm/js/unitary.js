@@ -62,14 +62,14 @@ function complex(value) {
 function encode(kind, value) {
   if (kind === 'n') return [number(value)];
   if (!Array.isArray(value)) return badCall('expected array');
-  if (kind === 's') return value.flatMap(complex);
+  if (kind === 's') return Array.from(value, complex).flat();
   const d = Number(kind.slice(1));
   if (value.length !== d) return badCall(`expected ${kind}`);
-  if (kind.startsWith('v')) return value.map(number);
-  return value.flatMap(row => {
+  if (kind.startsWith('v')) return Array.from(value, number);
+  return Array.from(value, row => {
     if (!Array.isArray(row) || row.length !== d) return badCall(`expected ${d} x ${d} matrix`);
-    return row.flatMap(complex);
-  });
+    return Array.from(row, complex).flat();
+  }).flat();
 }
 /** @param {string} kind @param {Float64Array} values */
 function decode(kind, values) {
@@ -124,7 +124,7 @@ export async function load(source) {
       const id = functionNames.indexOf(name);
       if (id < 0) return badCall('unknown function name');
       if (!Array.isArray(args)) return badCall('expected flat numeric arguments');
-      args.forEach(number);
+      Array.from(args, number);
       const address = abi('args', args.length);
       new Float64Array(memory.buffer, address, args.length).set(args);
       const code = abi(f32 ? 'call_f32' : 'call', id);
