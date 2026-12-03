@@ -384,69 +384,110 @@ def class_cases() -> None:
 # ---- routes -----------------------------------------------------------------------------------
 
 
+def _o_gate(c: Case, _eps: float, route: str) -> list:
+    a = [mp.mpf(v) for v in c.args]
+    return F.o_gate(c.fn, a) if route == "O" else F.s_gate(c.fn, a)
+
+
+def _o_special(c: Case, _eps: float, route: str) -> list:
+    x, g = F.special(F.check_unitary("u", [mp.mpf(v) for v in c.args], 4), route)
+    return [*F.flat(x), g]
+
+
+def _o_magic(c: Case, _eps: float, route: str) -> list:
+    fn, a = c.fn, [mp.mpf(v) for v in c.args]
+    F.check_finite("u" if fn == "magic_basis" else "y", a)
+    m = F.to_mat(a, 4)
+    if route == "S":
+        p = mp.matrix(F.P_MAGIC)
+        mm = mp.matrix(m)
+        r = (p.H * mm * p) / 2 if fn == "magic_basis" else (p * mm * p.H) / 2
+        return F.flat([[r[i, j] for j in range(4)] for i in range(4)])
+    return F.flat(F.to_magic(m) if fn == "magic_basis" else F.from_magic(m))
+
+
+def _o_sym(c: Case, _eps: float, route: str) -> list:
+    m = F.check_unitary("m", [mp.mpf(v) for v in c.args], 4)
+    if any(max(abs(mp.re(m[i][j] - m[j][i])), abs(mp.im(m[i][j] - m[j][i]))) > F.UNITARY_TOL
+           for i in range(4) for j in range(i)):
+        msg = "InvalidInput"
+        raise F.OracleError(msg, "m")
+    return F.sym_phases(m, route)
+
+
+def _o_chamber(c: Case, eps: float, route: str) -> list:
+    a = [mp.mpf(v) for v in c.args]
+    cc = F.chamber(a, eps)
+    if route == "S":
+        t = [v / 2 for v in a]
+        raw = [(t[0] + t[1]) / 2, (t[1] + t[3]) / 2, (t[0] + t[3]) / 2]
+        gap = max(abs(p - q) for p, q in zip(F.makhlin_s(F.g_can_s(*raw)),
+                                             F.makhlin_s(F.g_can_s(*cc)), strict=True))
+        ok = cc[0] <= F.PI / 4 + F.SNAP_ULPS * eps and cc[0] >= cc[1] >= abs(cc[2])
+        if gap > mp.mpf(10) ** -40 or not ok:
+            msg = f"route S: chamber check fails for {c}"
+            raise SystemExit(msg)
+    return cc
+
+
+def _o_weyl(c: Case, eps: float, route: str) -> list:
+    u = F.check_unitary("u", [mp.mpf(v) for v in c.args], 4)
+    cc = F.weyl_of(u, eps, route)
+    if route == "S" and F.weyl_check(u, cc) > mp.mpf(10) ** -40:
+        msg = f"route S: invariants differ for {c}"
+        raise SystemExit(msg)
+    return cc
+
+
+def _o_makhlin(c: Case, _eps: float, route: str) -> list:
+    u = F.check_unitary("u", [mp.mpf(v) for v in c.args], 4)
+    return F.makhlin_of(u) if route == "O" else F.makhlin_s(u)
+
+
+def _o_makhlin_weyl(c: Case, _eps: float, route: str) -> list:
+    a = [mp.mpf(v) for v in c.args]
+    F.check_finite("c", a)
+    return F.makhlin_weyl(a) if route == "O" else F.makhlin_s(F.g_can_s(*a))
+
+
+def _o_euler(c: Case, _eps: float, route: str) -> list:
+    a = [mp.mpf(v) for v in c.args]
+    ang = F.euler(c.fn, a, route)
+    if route == "S":
+        u = F.to_mat(a, 2)
+        back = F.euler_rebuild(c.fn, ang)
+        gap = max(abs(back[i][j] - u[i][j]) for i in range(2) for j in range(2))
+        if gap > mp.mpf(10) ** -6:
+            msg = f"route S: the angles do not rebuild u for {c}: {gap}"
+            raise SystemExit(msg)
+    return ang
+
+
+def _o_kron(c: Case, _eps: float, route: str) -> list:
+    a = [mp.mpf(v) for v in c.args]
+    F.check_unitary("u", a, 4)
+    return F.kron_mags(F.to_mat(a, 4), route)
+
+
+_ORACLES = {
+    **dict.fromkeys(("rx", "ry", "rz", "u3", "canonical_gate", "kron"), _o_gate),
+    "special_unitary": _o_special,
+    **dict.fromkeys(("magic_basis", "from_magic_basis"), _o_magic),
+    "symmetric_unitary_eigen": _o_sym,
+    "weyl_chamber": _o_chamber,
+    **dict.fromkeys(("weyl_coordinates", "kak_decompose"), _o_weyl),
+    "makhlin_invariants": _o_makhlin,
+    "makhlin_from_weyl": _o_makhlin_weyl,
+    **dict.fromkeys(("zyz_angles", "u3_angles", "zxz_angles"), _o_euler),
+    "kron_factor": _o_kron,
+}
+
+
 def oracle(c: Case, eps: float, route: str) -> list:
     """Route O or S of a row (OracleError for an error)."""
-    fn, a, ints = c.fn, [mp.mpf(v) for v in c.args], c.ints
-    if fn in ("rx", "ry", "rz", "u3", "canonical_gate", "kron"):
-        return F.o_gate(fn, a) if route == "O" else F.s_gate(fn, a)
-    if fn == "special_unitary":
-        x, g = F.special(F.check_unitary("u", a, 4), route)
-        return [*F.flat(x), g]
-    if fn in ("magic_basis", "from_magic_basis"):
-        F.check_finite("u" if fn == "magic_basis" else "y", a)
-        m = F.to_mat(a, 4)
-        if route == "S":
-            p = mp.matrix(F.P_MAGIC)
-            mm = mp.matrix(m)
-            r = (p.H * mm * p) / 2 if fn == "magic_basis" else (p * mm * p.H) / 2
-            return F.flat([[r[i, j] for j in range(4)] for i in range(4)])
-        return F.flat(F.to_magic(m) if fn == "magic_basis" else F.from_magic(m))
-    if fn == "symmetric_unitary_eigen":
-        m = F.check_unitary("m", a, 4)
-        if any(max(abs(mp.re(m[i][j] - m[j][i])), abs(mp.im(m[i][j] - m[j][i]))) > F.UNITARY_TOL
-               for i in range(4) for j in range(i)):
-            msg = "InvalidInput"
-            raise F.OracleError(msg, "m")
-        return F.sym_phases(m, route)
-    if fn == "weyl_chamber":
-        cc = F.chamber(a, eps)
-        if route == "S":
-            t = [v / 2 for v in a]
-            raw = [(t[0] + t[1]) / 2, (t[1] + t[3]) / 2, (t[0] + t[3]) / 2]
-            gap = max(abs(p - q) for p, q in zip(F.makhlin_s(F.g_can_s(*raw)),
-                                                 F.makhlin_s(F.g_can_s(*cc)), strict=True))
-            ok = cc[0] <= F.PI / 4 + F.SNAP_ULPS * eps and cc[0] >= cc[1] >= abs(cc[2])
-            if gap > mp.mpf(10) ** -40 or not ok:
-                msg = f"route S: chamber check fails for {c}"
-                raise SystemExit(msg)
-        return cc
-    if fn in ("weyl_coordinates", "kak_decompose"):
-        u = F.check_unitary("u", a, 4)
-        cc = F.weyl_of(u, eps, route)
-        if route == "S" and F.weyl_check(u, cc) > mp.mpf(10) ** -40:
-            msg = f"route S: invariants differ for {c}"
-            raise SystemExit(msg)
-        return cc
-    if fn == "makhlin_invariants":
-        u = F.check_unitary("u", a, 4)
-        return F.makhlin_of(u) if route == "O" else F.makhlin_s(u)
-    if fn == "makhlin_from_weyl":
-        F.check_finite("c", a)
-        return F.makhlin_weyl(a) if route == "O" else F.makhlin_s(F.g_can_s(*a))
-    if fn in ("zyz_angles", "u3_angles", "zxz_angles"):
-        ang = F.euler(fn, a, route)
-        if route == "S":
-            u = F.to_mat(a, 2)
-            back = F.euler_rebuild(fn, ang)
-            gap = max(abs(back[i][j] - u[i][j]) for i in range(2) for j in range(2))
-            if gap > mp.mpf(10) ** -6:
-                msg = f"route S: the angles do not rebuild u for {c}: {gap}"
-                raise SystemExit(msg)
-        return ang
-    if fn == "kron_factor":
-        F.check_unitary("u", a, 4)
-        return F.kron_mags(F.to_mat(a, 4), route)
-    return F.o_slice(fn, ints[0], a, route)
+    if c.fn in _ORACLES:
+        return _ORACLES[c.fn](c, eps, route)
+    return F.o_slice(c.fn, c.ints[0], [mp.mpf(v) for v in c.args], route)
 
 
 @dataclass
