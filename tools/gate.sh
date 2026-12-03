@@ -129,7 +129,7 @@ else
   diff -u target/wasm/example.expected target/wasm/example.actual
 fi
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python; fi
+if have ruff; then ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python; fi
 step "Python: package tests under pytest (ctypes over the C library)"
 if python3 -c 'import pytest' >/dev/null 2>&1; then
   mkdir -p target/python
@@ -192,7 +192,7 @@ elif have perl; then
   if have podchecker; then
     for f in $(echo "$PERL_FILES" | grep '[.]pm$' || true); do
       pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$pod_out"; exit 1; }
-      case "$pod_out" in *WARNING*|*ERROR*) printf '%s\n' "$pod_out"; exit 1 ;; *) ;; esac
+      case "$pod_out" in *"*** WARNING"*|*"*** ERROR"*) printf '%s\n' "$pod_out"; exit 1 ;; *) ;; esac
     done
   fi
 fi

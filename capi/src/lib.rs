@@ -336,6 +336,8 @@ fn invoke(inputs: &[&str], f: impl FnOnce() -> Result<(), Error>) -> Result<(), 
 macro_rules! ctype {
     (T, $t:ty) => { $t };
     (Out3, $t:ty) => { $t };
+    (Out4, $t:ty) => { $t };
+    (Bool, $t:ty) => { i32 };
     (ChamberReduction, $t:ty) => { RmUnitaryChamberReduction<$t> };
     (LocalFactors, $t:ty) => { RmUnitaryLocalFactors<$t> };
     (KakDecomposition, $t:ty) => { RmUnitaryKakDecomposition<$t> };
@@ -372,6 +374,10 @@ macro_rules! argument {
     (borrow $kind:ident, $arg:ident) => { &$arg };
 }
 macro_rules! output {
+    (Out4, $out:ident, $value:ident) => {{
+        // SAFETY: checked non-null; the caller supplies four aligned writable values.
+        unsafe { $out.cast::<[_; 4]>().write($value) };
+    }};
     (Out3, $out:ident, $value:ident) => {{
         // SAFETY: checked non-null; the caller supplies three aligned writable values.
         unsafe { $out.cast::<[_; 3]>().write($value) };
@@ -392,7 +398,7 @@ macro_rules! export {
         /// # Safety
         /// Non-null inputs must be aligned and readable for one struct or the full array:
         /// `phases` has four values and `c` has three. Non-null output must be aligned
-        /// and writable for one result struct or three values for coordinate/invariant
+        /// and writable for one result struct, four values for `Out4`, or three for coordinate/invariant
         /// results. Inputs are copied before output.
         /// `detail` is null, or aligned and valid for a write of one struct, and it does
         /// not overlap another argument. The library does not check overlap.
@@ -1424,3 +1430,21 @@ mod tests {
     decomposition_precision!(decomp64, f64; rm_unitary_weyl_chamber, rm_unitary_weyl_coordinates, rm_unitary_makhlin_invariants, rm_unitary_makhlin_from_weyl, rm_unitary_kak_decompose, rm_unitary_kron_factor);
     decomposition_precision!(decomp32, f32; rm_unitary_weyl_chamber_f32, rm_unitary_weyl_coordinates_f32, rm_unitary_makhlin_invariants_f32, rm_unitary_makhlin_from_weyl_f32, rm_unitary_kak_decompose_f32, rm_unitary_kron_factor_f32);
 }
+
+export!("`xyx_angles`; angles in radians, other values dimensionless.", rm_unitary_xyx_angles, rm_unitary_xyx_angles_f32, euler_zxz::xyx_angles, (u: Mat2) -> EulerAngles);
+export!("`xzx_angles`; angles in radians, other values dimensionless.", rm_unitary_xzx_angles, rm_unitary_xzx_angles_f32, euler_zxz::xzx_angles, (u: Mat2) -> EulerAngles);
+export!("`yzy_angles`; angles in radians, other values dimensionless.", rm_unitary_yzy_angles, rm_unitary_yzy_angles_f32, euler_zxz::yzy_angles, (u: Mat2) -> EulerAngles);
+export!("`zsx_angles`; angles in radians, other values dimensionless.", rm_unitary_zsx_angles, rm_unitary_zsx_angles_f32, euler_zyz::zsx_angles, (u: Mat2) -> Out4);
+export!("`psx_angles`; angles in radians, other values dimensionless.", rm_unitary_psx_angles, rm_unitary_psx_angles_f32, euler_zyz::psx_angles, (u: Mat2) -> Out4);
+export!("`rxx`; angles in radians, other values dimensionless.", rm_unitary_rxx, rm_unitary_rxx_f32, gates::rxx, (theta: T) -> Mat4);
+export!("`ryy`; angles in radians, other values dimensionless.", rm_unitary_ryy, rm_unitary_ryy_f32, gates::ryy, (theta: T) -> Mat4);
+export!("`rzz`; angles in radians, other values dimensionless.", rm_unitary_rzz, rm_unitary_rzz_f32, gates::rzz, (theta: T) -> Mat4);
+export!("`cphase`; angles in radians, other values dimensionless.", rm_unitary_cphase, rm_unitary_cphase_f32, gates::cphase, (phi: T) -> Mat4);
+export!("`fsim`; angles in radians, other values dimensionless.", rm_unitary_fsim, rm_unitary_fsim_f32, gates::fsim, (theta: T, phi: T) -> Mat4);
+export!("`controlled`; angles in radians, other values dimensionless.", rm_unitary_controlled, rm_unitary_controlled_f32, gates::controlled, (u: Mat2) -> Mat4);
+export!("`entangling_power_from_weyl`; angles in radians, other values dimensionless.", rm_unitary_entangling_power_from_weyl, rm_unitary_entangling_power_from_weyl_f32, invariants::entangling_power_from_weyl, (c: In3) -> T);
+export!("`entangling_power`; angles in radians, other values dimensionless.", rm_unitary_entangling_power, rm_unitary_entangling_power_f32, invariants::entangling_power, (u: Mat4) -> T);
+export!("`locally_equivalent`; angles in radians, other values dimensionless.", rm_unitary_locally_equivalent, rm_unitary_locally_equivalent_f32, invariants::locally_equivalent, (u: Mat4, v: Mat4, tol: T) -> Bool);
+export!("`operator_schmidt_from_weyl`; angles in radians, other values dimensionless.", rm_unitary_operator_schmidt_from_weyl, rm_unitary_operator_schmidt_from_weyl_f32, local::operator_schmidt_from_weyl, (c: In3) -> Out4);
+export!("`operator_entanglement_from_weyl`; angles in radians, other values dimensionless.", rm_unitary_operator_entanglement_from_weyl, rm_unitary_operator_entanglement_from_weyl_f32, local::operator_entanglement_from_weyl, (c: In3) -> T);
+export!("`operator_entanglement`; angles in radians, other values dimensionless.", rm_unitary_operator_entanglement, rm_unitary_operator_entanglement_f32, local::operator_entanglement, (u: Mat4) -> T);
