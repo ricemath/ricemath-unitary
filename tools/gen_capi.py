@@ -106,7 +106,7 @@ def expand(match: re.Match[str]) -> str:
         r'(export|slice_export)!\("[^"]*", (\w+), (\w+), (\w+)::\w+, \((.*?)\) -> (\w+)\);',
         match[0]).groups()
     shapes = {"T": "T", "In3": "[T; 3]", "In4": "[T; 4]",
-              "Out3": "[T; 3]", "Out4": "[T; 4]", "Bool": "i32"}
+              "Out3": "[T; 3]", "Out4": "[T; 4]", "Bool": "i32", "Count": "u32"}
     if macro == "slice_export":
         matched(r"(?:v, v_len)?", inputs)
         args = "d: usize, u: *const RmUnitaryComplex<T>, u_len: usize, "

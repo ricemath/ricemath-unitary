@@ -38,12 +38,41 @@ my @table = (
     [   'operator_entanglement_from_weyl', 'rm_unitary_operator_entanglement_from_weyl', 'c:R3',
         'T'
     ],
-    [ 'operator_entanglement', 'rm_unitary_operator_entanglement', 'u:Mat4', 'T' ],
+    [ 'operator_entanglement',             'rm_unitary_operator_entanglement', 'u:Mat4', 'T' ],
+    [ 'unitarity_defect',                  'd:Size u:Slice',         'T' ],
+    [ 'trace_overlap',                     'd:Size u:Slice v:Slice', 'Complex' ],
+    [ 'frobenius_distance',                'd:Size u:Slice v:Slice', 'T' ],
+    [ 'phase_invariant_distance',          'd:Size u:Slice v:Slice', 'T' ],
+    [ 'diamond_distance_from_phases',      'phases:Phases',          'T' ],
+    [ 'diamond_distance_one_qubit',        'u:Mat2 v:Mat2',          'T' ],
+    [ 'canonical_overlap',                 'c:R3 e:R3',              'Complex' ],
+    [ 'canonical_process_fidelity',        'c:R3 e:R3',              'T' ],
+    [ 'canonical_average_gate_infidelity', 'c:R3 e:R3',              'T' ],
+    [ 'process_fidelity',                  'd:Size u:Slice v:Slice', 'T' ],
+    [ 'average_gate_fidelity',             'd:Size u:Slice v:Slice', 'T' ],
+    [ 'average_gate_infidelity',           'd:Size u:Slice v:Slice', 'T' ],
+    [ 'special_unitary',                   'u:Mat4',                 'Special' ],
+    [ 'magic_basis',                       'u:Mat4',                 'Mat4' ],
+    [ 'from_magic_basis',                  'y:Mat4',                 'Mat4' ],
+    [ 'symmetric_unitary_eigen',           'm:Mat4',                 'Eigen' ],
+    [ 'kak_decompose',                     'u:Mat4',                 'Kak' ],
+    [ 'three_cnot_angles',                 'c:R3',                   'R3' ],
+    [ 'three_cnot_circuit',                'angles:R3',              'Mat4' ],
+    [ 'synthesize',                        'u:Mat4',                 'Mat4' ],
+    [ 'weyl_coordinates',                  'u:Mat4',                 'R3' ],
+    [ 'mirror_weyl_coordinates',           'u:Mat4',                 'R3' ],
+    [ 'mirror_from_weyl',                  'c:R3',                   'R3' ],
+    [ 'cnot_count_from_weyl',              'c:R3 tol:T',             'Count' ],
+    [ 'cnot_count',                        'u:Mat4 tol:T',           'Count' ],
+    [ 'is_perfect_entangler',              'c:R3',                   'Bool' ],
 );
 
 sub abi_type {
     my ( $type, $scalar, $bits ) = @_;
     return $scalar . '*'                            if $type eq 'T';
+    return 'size_t'                                 if $type eq 'Size';
+    return 'uint32*'                                if $type eq 'Count';
+    return ( $scalar . '[]', 'size_t' )             if $type eq 'Slice' || $type eq 'Phases';
     return 'sint32*'                                if $type eq 'Bool';
     return $scalar . '[' . substr( $type, 1 ) . ']' if $type =~ m{\AR[34]\z}x;
     return 'record(Math::RiceMath::Unitary::FFI::' . $type . $bits . ')*';
@@ -54,7 +83,48 @@ sub result_fields {
     return qw(theta phi lambda phase)  if $type eq 'Euler';
     return qw(theta raw c moves count) if $type eq 'Chamber';
     return qw(phase a b)               if $type eq 'Local';
+    return qw(re im)                   if $type eq 'Complex';
+    return qw(phases o)                if $type eq 'Eigen';
+    return qw(phase a0 a1 c b0 b1)     if $type eq 'Kak';
     return 'm';
+}
+
+sub input_values {
+    my ( $name, $args, @values ) = @_;
+    my @converted;
+    for my $i ( 0 .. $#{$args} ) {
+        my $type = $args->[$i][1];
+        if ( $type eq 'Slice' || $type eq 'Phases' ) {
+            my $data = $values[$i];
+            croak "$name: $args->[$i][0] requires an array"
+                if ref($data) ne 'ARRAY' || ( $type eq 'Slice' && @{$data} % 2 );
+            push @converted, $data, scalar( @{$data} ) / ( $type eq 'Slice' ? 2 : 1 );
+        }
+        else { push @converted, $values[$i]; }
+    }
+    return @converted;
+}
+
+sub record_values {
+    my ( $name, $args, $bits, @values ) = @_;
+    for my $i ( 0 .. $#{$args} ) {
+        my $type = $args->[$i][1];
+        if ( $type =~ m{\AMat[24]\z}x ) {
+            my $class  = 'Math::RiceMath::Unitary::FFI::' . $type . $bits;
+            my $data   = $values[$i];
+            my $length = $type eq 'Mat2' ? 8 : 32;
+            croak "$name: $args->[$i][0] requires $length scalars"
+                if ref($data) ne 'HASH'
+                || ref( $data->{m} ) ne 'ARRAY'
+                || @{ $data->{m} } != $length;
+            $values[$i] = $class->new( m => $data->{m} );
+        }
+        elsif ( $type =~ m{\AR([34])\z}x ) {
+            croak "$name: $args->[$i][0] requires $1 scalars"
+                if ref( $values[$i] ) ne 'ARRAY' || @{ $values[$i] } != $1;
+        }
+    }
+    return @values;
 }
 
 sub bind_call {
@@ -66,42 +136,35 @@ sub bind_call {
     return sub {
         $call //= Math::RiceMath::Unitary::FFI::instance()->function(
             $cname . $suffix,
-            [   @types, abi_type( $out, $scalar, $bits ),
+            [   @types,
+                (   $out eq 'Special'
+                    ? ( abi_type( 'Mat4', $scalar, $bits ), $scalar . '*' )
+                    : abi_type( $out, $scalar, $bits )
+                ),
                 'record(Math::RiceMath::Unitary::FFI::Detail)*'
             ],
             'sint32'
         );
         my @values = @_;
         croak "$name expects " . scalar(@args) . " arguments" if @values != @args;
-        for my $i ( 0 .. $#args ) {
-            my $type = $args[$i][1];
-            if ( $type =~ m{\AMat[24]\z}x ) {
-                my $class  = 'Math::RiceMath::Unitary::FFI::' . $type . $bits;
-                my $data   = $values[$i];
-                my $length = $type eq 'Mat2' ? 8 : 32;
-                croak "$name: $args[$i][0] requires $length scalars"
-                    if ref($data) ne 'HASH'
-                    || ref( $data->{m} ) ne 'ARRAY'
-                    || @{ $data->{m} } != $length;
-                $values[$i] = $class->new( m => $data->{m} );
-            }
-            elsif ( $type =~ m{\AR([34])\z}x ) {
-                croak "$name: $args[$i][0] requires $1 scalars"
-                    if ref( $values[$i] ) ne 'ARRAY' || @{ $values[$i] } != $1;
-            }
-        }
+        @values = record_values( $name, \@args, $bits, @values );
         my $class     = 'Math::RiceMath::Unitary::FFI::' . $out . $bits;
-        my $is_struct = $out                            !~ m{\A(?:R[34]|T|Bool)\z}x;
+        my $is_struct = $out                            !~ m{\A(?:R[34]|T|Bool|Count|Special)\z}x;
         my $value     = $is_struct ? $class->new : $out =~ m{\AR([34])\z}x ? [ (0) x $1 ] : [0];
         my $detail    = Math::RiceMath::Unitary::FFI::Detail->new;
-        my $status    = $call->call( @values, $value, $detail );
+        my $phase     = [0];
+        $value = ( 'Math::RiceMath::Unitary::FFI::Mat4' . $bits )->new if $out eq 'Special';
+        my @outputs = $out eq 'Special' ? ( $value, $phase ) : ($value);
+        my $status  = $call->call( input_values( $name, \@args, @values ), @outputs, $detail );
         croak( Math::RiceMath::Unitary::Error->from_detail( $status, $detail ) ) if $status;
-        return { map { $_ => $value->$_() } result_fields($out) }                if $is_struct;
+        return { x => { m => $value->m }, g => $phase->[0] }      if $out eq 'Special';
+        return { map { $_ => $value->$_() } result_fields($out) } if $is_struct;
         return $value if $out =~ m{\AR[34]\z}x;
         return $value->[0];
     };
 }
 for my $row (@table) {
+    splice @{$row}, 1, 0, 'rm_unitary_' . $row->[0] if @{$row} == 3;
     for my $precision ( [ '', 'double', 64 ], [ '_f32', 'float', 32 ] ) {
         my $name = $row->[0] . $precision->[0];
 
@@ -128,6 +191,10 @@ Math::RiceMath::Unitary - Perl binding of the ricemath-unitary C library
 Functions are optional exports. Every function has an _f32 twin. Angles use radians.
 Matrices are hash references with m containing row-major interleaved real and
 imaginary scalars (8 for Mat2, 32 for Mat4). Arrays are array references.
+Complex results have re and im. Eigen results have phases and o (16 reals).
+KAK results have phase, a0, a1, c, b0, b1; matrix fields are scalar arrays.
+Special results have x (a matrix hash) and g (phase in radians). Slice inputs
+are arrays of interleaved scalars; phases accepts 1 to 16 real values.
 Euler, chamber and local results are hash references with the C field names;
 local a and b are interleaved scalar arrays. Chamber moves are 30 integer slots,
 three per move; count gives the used moves. Scalar and boolean results are numbers.
@@ -255,6 +322,35 @@ C<operator_entanglement_from_weyl(c)> returns T.
 =head2 operator_entanglement / operator_entanglement_f32
 
 C<operator_entanglement(u)> returns T.
+
+=head2 Additional functions
+
+C<unitarity_defect(d, u)> / C<unitarity_defect_f32> returns T;
+C<trace_overlap(d, u, v)> / C<trace_overlap_f32> returns Complex;
+C<frobenius_distance(d, u, v)> / C<frobenius_distance_f32> returns T;
+C<phase_invariant_distance(d, u, v)> / C<phase_invariant_distance_f32> returns T;
+C<diamond_distance_from_phases(phases)> / C<diamond_distance_from_phases_f32> returns T;
+C<diamond_distance_one_qubit(u, v)> / C<diamond_distance_one_qubit_f32> returns T;
+C<canonical_overlap(c, e)> / C<canonical_overlap_f32> returns Complex;
+C<canonical_process_fidelity(c, e)> / C<canonical_process_fidelity_f32> returns T;
+C<canonical_average_gate_infidelity(c, e)> / C<canonical_average_gate_infidelity_f32> returns T;
+C<process_fidelity(d, u, v)> / C<process_fidelity_f32> returns T;
+C<average_gate_fidelity(d, u, v)> / C<average_gate_fidelity_f32> returns T;
+C<average_gate_infidelity(d, u, v)> / C<average_gate_infidelity_f32> returns T;
+C<special_unitary(u)> / C<special_unitary_f32> returns Special;
+C<magic_basis(u)> / C<magic_basis_f32> returns Mat4;
+C<from_magic_basis(y)> / C<from_magic_basis_f32> returns Mat4;
+C<symmetric_unitary_eigen(m)> / C<symmetric_unitary_eigen_f32> returns Eigen;
+C<kak_decompose(u)> / C<kak_decompose_f32> returns Kak;
+C<three_cnot_angles(c)> / C<three_cnot_angles_f32> returns R3;
+C<three_cnot_circuit(angles)> / C<three_cnot_circuit_f32> returns Mat4;
+C<synthesize(u)> / C<synthesize_f32> returns Mat4;
+C<weyl_coordinates(u)> / C<weyl_coordinates_f32> returns R3;
+C<mirror_weyl_coordinates(u)> / C<mirror_weyl_coordinates_f32> returns R3;
+C<mirror_from_weyl(c)> / C<mirror_from_weyl_f32> returns R3;
+C<cnot_count_from_weyl(c, tol)> / C<cnot_count_from_weyl_f32> returns Count;
+C<cnot_count(u, tol)> / C<cnot_count_f32> returns Count;
+C<is_perfect_entangler(c)> / C<is_perfect_entangler_f32> returns Bool;
 
 =head1 ERRORS
 

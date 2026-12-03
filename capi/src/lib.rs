@@ -338,6 +338,7 @@ macro_rules! ctype {
     (Out3, $t:ty) => { $t };
     (Out4, $t:ty) => { $t };
     (Bool, $t:ty) => { i32 };
+    (Count, $t:ty) => { u32 };
     (ChamberReduction, $t:ty) => { RmUnitaryChamberReduction<$t> };
     (LocalFactors, $t:ty) => { RmUnitaryLocalFactors<$t> };
     (KakDecomposition, $t:ty) => { RmUnitaryKakDecomposition<$t> };
@@ -1448,3 +1449,78 @@ export!("`locally_equivalent`; angles in radians, other values dimensionless.", 
 export!("`operator_schmidt_from_weyl`; angles in radians, other values dimensionless.", rm_unitary_operator_schmidt_from_weyl, rm_unitary_operator_schmidt_from_weyl_f32, local::operator_schmidt_from_weyl, (c: In3) -> Out4);
 export!("`operator_entanglement_from_weyl`; angles in radians, other values dimensionless.", rm_unitary_operator_entanglement_from_weyl, rm_unitary_operator_entanglement_from_weyl_f32, local::operator_entanglement_from_weyl, (c: In3) -> T);
 export!("`operator_entanglement`; angles in radians, other values dimensionless.", rm_unitary_operator_entanglement, rm_unitary_operator_entanglement_f32, local::operator_entanglement, (u: Mat4) -> T);
+
+export!("`diamond_distance_one_qubit`; angles in radians, other values dimensionless.", rm_unitary_diamond_distance_one_qubit, rm_unitary_diamond_distance_one_qubit_f32, distance::diamond_distance_one_qubit, (u: Mat2, v: Mat2) -> T);
+export!("`canonical_overlap`; angles in radians, other values dimensionless.", rm_unitary_canonical_overlap, rm_unitary_canonical_overlap_f32, fidelity::canonical_overlap, (c: In3, e: In3) -> Complex);
+export!("`canonical_process_fidelity`; angles in radians, other values dimensionless.", rm_unitary_canonical_process_fidelity, rm_unitary_canonical_process_fidelity_f32, fidelity::canonical_process_fidelity, (c: In3, e: In3) -> T);
+export!("`canonical_average_gate_infidelity`; angles in radians, other values dimensionless.", rm_unitary_canonical_average_gate_infidelity, rm_unitary_canonical_average_gate_infidelity_f32, fidelity::canonical_average_gate_infidelity, (c: In3, e: In3) -> T);
+export!("`three_cnot_angles`; angles in radians, other values dimensionless.", rm_unitary_three_cnot_angles, rm_unitary_three_cnot_angles_f32, kak::three_cnot_angles, (c: In3) -> Out3);
+export!("`three_cnot_circuit`; angles in radians, other values dimensionless.", rm_unitary_three_cnot_circuit, rm_unitary_three_cnot_circuit_f32, kak::three_cnot_circuit, (angles: In3) -> Mat4);
+export!("`synthesize`; angles in radians, other values dimensionless.", rm_unitary_synthesize, rm_unitary_synthesize_f32, kak::synthesize, (u: Mat4) -> Mat4);
+export!("`mirror_weyl_coordinates`; angles in radians, other values dimensionless.", rm_unitary_mirror_weyl_coordinates, rm_unitary_mirror_weyl_coordinates_f32, weyl::mirror_weyl_coordinates, (u: Mat4) -> Out3);
+export!("`mirror_from_weyl`; angles in radians, other values dimensionless.", rm_unitary_mirror_from_weyl, rm_unitary_mirror_from_weyl_f32, weyl::mirror_from_weyl, (c: In3) -> Out3);
+export!("`cnot_count_from_weyl`; angles in radians, other values dimensionless.", rm_unitary_cnot_count_from_weyl, rm_unitary_cnot_count_from_weyl_f32, weyl::cnot_count_from_weyl, (c: In3, tol: T) -> Count);
+export!("`cnot_count`; angles in radians, other values dimensionless.", rm_unitary_cnot_count, rm_unitary_cnot_count_f32, weyl::cnot_count, (u: Mat4, tol: T) -> Count);
+export!("`is_perfect_entangler`; angles in radians, other values dimensionless.", rm_unitary_is_perfect_entangler, rm_unitary_is_perfect_entangler_f32, weyl::is_perfect_entangler, (c: In3) -> Bool);
+// The exports forward the checked C pointer and disjoint-output contract.
+unsafe fn phases_call<T: Float>(
+    phases: *const T,
+    phases_len: usize,
+    out: *mut T,
+) -> Result<(), Fault> {
+    if phases.is_null() || out.is_null() {
+        let (field, code) = if phases.is_null() {
+            ("phases", 259)
+        } else {
+            ("out", 771)
+        };
+        Err(Fault {
+            code,
+            field,
+            reason: "the pointer is null",
+        })
+    } else {
+        invoke(&["phases", "phases_len", "out"], || {
+            let values = if (1..=16).contains(&phases_len) {
+                // SAFETY: non-null checked above; caller provides the bounded readable array.
+                unsafe { core::slice::from_raw_parts(phases, phases_len) }
+            } else {
+                &[]
+            };
+            let value = ricemath_unitary::distance::diamond_distance_from_phases(values)?;
+            // SAFETY: non-null checked above; caller provides disjoint writable output.
+            unsafe { out.write(value) };
+            Ok(())
+        })
+    }
+}
+/// Diamond distance from 1 to 16 finite eigenvalue phases in radians.
+///
+/// # Safety
+/// Non-null phases is readable for the bounded length; out is writable and disjoint.
+/// Detail is null or aligned writable disjoint storage for this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_unitary_diamond_distance_from_phases(
+    phases: *const f64,
+    phases_len: usize,
+    out: *mut f64,
+    detail: *mut RmUnitaryErrorDetail,
+) -> i32 {
+    // SAFETY: forwards the caller's documented pointer contract to the shared helper.
+    finish(unsafe { phases_call(phases, phases_len, out) }, detail)
+}
+/// Diamond distance from 1 to 16 finite eigenvalue phases in radians.
+///
+/// # Safety
+/// Non-null phases is readable for the bounded length; out is writable and disjoint.
+/// Detail is null or aligned writable disjoint storage for this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_unitary_diamond_distance_from_phases_f32(
+    phases: *const f32,
+    phases_len: usize,
+    out: *mut f32,
+    detail: *mut RmUnitaryErrorDetail,
+) -> i32 {
+    // SAFETY: forwards the caller's documented pointer contract to the shared helper.
+    finish(unsafe { phases_call(phases, phases_len, out) }, detail)
+}

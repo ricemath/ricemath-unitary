@@ -185,6 +185,21 @@ static void TYPE(check_additional, S)(void) { \
     SUCCESS(TYPE(operator_schmidt_from_weyl, S)(coordinates, four, &d)); \
     SUCCESS(TYPE(operator_entanglement_from_weyl, S)(coordinates, &out, &d)); \
     SUCCESS(TYPE(operator_entanglement, S)(&v, &out, &d)); \
+    TYPE(complex, S) overlap = {0}; \
+    uint32_t count = 0; \
+    SUCCESS(TYPE(diamond_distance_from_phases, S)(coordinates, 3, &out, &d)); \
+    SUCCESS(TYPE(diamond_distance_one_qubit, S)(&u, &u, &out, &d)); \
+    SUCCESS(TYPE(canonical_overlap, S)(coordinates, coordinates, &overlap, &d)); \
+    SUCCESS(TYPE(canonical_process_fidelity, S)(coordinates, coordinates, &out, &d)); \
+    SUCCESS(TYPE(canonical_average_gate_infidelity, S)(coordinates, coordinates, &out, &d)); \
+    SUCCESS(TYPE(three_cnot_angles, S)(coordinates, four, &d)); \
+    SUCCESS(TYPE(three_cnot_circuit, S)(four, &restored, &d)); \
+    SUCCESS(TYPE(synthesize, S)(&v, &restored, &d)); \
+    SUCCESS(TYPE(mirror_weyl_coordinates, S)(&v, coordinates, &d)); \
+    SUCCESS(TYPE(mirror_from_weyl, S)(coordinates, coordinates, &d)); \
+    SUCCESS(TYPE(cnot_count_from_weyl, S)(coordinates, (T)0.001, &count, &d)); \
+    SUCCESS(TYPE(cnot_count, S)(&v, (T)0.001, &count, &d)); \
+    SUCCESS(TYPE(is_perfect_entangler, S)(coordinates, &equivalent, &d)); \
 }
 ADDITIONAL_PRECISION(double, )
 ADDITIONAL_PRECISION(float, _f32)
