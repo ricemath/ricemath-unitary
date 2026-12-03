@@ -171,3 +171,35 @@ fn other_angles<T: Float>(u: &Mat2<T>, basis: u8) -> Result<EulerAngles<T>, Erro
         [middle + third.mul_i(), t - outer],
     ]))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::extract_zxz;
+    use crate::Complex;
+
+    fn c(re: f64, im: f64) -> Complex<f64> {
+        Complex::new(re, im)
+    }
+
+    // Exact entries: arg(u11) = arg(i u10) = pi/2, so phi is exactly pi and is not wrapped.
+    #[test]
+    fn phi_exactly_pi_is_kept() {
+        let u = [[c(0.0, -0.6), c(-0.8, 0.0)], [c(0.8, 0.0), c(0.0, 0.6)]];
+        let e = extract_zxz(&u);
+        assert_eq!(e.phi, core::f64::consts::PI);
+        assert_eq!(e.phase, 0.0);
+    }
+
+    // Exact entries with det 1: phi wraps once, so the phase is exactly pi and is not wrapped.
+    #[test]
+    fn phase_exactly_pi_is_kept() {
+        let u = [
+            [c(-0.5, -0.5), c(-0.5, 0.5)],
+            [c(0.5, 0.5), c(-0.5, 0.5)],
+        ];
+        let e = extract_zxz(&u);
+        assert_eq!(e.phase, core::f64::consts::PI);
+        assert!((e.phi + core::f64::consts::FRAC_PI_2).abs() < 1e-15);
+        assert_eq!(e.lambda, 0.0);
+    }
+}
