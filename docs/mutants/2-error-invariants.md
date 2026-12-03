@@ -52,5 +52,5 @@ sweep remains uncompleted. Temporary storage exhaustion invalidated an earlier
 focused attempt. Completed runs used `TMPDIR` under `target/`; the gate also needs
 writable `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` in this restricted environment.
 
-`tools/gate.sh` exited zero with final line `GATE GREEN`. A final rerun after the
-last signed-zero assertion is in progress.
+`tools/gate.sh` exited zero with final line `GATE GREEN`, including the final
+rerun after the signed-zero assertion. All new tests complete in under five seconds.
