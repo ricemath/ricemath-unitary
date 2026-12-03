@@ -15,3 +15,4 @@ All valid-input Rust-bit comparisons pass. The full gate is progressing after C 
 The full gate cleared Rust lint and is running the remaining language checks. The complete implementation exceeds the packet 400-line limit; this requires an owner decision, not a task-plan edit.
 The C generator now passes lint standard v1 without baseline changes. Waiting for the full gate; the remaining scope issue is the explicit 400-line budget.
 C lint required splitting the new smoke checks into a separate helper; no lint exceptions were added. The gate is running again with that fix.
+All language lint stages now pass. The full gate is compiling and running the repository tests; no fixture, core algorithm, dependency or baseline changes were made.
