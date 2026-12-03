@@ -79,6 +79,36 @@ package Math::RiceMath::Unitary::FFI::Local32;
 use FFI::Platypus::Record;
 record_layout_1( 'float' => 'phase', 'float[8]' => 'a', 'float[8]' => 'b' );
 
+package Math::RiceMath::Unitary::FFI::Complex64;
+use FFI::Platypus::Record;
+record_layout_1( 'double' => 're', 'double' => 'im' );
+
+package Math::RiceMath::Unitary::FFI::Eigen64;
+use FFI::Platypus::Record;
+record_layout_1( 'double[4]' => 'phases', 'double[16]' => 'o' );
+
+package Math::RiceMath::Unitary::FFI::Kak64;
+use FFI::Platypus::Record;
+record_layout_1(
+    'double' => 'phase',
+    map { ( 'double[' . ( $_ eq 'c' ? 3 : 8 ) . ']', $_ ) } qw(a0 a1 c b0 b1)
+);
+
+package Math::RiceMath::Unitary::FFI::Complex32;
+use FFI::Platypus::Record;
+record_layout_1( 'float' => 're', 'float' => 'im' );
+
+package Math::RiceMath::Unitary::FFI::Eigen32;
+use FFI::Platypus::Record;
+record_layout_1( 'float[4]' => 'phases', 'float[16]' => 'o' );
+
+package Math::RiceMath::Unitary::FFI::Kak32;
+use FFI::Platypus::Record;
+record_layout_1(
+    'float' => 'phase',
+    map { ( 'float[' . ( $_ eq 'c' ? 3 : 8 ) . ']', $_ ) } qw(a0 a1 c b0 b1)
+);
+
 package Math::RiceMath::Unitary::FFI::Detail;
 use FFI::Platypus::Record;
 record_layout_1(
