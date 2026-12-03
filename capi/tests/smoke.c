@@ -153,7 +153,44 @@ static void TYPE(check_details, S)(void) { \
 }
 DETAIL_PRECISION(double, )
 DETAIL_PRECISION(float, _f32)
+#define ADDITIONAL_PRECISION(T, S) \
+static void TYPE(check_additional, S)(void) { \
+    TYPE(mat2, S) u = {0}; \
+    TYPE(mat4, S) v = {0}; \
+    TYPE(mat4, S) restored = {0}; \
+    TYPE(euler_angles, S) angles = {0}; \
+    T coordinates[3] = {(T)0.1, (T)0.2, (T)0.3}; \
+    T out = (T)0; \
+    rm_unitary_error_detail d; \
+    rm_unitary_error_detail zero; \
+    (void)memset(&zero, 0, sizeof(zero)); \
+    SUCCESS(TYPE(rx, S)((T)0.5, &u, &d)); \
+    SUCCESS(TYPE(canonical_gate, S)((T)0.1, (T)0.2, (T)0.3, &v, &d)); \
+    T four[4] = {0}; \
+    int32_t equivalent = 0; \
+    SUCCESS(TYPE(xyx_angles, S)(&u, &angles, &d)); \
+    SUCCESS(TYPE(xzx_angles, S)(&u, &angles, &d)); \
+    SUCCESS(TYPE(yzy_angles, S)(&u, &angles, &d)); \
+    SUCCESS(TYPE(zsx_angles, S)(&u, four, &d)); \
+    SUCCESS(TYPE(psx_angles, S)(&u, four, &d)); \
+    SUCCESS(TYPE(rxx, S)((T)0.2, &restored, &d)); \
+    SUCCESS(TYPE(ryy, S)((T)0.2, &restored, &d)); \
+    SUCCESS(TYPE(rzz, S)((T)0.2, &restored, &d)); \
+    SUCCESS(TYPE(cphase, S)((T)0.2, &restored, &d)); \
+    SUCCESS(TYPE(fsim, S)((T)0.2, (T)0.3, &restored, &d)); \
+    SUCCESS(TYPE(controlled, S)(&u, &restored, &d)); \
+    SUCCESS(TYPE(entangling_power_from_weyl, S)(coordinates, &out, &d)); \
+    SUCCESS(TYPE(entangling_power, S)(&v, &out, &d)); \
+    SUCCESS(TYPE(locally_equivalent, S)(&v, &v, (T)0.001, &equivalent, &d)); \
+    SUCCESS(TYPE(operator_schmidt_from_weyl, S)(coordinates, four, &d)); \
+    SUCCESS(TYPE(operator_entanglement_from_weyl, S)(coordinates, &out, &d)); \
+    SUCCESS(TYPE(operator_entanglement, S)(&v, &out, &d)); \
+}
+ADDITIONAL_PRECISION(double, )
+ADDITIONAL_PRECISION(float, _f32)
 int main(void) {
+    rm_unitary_check_additional();
+    rm_unitary_check_additional_f32();
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     CHECK(sizeof(rm_unitary_error_detail) == 208);
     CHECK(offsetof(rm_unitary_error_detail, code) == 0);
