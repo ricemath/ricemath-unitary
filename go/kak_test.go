@@ -22,7 +22,7 @@ func checkKak[T Float](t *testing.T, u Mat4[T]) KakDecomposition[T] {
 	}
 	c := must(WeylCoordinates(u))
 	portCheck(t, !(maxDiff(k.C[:], c[:]) > 0 || k.Phase <= -T(3.141592653589793) || k.Phase > T(3.141592653589793)), "coordinates or phase")
-	portCheck(t, !(err := checkChamber(k.C); err != nil), err)
+	portCheck(t, checkChamber(k.C) == nil, "chamber")
 	return k
 }
 
