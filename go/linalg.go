@@ -9,22 +9,26 @@ func at[T Float](m Mat4[T], i, j int) Complex[T] {
 	}
 	return m[i][j]
 }
+
 func put[T Float](m *Mat4[T], i, j int, v Complex[T]) {
 	if i >= 0 && i < 4 && j >= 0 && j < 4 {
 		m[i][j] = v
 	}
 }
+
 func rat[T Float](m RealMat4[T], i, j int) T {
 	if i < 0 || i >= 4 || j < 0 || j >= 4 {
 		return 0
 	}
 	return m[i][j]
 }
+
 func rput[T Float](m *RealMat4[T], i, j int, v T) {
 	if i >= 0 && i < 4 && j >= 0 && j < 4 {
 		m[i][j] = v
 	}
 }
+
 func sat[T Float](u []Complex[T], i int) Complex[T] {
 	if i < 0 || i >= len(u) {
 		return ComplexZero[T]()
@@ -46,6 +50,7 @@ func mul[T Float](a, b Mat4[T]) Mat4[T] {
 	}
 	return out
 }
+
 func adjoint[T Float](a Mat4[T]) Mat4[T] {
 	var out Mat4[T]
 	for i := range out {
@@ -55,6 +60,7 @@ func adjoint[T Float](a Mat4[T]) Mat4[T] {
 	}
 	return out
 }
+
 func gramMinusIdentity[T Float](u Mat4[T]) Mat4[T] {
 	var g Mat4[T]
 	for i := range g {
@@ -71,6 +77,7 @@ func gramMinusIdentity[T Float](u Mat4[T]) Mat4[T] {
 	}
 	return g
 }
+
 func maxPart[T Float](m Mat4[T]) T {
 	var e T
 	for _, row := range m {
@@ -87,11 +94,13 @@ func matrixDefect[T Float](u Mat4[T]) T { return maxPart(gramMinusIdentity(u)) }
 func minor[T Float](m Mat4[T], r, j, k int) Complex[T] {
 	return m[r][j].Mul(m[r+1][k]).Sub(m[r][k].Mul(m[r+1][j]))
 }
+
 func det4[T Float](m Mat4[T]) Complex[T] {
 	top := func(j, k int) Complex[T] { return minor(m, 0, j, k) }
 	low := func(j, k int) Complex[T] { return minor(m, 2, j, k) }
 	return top(0, 1).Mul(low(2, 3)).Sub(top(0, 2).Mul(low(1, 3))).Add(top(0, 3).Mul(low(1, 2))).Add(top(1, 2).Mul(low(0, 3))).Sub(top(1, 3).Mul(low(0, 2))).Add(top(2, 3).Mul(low(0, 1)))
 }
+
 func rdet4[T Float](m RealMat4[T]) T {
 	var c Mat4[T]
 	for i := range c {
@@ -124,10 +133,12 @@ func polish[T Float](x Mat4[T]) (Mat4[T], error) {
 	}
 	return x, nil
 }
+
 func magicP[T Float]() Mat4[T] {
 	o, one, i := ComplexZero[T](), ComplexOne[T](), NewComplex(T(0), T(1))
 	return Mat4[T]{{one, o, o, i}, {o, i, one, o}, {o, i, one.Neg(), o}, {one, o, o, i.Neg()}}
 }
+
 func toMagic[T Float](u Mat4[T]) Mat4[T] {
 	p := magicP[T]()
 	y := mul(adjoint(p), mul(u, p))
@@ -138,6 +149,7 @@ func toMagic[T Float](u Mat4[T]) Mat4[T] {
 	}
 	return y
 }
+
 func fromMagic[T Float](y Mat4[T]) Mat4[T] {
 	p := magicP[T]()
 	u := mul(p, mul(y, adjoint(p)))

@@ -14,6 +14,7 @@ func eulerValues[T Float](e EulerAngles[T]) []T { return []T{e.Theta, e.Phi, e.L
 func zxzFunctions[T Float]() map[string]eulerFunc[T] {
 	return map[string]eulerFunc[T]{"zxz_angles": ZxzAngles[T], "xyx_angles": XyxAngles[T], "xzx_angles": XzxAngles[T], "yzy_angles": YzyAngles[T]}
 }
+
 func rotation[T Float](axis byte, a T) Mat2[T] {
 	c, s := cos(a*T(0.5)), sin(a*T(0.5))
 	switch axis {
@@ -25,6 +26,7 @@ func rotation[T Float](axis byte, a T) Mat2[T] {
 		return Mat2[T]{{ComplexCis(-a * T(0.5)), {}}, {{}, ComplexCis(a * T(0.5))}}
 	}
 }
+
 func phaseMatrix[T Float](u Mat2[T], phase T) Mat2[T] {
 	for i := range u {
 		for j := range u[i] {
@@ -33,9 +35,11 @@ func phaseMatrix[T Float](u Mat2[T], phase T) Mat2[T] {
 	}
 	return u
 }
+
 func eulerOperator[T Float](basis string, e EulerAngles[T]) Mat2[T] {
 	return phaseMatrix(mul2(rotation(basis[0], e.Phi), mul2(rotation(basis[1], e.Theta), rotation(basis[2], e.Lambda))), e.Phase)
 }
+
 func assertEulerRebuild[T Float](t *testing.T, basis string, u Mat2[T], e EulerAngles[T]) {
 	t.Helper()
 	if !(e.Theta >= 0 && e.Theta <= T(math.Pi)) {
@@ -55,6 +59,7 @@ func assertEulerRebuild[T Float](t *testing.T, basis string, u Mat2[T], e EulerA
 		}
 	}
 }
+
 func assertEulerInvalid[T Float](t *testing.T, f eulerFunc[T]) {
 	t.Helper()
 	u := rotation('x', T(0.3))
@@ -70,6 +75,7 @@ func assertEulerInvalid[T Float](t *testing.T, f eulerFunc[T]) {
 	}
 	checkEulerError(t, f, scaled, "must be unitary")
 }
+
 func checkEulerError[T Float](t *testing.T, f eulerFunc[T], u Mat2[T], reason string) {
 	t.Helper()
 	_, err := f(u)
@@ -78,6 +84,7 @@ func checkEulerError[T Float](t *testing.T, f eulerFunc[T], u Mat2[T], reason st
 		t.Fatalf("expected InvalidInput u %s, got %v", reason, err)
 	}
 }
+
 func replayEuler[T Float](t *testing.T, name string, f eulerFunc[T]) {
 	t.Helper()
 	r := replay(t, name, func(_ string, _ []int, a []T) ([]T, error) { e, err := f(m2(a)); return eulerValues(e), err })
@@ -86,10 +93,12 @@ func replayEuler[T Float](t *testing.T, name string, f eulerFunc[T]) {
 		t.Fatalf("unexpected report: %+v", r)
 	}
 }
+
 func TestZxzAnglesReplay(t *testing.T) {
 	replayEuler(t, "zxz_angles", ZxzAngles[float64])
 	replayEuler(t, "zxz_angles", ZxzAngles[float32])
 }
+
 func zxzProperties[T Float](t *testing.T) {
 	for _, e := range []EulerAngles[T]{{T(.3), T(-1.1), T(2.3), T(.2)}, {T(1.2), T(2.4), T(-.7), T(-.4)}, {T(2.9), T(-2), T(-1.7), T(2.6)}, {T(1e-6), T(1.5), T(-2.5), T(-2.8)}, {T(math.Pi - 1e-5), T(-.4), T(.8), T(1.1)}, {T(.7), T(2.8), T(2.9), T(-1.9)}} {
 		u := eulerOperator("zxz", e)
@@ -107,10 +116,12 @@ func zxzProperties[T Float](t *testing.T) {
 	u := Mat2[T]{{{Re: h}, {Re: h}}, {{Re: h}, {Re: -h}}}
 	assertEulerRebuild(t, "zxz", u, must(ZxzAngles(u)))
 }
+
 func TestZxzAnglesRebuildAndStayInRange(t *testing.T) {
 	zxzProperties[float64](t)
 	zxzProperties[float32](t)
 }
+
 func zxzEndpoints[T Float](t *testing.T) {
 	for _, u := range []Mat2[T]{{{{Re: 1}, {}}, {{}, {Re: 1}}}, {{{Re: 1}, {}}, {{}, {Re: -1}}}, {{{}, {Re: 1}}, {{Re: 1}, {}}}, {{{}, {Im: -1}}, {{Im: 1}, {}}}} {
 		assertEulerRebuild(t, "zxz", u, must(ZxzAngles(u)))
@@ -124,10 +135,12 @@ func zxzEndpoints[T Float](t *testing.T) {
 		assertEulerRebuild(t, "zxz", u, e)
 	}
 }
+
 func TestZxzAnglesExactEndpointsAndDiagonalConvention(t *testing.T) {
 	zxzEndpoints[float64](t)
 	zxzEndpoints[float32](t)
 }
+
 func TestZxzAnglesRejectsNaNAndNonunitaryInput(t *testing.T) {
 	for _, f := range zxzFunctions[float64]() {
 		assertEulerInvalid(t, f)
@@ -136,6 +149,7 @@ func TestZxzAnglesRejectsNaNAndNonunitaryInput(t *testing.T) {
 		assertEulerInvalid(t, f)
 	}
 }
+
 func compareEuler(t *testing.T, a EulerAngles[float64], b EulerAngles[float32]) {
 	t.Helper()
 	for i, x := range eulerValues(a) {
@@ -144,6 +158,7 @@ func compareEuler(t *testing.T, a EulerAngles[float64], b EulerAngles[float32]) 
 		}
 	}
 }
+
 func roundMatrix(u Mat2[float64]) Mat2[float32] {
 	var v Mat2[float32]
 	for i := range u {
@@ -153,6 +168,7 @@ func roundMatrix(u Mat2[float64]) Mat2[float32] {
 	}
 	return v
 }
+
 func TestZxzAnglesF32AgreesWithF64(t *testing.T) {
 	for _, theta := range []float64{0, .3, 1.2, 2.9, 1e-6, math.Pi - 1e-5} {
 		u := eulerOperator("zxz", EulerAngles[float64]{theta, -1.1, 2.3, .4})
@@ -193,17 +209,9 @@ func replayExtraEuler[T Float](t *testing.T, group string, f func(string, Mat2[T
 		delta := maxDiff(mapValues(y, func(a T) float64 { return float64(a) }), o)
 		r.worst = math.Max(r.worst, delta/unit)
 		if !within(delta, bound) {
-			t.Errorf("%s %s: route O error %g bound %g got %v want %v", name, row[1], delta, bound,y,o)
+			t.Errorf("%s %s: route O error %g bound %g got %v want %v", name, row[1], delta, bound, y, o)
 		}
-		for i, a := range y {
-			lower := a > -T(math.Pi)
-			if group == "other" && i == 0 {
-				lower = a >= 0
-			}
-			if !(lower && a <= T(math.Pi)) {
-				t.Errorf("%s %s range %v", name, row[1], y)
-			}
-		}
+		checkExtraRanges(t, group, name, row[1], y)
 		residual := matrixResidual(u, rebuild(name, y))
 		if !within(residual, 128*math.Max(eps[T](), eps[float32]())) {
 			t.Errorf("%s %s rebuild %g", name, row[1], residual)
@@ -239,6 +247,7 @@ func replayExtraEuler[T Float](t *testing.T, group string, f func(string, Mat2[T
 		}
 	}
 }
+
 func matrixResidual[T Float](a, b Mat2[T]) float64 {
 	var e float64
 	for i := range a {
@@ -248,14 +257,17 @@ func matrixResidual[T Float](a, b Mat2[T]) float64 {
 	}
 	return e
 }
+
 func otherReplay[T Float](t *testing.T) {
 	fs := zxzFunctions[T]()
 	replayExtraEuler(t, "other", func(n string, u Mat2[T]) ([]T, error) { e, err := fs[n](u); return eulerValues(e), err }, func(n string, a []T) Mat2[T] { return eulerOperator(n[:3], EulerAngles[T]{a[0], a[1], a[2], a[3]}) })
 }
+
 func TestXyxAnglesXzxAnglesYzyAnglesReplay(t *testing.T) {
 	otherReplay[float64](t)
 	otherReplay[float32](t)
 }
+
 func TestXyxAnglesXzxAnglesYzyAnglesEndpointsAndF32Agreement(t *testing.T) {
 	for name, f := range zxzFunctions[float64]() {
 		if name == "zxz_angles" {
@@ -282,6 +294,19 @@ func TestXyxAnglesXzxAnglesYzyAnglesEndpointsAndF32Agreement(t *testing.T) {
 			if abs(e.Theta) > 0 || abs(e.Phi-e.Lambda) > 0 {
 				t.Fatal("diagonal convention", name, e)
 			}
+		}
+	}
+}
+
+func checkExtraRanges[T Float](t *testing.T, group, name, kind string, y []T) {
+	t.Helper()
+	for i, a := range y {
+		lower := a > -T(math.Pi)
+		if group == "other" && i == 0 {
+			lower = a >= 0
+		}
+		if !(lower && a <= T(math.Pi)) {
+			t.Errorf("%s %s range %v", name, kind, y)
 		}
 	}
 }
