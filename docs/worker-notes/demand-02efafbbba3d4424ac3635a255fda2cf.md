@@ -17,3 +17,4 @@ The C generator now passes lint standard v1 without baseline changes. Waiting fo
 C lint required splitting the new smoke checks into a separate helper; no lint exceptions were added. The gate is running again with that fix.
 All language lint stages now pass. The full gate is compiling and running the repository tests; no fixture, core algorithm, dependency or baseline changes were made.
 Recorded NEEDS_OWNER.json with two concrete options for the line-budget conflict: approve the current change up to 900 lines, or split it into prerequisite and Perl rows.
+C smoke passed 697 checks; Rust and no_std checks passed, and Python binding tests passed 31 cases. Remaining gate stages cover Go and Perl.
