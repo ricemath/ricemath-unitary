@@ -4,6 +4,8 @@ import (
 	"errors"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
 )
 
 type eulerFunc[T Float] func(Mat2[T]) (EulerAngles[T], error)
@@ -155,5 +157,131 @@ func TestZxzAnglesF32AgreesWithF64(t *testing.T) {
 	for _, theta := range []float64{0, .3, 1.2, 2.9, 1e-6, math.Pi - 1e-5} {
 		u := eulerOperator("zxz", EulerAngles[float64]{theta, -1.1, 2.3, .4})
 		compareEuler(t, must(ZxzAngles(u)), must(ZxzAngles(roundMatrix(u))))
+	}
+}
+
+// replayExtraEuler uses the generated tables for the five newer Euler bases.
+// Their X columns contain one scalar, rather than the main table's angle vector.
+func replayExtraEuler[T Float](t *testing.T, group string, f func(string, Mat2[T]) ([]T, error), rebuild func(string, []T) Mat2[T]) {
+	t.Helper()
+	suffix := ""
+	if is32[T]() {
+		suffix = "_f32"
+	}
+	table := must(fixture.Read("../tests/data/euler_" + group + suffix + ".tsv"))
+	reports := map[string]replayReport{}
+	for _, row := range table.Rows {
+		name := row[0]
+		r := reports[name]
+		r.rows++
+		u := m2(args[T](row[2]))
+		y, err := f(name, u)
+		if row[3] != "-" {
+			r.errorRows++
+			if !errorMatches(err, row[3]) {
+				t.Errorf("%s %s: %v", name, row[1], err)
+			}
+			reports[name] = r
+			continue
+		}
+		if err != nil {
+			t.Fatal(name, row[1], err)
+		}
+		o := nums(row[4])
+		unit := num(row[5]) * eps[T]()
+		bound := num(row[6]) * unit
+		delta := maxDiff(mapValues(y, func(a T) float64 { return float64(a) }), o)
+		r.worst = math.Max(r.worst, delta/unit)
+		if !within(delta, bound) {
+			t.Errorf("%s %s: route O error %g bound %g got %v want %v", name, row[1], delta, bound,y,o)
+		}
+		for i, a := range y {
+			lower := a > -T(math.Pi)
+			if group == "other" && i == 0 {
+				lower = a >= 0
+			}
+			if !(lower && a <= T(math.Pi)) {
+				t.Errorf("%s %s range %v", name, row[1], y)
+			}
+		}
+		residual := matrixResidual(u, rebuild(name, y))
+		if !within(residual, 128*math.Max(eps[T](), eps[float32]())) {
+			t.Errorf("%s %s rebuild %g", name, row[1], residual)
+		}
+		if row[7] != "-" {
+			r.xRows++
+			x := num(row[7])
+			var e, b float64
+			if group == "other" {
+				e = math.Abs(float64(y[0]) - x)
+				b = bound + math.Abs(o[0]-x)
+			} else {
+				e = math.Abs(residual - x)
+				b = 8 * bound
+			}
+			if !within(e, b) {
+				t.Errorf("%s %s: route X error %g bound %g", name, row[1], e, b)
+			}
+		}
+		reports[name] = r
+	}
+	expected := 3
+	if group == "sx" {
+		expected = 2
+	}
+	if len(reports) != expected {
+		t.Fatal("missing functions", reports)
+	}
+	for name, r := range reports {
+		t.Logf("%s float32=%v: %+v", name, is32[T](), r)
+		if r.rows-r.errorRows < 15 || r.errorRows != 3 || r.xRows < 5 {
+			t.Fatal(name, r)
+		}
+	}
+}
+func matrixResidual[T Float](a, b Mat2[T]) float64 {
+	var e float64
+	for i := range a {
+		for j := range a[i] {
+			e = math.Max(e, float64(a[i][j].Sub(b[i][j]).Abs()))
+		}
+	}
+	return e
+}
+func otherReplay[T Float](t *testing.T) {
+	fs := zxzFunctions[T]()
+	replayExtraEuler(t, "other", func(n string, u Mat2[T]) ([]T, error) { e, err := fs[n](u); return eulerValues(e), err }, func(n string, a []T) Mat2[T] { return eulerOperator(n[:3], EulerAngles[T]{a[0], a[1], a[2], a[3]}) })
+}
+func TestXyxAnglesXzxAnglesYzyAnglesReplay(t *testing.T) {
+	otherReplay[float64](t)
+	otherReplay[float32](t)
+}
+func TestXyxAnglesXzxAnglesYzyAnglesEndpointsAndF32Agreement(t *testing.T) {
+	for name, f := range zxzFunctions[float64]() {
+		if name == "zxz_angles" {
+			continue
+		}
+		f32 := zxzFunctions[float32]()[name]
+		basis := name[:3]
+		for _, theta := range []float64{0, 1e-7, .3, 1.7, math.Pi - 1e-6, math.Pi} {
+			u := eulerOperator(basis, EulerAngles[float64]{theta, -.7, 1.2, .4})
+			a := must(f(u))
+			assertEulerRebuild(t, basis, u, a)
+			v := roundMatrix(u)
+			b := must(f32(v))
+			assertEulerRebuild(t, basis, v, b)
+			if theta > 1e-5 && theta < math.Pi-1e-5 {
+				compareEuler(t, a, b)
+			}
+		}
+		u := Mat2[float64]{{{Re: 1.0003}, {Re: .0003, Im: -.0003}}, {{Re: .0003, Im: .0003}, {Re: 1.0001}}}
+		if _, err := f(u); err != nil {
+			t.Fatal("C4 before conjugation", name, err)
+		}
+		for _, e := range []EulerAngles[float64]{must(f(rotation(basis[0], .8)))} {
+			if abs(e.Theta) > 0 || abs(e.Phi-e.Lambda) > 0 {
+				t.Fatal("diagonal convention", name, e)
+			}
+		}
 	}
 }
