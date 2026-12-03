@@ -1,9 +1,4 @@
 extend = "ruff.toml"
 
-# Lint standard v1 baseline of the Python files (it only shrinks). The oracle dispatchers and the
-# mirror methods follow the Rust methods branch by branch; splitting them would hide that match.
+# Lint standard v1 baseline of the Python files (it only shrinks). No file has an exception left.
 [lint.extend-per-file-ignores]
-"tools/lint/check_lints.py" = ["S603"]
-"tools/oracle/formulas.py" = ["C901", "PLR0911"]
-"tools/oracle/gen_fixtures.py" = ["C901", "PLR0911", "PLR0912"]
-"tools/oracle/mirror.py" = ["C901", "PLR0911", "PLR0912"]
