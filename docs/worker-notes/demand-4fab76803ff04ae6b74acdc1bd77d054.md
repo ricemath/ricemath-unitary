@@ -6,3 +6,4 @@ Confirmed rustfmt failure and formatted the ZXZ test; focused ZXZ tests pass. Fu
 Removed retained debug output, made ZXZ assertions compatible with no_std, and added exact identity/product integration checks. Production already uses >= for the outer-angle wrap; preserving it per tests-only scope.
 Focused integration tests pass in 0.08 s and ZXZ no_std tests pass. Full gate started; mutation baseline continues. Fixed an inferred scalar type and made Float calls explicit.
 Comparison with original task base revealed an accidentally retained production >= mutation. Restored original > so the final row changes production only inside test modules; strengthening its phase assertion to catch the mutation.
+Baseline reports Complex::zero -> Default as missed, consistent with sealed f32/f64 positive-zero defaults. Replaced the retained approximate ZXZ input with an exact unitary to assert the pi boundary without copied decimal output.
