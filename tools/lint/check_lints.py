@@ -103,7 +103,10 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
+ATTR = re.compile(r'#!?\[\s*((?:cfg_attr|allow|expect)\s*\('
+                  r'(?:[^"\]]|"(?:\\.|[^"\\])*")*)\]', re.DOTALL)
+DIRECTIVE = re.compile(r"(?:^|[(,])\s*(allow|expect)\s*\(")
+TOKENS = re.compile(r'"(?:\\.|[^"\\])*"|[()]')
 
 
 def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
@@ -174,14 +177,22 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
 def attributes(text: str) -> list[tuple[str, str]]:
     """Return (kind, attribute text) of each allow or expect lint attribute."""
     out = []
-    for m in ATTR.finditer(text):
-        depth, i = 0, m.end() - 1
-        while i < len(text):
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            if depth == 0:
-                break
-            i += 1
-        out.append((m.group(1), text[m.end() : i]))
+    for attribute in ATTR.finditer(text):
+        content = attribute.group(1)
+        cursor = 0
+        while match := DIRECTIVE.search(content, cursor):
+            depth, end = 1, match.end()
+            # Quoted reasons may contain parentheses or directive-like text.
+            for token in TOKENS.finditer(content, end):
+                if token.group() == "(":
+                    depth += 1
+                elif token.group() == ")":
+                    depth -= 1
+                if depth == 0:
+                    end = token.start()
+                    break
+            out.append((match.group(1), content[match.end():end]))
+            cursor = end + 1
     return out
 
 
@@ -292,6 +303,18 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return the faults of the self test (R6): one pass and three failing changes."""
     out = []
+    # A cfg_attr may contain several lint directives, including nested cfg_attr.
+    sample = ('#[cfg_attr(any(), expect(dead_code, reason = "x"), '
+              'cfg_attr(all(), allow(unused_imports)))]')
+    if attributes(sample) != [("expect", 'dead_code, reason = "x"'),
+                              ("allow", "unused_imports")]:
+        out.append("self-test: multiple cfg_attr lint directives are not found")
+    quoted = '#![expect(dead_code, reason = "closing ) ] and , allow(unused)")]'
+    if attributes(quoted) != [("expect", 'dead_code, reason = "closing ) ] and , allow(unused)"')]:
+        out.append("self-test: a quoted reason is parsed as a lint directive")
+    multiple = '#[cfg_attr(any(), expect(dead_code, unused_imports, reason = "x"))]'
+    if sum(lint_names(body) for _, body in attributes(multiple)) != 2:
+        out.append("self-test: multiple expected lint names are not counted")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
