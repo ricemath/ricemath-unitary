@@ -1,45 +1,126 @@
 package unitary
 
 import (
- "errors"
- "math"
- "testing"
+	"errors"
+	"math"
+	"testing"
 )
 
-func identity4[T Float]() Mat4[T] {var m Mat4[T];for k:=0;k<4;k++ {m[k][k]=ComplexOne[T]()};return m}
+func identity4[T Float]() Mat4[T] {
+	var m Mat4[T]
+	for k := 0; k < 4; k++ {
+		m[k][k] = ComplexOne[T]()
+	}
+	return m
+}
 func TestLinalgAccessAndProducts(t *testing.T) {
- m:=identity4[float64]();put(&m,0,1,NewComplex(0.,2.));put(&m,5,5,NewComplex(9.,9.))
- if at(m,0,1).Sub(NewComplex(0.,2.)).Abs()>0 || at(m,7,0).Abs()>0 {t.Fatal("complex access")}
- a:=adjoint(m);if at(a,1,0).Sub(NewComplex(0.,-2.)).Abs()>0 {t.Fatal("adjoint")}
- p:=mul(m,a);if at(p,0,0).Sub(ComplexReal(5.)).Abs()>0 {t.Fatal("product")}
- var r RealMat4[float32];rput(&r,1,2,3);rput(&r,9,2,3)
- if abs(rat(r,1,2)-3)>0 || abs(rat(r,9,9))>0 || sat([]Complex[float64]{NewComplex(1.,1.)},3).Abs()>0 {t.Fatal("real/slice access")}
- if at(m,-1,0).Abs()>0 || abs(rat(r,-1,0))>0 || sat([]Complex[float64]{},-1).Abs()>0 {t.Fatal("negative access")}
- put(&m,-1,0,ComplexOne[float64]());rput(&r,0,-1,3)
+	m := identity4[float64]()
+	put(&m, 0, 1, NewComplex(0., 2.))
+	put(&m, 5, 5, NewComplex(9., 9.))
+	if at(m, 0, 1).Sub(NewComplex(0., 2.)).Abs() > 0 || at(m, 7, 0).Abs() > 0 {
+		t.Fatal("complex access")
+	}
+	a := adjoint(m)
+	if at(a, 1, 0).Sub(NewComplex(0., -2.)).Abs() > 0 {
+		t.Fatal("adjoint")
+	}
+	p := mul(m, a)
+	if at(p, 0, 0).Sub(ComplexReal(5.)).Abs() > 0 {
+		t.Fatal("product")
+	}
+	var r RealMat4[float32]
+	rput(&r, 1, 2, 3)
+	rput(&r, 9, 2, 3)
+	if abs(rat(r, 1, 2)-3) > 0 || abs(rat(r, 9, 9)) > 0 || sat([]Complex[float64]{NewComplex(1., 1.)}, 3).Abs() > 0 {
+		t.Fatal("real/slice access")
+	}
+	if at(m, -1, 0).Abs() > 0 || abs(rat(r, -1, 0)) > 0 || sat([]Complex[float64]{}, -1).Abs() > 0 {
+		t.Fatal("negative access")
+	}
+	put(&m, -1, 0, ComplexOne[float64]())
+	rput(&r, 0, -1, 3)
 }
 func TestLinalgDeterminants(t *testing.T) {
- var m Mat4[float64];m[0][1]=ComplexReal(1.);m[1][0]=ComplexReal(2.);m[2][2]=ComplexReal(3.);m[3][3]=NewComplex(0.,1.)
- if det4(m).Sub(NewComplex(0.,-6.)).Abs()>0 {t.Fatal("complex determinant")}
- r:=RealMat4[float64]{{2,0,0,0},{0,3,0,0},{0,0,0,1},{0,0,1,0}}
- if abs(rdet4(r)+6)>0 {t.Fatal("real determinant")}
+	var m Mat4[float64]
+	m[0][1] = ComplexReal(1.)
+	m[1][0] = ComplexReal(2.)
+	m[2][2] = ComplexReal(3.)
+	m[3][3] = NewComplex(0., 1.)
+	if det4(m).Sub(NewComplex(0., -6.)).Abs() > 0 {
+		t.Fatal("complex determinant")
+	}
+	r := RealMat4[float64]{{2, 0, 0, 0}, {0, 3, 0, 0}, {0, 0, 0, 1}, {0, 0, 1, 0}}
+	if abs(rdet4(r)+6) > 0 {
+		t.Fatal("real determinant")
+	}
 }
 func polishProperties[T Float](t *testing.T) {
- t.Helper();x:=identity4[T]();x[0][1]=NewComplex(T(3e-4),T(1e-4));x[2][2]=NewComplex(T(1),T(-5e-4))
- if !(matrixDefect(x)>T(1e-4)) {t.Fatal("starting defect")}
- y,err:=polish(x);if err!=nil {t.Fatal(err)}
- if !(matrixDefect(y)<=16*epsilon[T]()) {t.Fatal("polish defect")}
- a:=make([]Complex[T],0,16);for _,row:=range y {a=append(a,row[:]...)}
- if !(defect(4,a)<=16*epsilon[T]()) {t.Fatal("slice defect")}
- far:=identity4[T]();far[0][0]=ComplexReal(T(40));_,err=polish(far);var nv *NoValueError
- if !errors.As(err,&nv) || nv.Reason!="the unitary polish did not converge" {t.Fatal(err)}
- x[0][0].Re=T(math.NaN());if !math.IsInf(float64(maxPart(x)),1) {t.Fatal("nonfinite part")}
- if _,err=polish(x);!errors.Is(err,ErrNoValue) {t.Fatal("nonfinite polish",err)}
+	t.Helper()
+	x := identity4[T]()
+	x[0][1] = NewComplex(T(3e-4), T(1e-4))
+	x[2][2] = NewComplex(T(1), T(-5e-4))
+	if !(matrixDefect(x) > T(1e-4)) {
+		t.Fatal("starting defect")
+	}
+	y, err := polish(x)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !(matrixDefect(y) <= 16*epsilon[T]()) {
+		t.Fatal("polish defect")
+	}
+	a := make([]Complex[T], 0, 16)
+	for _, row := range y {
+		a = append(a, row[:]...)
+	}
+	if !(defect(4, a) <= 16*epsilon[T]()) {
+		t.Fatal("slice defect")
+	}
+	far := identity4[T]()
+	far[0][0] = ComplexReal(T(40))
+	_, err = polish(far)
+	var nv *NoValueError
+	if !errors.As(err, &nv) || nv.Reason != "the unitary polish did not converge" {
+		t.Fatal(err)
+	}
+	x[0][0].Re = T(math.NaN())
+	if !math.IsInf(float64(maxPart(x)), 1) {
+		t.Fatal("nonfinite part")
+	}
+	if _, err = polish(x); !errors.Is(err, ErrNoValue) {
+		t.Fatal("nonfinite polish", err)
+	}
 }
-func TestLinalgPolishReachesAUnitaryMatrix(t *testing.T) {polishProperties[float64](t);polishProperties[float32](t)}
+func TestLinalgPolishReachesAUnitaryMatrix(t *testing.T) {
+	polishProperties[float64](t)
+	polishProperties[float32](t)
+}
 func magicProperties[T Float](t *testing.T) {
- t.Helper();p:=magicP[T]();q:=mul(adjoint(p),p)
- for i:=range q {for j:=range q[i] {want:=T(0);if i==j {want=2};if q[i][j].Sub(ComplexReal(want)).Abs()>0 {t.Fatal("magic basis")}}}
- id:=identity4[T]();if maxDiff4(toMagic(id),id)>0 || maxDiff4(fromMagic(id),id)>0 {t.Fatal("identity transform")}
- u:=id;u[0][1]=NewComplex(T(.3),T(-.7));if !within(maxDiff4(fromMagic(toMagic(u)),u),8*eps[T]()) {t.Fatal("magic roundtrip")}
+	t.Helper()
+	p := magicP[T]()
+	q := mul(adjoint(p), p)
+	for i := range q {
+		for j := range q[i] {
+			want := T(0)
+			if i == j {
+				want = 2
+			}
+			if q[i][j].Sub(ComplexReal(want)).Abs() > 0 {
+				t.Fatal("magic basis")
+			}
+		}
+	}
+	id := identity4[T]()
+	if maxDiff4(toMagic(id), id) > 0 || maxDiff4(fromMagic(id), id) > 0 {
+		t.Fatal("identity transform")
+	}
+	u := id
+	u[0][1] = NewComplex(T(.3), T(-.7))
+	if !within(maxDiff4(fromMagic(toMagic(u)), u), 8*eps[T]()) {
+		t.Fatal("magic roundtrip")
+	}
 }
-func TestLinalgMagicBasisIsUnitary(t *testing.T) {magicProperties[float64](t);magicProperties[float32](t)}
+func TestLinalgMagicBasisIsUnitary(t *testing.T) {
+	magicProperties[float64](t)
+	magicProperties[float32](t)
+}
