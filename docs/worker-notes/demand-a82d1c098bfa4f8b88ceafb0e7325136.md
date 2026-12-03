@@ -1,3 +1,4 @@
 Plan: create perl/ dist (Unitary.pm, Makefile.PL, MANIFEST, .perlcriticrc, .perltidyrc, t/00-dist.t), add Perl steps to tools/gate.sh before GATE GREEN, add the AGENTS.md item 8 in section 6.
 Why: task UNITARY-PERL-1 (owner decision D50, FFI::Platypus binding); perl, podchecker, prove are installed; perlcritic and perltidy are not (steps SKIPPED).
 - 2026-12-03T10:27:42Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-a82d1c098bfa4f8b88ceafb0e7325136.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/Unitary.pm, perl/t/00-dist.t, tools/gate.sh.
+- 2026-12-03T10:28:42Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-a82d1c098bfa4f8b88ceafb0e7325136.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/Unitary.pm, perl/t/00-dist.t, tools/gate.sh.
