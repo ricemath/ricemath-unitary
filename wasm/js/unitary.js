@@ -79,7 +79,7 @@ function decode(kind, values) {
   const scalar = () => values[i++];
   const vector = (/** @type {number} */ n) => Array.from({ length: n }, scalar);
   const z = () => ({ re: scalar(), im: scalar() });
-  const matrix = (/** @type {number} */ n, real = false) => Array.from({ length: n }, () => Array.from({ length: n }, real ? scalar : z));
+  const matrix = (/** @type {number} */ n, real = false) => Array.from({ length: n }, () => Array.from({ length: n }, /** @type {() => number | import('./unitary.d.ts').Complex} */ (real ? scalar : z)));
   switch (kind) {
     case 'm2': return matrix(2);
     case 'm4': return matrix(4);
@@ -106,7 +106,7 @@ function decode(kind, values) {
  * @returns {Promise<import('./unitary.d.ts').Unitary>}
  */
 export async function load(source) {
-  const instantiated = await WebAssembly.instantiate(source, {});
+  const instantiated = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (await WebAssembly.instantiate(source, {}));
   const instance = instantiated instanceof WebAssembly.Instance ? instantiated : instantiated.instance;
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
