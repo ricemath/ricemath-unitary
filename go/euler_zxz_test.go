@@ -203,34 +203,7 @@ func replayExtraEuler[T Float](t *testing.T, group string, f func(string, Mat2[T
 		if err != nil {
 			t.Fatal(name, row[1], err)
 		}
-		o := nums(row[4])
-		unit := num(row[5]) * eps[T]()
-		bound := num(row[6]) * unit
-		delta := maxDiff(mapValues(y, func(a T) float64 { return float64(a) }), o)
-		r.worst = math.Max(r.worst, delta/unit)
-		if !within(delta, bound) {
-			t.Errorf("%s %s: route O error %g bound %g got %v want %v", name, row[1], delta, bound, y, o)
-		}
-		checkExtraRanges(t, group, name, row[1], y)
-		residual := matrixResidual(u, rebuild(name, y))
-		if !within(residual, 128*math.Max(eps[T](), eps[float32]())) {
-			t.Errorf("%s %s rebuild %g", name, row[1], residual)
-		}
-		if row[7] != "-" {
-			r.xRows++
-			x := num(row[7])
-			var e, b float64
-			if group == "other" {
-				e = math.Abs(float64(y[0]) - x)
-				b = bound + math.Abs(o[0]-x)
-			} else {
-				e = math.Abs(residual - x)
-				b = 8 * bound
-			}
-			if !within(e, b) {
-				t.Errorf("%s %s: route X error %g bound %g", name, row[1], e, b)
-			}
-		}
+		checkExtraValue(t, group, row, u, y, rebuild(name, y), &r)
 		reports[name] = r
 	}
 	expected := 3
@@ -307,6 +280,40 @@ func checkExtraRanges[T Float](t *testing.T, group, name, kind string, y []T) {
 		}
 		if !(lower && a <= T(math.Pi)) {
 			t.Errorf("%s %s range %v", name, kind, y)
+		}
+	}
+}
+
+func checkExtraValue[T Float](t *testing.T, group string, row []string, u Mat2[T], y []T, rebuilt Mat2[T], r *replayReport) {
+	t.Helper()
+	name := row[0]
+
+	o := nums(row[4])
+	unit := num(row[5]) * eps[T]()
+	bound := num(row[6]) * unit
+	delta := maxDiff(mapValues(y, func(a T) float64 { return float64(a) }), o)
+	r.worst = math.Max(r.worst, delta/unit)
+	if !within(delta, bound) {
+		t.Errorf("%s %s: route O error %g bound %g got %v want %v", name, row[1], delta, bound, y, o)
+	}
+	checkExtraRanges(t, group, name, row[1], y)
+	residual := matrixResidual(u, rebuilt)
+	if !within(residual, 128*math.Max(eps[T](), eps[float32]())) {
+		t.Errorf("%s %s rebuild %g", name, row[1], residual)
+	}
+	if row[7] != "-" {
+		r.xRows++
+		x := num(row[7])
+		var e, b float64
+		if group == "other" {
+			e = math.Abs(float64(y[0]) - x)
+			b = bound + math.Abs(o[0]-x)
+		} else {
+			e = math.Abs(residual - x)
+			b = 8 * bound
+		}
+		if !within(e, b) {
+			t.Errorf("%s %s: route X error %g bound %g", name, row[1], e, b)
 		}
 	}
 }

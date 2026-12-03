@@ -2,16 +2,23 @@ package unitary
 
 import "math"
 
+type (
+	complexRow[T Float] interface {
+		~[2]Complex[T] | ~[4]Complex[T]
+	}
+	squareMatrix[T Float, R complexRow[T]] interface{ ~[2]R | ~[4]R }
+)
+
 // Out-of-range access follows the Rust internal helpers: zero reads, ignored writes.
-func at[T Float](m Mat4[T], i, j int) Complex[T] {
-	if i < 0 || i >= 4 || j < 0 || j >= 4 {
+func at[T Float, R complexRow[T], M squareMatrix[T, R]](m M, i, j int) Complex[T] {
+	if i < 0 || i >= len(m) || j < 0 || j >= len(m[0]) {
 		return ComplexZero[T]()
 	}
 	return m[i][j]
 }
 
-func put[T Float](m *Mat4[T], i, j int, v Complex[T]) {
-	if i >= 0 && i < 4 && j >= 0 && j < 4 {
+func put[T Float, R complexRow[T], M squareMatrix[T, R]](m *M, i, j int, v Complex[T]) {
+	if i >= 0 && i < len(m) && j >= 0 && j < len(m[0]) {
 		m[i][j] = v
 	}
 }
@@ -37,12 +44,12 @@ func sat[T Float](u []Complex[T], i int) Complex[T] {
 }
 
 // Products accumulate k in ascending order, preserving the Rust rounding points.
-func mul[T Float](a, b Mat4[T]) Mat4[T] {
-	var out Mat4[T]
+func mul[T Float, R complexRow[T], M squareMatrix[T, R]](a, b M) M {
+	var out M
 	for i := range out {
 		for j := range out[i] {
 			s := ComplexZero[T]()
-			for k := 0; k < 4; k++ {
+			for k := 0; k < len(a); k++ {
 				s = s.Add(a[i][k].Mul(b[k][j]))
 			}
 			out[i][j] = s
@@ -51,8 +58,8 @@ func mul[T Float](a, b Mat4[T]) Mat4[T] {
 	return out
 }
 
-func adjoint[T Float](a Mat4[T]) Mat4[T] {
-	var out Mat4[T]
+func adjoint[T Float, R complexRow[T], M squareMatrix[T, R]](a M) M {
+	var out M
 	for i := range out {
 		for j := range out[i] {
 			out[i][j] = a[j][i].Conj()
@@ -61,12 +68,12 @@ func adjoint[T Float](a Mat4[T]) Mat4[T] {
 	return out
 }
 
-func gramMinusIdentity[T Float](u Mat4[T]) Mat4[T] {
-	var g Mat4[T]
+func gramMinusIdentity[T Float, R complexRow[T], M squareMatrix[T, R]](u M) M {
+	var g M
 	for i := range g {
 		for j := range g[i] {
 			s := ComplexZero[T]()
-			for k := 0; k < 4; k++ {
+			for k := 0; k < len(u); k++ {
 				s = s.Add(u[k][i].Conj().Mul(u[k][j]))
 			}
 			if i == j {
@@ -78,7 +85,7 @@ func gramMinusIdentity[T Float](u Mat4[T]) Mat4[T] {
 	return g
 }
 
-func maxPart[T Float](m Mat4[T]) T {
+func maxPart[T Float, R complexRow[T], M squareMatrix[T, R]](m M) T {
 	var e T
 	for _, row := range m {
 		for _, z := range row {
@@ -90,7 +97,11 @@ func maxPart[T Float](m Mat4[T]) T {
 	}
 	return e
 }
-func matrixDefect[T Float](u Mat4[T]) T { return maxPart(gramMinusIdentity(u)) }
+
+func matrixDefect[T Float, R complexRow[T], M squareMatrix[T, R]](u M) T {
+	return maxPart(gramMinusIdentity(u))
+}
+
 func minor[T Float](m Mat4[T], r, j, k int) Complex[T] {
 	return m[r][j].Mul(m[r+1][k]).Sub(m[r][k].Mul(m[r+1][j]))
 }
@@ -114,13 +125,13 @@ func rdet4[T Float](m RealMat4[T]) T {
 const maxPolish = 8
 
 // Newton-Schulz polar iteration: x <- x - x*(x†x-I)/2, at most eight steps.
-func polish[T Float](x Mat4[T]) (Mat4[T], error) {
+func polish[T Float, R complexRow[T], M squareMatrix[T, R]](x M) (M, error) {
 	stop := T(16) * epsilon[T]()
 	e := matrixDefect(x)
 	steps := 0
 	for isNaN(e) || e > stop {
 		if steps == maxPolish {
-			return Mat4[T]{}, noValue("the unitary polish did not converge")
+			return M{}, noValue("the unitary polish did not converge")
 		}
 		xg := mul(x, gramMinusIdentity(x))
 		for i := range x {
