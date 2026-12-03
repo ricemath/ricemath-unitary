@@ -21,3 +21,5 @@ Workspace tests passed, including all 35 core unit tests and new integration tes
 Final mutation run confirms the Complex zero-default survivor; all other selected mutation outcomes and gate no_std checks remain running. No source edits since the passing workspace tests.
 Mutation verification found that the single phi input still misses >=. Expanded the analytical boundary test across global phases to expose cancellation from the extra wraps; no_std and workspace gate checks passed before this test expansion.
 The phase grid includes inputs rounding just above pi; check the exact-pi subset and require it nonempty. Both Pauli multiplication/division mutations survive as expected because signs are +/-1. Gate is in Go checks.
+Expanded phi boundary test passes on real code in 0.00 s; running the single >= mutant against that final test. Waiting for final 14-mutant equivalents and Go gate checks.
+14-mutant run completed: four caught and ten missed, including phi before its expanded test. Nine other survivors match the documented equivalents. Gate reached Go lint but staticcheck cache was read-only; relocating per-process caches under target and rerunning.
