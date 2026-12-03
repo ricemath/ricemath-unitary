@@ -249,6 +249,5 @@ The appended exports also include `diamond_distance_from_phases(phases, phases_l
 `three_cnot_angles(c)`, `three_cnot_circuit(angles)`, `synthesize(u)`,
 `mirror_weyl_coordinates(u)`, `mirror_from_weyl(c)`, `cnot_count_from_weyl(c, tol)`,
 `cnot_count(u, tol)` and `is_perfect_entangler(c)`, each with an `_f32` twin.
-The phases slice contains 1 to 16 real scalars; its length is a `size_t`.
-CNOT counts write `uint32_t`; the entangler predicate writes `int32_t` (0 or 1).
-Canonical overlap writes `rm_unitary_complex`; all other result layouts follow Rust.
+Phases holds 1 to 16 real scalars with a `size_t` length. Counts write `uint32_t`,
+the predicate writes `int32_t` (0 or 1), and overlap writes `rm_unitary_complex`.
