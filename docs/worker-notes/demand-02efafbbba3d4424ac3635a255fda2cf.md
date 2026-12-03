@@ -2,3 +2,4 @@ I will inspect the C ABI and existing Perl distribution, then write failing bind
 I will implement table-driven FFI calls and structured errors within the authorized files.
 Missing C exports will use the explicit exception; the full gate will verify the result.
 The existing C API lacks 17 required exports; I will use the explicit C-export exception and preserve existing ABI order.
+The initial Perl test fails on missing exports as required. Added the missing C exports and smoke calls; implementing Perl records and conversions next.

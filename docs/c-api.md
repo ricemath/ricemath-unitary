@@ -217,3 +217,28 @@ process fidelity: 0.88132906917870368
 weyl f32: 0.299999982 0.200000003 0.0999999791
 error: 257 1 1 invalid_input d must be in 1 ..= MAX_DIM
 ```
+
+## Additional binding exports
+
+Both precisions use the same pointer, output and detail rules above.
+Boolean results use `int32_t` (0 or 1); four-value arrays need four writable scalars.
+
+| Module | Function | Inputs | Output |
+|---|---|---|---|
+| euler_zxz | `xyx_angles` | `u: Mat2` | `EulerAngles` |
+| euler_zxz | `xzx_angles` | `u: Mat2` | `EulerAngles` |
+| euler_zxz | `yzy_angles` | `u: Mat2` | `EulerAngles` |
+| euler_zyz | `zsx_angles` | `u: Mat2` | `Out4` |
+| euler_zyz | `psx_angles` | `u: Mat2` | `Out4` |
+| gates | `rxx` | `theta: T` | `Mat4` |
+| gates | `ryy` | `theta: T` | `Mat4` |
+| gates | `rzz` | `theta: T` | `Mat4` |
+| gates | `cphase` | `phi: T` | `Mat4` |
+| gates | `fsim` | `theta: T, phi: T` | `Mat4` |
+| gates | `controlled` | `u: Mat2` | `Mat4` |
+| invariants | `entangling_power_from_weyl` | `c: In3` | `T` |
+| invariants | `entangling_power` | `u: Mat4` | `T` |
+| invariants | `locally_equivalent` | `u: Mat4, v: Mat4, tol: T` | `Bool` |
+| local | `operator_schmidt_from_weyl` | `c: In3` | `Out4` |
+| local | `operator_entanglement_from_weyl` | `c: In3` | `T` |
+| local | `operator_entanglement` | `u: Mat4` | `T` |
