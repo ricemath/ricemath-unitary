@@ -11,3 +11,4 @@ The core bit generator compiles separately from the binding and covers all 30 fu
 Added independent bit digests for all 120 valid calls, errors for all six modules, shape checks, numeric presence bits, missing library and export POD coverage.
 All 150 focused checks now pass. Error text now strips fixed-record NUL padding, and lazy loading preserves LibraryNotFound objects. Formatting and running the full gate next.
 The first full gate stopped at C export documentation lint. Focused Perl tests and perlcritic pass; correcting the generated-export docs before rerunning.
+All valid-input Rust-bit comparisons pass. The full gate is progressing after C documentation fixes; checking total change size against the packet limit.
