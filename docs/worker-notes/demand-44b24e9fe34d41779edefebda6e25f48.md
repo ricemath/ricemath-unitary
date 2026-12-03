@@ -3,3 +3,4 @@ I will keep runtime behavior, arithmetic order, and public signatures unchanged.
 I will inspect the lint configuration and baseline before making a minimal typing fix.
 I will run focused checks and the declared project gate, then record the results.
 The baseline has no JavaScript entry; tsc and the wasm Rust target are absent. Added only JSDoc assertions for the mixed matrix callback and instantiate result; next run syntax, lint, and gate checks.
+Recovered TypeScript 5.9.3 from the existing npm cache without network access; the configured TypeScript check now passes. Syntax, strict Clippy, and lint baseline checks pass; the full gate is running.
