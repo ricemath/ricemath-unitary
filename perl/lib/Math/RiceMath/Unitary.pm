@@ -7,92 +7,108 @@ use Math::RiceMath::Unitary::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @table = (
-    ['weyl_chamber', 'rm_unitary_weyl_chamber', 'phases:R4', 'Chamber'],
-    ['zxz_angles', 'rm_unitary_zxz_angles', 'u:Mat2', 'Euler'],
-    ['xyx_angles', 'rm_unitary_xyx_angles', 'u:Mat2', 'Euler'],
-    ['xzx_angles', 'rm_unitary_xzx_angles', 'u:Mat2', 'Euler'],
-    ['yzy_angles', 'rm_unitary_yzy_angles', 'u:Mat2', 'Euler'],
-    ['zyz_angles', 'rm_unitary_zyz_angles', 'u:Mat2', 'Euler'],
-    ['u3_angles', 'rm_unitary_u3_angles', 'u:Mat2', 'Euler'],
-    ['zsx_angles', 'rm_unitary_zsx_angles', 'u:Mat2', 'R4'],
-    ['psx_angles', 'rm_unitary_psx_angles', 'u:Mat2', 'R4'],
-    ['rx', 'rm_unitary_rx', 'theta:T', 'Mat2'],
-    ['ry', 'rm_unitary_ry', 'theta:T', 'Mat2'],
-    ['rz', 'rm_unitary_rz', 'theta:T', 'Mat2'],
-    ['u3', 'rm_unitary_u3', 'theta:T phi:T lambda:T', 'Mat2'],
-    ['canonical_gate', 'rm_unitary_canonical_gate', 'a:T b:T c:T', 'Mat4'],
-    ['kron', 'rm_unitary_kron', 'a:Mat2 b:Mat2', 'Mat4'],
-    ['rxx', 'rm_unitary_rxx', 'theta:T', 'Mat4'],
-    ['ryy', 'rm_unitary_ryy', 'theta:T', 'Mat4'],
-    ['rzz', 'rm_unitary_rzz', 'theta:T', 'Mat4'],
-    ['cphase', 'rm_unitary_cphase', 'phi:T', 'Mat4'],
-    ['fsim', 'rm_unitary_fsim', 'theta:T phi:T', 'Mat4'],
-    ['controlled', 'rm_unitary_controlled', 'u:Mat2', 'Mat4'],
-    ['makhlin_invariants', 'rm_unitary_makhlin_invariants', 'u:Mat4', 'R3'],
-    ['makhlin_from_weyl', 'rm_unitary_makhlin_from_weyl', 'c:R3', 'R3'],
-    ['entangling_power_from_weyl', 'rm_unitary_entangling_power_from_weyl', 'c:R3', 'T'],
-    ['entangling_power', 'rm_unitary_entangling_power', 'u:Mat4', 'T'],
-    ['locally_equivalent', 'rm_unitary_locally_equivalent', 'u:Mat4 v:Mat4 tol:T', 'Bool'],
-    ['kron_factor', 'rm_unitary_kron_factor', 'u:Mat4', 'Local'],
-    ['operator_schmidt_from_weyl', 'rm_unitary_operator_schmidt_from_weyl', 'c:R3', 'R4'],
-    ['operator_entanglement_from_weyl', 'rm_unitary_operator_entanglement_from_weyl', 'c:R3', 'T'],
-    ['operator_entanglement', 'rm_unitary_operator_entanglement', 'u:Mat4', 'T'],
+    [ 'weyl_chamber',       'rm_unitary_weyl_chamber',       'phases:R4',              'Chamber' ],
+    [ 'zxz_angles',         'rm_unitary_zxz_angles',         'u:Mat2',                 'Euler' ],
+    [ 'xyx_angles',         'rm_unitary_xyx_angles',         'u:Mat2',                 'Euler' ],
+    [ 'xzx_angles',         'rm_unitary_xzx_angles',         'u:Mat2',                 'Euler' ],
+    [ 'yzy_angles',         'rm_unitary_yzy_angles',         'u:Mat2',                 'Euler' ],
+    [ 'zyz_angles',         'rm_unitary_zyz_angles',         'u:Mat2',                 'Euler' ],
+    [ 'u3_angles',          'rm_unitary_u3_angles',          'u:Mat2',                 'Euler' ],
+    [ 'zsx_angles',         'rm_unitary_zsx_angles',         'u:Mat2',                 'R4' ],
+    [ 'psx_angles',         'rm_unitary_psx_angles',         'u:Mat2',                 'R4' ],
+    [ 'rx',                 'rm_unitary_rx',                 'theta:T',                'Mat2' ],
+    [ 'ry',                 'rm_unitary_ry',                 'theta:T',                'Mat2' ],
+    [ 'rz',                 'rm_unitary_rz',                 'theta:T',                'Mat2' ],
+    [ 'u3',                 'rm_unitary_u3',                 'theta:T phi:T lambda:T', 'Mat2' ],
+    [ 'canonical_gate',     'rm_unitary_canonical_gate',     'a:T b:T c:T',            'Mat4' ],
+    [ 'kron',               'rm_unitary_kron',               'a:Mat2 b:Mat2',          'Mat4' ],
+    [ 'rxx',                'rm_unitary_rxx',                'theta:T',                'Mat4' ],
+    [ 'ryy',                'rm_unitary_ryy',                'theta:T',                'Mat4' ],
+    [ 'rzz',                'rm_unitary_rzz',                'theta:T',                'Mat4' ],
+    [ 'cphase',             'rm_unitary_cphase',             'phi:T',                  'Mat4' ],
+    [ 'fsim',               'rm_unitary_fsim',               'theta:T phi:T',          'Mat4' ],
+    [ 'controlled',         'rm_unitary_controlled',         'u:Mat2',                 'Mat4' ],
+    [ 'makhlin_invariants', 'rm_unitary_makhlin_invariants', 'u:Mat4',                 'R3' ],
+    [ 'makhlin_from_weyl',  'rm_unitary_makhlin_from_weyl',  'c:R3',                   'R3' ],
+    [ 'entangling_power_from_weyl', 'rm_unitary_entangling_power_from_weyl', 'c:R3',   'T' ],
+    [ 'entangling_power',           'rm_unitary_entangling_power',           'u:Mat4', 'T' ],
+    [ 'locally_equivalent', 'rm_unitary_locally_equivalent', 'u:Mat4 v:Mat4 tol:T',    'Bool' ],
+    [ 'kron_factor',        'rm_unitary_kron_factor',        'u:Mat4',                 'Local' ],
+    [ 'operator_schmidt_from_weyl', 'rm_unitary_operator_schmidt_from_weyl', 'c:R3',   'R4' ],
+    [   'operator_entanglement_from_weyl', 'rm_unitary_operator_entanglement_from_weyl', 'c:R3',
+        'T'
+    ],
+    [ 'operator_entanglement', 'rm_unitary_operator_entanglement', 'u:Mat4', 'T' ],
 );
+
 sub abi_type {
-    my ($type, $scalar, $bits) = @_;
-    return $scalar . '*' if $type eq 'T';
-    return 'sint32*' if $type eq 'Bool';
-    return $scalar . '[' . substr($type, 1) . ']' if $type =~ m{\AR[34]\z}x;
+    my ( $type, $scalar, $bits ) = @_;
+    return $scalar . '*'                            if $type eq 'T';
+    return 'sint32*'                                if $type eq 'Bool';
+    return $scalar . '[' . substr( $type, 1 ) . ']' if $type =~ m{\AR[34]\z}x;
     return 'record(Math::RiceMath::Unitary::FFI::' . $type . $bits . ')*';
 }
+
 sub result_fields {
     my ($type) = @_;
-    return qw(theta phi lambda phase) if $type eq 'Euler';
+    return qw(theta phi lambda phase)  if $type eq 'Euler';
     return qw(theta raw c moves count) if $type eq 'Chamber';
-    return qw(phase a b) if $type eq 'Local';
+    return qw(phase a b)               if $type eq 'Local';
     return 'm';
 }
+
 sub bind_call {
-    my ($row, $suffix, $scalar, $bits) = @_;
-    my ($name, $cname, $args, $out) = @{$row};
-    my @args = map { [split /:/x, $_] } split m{\s+}x, $args;
-    my @types = map { $_->[1] eq 'T' ? $scalar : abi_type($_->[1], $scalar, $bits) } @args;
-    my $ffi = $Math::RiceMath::Unitary::FFI::FFI;
-    my $call = $ffi->function($cname . $suffix, [@types, abi_type($out, $scalar, $bits), 'record(Math::RiceMath::Unitary::FFI::Detail)*'], 'sint32');
+    my ( $row,  $suffix, $scalar, $bits ) = @_;
+    my ( $name, $cname,  $args,   $out )  = @{$row};
+    my @args  = map { [ split /:/x, $_ ] } split m{\s+}x, $args;
+    my @types = map { $_->[1] eq 'T' ? $scalar : abi_type( $_->[1], $scalar, $bits ) } @args;
+    my $call;
     return sub {
+        $call //= Math::RiceMath::Unitary::FFI::instance()->function(
+            $cname . $suffix,
+            [   @types, abi_type( $out, $scalar, $bits ),
+                'record(Math::RiceMath::Unitary::FFI::Detail)*'
+            ],
+            'sint32'
+        );
         my @values = @_;
         croak "$name expects " . scalar(@args) . " arguments" if @values != @args;
-        for my $i (0 .. $#args) {
+        for my $i ( 0 .. $#args ) {
             my $type = $args[$i][1];
-            if ($type =~ m{\AMat[24]\z}x) {
-                my $class = 'Math::RiceMath::Unitary::FFI::' . $type . $bits;
-                my $data = $values[$i];
+            if ( $type =~ m{\AMat[24]\z}x ) {
+                my $class  = 'Math::RiceMath::Unitary::FFI::' . $type . $bits;
+                my $data   = $values[$i];
                 my $length = $type eq 'Mat2' ? 8 : 32;
-                croak "$name: $args[$i][0] requires $length scalars" if ref($data) ne 'HASH' || ref($data->{m}) ne 'ARRAY' || @{$data->{m}} != $length;
-                $values[$i] = $class->new(m => $data->{m});
+                croak "$name: $args[$i][0] requires $length scalars"
+                    if ref($data) ne 'HASH'
+                    || ref( $data->{m} ) ne 'ARRAY'
+                    || @{ $data->{m} } != $length;
+                $values[$i] = $class->new( m => $data->{m} );
             }
-            elsif ($type =~ m{\AR([34])\z}x) {
-                croak "$name: $args[$i][0] requires $1 scalars" if ref($values[$i]) ne 'ARRAY' || @{$values[$i]} != $1;
+            elsif ( $type =~ m{\AR([34])\z}x ) {
+                croak "$name: $args[$i][0] requires $1 scalars"
+                    if ref( $values[$i] ) ne 'ARRAY' || @{ $values[$i] } != $1;
             }
         }
-        my $class = 'Math::RiceMath::Unitary::FFI::' . $out . $bits;
-        my $is_struct = $out !~ m{\A(?:R[34]|T|Bool)\z}x;
-        my $value = $is_struct ? $class->new : $out =~ m{\AR([34])\z}x ? [(0) x $1] : [0];
-        my $detail = Math::RiceMath::Unitary::FFI::Detail->new;
-        my $status = $call->call(@values, $value, $detail);
-        croak(Math::RiceMath::Unitary::Error->from_detail($status, $detail)) if $status;
-        return {map { $_ => $value->$_() } result_fields($out)} if $is_struct;
+        my $class     = 'Math::RiceMath::Unitary::FFI::' . $out . $bits;
+        my $is_struct = $out                            !~ m{\A(?:R[34]|T|Bool)\z}x;
+        my $value     = $is_struct ? $class->new : $out =~ m{\AR([34])\z}x ? [ (0) x $1 ] : [0];
+        my $detail    = Math::RiceMath::Unitary::FFI::Detail->new;
+        my $status    = $call->call( @values, $value, $detail );
+        croak( Math::RiceMath::Unitary::Error->from_detail( $status, $detail ) ) if $status;
+        return { map { $_ => $value->$_() } result_fields($out) }                if $is_struct;
         return $value if $out =~ m{\AR[34]\z}x;
         return $value->[0];
     };
 }
 for my $row (@table) {
-    for my $precision (['', 'double', 64], ['_f32', 'float', 32]) {
+    for my $precision ( [ '', 'double', 64 ], [ '_f32', 'float', 32 ] ) {
         my $name = $row->[0] . $precision->[0];
+
         # Symbolic references install only the names in the fixed binding table.
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- fixed public symbol table
         no strict 'refs';
-        *{$name} = bind_call($row, @{$precision});
+        *{$name} = bind_call( $row, @{$precision} );
         push @EXPORT_OK, $name;
     }
 }

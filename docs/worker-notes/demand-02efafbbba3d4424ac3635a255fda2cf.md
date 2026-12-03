@@ -9,3 +9,5 @@ The focused test now passes. Generating independent Rust-core bit digests for tw
 - 2026-12-03T11:41:41Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: capi/include/ricemath_unitary.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-02efafbbba3d4424ac3635a255fda2cf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Unitary.pm, perl/lib/Math/RiceMath/Unitary/Error.pm, perl/lib/Math/RiceMath/Unitary/FFI.pm, perl/t/02-part2.t, tools/gen_capi.py.
 The core bit generator compiles separately from the binding and covers all 30 functions in f64 and f32. Perl lint findings have been resolved before formatting.
 Added independent bit digests for all 120 valid calls, errors for all six modules, shape checks, numeric presence bits, missing library and export POD coverage.
+All 150 focused checks now pass. Error text now strips fixed-record NUL padding, and lazy loading preserves LibraryNotFound objects. Formatting and running the full gate next.
+The first full gate stopped at C export documentation lint. Focused Perl tests and perlcritic pass; correcting the generated-export docs before rerunning.
