@@ -80,7 +80,7 @@ sub bind_call {
         my $value = $is_struct ? $class->new : $out =~ m{\AR([34])\z}x ? [(0) x $1] : [0];
         my $detail = Math::RiceMath::Unitary::FFI::Detail->new;
         my $status = $call->call(@values, $value, $detail);
-        croak Math::RiceMath::Unitary::Error->from_detail($status, $detail) if $status;
+        croak(Math::RiceMath::Unitary::Error->from_detail($status, $detail)) if $status;
         return {map { $_ => $value->$_() } result_fields($out)} if $is_struct;
         return $value if $out =~ m{\AR[34]\z}x;
         return $value->[0];
