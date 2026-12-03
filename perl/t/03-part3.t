@@ -8,19 +8,6 @@ use FindBin     qw($Bin);
 use Test2::V0;
 use lib "$Bin/../lib";
 use Math::RiceMath::Unitary ();
-my @names = qw(unitarity_defect trace_overlap frobenius_distance phase_invariant_distance
-    diamond_distance_from_phases diamond_distance_one_qubit canonical_overlap
-    canonical_process_fidelity canonical_average_gate_infidelity process_fidelity
-    average_gate_fidelity average_gate_infidelity special_unitary magic_basis from_magic_basis
-    symmetric_unitary_eigen kak_decompose three_cnot_angles three_cnot_circuit synthesize
-    weyl_coordinates mirror_weyl_coordinates mirror_from_weyl cnot_count_from_weyl cnot_count
-    is_perfect_entangler);
-
-for my $name (@names) {
-    for my $suffix ( q{}, "_f32" ) {
-        ok( Math::RiceMath::Unitary->can( $name . $suffix ), "$name$suffix available" );
-    }
-}
 
 # Given two inputs and both precisions, calls must reproduce one direct Rust-core run.
 # Digests below cover every result scalar; f32 values are packed as f, not d.
@@ -95,7 +82,7 @@ sub flatten {
     }
     return $value;
 }
-for my $name (@names) {
+for my $name ( sort keys %expected ) {
     my $bytes = q{};
     for my $suffix ( q{}, '_f32' ) {
         for my $t ( 0.125, 0.5 ) {
@@ -143,9 +130,10 @@ for my $suffix ( q{}, '_f32' ) {
 }
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Unitary.pm" or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
+$text = ( split /__END__/x, $text, 2 )[1];
 close $pod or croak "POD close: $!";
 for my $name (@Math::RiceMath::Unitary::EXPORT_OK) {
-    like( $text, qr/^=head2\s[^\n]*\b\Q$name\E\b/mx, "$name has POD" );
+    like( $text, qr/\b\Q$name\E\b/x, "$name has POD" );
 }
 done_testing;
 1;

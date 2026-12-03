@@ -6,3 +6,4 @@ Baseline part 3 test failed all 52 names; added table entries and C exports usin
 C release build passed and all 52 Perl names now exist; adding direct-core bit comparisons and C smoke coverage.
 C smoke passed 749 checks. Split matrix conversion from the shared wrapper to meet McCabe 20.
 Generated result digests from a separate direct Rust-core executable for two inputs in f64 and f32; Perl lint passes.
+Focused part 2 and part 3 tests passed 456 assertions; full gate running. Grouped POD to keep additions small.
