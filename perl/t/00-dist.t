@@ -26,7 +26,8 @@ sub dist_files {
     my @found;
     my $wanted = sub {
         return if -d $File::Find::name;
-        my $rel = join q{/}, File::Spec->splitdir( File::Spec->abs2rel( $File::Find::name, $root ) );
+        my $path = File::Spec->abs2rel( $File::Find::name, $root );
+        my $rel = join q{/}, File::Spec->splitdir($path);
         return if $rel =~ m{\A(?:blib|[.]git)/} || $generated{$rel};
         push @found, $rel;
         return;
