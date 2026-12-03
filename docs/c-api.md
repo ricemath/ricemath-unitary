@@ -2,7 +2,7 @@
 
 `capi/` is a thin, stateless layer over the Rust crate. It has no formulas of its own:
 results have the same bits as the Rust results for the same precision and inputs.
-It exposes all 43 functions in `double` (f64) and `float` (f32), allocates nothing,
+It exposes all 56 functions in `double` (f64) and `float` (f32), allocates nothing,
 and is not published. Only the C boundary uses unsafe Rust; the core forbids it.
 
 ## Build and link
@@ -64,7 +64,7 @@ in entries, not bytes. `RM_UNITARY_MAX_DIM` is 16, and `d` must be from 1 throug
 Use a flat complex array for these slice arguments.
 
 Outputs follow the inputs, then the optional `rm_unitary_error_detail *detail` is last.
-All 43 functions return an `int32_t` status, including the gate constructors.
+All 56 functions return an `int32_t` status, including the gate constructors.
 The header's coordinate/invariant output arrays are spelled `const double out[3]`
 (or `const float out[3]`); supply writable arrays, since these are result storage.
 
@@ -242,3 +242,13 @@ Boolean results use `int32_t` (0 or 1); four-value arrays need four writable sca
 | local | `operator_schmidt_from_weyl` | `c: In3` | `Out4` |
 | local | `operator_entanglement_from_weyl` | `c: In3` | `T` |
 | local | `operator_entanglement` | `u: Mat4` | `T` |
+
+The appended exports also include `diamond_distance_from_phases(phases, phases_len)`,
+`diamond_distance_one_qubit(u, v)`, `canonical_overlap(c, e)`,
+`canonical_process_fidelity(c, e)`, `canonical_average_gate_infidelity(c, e)`,
+`three_cnot_angles(c)`, `three_cnot_circuit(angles)`, `synthesize(u)`,
+`mirror_weyl_coordinates(u)`, `mirror_from_weyl(c)`, `cnot_count_from_weyl(c, tol)`,
+`cnot_count(u, tol)` and `is_perfect_entangler(c)`, each with an `_f32` twin.
+The phases slice contains 1 to 16 real scalars; its length is a `size_t`.
+CNOT counts write `uint32_t`; the entangler predicate writes `int32_t` (0 or 1).
+Canonical overlap writes `rm_unitary_complex`; all other result layouts follow Rust.
