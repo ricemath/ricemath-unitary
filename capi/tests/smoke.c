@@ -139,6 +139,33 @@ static void TYPE(check_details, S)(void) { \
     SUCCESS(TYPE(weyl_coordinates, S)(&v, coordinates, &d)); FINITE_ARRAY(coordinates, 3, S); \
     SUCCESS(TYPE(makhlin_invariants, S)(&v, invariants, &d)); FINITE_ARRAY(invariants, 3, S); \
     SUCCESS(TYPE(makhlin_from_weyl, S)(coordinates, invariants, &d)); FINITE_ARRAY(invariants, 3, S); \
+    SUCCESS(TYPE(kak_decompose, S)(&v, &kak, &d)); CHECK(isfinite((double)kak.phase)); \
+    FINITE_ARRAY(kak.c, 3, S); FINITE_MATRIX(kak.a0, 2, S); FINITE_MATRIX(kak.a1, 2, S); \
+    FINITE_MATRIX(kak.b0, 2, S); FINITE_MATRIX(kak.b1, 2, S); \
+    SUCCESS(TYPE(unitarity_defect, S)(2, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(trace_overlap, S)(2, flat2, 4, flat2, 4, &z, &d)); \
+    CHECK(isfinite((double)z.re) && isfinite((double)z.im)); \
+    SUCCESS(TYPE(process_fidelity, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(average_gate_fidelity, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(average_gate_infidelity, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(frobenius_distance, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+    SUCCESS(TYPE(phase_invariant_distance, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
+}
+DETAIL_PRECISION(double, )
+DETAIL_PRECISION(float, _f32)
+#define ADDITIONAL_PRECISION(T, S) \
+static void TYPE(check_additional, S)(void) { \
+    TYPE(mat2, S) u = {0}; \
+    TYPE(mat4, S) v = {0}; \
+    TYPE(mat4, S) restored = {0}; \
+    TYPE(euler_angles, S) angles = {0}; \
+    T coordinates[3] = {(T)0.1, (T)0.2, (T)0.3}; \
+    T out = (T)0; \
+    rm_unitary_error_detail d; \
+    rm_unitary_error_detail zero; \
+    (void)memset(&zero, 0, sizeof(zero)); \
+    SUCCESS(TYPE(rx, S)((T)0.5, &u, &d)); \
+    SUCCESS(TYPE(canonical_gate, S)((T)0.1, (T)0.2, (T)0.3, &v, &d)); \
     T four[4] = {0}; \
     int32_t equivalent = 0; \
     SUCCESS(TYPE(xyx_angles, S)(&u, &angles, &d)); \
@@ -158,21 +185,12 @@ static void TYPE(check_details, S)(void) { \
     SUCCESS(TYPE(operator_schmidt_from_weyl, S)(coordinates, four, &d)); \
     SUCCESS(TYPE(operator_entanglement_from_weyl, S)(coordinates, &out, &d)); \
     SUCCESS(TYPE(operator_entanglement, S)(&v, &out, &d)); \
-    SUCCESS(TYPE(kak_decompose, S)(&v, &kak, &d)); CHECK(isfinite((double)kak.phase)); \
-    FINITE_ARRAY(kak.c, 3, S); FINITE_MATRIX(kak.a0, 2, S); FINITE_MATRIX(kak.a1, 2, S); \
-    FINITE_MATRIX(kak.b0, 2, S); FINITE_MATRIX(kak.b1, 2, S); \
-    SUCCESS(TYPE(unitarity_defect, S)(2, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
-    SUCCESS(TYPE(trace_overlap, S)(2, flat2, 4, flat2, 4, &z, &d)); \
-    CHECK(isfinite((double)z.re) && isfinite((double)z.im)); \
-    SUCCESS(TYPE(process_fidelity, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
-    SUCCESS(TYPE(average_gate_fidelity, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
-    SUCCESS(TYPE(average_gate_infidelity, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
-    SUCCESS(TYPE(frobenius_distance, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
-    SUCCESS(TYPE(phase_invariant_distance, S)(2, flat2, 4, flat2, 4, &out, &d)); CHECK(isfinite((double)out)); \
 }
-DETAIL_PRECISION(double, )
-DETAIL_PRECISION(float, _f32)
+ADDITIONAL_PRECISION(double, )
+ADDITIONAL_PRECISION(float, _f32)
 int main(void) {
+    rm_unitary_check_additional();
+    rm_unitary_check_additional_f32();
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     CHECK(sizeof(rm_unitary_error_detail) == 208);
     CHECK(offsetof(rm_unitary_error_detail, code) == 0);
