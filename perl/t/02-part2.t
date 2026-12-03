@@ -147,7 +147,7 @@ for my $kind ( 1 .. 5 ) {
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Unitary.pm" or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD close: $!";
-is( scalar @Math::RiceMath::Unitary::EXPORT_OK, 60, '60 exports' );
+is( scalar @Math::RiceMath::Unitary::EXPORT_OK, 112, '112 exports' );
 for my $name (@Math::RiceMath::Unitary::EXPORT_OK) {
     like( $text, qr/\b\Q$name\E\b/x, "$name documented" );
 }
