@@ -70,3 +70,25 @@ fn entangler_faces_and_wrapped_spectra() {
         assert_eq!(is_perfect_entangler(c), Ok(expected), "{c:?}");
     }
 }
+
+#[test]
+fn entangler_chamber_grid_matches_planar_faces() {
+    for a in 0..=8 {
+        for b in 0..=a {
+            for c in -b..=b {
+                let unit = FRAC_PI_4 / 8.0;
+                let coordinates = [
+                    f64::from(a) * unit,
+                    f64::from(b) * unit,
+                    f64::from(c) * unit,
+                ];
+                let expected = a + b >= 8 && b + i32::abs(c) <= 8;
+                assert_eq!(
+                    is_perfect_entangler(coordinates),
+                    Ok(expected),
+                    "{coordinates:?}"
+                );
+            }
+        }
+    }
+}
