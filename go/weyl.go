@@ -2,10 +2,9 @@ package unitary
 
 import "math"
 
-// WeylCoordinates returns c in radians, pi/4>=c0>=c1>=abs(c2), from the
-// phases of y^T y, y the magic basis of the special unitary polar factor of u.
-// InvalidInputError names u for nonfinite or nonunitary inputs;
-// NoValueError reports polar, eigen decomposition, or chamber reduction failure.
+// WeylCoordinates returns c in radians, pi/4>=c0>=c1>=abs(c2), from the phases of y^T y, y the magic basis of the special unitary
+// polar factor of u. InvalidInputError names u for nonfinite or nonunitary inputs; NoValueError reports polar, eigen decomposition, or
+// chamber reduction failure.
 func WeylCoordinates[T Float](u Mat4[T]) ([3]T, error) {
 	x, _, err := SpecialUnitary(u)
 	if err != nil {
@@ -38,8 +37,8 @@ func transposeProduct[T Float](y Mat4[T]) Mat4[T] {
 	return m
 }
 
-// MirrorWeylCoordinates returns the chamber coordinates of u*SWAP in radians.
-// Errors follow WeylCoordinates, with InvalidInputError naming u.
+// MirrorWeylCoordinates returns the chamber coordinates of u*SWAP in radians. Errors follow WeylCoordinates, with InvalidInputError
+// naming u.
 func MirrorWeylCoordinates[T Float](u Mat4[T]) ([3]T, error) {
 	var swap Mat4[T]
 	swap[0][0] = ComplexOne[T]()
@@ -49,8 +48,7 @@ func MirrorWeylCoordinates[T Float](u Mat4[T]) ([3]T, error) {
 	return WeylCoordinates(mul[T, [4]Complex[T]](u, swap))
 }
 
-// MirrorFromWeyl returns coordinates of Can(c)*SWAP in radians.
-// InvalidInputError names c for nonfinite or out-of-chamber coordinates;
+// MirrorFromWeyl returns coordinates of Can(c)*SWAP in radians. InvalidInputError names c for nonfinite or out-of-chamber coordinates;
 // NoValueError reports decomposition failure.
 func MirrorFromWeyl[T Float](c [3]T) ([3]T, error) {
 	if err := checkChamber(c); err != nil {
@@ -73,9 +71,8 @@ func checkChamber[T Float](c [3]T) error {
 	return require(c[0] <= T(math.Pi/4)+e && c[1] <= c[0]+e && abs(c[2]) <= c[1]+e, "c", "must be inside the Weyl chamber")
 }
 
-// CnotCountFromWeyl returns the dimensionless minimal CNOT count: 0 for
-// |c|<=tol, 1 near (pi/4,0,0), 2 for |c2|<=tol, otherwise 3 (radians).
-// InvalidInputError checks c in the chamber first, then finite nonnegative tol.
+// CnotCountFromWeyl returns the dimensionless minimal CNOT count: 0 for |c|<=tol, 1 near (pi/4,0,0), 2 for |c2|<=tol, otherwise 3
+// (radians). InvalidInputError checks c in the chamber first, then finite nonnegative tol.
 func CnotCountFromWeyl[T Float](c [3]T, tol T) (uint32, error) {
 	if err := checkChamber(c); err != nil {
 		return 0, err
@@ -99,8 +96,8 @@ func CnotCountFromWeyl[T Float](c [3]T, tol T) (uint32, error) {
 	}
 }
 
-// CnotCount returns CnotCountFromWeyl(WeylCoordinates(u),tol), dimensionless;
-// tol is in radians. Errors check u before c and finite nonnegative tol.
+// CnotCount returns CnotCountFromWeyl(WeylCoordinates(u),tol), dimensionless; tol is in radians. Errors check u before c and finite
+// nonnegative tol.
 func CnotCount[T Float](u Mat4[T], tol T) (uint32, error) {
 	c, err := WeylCoordinates(u)
 	if err != nil {
@@ -109,9 +106,8 @@ func CnotCount[T Float](u Mat4[T], tol T) (uint32, error) {
 	return CnotCountFromWeyl(c, tol)
 }
 
-// IsPerfectEntangler reports whether the largest circular gap of sorted
-// angles 2*(c0-c1+c2,c0+c1-c2,-c0-c1-c2,-c0+c1+c2) is <=pi+16*epsilon.
-// Coordinates are radians; InvalidInputError names c for invalid chamber input.
+// IsPerfectEntangler reports whether the largest circular gap of sorted angles 2*(c0-c1+c2,c0+c1-c2,-c0-c1-c2,-c0+c1+c2) is
+// <=pi+16*epsilon. Coordinates are radians; InvalidInputError names c for invalid chamber input.
 func IsPerfectEntangler[T Float](c [3]T) (bool, error) {
 	if err := checkChamber(c); err != nil {
 		return false, err

@@ -115,18 +115,14 @@ func TestWeylCoordinatesKakDecomposeProperties(t *testing.T) {
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
-		"weyl_chamber": WeylChamber[float64], "frobenius_distance": FrobeniusDistance[float64], "phase_invariant_distance": PhaseInvariantDistance[float64], "diamond_distance_from_phases": DiamondDistanceFromPhases[float64], "diamond_distance_one_qubit": DiamondDistanceOneQubit[float64],
-		"zxz_angles": ZxzAngles[float64], "xyx_angles": XyxAngles[float64], "xzx_angles": XzxAngles[float64], "yzy_angles": YzyAngles[float64], "zyz_angles": ZyzAngles[float64],
-		"u3_angles": U3Angles[float64], "zsx_angles": ZsxAngles[float64], "psx_angles": PsxAngles[float64], "canonical_overlap": CanonicalOverlap[float64], "canonical_process_fidelity": CanonicalProcessFidelity[float64],
-		"canonical_average_gate_infidelity": CanonicalAverageGateInfidelity[float64], "process_fidelity": ProcessFidelity[float64], "average_gate_fidelity": AverageGateFidelity[float64], "average_gate_infidelity": AverageGateInfidelity[float64], "rx": Rx[float64],
-		"ry": Ry[float64], "rz": Rz[float64], "u3": U3[float64], "canonical_gate": CanonicalGate[float64], "kron": Kron[float64],
-		"rxx": Rxx[float64], "ryy": Ryy[float64], "rzz": Rzz[float64], "cphase": Cphase[float64], "fsim": Fsim[float64],
-		"controlled": Controlled[float64], "makhlin_invariants": MakhlinInvariants[float64], "makhlin_from_weyl": MakhlinFromWeyl[float64], "entangling_power_from_weyl": EntanglingPowerFromWeyl[float64], "entangling_power": EntanglingPower[float64],
-		"locally_equivalent": LocallyEquivalent[float64], "kak_decompose": KakDecompose[float64], "three_cnot_angles": ThreeCnotAngles[float64], "three_cnot_circuit": ThreeCnotCircuit[float64], "synthesize": Synthesize[float64],
-		"kron_factor": KronFactor[float64], "operator_schmidt_from_weyl": OperatorSchmidtFromWeyl[float64], "operator_entanglement_from_weyl": OperatorEntanglementFromWeyl[float64], "operator_entanglement": OperatorEntanglement[float64], "unitarity_defect": UnitarityDefect[float64],
-		"trace_overlap": TraceOverlap[float64], "special_unitary": SpecialUnitary[float64], "magic_basis": MagicBasis[float64], "from_magic_basis": FromMagicBasis[float64], "symmetric_unitary_eigen": SymmetricUnitaryEigen[float64],
-		"weyl_coordinates": WeylCoordinates[float64], "mirror_weyl_coordinates": MirrorWeylCoordinates[float64], "mirror_from_weyl": MirrorFromWeyl[float64], "cnot_count_from_weyl": CnotCountFromWeyl[float64], "cnot_count": CnotCount[float64],
-		"is_perfect_entangler": IsPerfectEntangler[float64],
+		"weyl_chamber": WeylChamber[float64], "frobenius_distance": FrobeniusDistance[float64], "phase_invariant_distance": PhaseInvariantDistance[float64], "diamond_distance_from_phases": DiamondDistanceFromPhases[float64], "diamond_distance_one_qubit": DiamondDistanceOneQubit[float64], "zxz_angles": ZxzAngles[float64], "xyx_angles": XyxAngles[float64],
+		"xzx_angles": XzxAngles[float64], "yzy_angles": YzyAngles[float64], "zyz_angles": ZyzAngles[float64], "u3_angles": U3Angles[float64], "zsx_angles": ZsxAngles[float64], "psx_angles": PsxAngles[float64], "canonical_overlap": CanonicalOverlap[float64],
+		"canonical_process_fidelity": CanonicalProcessFidelity[float64], "canonical_average_gate_infidelity": CanonicalAverageGateInfidelity[float64], "process_fidelity": ProcessFidelity[float64], "average_gate_fidelity": AverageGateFidelity[float64], "average_gate_infidelity": AverageGateInfidelity[float64], "rx": Rx[float64], "ry": Ry[float64],
+		"rz": Rz[float64], "u3": U3[float64], "canonical_gate": CanonicalGate[float64], "kron": Kron[float64], "rxx": Rxx[float64], "ryy": Ryy[float64], "rzz": Rzz[float64],
+		"cphase": Cphase[float64], "fsim": Fsim[float64], "controlled": Controlled[float64], "makhlin_invariants": MakhlinInvariants[float64], "makhlin_from_weyl": MakhlinFromWeyl[float64], "entangling_power_from_weyl": EntanglingPowerFromWeyl[float64], "entangling_power": EntanglingPower[float64],
+		"locally_equivalent": LocallyEquivalent[float64], "kak_decompose": KakDecompose[float64], "three_cnot_angles": ThreeCnotAngles[float64], "three_cnot_circuit": ThreeCnotCircuit[float64], "synthesize": Synthesize[float64], "kron_factor": KronFactor[float64], "operator_schmidt_from_weyl": OperatorSchmidtFromWeyl[float64],
+		"operator_entanglement_from_weyl": OperatorEntanglementFromWeyl[float64], "operator_entanglement": OperatorEntanglement[float64], "unitarity_defect": UnitarityDefect[float64], "trace_overlap": TraceOverlap[float64], "special_unitary": SpecialUnitary[float64], "magic_basis": MagicBasis[float64], "from_magic_basis": FromMagicBasis[float64],
+		"symmetric_unitary_eigen": SymmetricUnitaryEigen[float64], "weyl_coordinates": WeylCoordinates[float64], "mirror_weyl_coordinates": MirrorWeylCoordinates[float64], "mirror_from_weyl": MirrorFromWeyl[float64], "cnot_count_from_weyl": CnotCountFromWeyl[float64], "cnot_count": CnotCount[float64], "is_perfect_entangler": IsPerfectEntangler[float64],
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn (\w+)`)
 	seen := map[string]bool{}

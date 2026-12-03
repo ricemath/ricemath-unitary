@@ -1,9 +1,8 @@
 package unitary
 
-// SymmetricUnitaryEigen returns m=O diag(exp(i*Phases)) O^T, phases ascending
-// in [-pi,pi] radians and det(O)=1, for the polished lower triangle.
-// InvalidInputError names m for nonfinite, nonunitary or nonsymmetric inputs;
-// NoValueError reports polar or joint Jacobi convergence failure.
+// SymmetricUnitaryEigen returns m=O diag(exp(i*Phases)) O^T, phases ascending in [-pi,pi] radians and det(O)=1, for the polished lower
+// triangle. InvalidInputError names m for nonfinite, nonunitary or nonsymmetric inputs; NoValueError reports polar or joint Jacobi
+// convergence failure.
 func SymmetricUnitaryEigen[T Float](m Mat4[T]) (SymmetricEigen[T], error) {
 	if err := checkUnitary("m", 4, gateEntries4(m)); err != nil {
 		return SymmetricEigen[T]{}, err
