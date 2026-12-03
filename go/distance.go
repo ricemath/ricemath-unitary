@@ -18,7 +18,11 @@ func FrobeniusDistance[T Float](d int, u, v []Complex[T]) (T, error) {
 	if err := checkSliceUnitary("v", d, v); err != nil {
 		return 0, err
 	}
-	return sqrt(residualSquared(u, v, ComplexOne[T]())), nil
+	var sum T
+	for k := range u {
+		sum += u[k].Sub(v[k]).NormSqr()
+	}
+	return sqrt(sum), nil
 }
 
 func residualSquared[T Float](u, v []Complex[T], w Complex[T]) T {
