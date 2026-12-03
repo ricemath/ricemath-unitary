@@ -48,3 +48,45 @@ func TestEntanglingPowerMakhlinReplay(t *testing.T) {
 	invariantsReplay[float64](t)
 	invariantsReplay[float32](t)
 }
+
+func invariantProperties[T Float](t *testing.T) {
+	for i, cols := range [][4]int{{0, 1, 2, 3}, {0, 1, 3, 2}, {0, 2, 1, 3}} {
+		u := permutationGate[T](cols)
+		g := must(MakhlinInvariants(u))
+		want := [3][3]T{{1, 0, 3}, {0, 0, 1}, {-1, 0, -3}}[i]
+		if !within(maxDiff(g[:], want[:]), 64*eps[T]()) {
+			t.Fatal("named invariants", g)
+		}
+		power := [3]T{0, T(2.0 / 9), 0}[i]
+		if !closeValue(must(EntanglingPower(u)), power, 64) {
+			t.Fatal("named power")
+		}
+	}
+	left := must(Kron(must(U3(T(.4), T(-.7), T(1.2))), must(U3(T(1.3), T(.2), T(-.6)))))
+	right := must(Kron(must(U3(T(-.8), T(1.1), T(.3))), must(U3(T(2), T(-.4), T(.9)))))
+	for _, c := range [][3]T{{}, {T(.7853981633974483), 0, 0}, {T(.7853981633974483), T(.7853981633974483), T(.7853981633974483)}, {T(.6), T(.3), T(-.2)}, {T(.4), T(.4), T(1e-7)}} {
+		u := must(CanonicalGate(c[0], c[1], c[2]))
+		g, h := must(MakhlinInvariants(u)), must(MakhlinFromWeyl(c))
+		if !within(maxDiff(g[:], h[:]), 64*eps[T]()) {
+			t.Fatal("coordinates", g, h)
+		}
+		v := mul4(mul4(left, u), right)
+		if !must(LocallyEquivalent(u, v, T(256)*epsilon[T]())) {
+			t.Fatal("local invariance")
+		}
+		if !closeValue(must(EntanglingPower(u)), must(EntanglingPowerFromWeyl(c)), 256) {
+			t.Fatal("power agreement")
+		}
+	}
+	for _, a := range []T{T(1e-7), T(1e-9), T(1e-12)} {
+		leading := T(8.0/9) * T(a*a)
+		if !within(float64(abs(must(EntanglingPowerFromWeyl([3]T{a, 0, 0}))/leading-1)), 16*eps[T]()+2*float64(a*a)) {
+			t.Fatal("small power")
+		}
+	}
+}
+
+func TestEntanglingPowerMakhlinLocalProperties(t *testing.T) {
+	invariantProperties[float64](t)
+	invariantProperties[float32](t)
+}
