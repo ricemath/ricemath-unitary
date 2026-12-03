@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
@@ -12,7 +13,7 @@ import (
 
 func readGoDoc(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,8 +21,8 @@ func readGoDoc(t *testing.T, path string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readGoDoc(t, "../docs/go.md")
-	source := readGoDoc(t, "example_test.go")
+	doc := readGoDoc(t, "docs/go.md")
+	source := readGoDoc(t, "go/example_test.go")
 	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\n\t// Output:\n(.*?)\n\}`)
 	examples := pattern.FindAllStringSubmatch(source, -1)
 	if len(examples) != 2 {
@@ -67,7 +68,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readGoDoc(t, "../docs/go.md")
+	doc := readGoDoc(t, "docs/go.md")
 	file, err := parser.ParseFile(token.NewFileSet(), "weyl_test.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
