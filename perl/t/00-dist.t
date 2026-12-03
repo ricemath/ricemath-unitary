@@ -1,6 +1,9 @@
+package main;
+
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use File::Find ();
 use File::Spec;
 use FindBin qw($Bin);
@@ -15,9 +18,9 @@ my %generated = map { $_ => 1 } qw(Makefile Makefile.old pm_to_blib MYMETA.json 
 
 sub read_lines {
     my ($path) = @_;
-    open my $fh, '<', $path or die "cannot open $path: $!";
+    open my $fh, '<', $path or croak "cannot open $path: $!";
     my @lines = <$fh>;
-    close $fh or die "cannot close $path: $!";
+    close $fh or croak "cannot close $path: $!";
     chomp @lines;
     return @lines;
 }
@@ -28,19 +31,20 @@ sub dist_files {
         return if -d $File::Find::name;
         my $path = File::Spec->abs2rel( $File::Find::name, $root );
         my $rel = join q{/}, File::Spec->splitdir($path);
-        return if $rel =~ m{\A(?:blib|[.]git)/} || $generated{$rel};
+        return if $rel =~ m{\A(?:blib|[.]git)/}x || $generated{$rel};
         push @found, $rel;
         return;
     };
     File::Find::find( { wanted => $wanted, no_chdir => 1 }, $root );
-    return sort @found;
+    my @sorted = sort @found;
+    return @sorted;
 }
 
 sub manifest_entries {
     my @entries;
     for my $line ( read_lines( File::Spec->catfile( $root, 'MANIFEST' ) ) ) {
-        next if $line =~ m{\A\s*(?:\#|\z)};
-        my ($name) = split m{\s+}, $line;
+        next if $line =~ m{\A\s*(?:\#|\z)}x;
+        my ($name) = split m{\s+}x, $line;
         push @entries, $name;
     }
     return @entries;
@@ -59,8 +63,10 @@ ok( $loaded, 'the module loads' ) or diag($@);
 SKIP: {
     my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
     skip 'Cargo.toml is not next to the dist', 1 if !-f $cargo;
-    my ($version) = map { m{\Aversion\s*=\s*"([^"]+)"} ? $1 : () } read_lines($cargo);
+    my ($version) = map { m{\Aversion\s*=\s*"([^"]+)"}x ? $1 : () } read_lines($cargo);
     is( $Math::RiceMath::Unitary::VERSION, $version, '$VERSION equals the version of Cargo.toml' );
 }
 
 done_testing;
+
+1;
