@@ -2,10 +2,8 @@ package unitary
 
 import "math"
 
-// KakDecompose returns u=exp(i*Phase) kron(A0,A1) Can(C) kron(B0,B1)
-// for the unitary polar factor, with SU(2) factors and chamber C in radians.
-// InvalidInputError names u for nonfinite or nonunitary input;
-// NoValueError reports polar or factorization failure.
+// KakDecompose returns u=exp(i*Phase) kron(A0,A1) Can(C) kron(B0,B1) for the unitary polar factor, with SU(2) factors and chamber C in
+// radians. InvalidInputError names u for nonfinite or nonunitary input; NoValueError reports polar or factorization failure.
 func KakDecompose[T Float](u Mat4[T]) (KakDecomposition[T], error) {
 	x, g, err := SpecialUnitary(u)
 	if err != nil {
@@ -176,8 +174,8 @@ func scaleKak[T Float](m Mat4[T], w Complex[T]) Mat4[T] {
 	return m
 }
 
-// ThreeCnotAngles returns [pi/2-2*c2,2*c0-pi/2,pi/2-2*c1] in radians,
-// without a chamber restriction. InvalidInputError names c for nonfinite input.
+// ThreeCnotAngles returns [pi/2-2*c2,2*c0-pi/2,pi/2-2*c1] in radians, without a chamber restriction. InvalidInputError names c for
+// nonfinite input.
 func ThreeCnotAngles[T Float](c [3]T) ([3]T, error) {
 	for _, v := range c {
 		if err := checkFinite("c", v); err != nil {
@@ -187,10 +185,8 @@ func ThreeCnotAngles[T Float](c [3]T) ([3]T, error) {
 	return [3]T{T(math.Pi/2) - T(2)*c[2], T(2)*c[0] - T(math.Pi/2), T(math.Pi/2) - T(2)*c[1]}, nil
 }
 
-// ThreeCnotCircuit evaluates (I x Rz(pi/2)) C21 (Rz(t1) x Ry(t2)) C12
-// (I x Ry(t3)) C21 (Rz(-pi/2) x I), dimensionless, angles in radians.
-// For ThreeCnotAngles(c) it equals exp(-i*pi/4)*Can(c).
-// InvalidInputError names angles for nonfinite input.
+// ThreeCnotCircuit evaluates (I x Rz(pi/2)) C21 (Rz(t1) x Ry(t2)) C12 (I x Ry(t3)) C21 (Rz(-pi/2) x I), dimensionless, angles in
+// radians. For ThreeCnotAngles(c) it equals exp(-i*pi/4)*Can(c). InvalidInputError names angles for nonfinite input.
 func ThreeCnotCircuit[T Float](angles [3]T) (Mat4[T], error) {
 	for _, v := range angles {
 		if err := checkFinite("angles", v); err != nil {
@@ -244,8 +240,8 @@ func cnotLocals[T Float](angles [3]T) ([4]Mat4[T], error) {
 	return out, nil
 }
 
-// Synthesize returns exp(i*phase) kron(a0,a1) circuit kron(b0,b1), equal
-// to exp(-i*pi/4)*polar(u), dimensionless. Errors follow KakDecompose (u first).
+// Synthesize returns exp(i*phase) kron(a0,a1) circuit kron(b0,b1), equal to exp(-i*pi/4)*polar(u), dimensionless. Errors follow
+// KakDecompose (u first).
 func Synthesize[T Float](u Mat4[T]) (Mat4[T], error) {
 	k, err := KakDecompose(u)
 	if err != nil {
