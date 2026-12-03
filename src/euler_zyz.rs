@@ -264,3 +264,21 @@ fn sx_shift<T: Float>(angle: T, phase: &mut T) -> T {
         angle + T::PI
     }
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{arg_or_zero, wrap_outer};
+    use crate::{Complex, Float};
+
+    #[test]
+    fn negative_real_argument_and_outer_endpoints() {
+        let pi = core::f64::consts::PI;
+        assert_eq!(arg_or_zero(Complex::real(-1.0_f64)).to_bits(), pi.to_bits());
+        let mut phase = 0.0;
+        assert_eq!(wrap_outer(pi, &mut phase).to_bits(), pi.to_bits());
+        assert_eq!(phase.to_bits(), 0.0_f64.to_bits());
+        let angle = wrap_outer(1.5 * pi, &mut phase);
+        assert!(Float::abs(angle + pi * 0.5) < 1e-15);
+        assert_eq!(phase.to_bits(), pi.to_bits());
+    }
+}
