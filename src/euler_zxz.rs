@@ -184,8 +184,9 @@ mod tests {
     // Exact entries: arg(u11) = arg(i u10) = pi/2, so phi is exactly pi and is not wrapped.
     #[test]
     fn phi_exactly_pi_is_kept() {
-        let u = [[c(0.0, -0.6), c(-0.8, 0.0)], [c(0.8, 0.0), c(0.0, 0.6)]];
+        let u = [[c(0.6, 0.0), c(0.0, -0.8)], [c(0.0, 0.8), c(-0.6, 0.0)]];
         let e = extract_zxz(&u);
+        std::eprintln!("{:?}", e);
         assert_eq!(e.phi, core::f64::consts::PI);
         assert_eq!(e.phase, 0.0);
     }
