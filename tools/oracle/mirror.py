@@ -226,51 +226,66 @@ class M:
 # ---- the functions ---------------------------------------------------------------------------
 
 
+def _gate_rot(k: M, fn: str, a: list) -> list:
+    """rx, ry, rz."""
+    k.check_finite("theta", a)
+    h = k.t(a[0]) * k.half
+    c, s = np.cos(h), np.sin(h)
+    z = k.zero
+    m = {"rx": [[(c, z), (z, -s)], [(z, -s), (c, z)]],
+         "ry": [[(c, z), (-s, z)], [(s, z), (c, z)]],
+         "rz": [[(c, -s), (z, z)], [(z, z), (c, s)]]}[fn]
+    return k.flat(m)
+
+
+def _gate_u3(k: M, _fn: str, a: list) -> list:
+    for name, v in zip(("theta", "phi", "lambda"), a, strict=True):
+        k.check_finite(name, [v])
+    t, p, lam = (k.t(v) for v in a)
+    h = t * k.half
+    c, s = np.cos(h), np.sin(h)
+    e01 = k.scale(k.cis(lam), s)
+    return k.flat([[(c, k.zero), (-e01[0], -e01[1])],
+                   [k.scale(k.cis(p), s), k.scale(k.cis(p + lam), c)]])
+
+
+def _gate_canonical(k: M, _fn: str, a: list) -> list:
+    for name, v in zip(("a", "b", "c"), a, strict=True):
+        k.check_finite(name, [v])
+    aa, bb, cc = (k.t(v) for v in a)
+    p = k.cis(cc)
+    q = k.conj(p)
+    d, s = aa - bb, aa + bb
+    m = k.zeros(4)
+    m[0][0] = m[3][3] = k.scale(p, np.cos(d))
+    m[0][3] = m[3][0] = k.scale(k.mul_i(p), np.sin(d))
+    m[1][1] = m[2][2] = k.scale(q, np.cos(s))
+    m[1][2] = m[2][1] = k.scale(k.mul_i(q), np.sin(s))
+    return k.flat(m)
+
+
+def _gate_kron(k: M, _fn: str, a: list) -> list:
+    k.check_finite("a", a[:8])
+    k.check_finite("b", a[8:])
+    x, y = k.mat(a[:8], 2), k.mat(a[8:], 2)
+    m = k.zeros(4)
+    for p in range(2):
+        for q in range(2):
+            for r in range(2):
+                for s in range(2):
+                    m[2 * p + r][2 * q + s] = k.mul(x[p][q], y[r][s])
+    return k.flat(m)
+
+
+_GATES = {"rx": _gate_rot, "ry": _gate_rot, "rz": _gate_rot, "u3": _gate_u3,
+          "canonical_gate": _gate_canonical, "kron": _gate_kron}
+
+
 def gate(k: M, fn: str, a: list) -> list:
     """rx, ry, rz, u3, canonical_gate, kron."""
-    if fn in ("rx", "ry", "rz"):
-        k.check_finite("theta", a)
-        h = k.t(a[0]) * k.half
-        c, s = np.cos(h), np.sin(h)
-        z = k.zero
-        m = {"rx": [[(c, z), (z, -s)], [(z, -s), (c, z)]],
-             "ry": [[(c, z), (-s, z)], [(s, z), (c, z)]],
-             "rz": [[(c, -s), (z, z)], [(z, z), (c, s)]]}[fn]
-        return k.flat(m)
-    if fn == "u3":
-        for name, v in zip(("theta", "phi", "lambda"), a, strict=True):
-            k.check_finite(name, [v])
-        t, p, lam = (k.t(v) for v in a)
-        h = t * k.half
-        c, s = np.cos(h), np.sin(h)
-        e01 = k.scale(k.cis(lam), s)
-        return k.flat([[(c, k.zero), (-e01[0], -e01[1])],
-                       [k.scale(k.cis(p), s), k.scale(k.cis(p + lam), c)]])
-    if fn == "canonical_gate":
-        for name, v in zip(("a", "b", "c"), a, strict=True):
-            k.check_finite(name, [v])
-        aa, bb, cc = (k.t(v) for v in a)
-        p = k.cis(cc)
-        q = k.conj(p)
-        d, s = aa - bb, aa + bb
-        m = k.zeros(4)
-        m[0][0] = m[3][3] = k.scale(p, np.cos(d))
-        m[0][3] = m[3][0] = k.scale(k.mul_i(p), np.sin(d))
-        m[1][1] = m[2][2] = k.scale(q, np.cos(s))
-        m[1][2] = m[2][1] = k.scale(k.mul_i(q), np.sin(s))
-        return k.flat(m)
-    if fn == "kron":
-        k.check_finite("a", a[:8])
-        k.check_finite("b", a[8:])
-        x, y = k.mat(a[:8], 2), k.mat(a[8:], 2)
-        m = k.zeros(4)
-        for p in range(2):
-            for q in range(2):
-                for r in range(2):
-                    for s in range(2):
-                        m[2 * p + r][2 * q + s] = k.mul(x[p][q], y[r][s])
-        return k.flat(m)
-    raise KeyError(fn)
+    if fn not in _GATES:
+        raise KeyError(fn)
+    return _GATES[fn](k, fn, a)
 
 
 def special(k: M, a: list) -> tuple:
@@ -282,6 +297,40 @@ def special(k: M, a: list) -> tuple:
     return [[k.mul(w, z) for z in row] for row in x], g
 
 
+def _sumsq(k: M, a: list, b: list, *, diag: bool) -> object:
+    s = k.zero
+    for i in range(4):
+        for j in range(4):
+            if diag or i != j:
+                s = s + (a[i][j] * a[i][j] + b[i][j] * b[i][j])
+    return s
+
+
+def _rot(x: list, p: int, q: int, c: object, s: object) -> None:
+    for r in range(4):
+        u, v = x[r][p], x[r][q]
+        x[r][p], x[r][q] = c * u - s * v, s * u + c * v
+    for r in range(4):
+        u, v = x[p][r], x[q][r]
+        x[p][r], x[q][r] = c * u - s * v, s * u + c * v
+
+
+def _jacobi_sweep(k: M, a: list, b: list) -> None:
+    for p in range(3):
+        for q in range(p + 1, 4):
+            if a[p][q] == 0 and b[p][q] == 0:
+                continue
+            x1, y1 = a[p][p] - a[q][q], k.t(2) * a[p][q]
+            x2, y2 = b[p][p] - b[q][q], k.t(2) * b[p][q]
+            gxx = x1 * x1 + x2 * x2
+            gxy = x1 * y1 + x2 * y2
+            gyy = y1 * y1 + y2 * y2
+            t = np.arctan2(-(k.t(2) * gxy), gxx - gyy) * k.t(0.25)
+            c, s = np.cos(t), np.sin(t)
+            _rot(a, p, q, c, s)
+            _rot(b, p, q, c, s)
+
+
 def joint(k: M, m: list) -> list:
     """Return the joint Jacobi method of src/symunitary.rs; returns the ascending phases."""
     a = [[k.zero] * 4 for _ in range(4)]
@@ -290,42 +339,13 @@ def joint(k: M, m: list) -> list:
         for j in range(i + 1):
             a[i][j] = a[j][i] = m[i][j][0]
             b[i][j] = b[j][i] = m[i][j][1]
-
-    def sumsq(*, diag: bool) -> object:
-        s = k.zero
-        for i in range(4):
-            for j in range(4):
-                if diag or i != j:
-                    s = s + (a[i][j] * a[i][j] + b[i][j] * b[i][j])
-        return s
-
-    def rot(x: list, p: int, q: int, c: object, s: object) -> None:
-        for r in range(4):
-            u, v = x[r][p], x[r][q]
-            x[r][p], x[r][q] = c * u - s * v, s * u + c * v
-        for r in range(4):
-            u, v = x[p][r], x[q][r]
-            x[p][r], x[q][r] = c * u - s * v, s * u + c * v
-
-    tol = k.t(64) * (k.eps * k.eps) * sumsq(diag=True)
+    tol = k.t(64) * (k.eps * k.eps) * _sumsq(k, a, b, diag=True)
     sweeps = 0
-    while sumsq(diag=False) > tol:
+    while _sumsq(k, a, b, diag=False) > tol:
         if sweeps == 32:
             msg = "NoValue"
             raise MirrorError(msg)
-        for p in range(3):
-            for q in range(p + 1, 4):
-                if a[p][q] == 0 and b[p][q] == 0:
-                    continue
-                x1, y1 = a[p][p] - a[q][q], k.t(2) * a[p][q]
-                x2, y2 = b[p][p] - b[q][q], k.t(2) * b[p][q]
-                gxx = x1 * x1 + x2 * x2
-                gxy = x1 * y1 + x2 * y2
-                gyy = y1 * y1 + y2 * y2
-                t = np.arctan2(-(k.t(2) * gxy), gxx - gyy) * k.t(0.25)
-                c, s = np.cos(t), np.sin(t)
-                rot(a, p, q, c, s)
-                rot(b, p, q, c, s)
+        _jacobi_sweep(k, a, b)
         sweeps += 1
     return sorted(k.arg((a[i][i], b[i][i])) for i in range(4))
 
@@ -343,11 +363,8 @@ def sym_eigen(k: M, a: list) -> list:
     return joint(k, k.polish(s))
 
 
-def chamber(k: M, phases: list) -> list:
-    """weyl_chamber: the coordinates c (the method of src/chamber.rs)."""
-    k.check_finite("phases", phases)
-    t = [k.t(p) * k.half for p in phases]
-
+def _shift_sum(k: M, t: list) -> None:
+    """Shift the half-phases t by multiples of pi until their sum is within pi/2."""
     def s4() -> object:
         return ((t[0] + t[1]) + t[2]) + t[3]
 
@@ -363,7 +380,10 @@ def chamber(k: M, phases: list) -> list:
     if abs(s) > k.tol:
         msg = "InvalidInput"
         raise MirrorError(msg, "phases")
-    c = [(t[0] + t[1]) * k.half, (t[1] + t[3]) * k.half, (t[0] + t[3]) * k.half]
+
+
+def _fold_chamber(k: M, c: list) -> None:
+    """Fold the coordinates c into the Weyl chamber, in place."""
     for i in range(3):
         while c[i] > k.pi4:
             c[i] = c[i] - k.pi2
@@ -379,6 +399,15 @@ def chamber(k: M, phases: list) -> list:
     if c[0] >= k.pi4 - k.t(4096) * k.eps and c[2] < 0:
         c[0] = c[0] - k.pi2
         c[0], c[2] = -c[0], -c[2]
+
+
+def chamber(k: M, phases: list) -> list:
+    """weyl_chamber: the coordinates c (the method of src/chamber.rs)."""
+    k.check_finite("phases", phases)
+    t = [k.t(p) * k.half for p in phases]
+    _shift_sum(k, t)
+    c = [(t[0] + t[1]) * k.half, (t[1] + t[3]) * k.half, (t[0] + t[3]) * k.half]
+    _fold_chamber(k, c)
     return c
 
 
@@ -467,18 +496,9 @@ def euler(k: M, fn: str, a: list) -> list:
     return [theta, phi, lam, phase]
 
 
-def slices(k: M, fn: str, d: int, a: list) -> list:
-    """unitarity_defect, trace_overlap, the fidelities and the distances."""
-    if not 1 <= d <= 16:
-        msg = "InvalidInput"
-        raise MirrorError(msg, "d")
+def _slice_pair(k: M, d: int, a: list) -> tuple:
+    """Return the checked unitaries u, v as flat element lists."""
     n = 2 * d * d
-    if fn == "unitarity_defect":
-        if len(a) != n:
-            msg = "InvalidInput"
-            raise MirrorError(msg, "u")
-        k.check_finite("u", a)
-        return [k.defect(k.mat(a, d))]
     us = []
     for j, name in enumerate(("u", "v")):
         vals = a[j * n:(j + 1) * n]
@@ -486,8 +506,35 @@ def slices(k: M, fn: str, d: int, a: list) -> list:
             msg = "InvalidInput"
             raise MirrorError(msg, name)
         us.append(k.check_unitary(name, vals, d))
-    uu = [z for row in us[0] for z in row]
-    vv = [z for row in us[1] for z in row]
+    return [z for row in us[0] for z in row], [z for row in us[1] for z in row]
+
+
+def _slice_phase(k: M, fn: str, nn: object, aa: object, t: tuple, vecs: tuple) -> list:
+    """The phase-aligned distances."""
+    uu, vv = vecs
+    w = k.c(1.0) if aa == 0 else k.scale(k.conj(t), k.one / aa)
+    d2 = k.zero
+    for x, y in zip(uu, vv, strict=True):
+        d2 = d2 + k.norm_sqr(k.sub(x, k.mul(w, y)))
+    if fn == "phase_invariant_distance":
+        return [np.sqrt(d2)]
+    if fn == "average_gate_infidelity":
+        return [((d2 * k.half) * (nn + aa)) / (nn * (nn + k.one))]
+    raise KeyError(fn)
+
+
+def slices(k: M, fn: str, d: int, a: list) -> list:
+    """unitarity_defect, trace_overlap, the fidelities and the distances."""
+    if not 1 <= d <= 16:
+        msg = "InvalidInput"
+        raise MirrorError(msg, "d")
+    if fn == "unitarity_defect":
+        if len(a) != 2 * d * d:
+            msg = "InvalidInput"
+            raise MirrorError(msg, "u")
+        k.check_finite("u", a)
+        return [k.defect(k.mat(a, d))]
+    uu, vv = _slice_pair(k, d, a)
     t = k.c(0.0)
     for x, y in zip(uu, vv, strict=True):
         t = k.add(t, k.mul(k.conj(x), y))
@@ -504,15 +551,7 @@ def slices(k: M, fn: str, d: int, a: list) -> list:
         for x, y in zip(uu, vv, strict=True):
             s = s + k.norm_sqr(k.sub(x, y))
         return [np.sqrt(s)]
-    w = k.c(1.0) if aa == 0 else k.scale(k.conj(t), k.one / aa)
-    d2 = k.zero
-    for x, y in zip(uu, vv, strict=True):
-        d2 = d2 + k.norm_sqr(k.sub(x, k.mul(w, y)))
-    if fn == "phase_invariant_distance":
-        return [np.sqrt(d2)]
-    if fn == "average_gate_infidelity":
-        return [((d2 * k.half) * (nn + aa)) / (nn * (nn + k.one))]
-    raise KeyError(fn)
+    return _slice_phase(k, fn, nn, aa, t, (uu, vv))
 
 
 def kron_mags(k: M, a: list) -> list:
@@ -545,30 +584,35 @@ def kron_mags(k: M, a: list) -> list:
     return [k.cabs(fa[0][0]), k.cabs(fa[0][1]), k.cabs(fb[0][0]), k.cabs(fb[0][1])]
 
 
+def _run_special(k: M, _fn: str, args: list) -> list:
+    x, g = special(k, args)
+    return [*k.flat(x), g]
+
+
+def _run_magic(k: M, fn: str, args: list) -> list:
+    k.check_finite("u" if fn == "magic_basis" else "y", args)
+    m = k.mat(args, 4)
+    return k.flat(k.to_magic(m) if fn == "magic_basis" else k.from_magic(m))
+
+
+_RUNNERS = {
+    **dict.fromkeys(("rx", "ry", "rz", "u3", "canonical_gate", "kron"), gate),
+    "special_unitary": _run_special,
+    "magic_basis": _run_magic,
+    "from_magic_basis": _run_magic,
+    "symmetric_unitary_eigen": lambda k, _fn, a: sym_eigen(k, a),
+    "weyl_chamber": lambda k, _fn, a: chamber(k, a),
+    **dict.fromkeys(("zyz_angles", "u3_angles", "zxz_angles"), euler),
+    **dict.fromkeys(("weyl_coordinates", "kak_decompose"), lambda k, _fn, a: weyl(k, a)),
+    "makhlin_invariants": lambda k, _fn, a: makhlin(k, a),
+    "makhlin_from_weyl": lambda k, _fn, a: makhlin_weyl(k, a),
+    "kron_factor": lambda k, _fn, a: kron_mags(k, a),
+}
+
+
 def run(fn: str, ints: list, args: list, t: type) -> list:
     """Return the mirror value of a fixture row in the type t (raises MirrorError for an error)."""
     k = M(t)
-    if fn in ("rx", "ry", "rz", "u3", "canonical_gate", "kron"):
-        return gate(k, fn, args)
-    if fn == "special_unitary":
-        x, g = special(k, args)
-        return [*k.flat(x), g]
-    if fn in ("magic_basis", "from_magic_basis"):
-        k.check_finite("u" if fn == "magic_basis" else "y", args)
-        m = k.mat(args, 4)
-        return k.flat(k.to_magic(m) if fn == "magic_basis" else k.from_magic(m))
-    if fn == "symmetric_unitary_eigen":
-        return sym_eigen(k, args)
-    if fn == "weyl_chamber":
-        return chamber(k, args)
-    if fn in ("zyz_angles", "u3_angles", "zxz_angles"):
-        return euler(k, fn, args)
-    if fn in ("weyl_coordinates", "kak_decompose"):
-        return weyl(k, args)
-    if fn == "makhlin_invariants":
-        return makhlin(k, args)
-    if fn == "makhlin_from_weyl":
-        return makhlin_weyl(k, args)
-    if fn == "kron_factor":
-        return kron_mags(k, args)
+    if fn in _RUNNERS:
+        return _RUNNERS[fn](k, fn, args)
     return slices(k, fn, ints[0], args)
