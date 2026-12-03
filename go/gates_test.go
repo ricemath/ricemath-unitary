@@ -122,3 +122,70 @@ func TestRxInvalidArgument(t *testing.T) {
 		}
 	}
 }
+
+func gateProperties[T Float](t *testing.T) {
+	for _, v := range []T{0, T(1e-7), T(.3), T(-1.7), 3, 100, 1000} {
+		for i, f := range []func(T) (Mat4[T], error){Rxx[T], Ryy[T], Rzz[T]} {
+			c := [3]T{}
+			c[i] = -v / 2
+			u := must(f(v))
+			want := must(CanonicalGate(c[0], c[1], c[2]))
+			if !within(maxDiff4(u, want), 16*eps[T]()) {
+				t.Fatal("rotation/canonical", i, v)
+			}
+		}
+		for _, u := range []Mat4[T]{must(Rxx(v)), must(Ryy(v)), must(Rzz(v)), must(Cphase(v)), must(Fsim(v, T(.7))), must(Controlled(must(Rx(v))))} {
+			if !within(defect4(u), 16*eps[T]()) {
+				t.Fatal("unitarity", v)
+			}
+		}
+		a, b := must(Rzz(v)), must(Rzz(T(.9)))
+		if !within(maxDiff4(mul4(a, b), must(Rzz(v+T(.9)))), 1024*eps[T]()) {
+			t.Fatal("Rzz addition")
+		}
+	}
+	for _, a := range [][3]T{{T(.4), T(-1.1), T(2.3)}, {T(2.9), T(.7), T(.2)}, {T(1e-3), 3, -3}} {
+		u := must(U3(a[0], a[1], a[2]))
+		v := phaseMatrix(mul2(must(Rz(a[1])), mul2(must(Ry(a[0])), must(Rz(a[2])))), (a[1]+a[2])/2)
+		if !within(maxDiff(flat2(u), flat2(v)), 8*eps[T]()) {
+			t.Fatal("U3 composition")
+		}
+	}
+	a, b := must(CanonicalGate(T(.3), T(-.2), T(1.1))), must(CanonicalGate(T(.25), T(.5), T(-.4)))
+	if !within(maxDiff4(mul4(a, b), must(CanonicalGate(T(.55), T(.3), T(.7)))), 16*eps[T]()) ||
+		!within(maxDiff4(mul4(a, b), mul4(b, a)), 16*eps[T]()) {
+		t.Fatal("canonical group")
+	}
+	p, q, r, s := must(Rx(T(.3))), must(U3(T(1), T(.2), T(-.7))), must(Rz(T(2))), must(Ry(T(-.4)))
+	if !within(maxDiff4(mul4(must(Kron(p, q)), must(Kron(r, s))), must(Kron(mul2(p, r), mul2(q, s)))), 16*eps[T]()) {
+		t.Fatal("Kron product")
+	}
+	x := Mat2[T]{{{}, {Re: 1}}, {{Re: 1}, {}}}
+	cnot := permutationGate[T]([4]int{0, 1, 3, 2})
+	if !within(maxDiff4(must(Controlled(x)), cnot), 16*eps[T]()) {
+		t.Fatal("CNOT")
+	}
+	cz := permutationGate[T]([4]int{0, 1, 2, 3})
+	cz[3][3].Re = -1
+	if !within(maxDiff4(must(Cphase(T(math.Pi))), cz), 16*eps[T]()) {
+		t.Fatal("CZ")
+	}
+	iswap := permutationGate[T]([4]int{0, 2, 1, 3})
+	iswap[1][2], iswap[2][1] = NewComplex(T(0), T(1)), NewComplex(T(0), T(1))
+	if !within(maxDiff4(must(Fsim(T(-math.Pi/2), T(0))), iswap), 16*eps[T]()) {
+		t.Fatal("iSWAP")
+	}
+}
+
+func permutationGate[T Float](cols [4]int) Mat4[T] {
+	var u Mat4[T]
+	for i, j := range cols {
+		u[i][j] = ComplexOne[T]()
+	}
+	return u
+}
+
+func TestCanonicalGateControlledCphaseFsimKronProperties(t *testing.T) {
+	gateProperties[float64](t)
+	gateProperties[float32](t)
+}
