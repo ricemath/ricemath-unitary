@@ -2,7 +2,7 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_unitary::{kron_factor, makhlin_from_weyl, makhlin_invariants, Complex};
+use ricemath_unitary::{Complex, kron_factor, makhlin_from_weyl, makhlin_invariants};
 
 #[test]
 fn invariant_sums_preserve_identity() {

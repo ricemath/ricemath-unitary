@@ -56,7 +56,7 @@ fn extract_zxz<T: Float>(u: &Mat2<T>) -> EulerAngles<T> {
     let mut lambda = p - m;
     let mut phase = a0;
     for angle in [&mut phi, &mut lambda] {
-        if *angle >= T::PI {
+        if *angle > T::PI {
             *angle = *angle - T::TAU;
             phase = phase + T::PI;
         }
@@ -194,7 +194,7 @@ mod tests {
         let e = extract_zxz(&u);
         assert_eq!(e.phi.to_bits(), core::f64::consts::PI.to_bits());
         let expected_phase = core::f64::consts::FRAC_PI_2 + 0.3;
-        assert!(Float::abs(e.phase - expected_phase) <= 2.0 * f64::EPSILON);
+        assert_eq!(e.phase.to_bits(), expected_phase.to_bits());
     }
 
     // Exact entries with det 1: phi wraps once, so the phase is exactly pi and is not wrapped.
