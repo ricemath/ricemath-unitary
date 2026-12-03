@@ -341,7 +341,7 @@ mod mutation_tests {
     use super::{apply, factor};
     use crate::gates::canonical_gate;
     use crate::linalg::{identity, mul};
-    use crate::{ChamberMove, Complex, Float, Mat4};
+    use crate::{ChamberMove, Float, Mat4};
 
     fn close(a: &Mat4<f64>, b: &Mat4<f64>) {
         for (x, y) in a.iter().flatten().zip(b.iter().flatten()) {
@@ -388,6 +388,5 @@ mod mutation_tests {
         assert_eq!(e.phase.to_bits(), pi.to_bits());
         let e = factor(&identity::<f64, 4>(), 1.5 * pi).unwrap();
         assert!(Float::abs(e.phase + pi * 0.5) < 1e-14);
-        let _ = Complex::<f64>::one();
     }
 }
