@@ -19,3 +19,4 @@ All language lint stages now pass. The full gate is compiling and running the re
 Recorded NEEDS_OWNER.json with two concrete options for the line-budget conflict: approve the current change up to 900 lines, or split it into prerequisite and Perl rows.
 C smoke passed 697 checks; Rust and no_std checks passed, and Python binding tests passed 31 cases. Remaining gate stages cover Go and Perl.
 The gate stopped because staticcheck tried to write outside the sandbox. I will rerun with tool caches directed into /tmp, without changing the gate.
+The sandbox-compatible gate rerun again passed Rust tests and is progressing through downstream bindings. The owner question remains the only implementation-scope blocker.
