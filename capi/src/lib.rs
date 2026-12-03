@@ -1469,17 +1469,30 @@ export!("`is_perfect_entangler`; angles in radians, other values dimensionless."
 /// Non-null out and detail must be aligned writable disjoint storage; detail may be null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_unitary_diamond_distance_from_phases(
-    phases: *const f64, phases_len: usize, out: *mut f64, detail: *mut RmUnitaryErrorDetail,
+    phases: *const f64,
+    phases_len: usize,
+    out: *mut f64,
+    detail: *mut RmUnitaryErrorDetail,
 ) -> i32 {
     let result = if phases.is_null() || out.is_null() {
-        let (field, code) = if phases.is_null() { ("phases", 259) } else { ("out", 771) };
-        Err(Fault { code, field, reason: "the pointer is null" })
+        let (field, code) = if phases.is_null() {
+            ("phases", 259)
+        } else {
+            ("out", 771)
+        };
+        Err(Fault {
+            code,
+            field,
+            reason: "the pointer is null",
+        })
     } else {
         invoke(&["phases", "phases_len", "out"], || {
             let values = if (1..=16).contains(&phases_len) {
                 // SAFETY: non-null checked above; caller provides the bounded readable array.
                 unsafe { core::slice::from_raw_parts(phases, phases_len) }
-            } else { &[] };
+            } else {
+                &[]
+            };
             let value = ricemath_unitary::distance::diamond_distance_from_phases(values)?;
             // SAFETY: non-null checked above; caller provides disjoint writable output.
             unsafe { out.write(value) };
@@ -1496,17 +1509,30 @@ pub unsafe extern "C" fn rm_unitary_diamond_distance_from_phases(
 /// Non-null out and detail must be aligned writable disjoint storage; detail may be null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_unitary_diamond_distance_from_phases_f32(
-    phases: *const f32, phases_len: usize, out: *mut f32, detail: *mut RmUnitaryErrorDetail,
+    phases: *const f32,
+    phases_len: usize,
+    out: *mut f32,
+    detail: *mut RmUnitaryErrorDetail,
 ) -> i32 {
     let result = if phases.is_null() || out.is_null() {
-        let (field, code) = if phases.is_null() { ("phases", 259) } else { ("out", 771) };
-        Err(Fault { code, field, reason: "the pointer is null" })
+        let (field, code) = if phases.is_null() {
+            ("phases", 259)
+        } else {
+            ("out", 771)
+        };
+        Err(Fault {
+            code,
+            field,
+            reason: "the pointer is null",
+        })
     } else {
         invoke(&["phases", "phases_len", "out"], || {
             let values = if (1..=16).contains(&phases_len) {
                 // SAFETY: non-null checked above; caller provides the bounded readable array.
                 unsafe { core::slice::from_raw_parts(phases, phases_len) }
-            } else { &[] };
+            } else {
+                &[]
+            };
             let value = ricemath_unitary::distance::diamond_distance_from_phases(values)?;
             // SAFETY: non-null checked above; caller provides disjoint writable output.
             unsafe { out.write(value) };
