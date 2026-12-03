@@ -5,9 +5,8 @@
 //
 // Functions use unitary's complex, matrix, Euler, eigen, chamber, local-factor,
 // and KAK types. Unsuffixed functions use float64; F32 functions use float32.
-// Errors have unitary's InvalidInputError and NoValueError types and sentinels.
+// Errors use unitary's concrete error types and sentinels.
 // Each call owns its error detail and output storage, allowing concurrent calls.
-// With cgo disabled this package contains documentation only.
 //
 // Functions available only in the pure Go package (besides complex constructors
 // and methods and chamber-move constructors):

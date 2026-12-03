@@ -178,292 +178,298 @@ func chamber[T unitary.Float](r result[T]) unitary.ChamberReduction[T] {
 
 // Rx calls the C float64 implementation of unitary.Rx; input rules and units are the same.
 func Rx(theta float64) (unitary.Mat2[float64], error) {
-	return decode0(run(0, []float64{theta}, 0, 0, 0))
+	return decodeMat2(run(0, []float64{theta}, 0, 0, 0))
 }
 
 // RxF32 calls the C float32 implementation of unitary.Rx; input rules and units are the same.
 func RxF32(theta float32) (unitary.Mat2[float32], error) {
-	return decode0(run(0, []float32{theta}, 0, 0, 0))
+	return decodeMat2(run(0, []float32{theta}, 0, 0, 0))
 }
 
 // Ry calls the C float64 implementation of unitary.Ry; input rules and units are the same.
 func Ry(theta float64) (unitary.Mat2[float64], error) {
-	return decode0(run(1, []float64{theta}, 0, 0, 0))
+	return decodeMat2(run(1, []float64{theta}, 0, 0, 0))
 }
 
 // RyF32 calls the C float32 implementation of unitary.Ry; input rules and units are the same.
 func RyF32(theta float32) (unitary.Mat2[float32], error) {
-	return decode0(run(1, []float32{theta}, 0, 0, 0))
+	return decodeMat2(run(1, []float32{theta}, 0, 0, 0))
 }
 
 // Rz calls the C float64 implementation of unitary.Rz; input rules and units are the same.
 func Rz(theta float64) (unitary.Mat2[float64], error) {
-	return decode0(run(2, []float64{theta}, 0, 0, 0))
+	return decodeMat2(run(2, []float64{theta}, 0, 0, 0))
 }
 
 // RzF32 calls the C float32 implementation of unitary.Rz; input rules and units are the same.
 func RzF32(theta float32) (unitary.Mat2[float32], error) {
-	return decode0(run(2, []float32{theta}, 0, 0, 0))
+	return decodeMat2(run(2, []float32{theta}, 0, 0, 0))
 }
 
 // U3 calls the C float64 implementation of unitary.U3; input rules and units are the same.
 func U3(theta, phi, lambda float64) (unitary.Mat2[float64], error) {
-	return decode0(run(3, []float64{theta, phi, lambda}, 0, 0, 0))
+	return decodeMat2(run(3, []float64{theta, phi, lambda}, 0, 0, 0))
 }
 
 // U3F32 calls the C float32 implementation of unitary.U3; input rules and units are the same.
 func U3F32(theta, phi, lambda float32) (unitary.Mat2[float32], error) {
-	return decode0(run(3, []float32{theta, phi, lambda}, 0, 0, 0))
+	return decodeMat2(run(3, []float32{theta, phi, lambda}, 0, 0, 0))
 }
 
 // CanonicalGate calls the C float64 implementation of unitary.CanonicalGate; input rules and units are the same.
 func CanonicalGate(a, b, c float64) (unitary.Mat4[float64], error) {
-	return decode1(run(4, []float64{a, b, c}, 0, 0, 0))
+	return decodeMat4(run(4, []float64{a, b, c}, 0, 0, 0))
 }
 
 // CanonicalGateF32 calls the C float32 implementation of unitary.CanonicalGate; input rules and units are the same.
 func CanonicalGateF32(a, b, c float32) (unitary.Mat4[float32], error) {
-	return decode1(run(4, []float32{a, b, c}, 0, 0, 0))
+	return decodeMat4(run(4, []float32{a, b, c}, 0, 0, 0))
 }
 
 // Kron calls the C float64 implementation of unitary.Kron; input rules and units are the same.
 func Kron(a, b unitary.Mat2[float64]) (unitary.Mat4[float64], error) {
-	return decode1(run(5, append(flat2(a), flat2(b)...), 0, 0, 0))
+	return decodeMat4(run(5, append(flat2(a), flat2(b)...), 0, 0, 0))
 }
 
 // KronF32 calls the C float32 implementation of unitary.Kron; input rules and units are the same.
 func KronF32(a, b unitary.Mat2[float32]) (unitary.Mat4[float32], error) {
-	return decode1(run(5, append(flat2(a), flat2(b)...), 0, 0, 0))
+	return decodeMat4(run(5, append(flat2(a), flat2(b)...), 0, 0, 0))
 }
 
 // ZyzAngles calls the C float64 implementation of unitary.ZyzAngles; input rules and units are the same.
 func ZyzAngles(u unitary.Mat2[float64]) (unitary.EulerAngles[float64], error) {
-	return decode2(run(6, flat2(u), 0, 0, 0))
+	return decodeEuler(run(6, flat2(u), 0, 0, 0))
 }
 
 // ZyzAnglesF32 calls the C float32 implementation of unitary.ZyzAngles; input rules and units are the same.
 func ZyzAnglesF32(u unitary.Mat2[float32]) (unitary.EulerAngles[float32], error) {
-	return decode2(run(6, flat2(u), 0, 0, 0))
+	return decodeEuler(run(6, flat2(u), 0, 0, 0))
 }
 
 // U3Angles calls the C float64 implementation of unitary.U3Angles; input rules and units are the same.
 func U3Angles(u unitary.Mat2[float64]) (unitary.EulerAngles[float64], error) {
-	return decode2(run(7, flat2(u), 0, 0, 0))
+	return decodeEuler(run(7, flat2(u), 0, 0, 0))
 }
 
 // U3AnglesF32 calls the C float32 implementation of unitary.U3Angles; input rules and units are the same.
 func U3AnglesF32(u unitary.Mat2[float32]) (unitary.EulerAngles[float32], error) {
-	return decode2(run(7, flat2(u), 0, 0, 0))
+	return decodeEuler(run(7, flat2(u), 0, 0, 0))
 }
 
 // ZxzAngles calls the C float64 implementation of unitary.ZxzAngles; input rules and units are the same.
 func ZxzAngles(u unitary.Mat2[float64]) (unitary.EulerAngles[float64], error) {
-	return decode2(run(8, flat2(u), 0, 0, 0))
+	return decodeEuler(run(8, flat2(u), 0, 0, 0))
 }
 
 // ZxzAnglesF32 calls the C float32 implementation of unitary.ZxzAngles; input rules and units are the same.
 func ZxzAnglesF32(u unitary.Mat2[float32]) (unitary.EulerAngles[float32], error) {
-	return decode2(run(8, flat2(u), 0, 0, 0))
+	return decodeEuler(run(8, flat2(u), 0, 0, 0))
 }
 
 // MagicBasis calls the C float64 implementation of unitary.MagicBasis; input rules and units are the same.
 func MagicBasis(u unitary.Mat4[float64]) (unitary.Mat4[float64], error) {
-	return decode1(run(9, flat4(u), 0, 0, 0))
+	return decodeMat4(run(9, flat4(u), 0, 0, 0))
 }
 
 // MagicBasisF32 calls the C float32 implementation of unitary.MagicBasis; input rules and units are the same.
 func MagicBasisF32(u unitary.Mat4[float32]) (unitary.Mat4[float32], error) {
-	return decode1(run(9, flat4(u), 0, 0, 0))
+	return decodeMat4(run(9, flat4(u), 0, 0, 0))
 }
 
 // FromMagicBasis calls the C float64 implementation of unitary.FromMagicBasis; input rules and units are the same.
 func FromMagicBasis(u unitary.Mat4[float64]) (unitary.Mat4[float64], error) {
-	return decode1(run(10, flat4(u), 0, 0, 0))
+	return decodeMat4(run(10, flat4(u), 0, 0, 0))
 }
 
 // FromMagicBasisF32 calls the C float32 implementation of unitary.FromMagicBasis; input rules and units are the same.
 func FromMagicBasisF32(u unitary.Mat4[float32]) (unitary.Mat4[float32], error) {
-	return decode1(run(10, flat4(u), 0, 0, 0))
+	return decodeMat4(run(10, flat4(u), 0, 0, 0))
 }
 
 // SymmetricUnitaryEigen calls the C float64 implementation of unitary.SymmetricUnitaryEigen; input rules and units are the same.
 func SymmetricUnitaryEigen(u unitary.Mat4[float64]) (unitary.SymmetricEigen[float64], error) {
-	return decode3(run(11, flat4(u), 0, 0, 0))
+	return decodeEigen(run(11, flat4(u), 0, 0, 0))
 }
 
 // SymmetricUnitaryEigenF32 calls the C float32 implementation of unitary.SymmetricUnitaryEigen; input rules and units are the same.
 func SymmetricUnitaryEigenF32(u unitary.Mat4[float32]) (unitary.SymmetricEigen[float32], error) {
-	return decode3(run(11, flat4(u), 0, 0, 0))
+	return decodeEigen(run(11, flat4(u), 0, 0, 0))
 }
 
 // WeylChamber calls the C float64 implementation of unitary.WeylChamber; input rules and units are the same.
 func WeylChamber(phases [4]float64) (unitary.ChamberReduction[float64], error) {
-	return decode4(run(12, phases[:], 0, 0, 0))
+	return decodeChamber(run(12, phases[:], 0, 0, 0))
 }
 
 // WeylChamberF32 calls the C float32 implementation of unitary.WeylChamber; input rules and units are the same.
 func WeylChamberF32(phases [4]float32) (unitary.ChamberReduction[float32], error) {
-	return decode4(run(12, phases[:], 0, 0, 0))
+	return decodeChamber(run(12, phases[:], 0, 0, 0))
 }
 
 // WeylCoordinates calls the C float64 implementation of unitary.WeylCoordinates; input rules and units are the same.
 func WeylCoordinates(u unitary.Mat4[float64]) ([3]float64, error) {
-	return decode5(run(13, flat4(u), 0, 0, 0))
+	return decodeTriple(run(13, flat4(u), 0, 0, 0))
 }
 
 // WeylCoordinatesF32 calls the C float32 implementation of unitary.WeylCoordinates; input rules and units are the same.
 func WeylCoordinatesF32(u unitary.Mat4[float32]) ([3]float32, error) {
-	return decode5(run(13, flat4(u), 0, 0, 0))
+	return decodeTriple(run(13, flat4(u), 0, 0, 0))
 }
 
 // MakhlinInvariants calls the C float64 implementation of unitary.MakhlinInvariants; input rules and units are the same.
 func MakhlinInvariants(u unitary.Mat4[float64]) ([3]float64, error) {
-	return decode5(run(14, flat4(u), 0, 0, 0))
+	return decodeTriple(run(14, flat4(u), 0, 0, 0))
 }
 
 // MakhlinInvariantsF32 calls the C float32 implementation of unitary.MakhlinInvariants; input rules and units are the same.
 func MakhlinInvariantsF32(u unitary.Mat4[float32]) ([3]float32, error) {
-	return decode5(run(14, flat4(u), 0, 0, 0))
+	return decodeTriple(run(14, flat4(u), 0, 0, 0))
 }
 
 // MakhlinFromWeyl calls the C float64 implementation of unitary.MakhlinFromWeyl; input rules and units are the same.
-func MakhlinFromWeyl(c [3]float64) ([3]float64, error) { return decode5(run(15, c[:], 0, 0, 0)) }
+func MakhlinFromWeyl(c [3]float64) ([3]float64, error) { return decodeTriple(run(15, c[:], 0, 0, 0)) }
 
 // MakhlinFromWeylF32 calls the C float32 implementation of unitary.MakhlinFromWeyl; input rules and units are the same.
-func MakhlinFromWeylF32(c [3]float32) ([3]float32, error) { return decode5(run(15, c[:], 0, 0, 0)) }
+func MakhlinFromWeylF32(c [3]float32) ([3]float32, error) {
+	return decodeTriple(run(15, c[:], 0, 0, 0))
+}
 
 // KakDecompose calls the C float64 implementation of unitary.KakDecompose; input rules and units are the same.
 func KakDecompose(u unitary.Mat4[float64]) (unitary.KakDecomposition[float64], error) {
-	return decode6(run(16, flat4(u), 0, 0, 0))
+	return decodeKak(run(16, flat4(u), 0, 0, 0))
 }
 
 // KakDecomposeF32 calls the C float32 implementation of unitary.KakDecompose; input rules and units are the same.
 func KakDecomposeF32(u unitary.Mat4[float32]) (unitary.KakDecomposition[float32], error) {
-	return decode6(run(16, flat4(u), 0, 0, 0))
+	return decodeKak(run(16, flat4(u), 0, 0, 0))
 }
 
 // KronFactor calls the C float64 implementation of unitary.KronFactor; input rules and units are the same.
 func KronFactor(u unitary.Mat4[float64]) (unitary.LocalFactors[float64], error) {
-	return decode7(run(17, flat4(u), 0, 0, 0))
+	return decodeLocal(run(17, flat4(u), 0, 0, 0))
 }
 
 // KronFactorF32 calls the C float32 implementation of unitary.KronFactor; input rules and units are the same.
 func KronFactorF32(u unitary.Mat4[float32]) (unitary.LocalFactors[float32], error) {
-	return decode7(run(17, flat4(u), 0, 0, 0))
+	return decodeLocal(run(17, flat4(u), 0, 0, 0))
 }
 
 // UnitarityDefect calls the C float64 implementation of unitary.UnitarityDefect; input rules and units are the same.
 func UnitarityDefect(d int, u []unitary.Complex[float64]) (float64, error) {
-	return decode8(run(18, flat(u), d, len(u), 0))
+	return decodeScalar(run(18, flat(u), d, len(u), 0))
 }
 
 // UnitarityDefectF32 calls the C float32 implementation of unitary.UnitarityDefect; input rules and units are the same.
 func UnitarityDefectF32(d int, u []unitary.Complex[float32]) (float32, error) {
-	return decode8(run(18, flat(u), d, len(u), 0))
+	return decodeScalar(run(18, flat(u), d, len(u), 0))
 }
 
 // TraceOverlap calls the C float64 implementation of unitary.TraceOverlap; input rules and units are the same.
 func TraceOverlap(d int, u, v []unitary.Complex[float64]) (unitary.Complex[float64], error) {
-	return decode9(run(19, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeComplex(run(19, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // TraceOverlapF32 calls the C float32 implementation of unitary.TraceOverlap; input rules and units are the same.
 func TraceOverlapF32(d int, u, v []unitary.Complex[float32]) (unitary.Complex[float32], error) {
-	return decode9(run(19, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeComplex(run(19, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // ProcessFidelity calls the C float64 implementation of unitary.ProcessFidelity; input rules and units are the same.
 func ProcessFidelity(d int, u, v []unitary.Complex[float64]) (float64, error) {
-	return decode8(run(20, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(20, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // ProcessFidelityF32 calls the C float32 implementation of unitary.ProcessFidelity; input rules and units are the same.
 func ProcessFidelityF32(d int, u, v []unitary.Complex[float32]) (float32, error) {
-	return decode8(run(20, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(20, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // AverageGateFidelity calls the C float64 implementation of unitary.AverageGateFidelity; input rules and units are the same.
 func AverageGateFidelity(d int, u, v []unitary.Complex[float64]) (float64, error) {
-	return decode8(run(21, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(21, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // AverageGateFidelityF32 calls the C float32 implementation of unitary.AverageGateFidelity; input rules and units are the same.
 func AverageGateFidelityF32(d int, u, v []unitary.Complex[float32]) (float32, error) {
-	return decode8(run(21, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(21, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // AverageGateInfidelity calls the C float64 implementation of unitary.AverageGateInfidelity; input rules and units are the same.
 func AverageGateInfidelity(d int, u, v []unitary.Complex[float64]) (float64, error) {
-	return decode8(run(22, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(22, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // AverageGateInfidelityF32 calls the C float32 implementation of unitary.AverageGateInfidelity; input rules and units are the same.
 func AverageGateInfidelityF32(d int, u, v []unitary.Complex[float32]) (float32, error) {
-	return decode8(run(22, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(22, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // FrobeniusDistance calls the C float64 implementation of unitary.FrobeniusDistance; input rules and units are the same.
 func FrobeniusDistance(d int, u, v []unitary.Complex[float64]) (float64, error) {
-	return decode8(run(23, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(23, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // FrobeniusDistanceF32 calls the C float32 implementation of unitary.FrobeniusDistance; input rules and units are the same.
 func FrobeniusDistanceF32(d int, u, v []unitary.Complex[float32]) (float32, error) {
-	return decode8(run(23, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(23, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // PhaseInvariantDistance calls the C float64 implementation of unitary.PhaseInvariantDistance; input rules and units are the same.
 func PhaseInvariantDistance(d int, u, v []unitary.Complex[float64]) (float64, error) {
-	return decode8(run(24, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(24, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // PhaseInvariantDistanceF32 calls the C float32 implementation of unitary.PhaseInvariantDistance; input rules and units are the same.
 func PhaseInvariantDistanceF32(d int, u, v []unitary.Complex[float32]) (float32, error) {
-	return decode8(run(24, append(flat(u), flat(v)...), d, len(u), len(v)))
+	return decodeScalar(run(24, append(flat(u), flat(v)...), d, len(u), len(v)))
 }
 
 // SpecialUnitary calls the C float64 implementation of unitary.SpecialUnitary; input rules and units are the same.
 func SpecialUnitary(u unitary.Mat4[float64]) (unitary.Mat4[float64], float64, error) {
-	return decode10(run(25, flat4(u), 0, 0, 0))
+	return decodeSpecial(run(25, flat4(u), 0, 0, 0))
 }
 
 // SpecialUnitaryF32 calls the C float32 implementation of unitary.SpecialUnitary; input rules and units are the same.
 func SpecialUnitaryF32(u unitary.Mat4[float32]) (unitary.Mat4[float32], float32, error) {
-	return decode10(run(25, flat4(u), 0, 0, 0))
+	return decodeSpecial(run(25, flat4(u), 0, 0, 0))
 }
 
-func decode0[T unitary.Float](r result[T], err error) (unitary.Mat2[T], error) {
+func decodeMat2[T unitary.Float](r result[T], err error) (unitary.Mat2[T], error) {
 	return mat2(r.data[:]), err
 }
 
-func decode1[T unitary.Float](r result[T], err error) (unitary.Mat4[T], error) {
+func decodeMat4[T unitary.Float](r result[T], err error) (unitary.Mat4[T], error) {
 	return mat4(r.data[:]), err
 }
 
-func decode2[T unitary.Float](r result[T], err error) (unitary.EulerAngles[T], error) {
+func decodeEuler[T unitary.Float](r result[T], err error) (unitary.EulerAngles[T], error) {
 	return unitary.EulerAngles[T]{Theta: r.data[0], Phi: r.data[1], Lambda: r.data[2], Phase: r.data[3]}, err
 }
 
-func decode3[T unitary.Float](r result[T], err error) (unitary.SymmetricEigen[T], error) {
+func decodeEigen[T unitary.Float](r result[T], err error) (unitary.SymmetricEigen[T], error) {
 	return eigen(r), err
 }
 
-func decode4[T unitary.Float](r result[T], err error) (unitary.ChamberReduction[T], error) {
+func decodeChamber[T unitary.Float](r result[T], err error) (unitary.ChamberReduction[T], error) {
 	return chamber(r), err
 }
-func decode5[T unitary.Float](r result[T], err error) ([3]T, error) { return [3]T(r.data[:3]), err }
-func decode6[T unitary.Float](r result[T], err error) (unitary.KakDecomposition[T], error) {
+
+func decodeTriple[T unitary.Float](r result[T], err error) ([3]T, error) {
+	return [3]T(r.data[:3]), err
+}
+
+func decodeKak[T unitary.Float](r result[T], err error) (unitary.KakDecomposition[T], error) {
 	return unitary.KakDecomposition[T]{Phase: r.data[0], A0: mat2(r.data[1:9]), A1: mat2(r.data[9:17]), C: [3]T(r.data[17:20]), B0: mat2(r.data[20:28]), B1: mat2(r.data[28:36])}, err
 }
 
-func decode7[T unitary.Float](r result[T], err error) (unitary.LocalFactors[T], error) {
+func decodeLocal[T unitary.Float](r result[T], err error) (unitary.LocalFactors[T], error) {
 	return unitary.LocalFactors[T]{Phase: r.data[0], A: mat2(r.data[1:9]), B: mat2(r.data[9:17])}, err
 }
-func decode8[T unitary.Float](r result[T], err error) (T, error) { return r.data[0], err }
-func decode9[T unitary.Float](r result[T], err error) (unitary.Complex[T], error) {
+func decodeScalar[T unitary.Float](r result[T], err error) (T, error) { return r.data[0], err }
+func decodeComplex[T unitary.Float](r result[T], err error) (unitary.Complex[T], error) {
 	return unitary.NewComplex(r.data[0], r.data[1]), err
 }
 
-func decode10[T unitary.Float](r result[T], err error) (unitary.Mat4[T], T, error) {
+func decodeSpecial[T unitary.Float](r result[T], err error) (unitary.Mat4[T], T, error) {
 	return mat4(r.data[:]), r.data[32], err
 }
