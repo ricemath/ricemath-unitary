@@ -4,3 +4,4 @@ Run focused Rust tests, then the declared tools/gate.sh gate.
 Preserve mutation coverage and equivalent-mutant documentation.
 Confirmed rustfmt failure and formatted the ZXZ test; focused ZXZ tests pass. Full mutation baseline is running (497 mutants); checking retained test lint and no_std compatibility next.
 Removed retained debug output, made ZXZ assertions compatible with no_std, and added exact identity/product integration checks. Production already uses >= for the outer-angle wrap; preserving it per tests-only scope.
+Focused integration tests pass in 0.08 s and ZXZ no_std tests pass. Full gate started; mutation baseline continues. Fixed an inferred scalar type and made Float calls explicit.
