@@ -22,6 +22,7 @@ func SymmetricUnitaryEigen[T Float](m Mat4[T]) (SymmetricEigen[T], error) {
 	}
 	return jointEigen(p)
 }
+
 func jointRotate[T Float](m *RealMat4[T], p, q int, c, s T, rows bool) {
 	for k := 0; k < 4; k++ {
 		u, v := m[k][p], m[k][q]
@@ -36,6 +37,7 @@ func jointRotate[T Float](m *RealMat4[T], p, q int, c, s T, rows bool) {
 		}
 	}
 }
+
 func jointSum[T Float](a, b RealMat4[T], diagonal bool) T {
 	var s T
 	for i := 0; i < 4; i++ {
@@ -48,6 +50,7 @@ func jointSum[T Float](a, b RealMat4[T], diagonal bool) T {
 	}
 	return s
 }
+
 func jointSweep[T Float](a, b, o *RealMat4[T]) {
 	for p := 0; p < 3; p++ {
 		for q := p + 1; q < 4; q++ {
@@ -66,6 +69,7 @@ func jointSweep[T Float](a, b, o *RealMat4[T]) {
 		}
 	}
 }
+
 func jointEigen[T Float](m Mat4[T]) (SymmetricEigen[T], error) {
 	var a, b RealMat4[T]
 	var e SymmetricEigen[T]

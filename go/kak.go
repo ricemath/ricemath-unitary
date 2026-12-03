@@ -17,6 +17,7 @@ func KakDecompose[T Float](u Mat4[T]) (KakDecomposition[T], error) {
 	}
 	return k, nil
 }
+
 func kakFactor[T Float](x Mat4[T], g T) (KakDecomposition[T], error) {
 	var zero KakDecomposition[T]
 	y, err := MagicBasis(x)
@@ -63,6 +64,7 @@ func kakFactor[T Float](x Mat4[T], g T) (KakDecomposition[T], error) {
 	}
 	return KakDecomposition[T]{Phase: phase, A0: l.A, A1: l.B, C: r.C, B0: rr.A, B1: rr.B}, nil
 }
+
 func orthogonalFactors[T Float](y Mat4[T], o RealMat4[T], theta [4]T) (Mat4[T], Mat4[T], error) {
 	var realO, transposed Mat4[T]
 	for i := range realO {
@@ -84,10 +86,12 @@ func orthogonalFactors[T Float](y Mat4[T], o RealMat4[T], theta [4]T) (Mat4[T], 
 	k2, err := FromMagicBasis(transposed)
 	return k1, k2, err
 }
+
 func kakIdentity[T Float]() Mat2[T] {
 	o, l := ComplexZero[T](), ComplexOne[T]()
 	return Mat2[T]{{l, o}, {o, l}}
 }
+
 func kakPauli[T Float](axis int) Mat2[T] {
 	o, l, i := ComplexZero[T](), ComplexOne[T](), NewComplex(T(0), T(1))
 	switch axis {
@@ -99,6 +103,7 @@ func kakPauli[T Float](axis int) Mat2[T] {
 		return Mat2[T]{{l, o}, {o, l.Neg()}}
 	}
 }
+
 func kakApply[T Float](step ChamberMove, left, right *Mat4[T]) error {
 	switch step.Kind {
 	case ChamberMoveShift:
@@ -131,6 +136,7 @@ func kakApply[T Float](step ChamberMove, left, right *Mat4[T]) error {
 	}
 	return nil
 }
+
 func kakMoveGate[T Float](step ChamberMove) (Mat4[T], error) {
 	if step.Kind == ChamberMoveFlip {
 		axis := 0
@@ -158,6 +164,7 @@ func kakMoveGate[T Float](step ChamberMove) (Mat4[T], error) {
 	}
 	return Kron(v, v)
 }
+
 func scaleKak[T Float](m Mat4[T], w Complex[T]) Mat4[T] {
 	for i := range m {
 		for j := range m[i] {
