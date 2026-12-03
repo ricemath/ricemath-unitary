@@ -8,7 +8,7 @@ use ricemath_unitary::{ChamberMove, Complex, u3_angles, weyl_chamber, zyz_angles
 
 #[test]
 fn determinant_tolerance_is_inclusive() {
-    let boundary = 1.0 / 512.0;
+    let boundary = 1.0_f64 / 512.0;
     for sign in [-1.0, 1.0] {
         assert!(weyl_chamber([sign * boundary, 0.0, 0.0, 0.0]).is_ok());
         assert!(

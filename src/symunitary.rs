@@ -222,7 +222,7 @@ mod tests {
             put(&mut m, i, j, Complex::real(4.0 * f64::EPSILON));
         }
         let e = super::joint(&m).unwrap();
-        assert!(Float::abs(e.o[0][3] - 1.0) <= 0.0);
+        assert!(Float::abs(e.o[0][0] - 1.0) <= 0.0);
     }
 
     #[test]
