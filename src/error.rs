@@ -215,6 +215,31 @@ mod tests {
         assert_eq!(check_symmetric("m", &m), Ok(()));
     }
 
+    #[test]
+    fn symmetric_tolerance_boundary() {
+        let tol = 1.0 / 1024.0;
+        let eye = || {
+            let mut m = [[c(0.0, 0.0); 4]; 4];
+            for (k, row) in m.iter_mut().enumerate() {
+                row[k] = c(1.0, 0.0);
+            }
+            m
+        };
+        // A difference exactly at the tolerance passes, in both parts.
+        let mut m = eye();
+        m[1][0] = c(tol, 0.0);
+        assert_eq!(check_symmetric("m", &m), Ok(()));
+        m[1][0] = c(0.0, tol);
+        assert_eq!(check_symmetric("m", &m), Ok(()));
+        // A difference above the tolerance fails, in both parts.
+        m[1][0] = c(2.0 * tol, 0.0);
+        assert!(check_symmetric("m", &m).is_err());
+        m[1][0] = c(0.0, 2.0 * tol);
+        assert!(check_symmetric("m", &m).is_err());
+        m[1][0] = c(0.0, -2.0 * tol);
+        assert!(check_symmetric("m", &m).is_err());
+    }
+
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
