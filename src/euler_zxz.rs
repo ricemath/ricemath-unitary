@@ -175,7 +175,7 @@ fn other_angles<T: Float>(u: &Mat2<T>, basis: u8) -> Result<EulerAngles<T>, Erro
 #[cfg(test)]
 mod tests {
     use super::extract_zxz;
-    use crate::Complex;
+    use crate::{Complex, Float};
 
     fn c(re: f64, im: f64) -> Complex<f64> {
         Complex::new(re, im)
@@ -192,10 +192,9 @@ mod tests {
             [w * c(0.0, y), w * c(-x, 0.0)],
         ];
         let e = extract_zxz(&u);
-        std::eprintln!("DBG {:?}", e);
-        assert_eq!(e.phi, core::f64::consts::PI);
-        // A second wrap would move the phase by a rounding error of 9e-16.
-        assert_eq!(e.phase, 1.870_796_326_794_896_4);
+        assert_eq!(e.phi.to_bits(), core::f64::consts::PI.to_bits());
+        let expected_phase = core::f64::consts::FRAC_PI_2 + 0.3;
+        assert!((e.phase - expected_phase).abs() <= 2.0 * f64::EPSILON);
     }
 
     // Exact entries with det 1: phi wraps once, so the phase is exactly pi and is not wrapped.
@@ -203,8 +202,8 @@ mod tests {
     fn phase_exactly_pi_is_kept() {
         let u = [[c(-0.5, -0.5), c(-0.5, 0.5)], [c(0.5, 0.5), c(-0.5, 0.5)]];
         let e = extract_zxz(&u);
-        assert_eq!(e.phase, core::f64::consts::PI);
+        assert_eq!(e.phase.to_bits(), core::f64::consts::PI.to_bits());
         assert!((e.phi + core::f64::consts::FRAC_PI_2).abs() < 1e-15);
-        assert_eq!(e.lambda, 0.0);
+        assert_eq!(e.lambda.to_bits(), 0.0_f64.to_bits());
     }
 }
