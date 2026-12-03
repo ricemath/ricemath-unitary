@@ -94,17 +94,27 @@ func run[T unitary.Float](fn int, a []T, d, nu, nv int) (result[T], error) {
 	for i, v := range moves {
 		r.moves[i] = int32(v)
 	}
-	return r, statusError(status, &detail)
+	return r, statusError(fn, status, &detail)
 }
 
-func statusError(code C.int32_t, detail *C.rm_unitary_error_detail) error {
+func statusError(fn int, code C.int32_t, detail *C.rm_unitary_error_detail) error {
 	if code == 0 {
 		return nil
 	}
 	reason := C.GoString(&detail.reason[0])
+	// C positions include slice lengths; these map back to Rust argument names.
+	inputs := [26][5]string{{"theta"}, {"theta"}, {"theta"}, {"theta", "phi", "lambda"}, {"a", "b", "c"}, {"a", "b"}, {"u"}, {"u"}, {"u"}, {"u"}, {"y"}, {"m"}, {"phases"}, {"u"}, {"u"}, {"c"}, {"u"}, {"u"}, {"d", "u", "u"}, {"d", "u", "u", "v", "v"}, {"d", "u", "u", "v", "v"}, {"d", "u", "u", "v", "v"}, {"d", "u", "u", "v", "v"}, {"d", "u", "u", "v", "v"}, {"d", "u", "u", "v", "v"}, {"u"}}
+	name, position := C.GoString(&detail.field[0]), int(code)/256-1
+	if fn >= 0 && fn < len(inputs) && position >= 0 && position < len(inputs[fn]) {
+		name = inputs[fn][position]
+	}
+	// The detail preserves a more specific core field if one is supplied.
+	if field := C.GoString(&detail.field[0]); field != "" {
+		name = field
+	}
 	switch C.rm_unitary_error_kind(code) {
 	case C.RM_UNITARY_INVALID_INPUT:
-		return &unitary.InvalidInputError{Name: C.GoString(&detail.field[0]), Reason: reason}
+		return &unitary.InvalidInputError{Name: name, Reason: reason}
 	case C.RM_UNITARY_NO_VALUE:
 		return &unitary.NoValueError{Reason: reason}
 	default:
@@ -123,11 +133,7 @@ func flat[T unitary.Float](z []unitary.Complex[T]) []T {
 func flat2[T unitary.Float](m unitary.Mat2[T]) []T { return append(flat(m[0][:]), flat(m[1][:])...) }
 
 func flat4[T unitary.Float](m unitary.Mat4[T]) []T {
-	a := make([]T, 0, 32)
-	for _, row := range m {
-		a = append(a, flat(row[:])...)
-	}
-	return a
+	return append(append(flat(m[0][:]), flat(m[1][:])...), append(flat(m[2][:]), flat(m[3][:])...)...)
 }
 
 func mat2[T unitary.Float](a []T) unitary.Mat2[T] {
