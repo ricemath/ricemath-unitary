@@ -18,7 +18,7 @@ func checkKak[T Float](t *testing.T, u Mat4[T]) KakDecomposition[T] {
 	}
 	for _, m := range []Mat2[T]{k.A0, k.A1, k.B0, k.B1} {
 		d := m[0][0].Mul(m[1][1]).Sub(m[0][1].Mul(m[1][0]))
-		portCheck(t, !(!within(float64(d.Sub(ComplexOne[T]()).Abs()), 64*eps[T]())), "local determinant")
+		portCheck(t, within(float64(d.Sub(ComplexOne[T]()).Abs()), 64*eps[T]()), "local determinant")
 	}
 	c := must(WeylCoordinates(u))
 	portCheck(t, !(maxDiff(k.C[:], c[:]) > 0 || k.Phase <= -T(3.141592653589793) || k.Phase > T(3.141592653589793)), "coordinates or phase")
@@ -36,7 +36,7 @@ func kakReplay[T Float](t *testing.T) {
 		return k.C[:], err
 	})
 	t.Logf("kak_decompose: %+v", r)
-	portCheck(t, !(r.rows != 21 || r.errorRows != 2), r)
+	portCheck(t, r.rows == 21 && r.errorRows == 2, r)
 }
 func TestKakDecomposeReplayRebuild(t *testing.T) { kakReplay[float64](t); kakReplay[float32](t) }
 func kakCall[T Float](name string, a []T) ([]T, error) {
