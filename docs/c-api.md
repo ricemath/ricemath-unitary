@@ -2,7 +2,7 @@
 
 `capi/` is a thin, stateless layer over the Rust crate. It has no formulas of its own:
 results have the same bits as the Rust results for the same precision and inputs.
-It exposes all 26 functions in `double` (f64) and `float` (f32), allocates nothing,
+It exposes all 43 functions in `double` (f64) and `float` (f32), allocates nothing,
 and is not published. Only the C boundary uses unsafe Rust; the core forbids it.
 
 ## Build and link
@@ -64,7 +64,7 @@ in entries, not bytes. `RM_UNITARY_MAX_DIM` is 16, and `d` must be from 1 throug
 Use a flat complex array for these slice arguments.
 
 Outputs follow the inputs, then the optional `rm_unitary_error_detail *detail` is last.
-All 26 functions return an `int32_t` status, including the gate constructors.
+All 43 functions return an `int32_t` status, including the gate constructors.
 The header's coordinate/invariant output arrays are spelled `const double out[3]`
 (or `const float out[3]`); supply writable arrays, since these are result storage.
 

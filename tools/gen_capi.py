@@ -105,7 +105,8 @@ def expand(match: re.Match[str]) -> str:
     macro, f64, f32, module, inputs, result = matched(
         r'(export|slice_export)!\("[^"]*", (\w+), (\w+), (\w+)::\w+, \((.*?)\) -> (\w+)\);',
         match[0]).groups()
-    shapes = {"T": "T", "In3": "[T; 3]", "In4": "[T; 4]", "Out3": "[T; 3]", "Out4": "[T; 4]", "Bool": "i32"}
+    shapes = {"T": "T", "In3": "[T; 3]", "In4": "[T; 4]",
+              "Out3": "[T; 3]", "Out4": "[T; 4]", "Bool": "i32"}
     if macro == "slice_export":
         matched(r"(?:v, v_len)?", inputs)
         args = "d: usize, u: *const RmUnitaryComplex<T>, u_len: usize, "
@@ -115,7 +116,8 @@ def expand(match: re.Match[str]) -> str:
         args = "".join(f"{arg}: {shapes.get(kind, f'*const RmUnitary{kind}<T>')}, "
                        for arg, kind in params)
     out = shapes.get(result, f"RmUnitary{result}<T>")
-    args += f"out: {out if result in ('Out3', 'Out4') else '*mut ' + out}, detail: *mut RmUnitaryErrorDetail"
+    output_type = out if result in ("Out3", "Out4") else "*mut " + out
+    args += f"out: {output_type}, detail: *mut RmUnitaryErrorDetail"
     output = [f"/* {(GROUPS.get(module) or fail(match[0]))} */"]
     for name, scalar in ((f64, "f64"), (f32, "f32")):
         params = re.sub(r"\bT\b", scalar, args)
