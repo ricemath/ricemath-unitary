@@ -44,35 +44,37 @@ func numbers(s string) []float64 {
 
 // fill consumes the fixture's row-major scalar representation, rounded to the argument type.
 func fill(v reflect.Value, a *[]float64) {
-	if v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64 {
+	switch {
+	case v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64:
 		v.SetFloat((*a)[0])
 		*a = (*a)[1:]
-	} else if v.Kind() == reflect.Array || v.Kind() == reflect.Slice {
+	case v.Kind() == reflect.Array || v.Kind() == reflect.Slice:
 		for i := 0; i < v.Len(); i++ {
 			fill(v.Index(i), a)
 		}
-	} else if v.Kind() == reflect.Struct {
+	case v.Kind() == reflect.Struct:
 		for i := 0; i < v.NumField(); i++ {
 			fill(v.Field(i), a)
 		}
-	} else {
+	default:
 		panic("unsupported fixture input kind")
 	}
 }
 
 func flatten(v reflect.Value) []float64 {
 	var out []float64
-	if v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64 {
+	switch {
+	case v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64:
 		out = append(out, v.Float())
-	} else if v.Kind() == reflect.Array || v.Kind() == reflect.Slice {
+	case v.Kind() == reflect.Array || v.Kind() == reflect.Slice:
 		for i := 0; i < v.Len(); i++ {
 			out = append(out, flatten(v.Index(i))...)
 		}
-	} else if v.Kind() == reflect.Struct {
+	case v.Kind() == reflect.Struct:
 		for i := 0; i < v.NumField(); i++ {
 			out = append(out, flatten(v.Field(i))...)
 		}
-	} else {
+	default:
 		panic("unsupported fixture output kind")
 	}
 	return out
