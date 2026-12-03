@@ -21,3 +21,5 @@ C smoke passed 697 checks; Rust and no_std checks passed, and Python binding tes
 The gate stopped because staticcheck tried to write outside the sandbox. I will rerun with tool caches directed into /tmp, without changing the gate.
 The sandbox-compatible gate rerun again passed Rust tests and is progressing through downstream bindings. The owner question remains the only implementation-scope blocker.
 Go lint now passes with /tmp caches (0 issues); the gate is running Go race checks before the Perl checks.
+The full gate reached Perl syntax/POD checks successfully, then failed perlcritic on unchanged perl/t/00-dist.t, which the packet forbids editing. Updated the owner question to request that minimal scope exception and the line-budget exception.
+Final: all 154 Perl checks pass in under one second of CPU time. Binding code and requested tests are written; stopped for owner decisions on the protected existing-test lint fix and the 400-line cap. GATE GREEN was not reached.
