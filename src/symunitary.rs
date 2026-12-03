@@ -203,6 +203,26 @@ mod tests {
     use crate::types::Mat4;
 
     #[test]
+    fn noncommuting_parts_hit_sweep_limit() {
+        extern crate std;
+        let (sender, receiver) = std::sync::mpsc::channel();
+        let worker = std::thread::spawn(move || {
+            // A diagonal real part and an imaginary off-diagonal do not commute;
+            // no real orthogonal basis can jointly diagonalize these parts.
+            let mut m = [[Complex::zero(); 4]; 4];
+            put(&mut m, 0, 0, Complex::one());
+            put(&mut m, 0, 1, Complex::new(0.0, 1.0));
+            put(&mut m, 1, 0, Complex::new(0.0, 1.0));
+            sender.send(super::joint(&m)).unwrap();
+        });
+        let result = receiver
+            .recv_timeout(std::time::Duration::from_secs(1))
+            .unwrap();
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+        worker.join().unwrap();
+    }
+
+    #[test]
     fn equal_phases_keep_column_order() {
         let e = super::joint(&identity::<f64, 4>()).unwrap();
         for (i, row) in e.o.iter().enumerate() {
