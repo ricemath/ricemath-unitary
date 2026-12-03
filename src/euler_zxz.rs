@@ -184,11 +184,17 @@ mod tests {
     // The angle phi is pi to the last bit and must not be wrapped.
     #[test]
     fn phi_exactly_pi_is_kept() {
-        // This exact unitary has determinant i and outer angle phi = pi.
-        let u = [[c(0.5, -0.5), c(-0.5, -0.5)], [c(0.5, 0.5), c(-0.5, 0.5)]];
+        let x = 0.001_f64;
+        let y = Float::sqrt(1.0 - x * x);
+        let w = Complex::cis(-0.3_f64);
+        let u = [
+            [w * c(x, 0.0), w * c(0.0, -y)],
+            [w * c(0.0, y), w * c(-x, 0.0)],
+        ];
         let e = extract_zxz(&u);
         assert_eq!(e.phi.to_bits(), core::f64::consts::PI.to_bits());
-        assert_eq!(e.phase.to_bits(), core::f64::consts::FRAC_PI_4.to_bits());
+        let expected_phase = core::f64::consts::FRAC_PI_2 - 0.3;
+        assert!(Float::abs(e.phase - expected_phase) <= f64::EPSILON);
     }
 
     // Exact entries with det 1: phi wraps once, so the phase is exactly pi and is not wrapped.
