@@ -56,6 +56,8 @@ func fill(v reflect.Value, a *[]float64) {
 		for i := 0; i < v.NumField(); i++ {
 			fill(v.Field(i), a)
 		}
+	default:
+		panic("unsupported fixture input kind")
 	}
 }
 
@@ -72,6 +74,8 @@ func flatten(v reflect.Value) []float64 {
 		for i := 0; i < v.NumField(); i++ {
 			out = append(out, flatten(v.Field(i))...)
 		}
+	default:
+		panic("unsupported fixture output kind")
 	}
 	return out
 }
@@ -213,13 +217,7 @@ func agreement[T unitary.Float](t *testing.T, small bool) {
 			if !(difference(a, oracle) <= bound && difference(b, oracle) <= bound && difference(a, b) <= 2*bound) {
 				t.Errorf("%s %s %s: Go/O=%g cgo/O=%g Go/cgo=%g bound=%g", file, pair.name, field("case"), difference(a, oracle), difference(b, oracle), difference(a, b), bound)
 			}
-			if field("x") != "-" {
-				x := numbers(field("x"))
-				xb := bound + difference(x, oracle)
-				if !(difference(a, x) <= xb && difference(b, x) <= xb) {
-					t.Errorf("%s %s: X bound", file, pair.name)
-				}
-			}
+			checkX(t, field("x"), oracle, a, b, bound)
 			total++
 			if equalBits(a, b, small) {
 				equal++
@@ -311,3 +309,15 @@ func BenchmarkSymmetricUnitaryEigenGo(b *testing.B)  { benchmarkEigen(b, false) 
 func BenchmarkSymmetricUnitaryEigenCgo(b *testing.B) { benchmarkEigen(b, true) }
 func BenchmarkWeylChamberGo(b *testing.B)            { benchmarkChamber(b, false) }
 func BenchmarkWeylChamberCgo(b *testing.B)           { benchmarkChamber(b, true) }
+
+func checkX(t *testing.T, text string, oracle, a, b []float64, bound float64) {
+	t.Helper()
+	if text == "-" {
+		return
+	}
+	x := numbers(text)
+	xb := bound + difference(x, oracle)
+	if !(difference(a, x) <= xb && difference(b, x) <= xb) {
+		t.Error("route X bound")
+	}
+}
