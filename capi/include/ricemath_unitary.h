@@ -156,6 +156,36 @@ int32_t rm_unitary_operator_entanglement_from_weyl(const double c[3], double *ou
 int32_t rm_unitary_operator_entanglement_from_weyl_f32(const float c[3], float *out, rm_unitary_error_detail *detail);
 int32_t rm_unitary_operator_entanglement(const rm_unitary_mat4 *u, double *out, rm_unitary_error_detail *detail);
 int32_t rm_unitary_operator_entanglement_f32(const rm_unitary_mat4_f32 *u, float *out, rm_unitary_error_detail *detail);
+/* distance */
+int32_t rm_unitary_diamond_distance_one_qubit(const rm_unitary_mat2 *u, const rm_unitary_mat2 *v, double *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_diamond_distance_one_qubit_f32(const rm_unitary_mat2_f32 *u, const rm_unitary_mat2_f32 *v, float *out, rm_unitary_error_detail *detail);
+/* fidelity */
+int32_t rm_unitary_canonical_overlap(const double c[3], const double e[3], rm_unitary_complex *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_canonical_overlap_f32(const float c[3], const float e[3], rm_unitary_complex_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_canonical_process_fidelity(const double c[3], const double e[3], double *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_canonical_process_fidelity_f32(const float c[3], const float e[3], float *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_canonical_average_gate_infidelity(const double c[3], const double e[3], double *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_canonical_average_gate_infidelity_f32(const float c[3], const float e[3], float *out, rm_unitary_error_detail *detail);
+/* KAK */
+int32_t rm_unitary_three_cnot_angles(const double c[3], const double out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_three_cnot_angles_f32(const float c[3], const float out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_three_cnot_circuit(const double angles[3], rm_unitary_mat4 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_three_cnot_circuit_f32(const float angles[3], rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_synthesize(const rm_unitary_mat4 *u, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_synthesize_f32(const rm_unitary_mat4_f32 *u, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);
+/* Weyl */
+int32_t rm_unitary_mirror_weyl_coordinates(const rm_unitary_mat4 *u, const double out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_mirror_weyl_coordinates_f32(const rm_unitary_mat4_f32 *u, const float out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_mirror_from_weyl(const double c[3], const double out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_mirror_from_weyl_f32(const float c[3], const float out[3], rm_unitary_error_detail *detail);
+int32_t rm_unitary_cnot_count_from_weyl(const double c[3], double tol, uint32_t *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_cnot_count_from_weyl_f32(const float c[3], float tol, uint32_t *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_cnot_count(const rm_unitary_mat4 *u, double tol, uint32_t *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_cnot_count_f32(const rm_unitary_mat4_f32 *u, float tol, uint32_t *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_is_perfect_entangler(const double c[3], int32_t *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_is_perfect_entangler_f32(const float c[3], int32_t *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_diamond_distance_from_phases(const double *phases, size_t phases_len, double *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_diamond_distance_from_phases_f32(const float *phases, size_t phases_len, float *out, rm_unitary_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
