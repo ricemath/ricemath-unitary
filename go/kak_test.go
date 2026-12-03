@@ -31,6 +31,7 @@ func checkKak[T Float](t *testing.T, u Mat4[T]) KakDecomposition[T] {
 	}
 	return k
 }
+
 func kakReplay[T Float](t *testing.T) {
 	r := replay[T](t, "kak_decompose", func(_ string, _ []int, a []T) ([]T, error) {
 		u := m4(a)
@@ -61,6 +62,7 @@ func kakCall[T Float](name string, a []T) ([]T, error) {
 		return weylCall(name, a)
 	}
 }
+
 func synthesisProperties[T Float](t *testing.T) {
 	for _, c := range [][3]T{{}, {T(.3), T(.2), T(-.1)}, {T(.7), T(.4), T(.2)}} {
 		u := must(CanonicalGate(c[0], c[1], c[2]))
@@ -76,6 +78,7 @@ func synthesisProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestSynthesizeThreeCnotProperties(t *testing.T) {
 	synthesisProperties[float64](t)
 	synthesisProperties[float32](t)

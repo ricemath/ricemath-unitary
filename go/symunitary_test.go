@@ -40,10 +40,12 @@ func symmetricReplay[T Float](t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
 func TestSymmetricUnitaryEigenReplayRebuild(t *testing.T) {
 	symmetricReplay[float64](t)
 	symmetricReplay[float32](t)
 }
+
 func TestSymmetricUnitaryEigenDiagonalAndChecks(t *testing.T) {
 	m := identity4[float64]()
 	e := must(SymmetricUnitaryEigen(m))

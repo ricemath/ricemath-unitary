@@ -25,6 +25,7 @@ func WeylCoordinates[T Float](u Mat4[T]) ([3]T, error) {
 	}
 	return r.C, nil
 }
+
 func transposeProduct[T Float](y Mat4[T]) Mat4[T] {
 	var m Mat4[T]
 	for i := range m {
@@ -61,6 +62,7 @@ func MirrorFromWeyl[T Float](c [3]T) ([3]T, error) {
 	}
 	return MirrorWeylCoordinates(can)
 }
+
 func checkChamber[T Float](c [3]T) error {
 	for _, v := range c {
 		if err := checkFinite("c", v); err != nil {
