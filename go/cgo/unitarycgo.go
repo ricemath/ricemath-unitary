@@ -157,15 +157,15 @@ func mat4[T unitary.Float](a []T) unitary.Mat4[T] {
 	return m
 }
 
-func eigen[T unitary.Float](r result[T]) unitary.SymmetricEigen[T] {
+func decodeEigen[T unitary.Float](r result[T], err error) (unitary.SymmetricEigen[T], error) {
 	e := unitary.SymmetricEigen[T]{Phases: [4]T(r.data[:4])}
 	for i := range e.O {
 		copy(e.O[i][:], r.data[4+4*i:8+4*i])
 	}
-	return e
+	return e, err
 }
 
-func chamber[T unitary.Float](r result[T]) unitary.ChamberReduction[T] {
+func decodeChamber[T unitary.Float](r result[T], err error) (unitary.ChamberReduction[T], error) {
 	c := unitary.ChamberReduction[T]{Theta: [4]T(r.data[:4]), Raw: [3]T(r.data[4:7]), C: [3]T(r.data[7:10]), Count: int(r.moves[0])}
 	for i := range c.Moves {
 		kind, a, b := r.moves[1+3*i], int(r.moves[2+3*i]), r.moves[3+3*i]
@@ -178,7 +178,7 @@ func chamber[T unitary.Float](r result[T]) unitary.ChamberReduction[T] {
 			c.Moves[i] = unitary.NewChamberMoveFlip(a, int(b))
 		}
 	}
-	return c
+	return c, err
 }
 
 // Rx calls the C float64 implementation of unitary.Rx; input rules and units are the same.
@@ -449,14 +449,6 @@ func decodeMat4[T unitary.Float](r result[T], err error) (unitary.Mat4[T], error
 
 func decodeEuler[T unitary.Float](r result[T], err error) (unitary.EulerAngles[T], error) {
 	return unitary.EulerAngles[T]{Theta: r.data[0], Phi: r.data[1], Lambda: r.data[2], Phase: r.data[3]}, err
-}
-
-func decodeEigen[T unitary.Float](r result[T], err error) (unitary.SymmetricEigen[T], error) {
-	return eigen(r), err
-}
-
-func decodeChamber[T unitary.Float](r result[T], err error) (unitary.ChamberReduction[T], error) {
-	return chamber(r), err
 }
 
 func decodeTriple[T unitary.Float](r result[T], err error) ([3]T, error) {
