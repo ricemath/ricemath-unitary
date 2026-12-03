@@ -5,3 +5,4 @@ I will run focused checks and the declared project gate, then record the results
 The baseline has no JavaScript entry; tsc and the wasm Rust target are absent. Added only JSDoc assertions for the mixed matrix callback and instantiate result; next run syntax, lint, and gate checks.
 Recovered TypeScript 5.9.3 from the existing npm cache without network access; the configured TypeScript check now passes. Syntax, strict Clippy, and lint baseline checks pass; the full gate is running.
 The launcher snapshots advanced HEAD during validation, so the first baseline reproduction accidentally used the fixed source. I will compare with the pre-fix revision explicitly while the gate continues.
+The explicit pre-fix revision reproduces exactly TS2769 and TS2339, and the fixed source has zero findings under the same configuration. The gate passed workspace tests and is checking no_std mode; WebAssembly replay remains unavailable because its Rust target is not installed.
