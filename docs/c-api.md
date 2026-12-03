@@ -243,11 +243,9 @@ Boolean results use `int32_t` (0 or 1); four-value arrays need four writable sca
 | local | `operator_entanglement_from_weyl` | `c: In3` | `T` |
 | local | `operator_entanglement` | `u: Mat4` | `T` |
 
-The appended exports also include `diamond_distance_from_phases(phases, phases_len)`,
-`diamond_distance_one_qubit(u, v)`, `canonical_overlap(c, e)`,
-`canonical_process_fidelity(c, e)`, `canonical_average_gate_infidelity(c, e)`,
-`three_cnot_angles(c)`, `three_cnot_circuit(angles)`, `synthesize(u)`,
-`mirror_weyl_coordinates(u)`, `mirror_from_weyl(c)`, `cnot_count_from_weyl(c, tol)`,
-`cnot_count(u, tol)` and `is_perfect_entangler(c)`, each with an `_f32` twin.
-Phases holds 1 to 16 real scalars with a `size_t` length. Counts write `uint32_t`,
-the predicate writes `int32_t` (0 or 1), and overlap writes `rm_unitary_complex`.
+The appended exports include `diamond_distance_from_phases(phases, phases_len)`, `diamond_distance_one_qubit(u, v)`,
+`canonical_overlap(c, e)`, `canonical_process_fidelity(c, e)`, `canonical_average_gate_infidelity(c, e)`,
+`three_cnot_angles(c)`, `three_cnot_circuit(angles)`, `synthesize(u)`, `mirror_weyl_coordinates(u)`,
+`mirror_from_weyl(c)`, `cnot_count_from_weyl(c, tol)`, `cnot_count(u, tol)` and `is_perfect_entangler(c)`.
+Each has an `_f32` twin. Phases holds 1 to 16 real scalars with a `size_t` length.
+Counts write `uint32_t`, the predicate writes `int32_t` (0 or 1), and overlap writes `rm_unitary_complex`.
