@@ -201,10 +201,7 @@ mod tests {
     // Exact entries with det 1: phi wraps once, so the phase is exactly pi and is not wrapped.
     #[test]
     fn phase_exactly_pi_is_kept() {
-        let u = [
-            [c(-0.5, -0.5), c(-0.5, 0.5)],
-            [c(0.5, 0.5), c(-0.5, 0.5)],
-        ];
+        let u = [[c(-0.5, -0.5), c(-0.5, 0.5)], [c(0.5, 0.5), c(-0.5, 0.5)]];
         let e = extract_zxz(&u);
         assert_eq!(e.phase, core::f64::consts::PI);
         assert!((e.phi + core::f64::consts::FRAC_PI_2).abs() < 1e-15);
