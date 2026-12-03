@@ -12,3 +12,4 @@ Gate passed no_std tests, documentation, microcontroller builds, regenerated-hea
 WebAssembly equal-bit replay (738 rows) and Python tests (31) passed; Go and Perl gate stages remain.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning with writable temporary caches, without changing gate settings.
 - 2026-12-03T13:07:43Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: capi/include/ricemath_unitary.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-b74db9fc06fd47ca97e5fa2a55bbf6b5.md, perl/MANIFEST, perl/lib/Math/RiceMath/Unitary.pm, perl/lib/Math/RiceMath/Unitary/FFI.pm, perl/t/02-part2.t, perl/t/03-part3.t, tools/gen_capi.py.
+Gate rerun uses only temporary writable caches; focused Perl checks remain green after final formatting and POD edits.
