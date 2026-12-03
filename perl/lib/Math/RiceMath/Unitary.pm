@@ -115,7 +115,7 @@ sub input_values {
 
 sub record_values {
     my ( $name, $args, $bits, @values ) = @_;
-    for my $i ( 0 .. $#args ) {
+    for my $i ( 0 .. $#{$args} ) {
         my $type = $args->[$i][1];
         if ( $type =~ m{\AMat[24]\z}x ) {
             my $class  = 'Math::RiceMath::Unitary::FFI::' . $type . $bits;
