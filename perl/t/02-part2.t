@@ -1,10 +1,10 @@
 use strict;
 use warnings;
-use FindBin qw();
+use FindBin qw($Bin);
 use Test2::V0;
-use lib "/../lib";
+use lib "$Bin/../lib";
 use Math::RiceMath::Unitary qw(rx zyz_angles);
-my  = rx(0);
-is(zyz_angles()->{theta}, 0, "identity Euler angle");
-is(scalar @Math::RiceMath::Unitary::EXPORT_OK, 60, "all functions in both precisions");
+my $u = rx(0);
+is(zyz_angles($u)->{theta}, 0, 'identity Euler angle');
+is(scalar @Math::RiceMath::Unitary::EXPORT_OK, 60, 'all functions in both precisions');
 done_testing;
