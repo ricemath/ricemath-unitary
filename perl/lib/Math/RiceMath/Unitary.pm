@@ -2,6 +2,7 @@ package Math::RiceMath::Unitary;
 use strict;
 use warnings;
 use Exporter 'import';
+use Carp qw(croak);
 use Math::RiceMath::Unitary::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
@@ -41,7 +42,7 @@ sub abi_type {
     my ($type, $scalar, $bits) = @_;
     return $scalar . '*' if $type eq 'T';
     return 'sint32*' if $type eq 'Bool';
-    return $scalar . '[' . substr($type, 1) . ']' if $type =~ m{\AR[34]\z};
+    return $scalar . '[' . substr($type, 1) . ']' if $type =~ m{\AR[34]\z}x;
     return 'record(Math::RiceMath::Unitary::FFI::' . $type . $bits . ')*';
 }
 sub result_fields {
@@ -54,34 +55,34 @@ sub result_fields {
 sub bind_call {
     my ($row, $suffix, $scalar, $bits) = @_;
     my ($name, $cname, $args, $out) = @{$row};
-    my @args = map { [split /:/, $_] } split / /, $args;
+    my @args = map { [split /:/x, $_] } split m{\s+}x, $args;
     my @types = map { $_->[1] eq 'T' ? $scalar : abi_type($_->[1], $scalar, $bits) } @args;
     my $ffi = $Math::RiceMath::Unitary::FFI::FFI;
     my $call = $ffi->function($cname . $suffix, [@types, abi_type($out, $scalar, $bits), 'record(Math::RiceMath::Unitary::FFI::Detail)*'], 'sint32');
     return sub {
         my @values = @_;
-        die "$name expects " . scalar(@args) . " arguments" if @values != @args;
+        croak "$name expects " . scalar(@args) . " arguments" if @values != @args;
         for my $i (0 .. $#args) {
             my $type = $args[$i][1];
-            if ($type =~ m{\AMat[24]\z}) {
+            if ($type =~ m{\AMat[24]\z}x) {
                 my $class = 'Math::RiceMath::Unitary::FFI::' . $type . $bits;
                 my $data = $values[$i];
                 my $length = $type eq 'Mat2' ? 8 : 32;
-                die "$name: $args[$i][0] requires $length scalars" if ref($data) ne 'HASH' || ref($data->{m}) ne 'ARRAY' || @{$data->{m}} != $length;
+                croak "$name: $args[$i][0] requires $length scalars" if ref($data) ne 'HASH' || ref($data->{m}) ne 'ARRAY' || @{$data->{m}} != $length;
                 $values[$i] = $class->new(m => $data->{m});
             }
-            elsif ($type =~ m{\AR([34])\z}) {
-                die "$name: $args[$i][0] requires $1 scalars" if ref($values[$i]) ne 'ARRAY' || @{$values[$i]} != $1;
+            elsif ($type =~ m{\AR([34])\z}x) {
+                croak "$name: $args[$i][0] requires $1 scalars" if ref($values[$i]) ne 'ARRAY' || @{$values[$i]} != $1;
             }
         }
         my $class = 'Math::RiceMath::Unitary::FFI::' . $out . $bits;
-        my $record = $out !~ m{\A(?:R[34]|T|Bool)\z};
-        my $value = $record ? $class->new : $out =~ m{\AR([34])\z} ? [(0) x $1] : [0];
+        my $is_struct = $out !~ m{\A(?:R[34]|T|Bool)\z}x;
+        my $value = $is_struct ? $class->new : $out =~ m{\AR([34])\z}x ? [(0) x $1] : [0];
         my $detail = Math::RiceMath::Unitary::FFI::Detail->new;
         my $status = $call->call(@values, $value, $detail);
-        die Math::RiceMath::Unitary::Error->from_detail($status, $detail) if $status;
-        return {map { $_ => $value->$_() } result_fields($out)} if $record;
-        return $value if $out =~ m{\AR[34]\z};
+        croak Math::RiceMath::Unitary::Error->from_detail($status, $detail) if $status;
+        return {map { $_ => $value->$_() } result_fields($out)} if $is_struct;
+        return $value if $out =~ m{\AR[34]\z}x;
         return $value->[0];
     };
 }

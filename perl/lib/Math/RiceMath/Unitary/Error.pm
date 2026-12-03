@@ -1,8 +1,11 @@
+## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share their implementation.
+## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Accessors preserve C detail field names.
 package Math::RiceMath::Unitary::Error;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
-sub throw { my ($class, $fields) = @_; die bless $fields, $class; }
+sub throw { my ($class, $fields) = @_; croak bless $fields, $class; }
 sub from_detail {
     my ($class, $status, $d) = @_;
     my @classes = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
@@ -17,29 +20,29 @@ sub from_detail {
     $fields{message} = "$fields{kind_name}: $fields{field}: $fields{reason}";
     return bless \%fields, $class . '::' . ($classes[$kind] // 'UnknownError');
 }
-sub status { return $_[0]->{status}; }
-sub kind { return $_[0]->{kind}; }
-sub kind_name { return $_[0]->{kind_name}; }
-sub field { return $_[0]->{field}; }
-sub reason { return $_[0]->{reason}; }
-sub position { return $_[0]->{position}; }
-sub expected { return $_[0]->{expected}; }
-sub found { return $_[0]->{found}; }
-sub index { return $_[0]->{index}; }
-sub expected_value { return $_[0]->{expected_value}; }
-sub found_value { return $_[0]->{found_value}; }
+sub status { my ($self) = @_; return $self->{status}; }
+sub kind { my ($self) = @_; return $self->{kind}; }
+sub kind_name { my ($self) = @_; return $self->{kind_name}; }
+sub field { my ($self) = @_; return $self->{field}; }
+sub reason { my ($self) = @_; return $self->{reason}; }
+sub position { my ($self) = @_; return $self->{position}; }
+sub expected { my ($self) = @_; return $self->{expected}; }
+sub found { my ($self) = @_; return $self->{found}; }
+sub index { my ($self) = @_; return $self->{index}; }
+sub expected_value { my ($self) = @_; return $self->{expected_value}; }
+sub found_value { my ($self) = @_; return $self->{found_value}; }
 package Math::RiceMath::Unitary::Error::InvalidInput;
-our @ISA = ('Math::RiceMath::Unitary::Error');
+use parent -norequire, 'Math::RiceMath::Unitary::Error';
 package Math::RiceMath::Unitary::Error::NoValue;
-our @ISA = ('Math::RiceMath::Unitary::Error');
+use parent -norequire, 'Math::RiceMath::Unitary::Error';
 package Math::RiceMath::Unitary::Error::NullPointer;
-our @ISA = ('Math::RiceMath::Unitary::Error');
+use parent -norequire, 'Math::RiceMath::Unitary::Error';
 package Math::RiceMath::Unitary::Error::Panic;
-our @ISA = ('Math::RiceMath::Unitary::Error');
+use parent -norequire, 'Math::RiceMath::Unitary::Error';
 package Math::RiceMath::Unitary::Error::UnknownError;
-our @ISA = ('Math::RiceMath::Unitary::Error');
+use parent -norequire, 'Math::RiceMath::Unitary::Error';
 package Math::RiceMath::Unitary::Error::LibraryNotFound;
-our @ISA = ('Math::RiceMath::Unitary::Error');
+use parent -norequire, 'Math::RiceMath::Unitary::Error';
 1;
 __END__
 =head1 NAME
