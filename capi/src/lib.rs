@@ -1462,11 +1462,43 @@ export!("`mirror_from_weyl`; angles in radians, other values dimensionless.", rm
 export!("`cnot_count_from_weyl`; angles in radians, other values dimensionless.", rm_unitary_cnot_count_from_weyl, rm_unitary_cnot_count_from_weyl_f32, weyl::cnot_count_from_weyl, (c: In3, tol: T) -> Count);
 export!("`cnot_count`; angles in radians, other values dimensionless.", rm_unitary_cnot_count, rm_unitary_cnot_count_f32, weyl::cnot_count, (u: Mat4, tol: T) -> Count);
 export!("`is_perfect_entangler`; angles in radians, other values dimensionless.", rm_unitary_is_perfect_entangler, rm_unitary_is_perfect_entangler_f32, weyl::is_perfect_entangler, (c: In3) -> Bool);
+// The exports forward the checked C pointer and disjoint-output contract.
+unsafe fn phases_call<T: Float>(
+    phases: *const T,
+    phases_len: usize,
+    out: *mut T,
+) -> Result<(), Fault> {
+    if phases.is_null() || out.is_null() {
+        let (field, code) = if phases.is_null() {
+            ("phases", 259)
+        } else {
+            ("out", 771)
+        };
+        Err(Fault {
+            code,
+            field,
+            reason: "the pointer is null",
+        })
+    } else {
+        invoke(&["phases", "phases_len", "out"], || {
+            let values = if (1..=16).contains(&phases_len) {
+                // SAFETY: non-null checked above; caller provides the bounded readable array.
+                unsafe { core::slice::from_raw_parts(phases, phases_len) }
+            } else {
+                &[]
+            };
+            let value = ricemath_unitary::distance::diamond_distance_from_phases(values)?;
+            // SAFETY: non-null checked above; caller provides disjoint writable output.
+            unsafe { out.write(value) };
+            Ok(())
+        })
+    }
+}
 /// Diamond distance from 1 to 16 finite eigenvalue phases in radians.
 ///
 /// # Safety
-/// Non-null phases must point to `phases_len` aligned values when the length is 1 to 16.
-/// Non-null out and detail must be aligned writable disjoint storage; detail may be null.
+/// Non-null phases is readable for the bounded length; out is writable and disjoint.
+/// Detail is null or aligned writable disjoint storage for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_unitary_diamond_distance_from_phases(
     phases: *const f64,
@@ -1474,39 +1506,14 @@ pub unsafe extern "C" fn rm_unitary_diamond_distance_from_phases(
     out: *mut f64,
     detail: *mut RmUnitaryErrorDetail,
 ) -> i32 {
-    let result = if phases.is_null() || out.is_null() {
-        let (field, code) = if phases.is_null() {
-            ("phases", 259)
-        } else {
-            ("out", 771)
-        };
-        Err(Fault {
-            code,
-            field,
-            reason: "the pointer is null",
-        })
-    } else {
-        invoke(&["phases", "phases_len", "out"], || {
-            let values = if (1..=16).contains(&phases_len) {
-                // SAFETY: non-null checked above; caller provides the bounded readable array.
-                unsafe { core::slice::from_raw_parts(phases, phases_len) }
-            } else {
-                &[]
-            };
-            let value = ricemath_unitary::distance::diamond_distance_from_phases(values)?;
-            // SAFETY: non-null checked above; caller provides disjoint writable output.
-            unsafe { out.write(value) };
-            Ok(())
-        })
-    };
-    finish(result, detail)
+    // SAFETY: forwards the caller's documented pointer contract to the shared helper.
+    finish(unsafe { phases_call(phases, phases_len, out) }, detail)
 }
-
 /// Diamond distance from 1 to 16 finite eigenvalue phases in radians.
 ///
 /// # Safety
-/// Non-null phases must point to `phases_len` aligned values when the length is 1 to 16.
-/// Non-null out and detail must be aligned writable disjoint storage; detail may be null.
+/// Non-null phases is readable for the bounded length; out is writable and disjoint.
+/// Detail is null or aligned writable disjoint storage for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_unitary_diamond_distance_from_phases_f32(
     phases: *const f32,
@@ -1514,30 +1521,6 @@ pub unsafe extern "C" fn rm_unitary_diamond_distance_from_phases_f32(
     out: *mut f32,
     detail: *mut RmUnitaryErrorDetail,
 ) -> i32 {
-    let result = if phases.is_null() || out.is_null() {
-        let (field, code) = if phases.is_null() {
-            ("phases", 259)
-        } else {
-            ("out", 771)
-        };
-        Err(Fault {
-            code,
-            field,
-            reason: "the pointer is null",
-        })
-    } else {
-        invoke(&["phases", "phases_len", "out"], || {
-            let values = if (1..=16).contains(&phases_len) {
-                // SAFETY: non-null checked above; caller provides the bounded readable array.
-                unsafe { core::slice::from_raw_parts(phases, phases_len) }
-            } else {
-                &[]
-            };
-            let value = ricemath_unitary::distance::diamond_distance_from_phases(values)?;
-            // SAFETY: non-null checked above; caller provides disjoint writable output.
-            unsafe { out.write(value) };
-            Ok(())
-        })
-    };
-    finish(result, detail)
+    // SAFETY: forwards the caller's documented pointer contract to the shared helper.
+    finish(unsafe { phases_call(phases, phases_len, out) }, detail)
 }

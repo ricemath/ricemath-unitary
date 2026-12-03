@@ -11,38 +11,33 @@ use Math::RiceMath::Unitary ();
 
 # Given two inputs and both precisions, calls must reproduce one direct Rust-core run.
 # Digests below cover every result scalar; f32 values are packed as f, not d.
-my %expected = (
-
-    unitarity_defect         => '7c3e269cdbc51e682120e048af536adaa7e84b52cd6b7d6c8b8d270e24a55b62',
-    trace_overlap            => '8d3074db027d340200e38f23d012f335322dd96edea61d890e3b534a3586a55f',
-    frobenius_distance       => '10b98a29b85fde2929158fa312af50c369f602125a58d81384b5fe2677e7f68f',
-    phase_invariant_distance => '10b98a29b85fde2929158fa312af50c369f602125a58d81384b5fe2677e7f68f',
-    diamond_distance_from_phases =>
-        '47eef534eea01aa6596fc3ef888f8da2438e7ea433cb226b369a3718f3d5b55f',
-    diamond_distance_one_qubit =>
-        'd6430279df13e41e65f9a91392c83cedc1cb4cc6da191a33aba9e62b6c6bd00d',
-    canonical_overlap => '6bcdddec504c9d308c7d3dc994db22f2aa10a55c72d639e0ad337cbea77b51d7',
-    canonical_process_fidelity =>
-        '68b2719e74d30c6f8b9d533f676ecd5747d4b0c114db3a0bc8ef0d22e20d12f3',
-    canonical_average_gate_infidelity =>
-        'bd35ad3c2e838a6f6545436d79f91ac212945eee945b7e2bddac3eac097bc352',
-    process_fidelity        => '9dfab77bcede890091525b014653be6b2328605ad95a49c585c2dda6ccfc2753',
-    average_gate_fidelity   => '38b1a159afcd9fb62a029302717ea2e5de4ce7df5323025a18d8aa689fad16e6',
-    average_gate_infidelity => '66a02b12c2bfe1a20bb9d9a0500d0c53d7d0097be51560cc9dfca25a78b78188',
-    special_unitary         => '5b08eaee43baaf8ca4f7196ad055ee204e2ea4f3947733381125b8913af5c8d0',
-    magic_basis             => '8f4cec19adfa98bae4d17b36ef7e50b3041f450060bea48fe11a821956ab6b14',
-    from_magic_basis        => 'e10a3e8cdca085ff0ed818e86cdb4b2d58e2d7129d6e0effdefd24d5d4d149d3',
-    symmetric_unitary_eigen => 'f2157eb30bc619f2a1c2c0e23c1747836724627587a7a144187850353a8326c8',
-    kak_decompose           => 'b4d36eb90c2e8530f46fb5538a82b68b478542539cb5aa8fa645fe83e98dce2d',
-    three_cnot_angles       => '9ba6375f3f641296a1b3f8ba1fc8024d18533a01e0b7f9369043648739f4a802',
-    three_cnot_circuit      => '6abc36cf9a82f8bc63ab1bb94d18e891960c2c15fc77a04ace3896c95af65e40',
-    synthesize              => 'aa552ec7382bbc6a4c64daad7bcbd9c9ea886dd7a336f78ff878841ef40c615f',
-    weyl_coordinates        => '3ad097c83ac5de3f245dcdc55480822f6d4a9f93602edd7274e5bacf27c059b9',
-    mirror_weyl_coordinates => '5b1957708ff1c0bb039ee840565bd689310e11222279a73bfd50accd514dc11d',
-    mirror_from_weyl        => '5b1957708ff1c0bb039ee840565bd689310e11222279a73bfd50accd514dc11d',
-    cnot_count_from_weyl    => '9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0',
-    cnot_count              => '9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0',
-    is_perfect_entangler    => '9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0',
+my %expected = qw(
+    unitarity_defect 7c3e269cdbc51e682120e048af536adaa7e84b52cd6b7d6c8b8d270e24a55b62
+    trace_overlap 8d3074db027d340200e38f23d012f335322dd96edea61d890e3b534a3586a55f
+    frobenius_distance 10b98a29b85fde2929158fa312af50c369f602125a58d81384b5fe2677e7f68f
+    phase_invariant_distance 10b98a29b85fde2929158fa312af50c369f602125a58d81384b5fe2677e7f68f
+    diamond_distance_from_phases 47eef534eea01aa6596fc3ef888f8da2438e7ea433cb226b369a3718f3d5b55f
+    diamond_distance_one_qubit d6430279df13e41e65f9a91392c83cedc1cb4cc6da191a33aba9e62b6c6bd00d
+    canonical_overlap 6bcdddec504c9d308c7d3dc994db22f2aa10a55c72d639e0ad337cbea77b51d7
+    canonical_process_fidelity 68b2719e74d30c6f8b9d533f676ecd5747d4b0c114db3a0bc8ef0d22e20d12f3
+    canonical_average_gate_infidelity bd35ad3c2e838a6f6545436d79f91ac212945eee945b7e2bddac3eac097bc352
+    process_fidelity 9dfab77bcede890091525b014653be6b2328605ad95a49c585c2dda6ccfc2753
+    average_gate_fidelity 38b1a159afcd9fb62a029302717ea2e5de4ce7df5323025a18d8aa689fad16e6
+    average_gate_infidelity 66a02b12c2bfe1a20bb9d9a0500d0c53d7d0097be51560cc9dfca25a78b78188
+    special_unitary 5b08eaee43baaf8ca4f7196ad055ee204e2ea4f3947733381125b8913af5c8d0
+    magic_basis 8f4cec19adfa98bae4d17b36ef7e50b3041f450060bea48fe11a821956ab6b14
+    from_magic_basis e10a3e8cdca085ff0ed818e86cdb4b2d58e2d7129d6e0effdefd24d5d4d149d3
+    symmetric_unitary_eigen f2157eb30bc619f2a1c2c0e23c1747836724627587a7a144187850353a8326c8
+    kak_decompose b4d36eb90c2e8530f46fb5538a82b68b478542539cb5aa8fa645fe83e98dce2d
+    three_cnot_angles 9ba6375f3f641296a1b3f8ba1fc8024d18533a01e0b7f9369043648739f4a802
+    three_cnot_circuit 6abc36cf9a82f8bc63ab1bb94d18e891960c2c15fc77a04ace3896c95af65e40
+    synthesize aa552ec7382bbc6a4c64daad7bcbd9c9ea886dd7a336f78ff878841ef40c615f
+    weyl_coordinates 3ad097c83ac5de3f245dcdc55480822f6d4a9f93602edd7274e5bacf27c059b9
+    mirror_weyl_coordinates 5b1957708ff1c0bb039ee840565bd689310e11222279a73bfd50accd514dc11d
+    mirror_from_weyl 5b1957708ff1c0bb039ee840565bd689310e11222279a73bfd50accd514dc11d
+    cnot_count_from_weyl 9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0
+    cnot_count 9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0
+    is_perfect_entangler 9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0
 );
 
 sub invoke {

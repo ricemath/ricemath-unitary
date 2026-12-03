@@ -38,41 +38,33 @@ my @table = (
     [   'operator_entanglement_from_weyl', 'rm_unitary_operator_entanglement_from_weyl', 'c:R3',
         'T'
     ],
-    [ 'operator_entanglement', 'rm_unitary_operator_entanglement', 'u:Mat4',           'T' ],
-    [ 'unitarity_defect',      'rm_unitary_unitarity_defect',      'd:Size u:Slice',   'T' ],
-    [ 'trace_overlap',      'rm_unitary_trace_overlap',      'd:Size u:Slice v:Slice', 'Complex' ],
-    [ 'frobenius_distance', 'rm_unitary_frobenius_distance', 'd:Size u:Slice v:Slice', 'T' ],
-    [   'phase_invariant_distance', 'rm_unitary_phase_invariant_distance',
-        'd:Size u:Slice v:Slice',   'T'
-    ],
-    [   'diamond_distance_from_phases', 'rm_unitary_diamond_distance_from_phases',
-        'phases:Phases',                'T'
-    ],
-    [ 'diamond_distance_one_qubit', 'rm_unitary_diamond_distance_one_qubit', 'u:Mat2 v:Mat2', 'T' ],
-    [ 'canonical_overlap',          'rm_unitary_canonical_overlap', 'c:R3 e:R3', 'Complex' ],
-    [ 'canonical_process_fidelity', 'rm_unitary_canonical_process_fidelity', 'c:R3 e:R3', 'T' ],
-    [   'canonical_average_gate_infidelity', 'rm_unitary_canonical_average_gate_infidelity',
-        'c:R3 e:R3',                         'T'
-    ],
-    [ 'process_fidelity',      'rm_unitary_process_fidelity',      'd:Size u:Slice v:Slice', 'T' ],
-    [ 'average_gate_fidelity', 'rm_unitary_average_gate_fidelity', 'd:Size u:Slice v:Slice', 'T' ],
-    [   'average_gate_infidelity', 'rm_unitary_average_gate_infidelity',
-        'd:Size u:Slice v:Slice',  'T'
-    ],
-    [ 'special_unitary',         'rm_unitary_special_unitary',         'u:Mat4',       'Special' ],
-    [ 'magic_basis',             'rm_unitary_magic_basis',             'u:Mat4',       'Mat4' ],
-    [ 'from_magic_basis',        'rm_unitary_from_magic_basis',        'y:Mat4',       'Mat4' ],
-    [ 'symmetric_unitary_eigen', 'rm_unitary_symmetric_unitary_eigen', 'm:Mat4',       'Eigen' ],
-    [ 'kak_decompose',           'rm_unitary_kak_decompose',           'u:Mat4',       'Kak' ],
-    [ 'three_cnot_angles',       'rm_unitary_three_cnot_angles',       'c:R3',         'R3' ],
-    [ 'three_cnot_circuit',      'rm_unitary_three_cnot_circuit',      'angles:R3',    'Mat4' ],
-    [ 'synthesize',              'rm_unitary_synthesize',              'u:Mat4',       'Mat4' ],
-    [ 'weyl_coordinates',        'rm_unitary_weyl_coordinates',        'u:Mat4',       'R3' ],
-    [ 'mirror_weyl_coordinates', 'rm_unitary_mirror_weyl_coordinates', 'u:Mat4',       'R3' ],
-    [ 'mirror_from_weyl',        'rm_unitary_mirror_from_weyl',        'c:R3',         'R3' ],
-    [ 'cnot_count_from_weyl',    'rm_unitary_cnot_count_from_weyl',    'c:R3 tol:T',   'Count' ],
-    [ 'cnot_count',              'rm_unitary_cnot_count',              'u:Mat4 tol:T', 'Count' ],
-    [ 'is_perfect_entangler',    'rm_unitary_is_perfect_entangler',    'c:R3',         'Bool' ],
+    [ 'operator_entanglement',             'rm_unitary_operator_entanglement', 'u:Mat4', 'T' ],
+    [ 'unitarity_defect',                  'd:Size u:Slice',         'T' ],
+    [ 'trace_overlap',                     'd:Size u:Slice v:Slice', 'Complex' ],
+    [ 'frobenius_distance',                'd:Size u:Slice v:Slice', 'T' ],
+    [ 'phase_invariant_distance',          'd:Size u:Slice v:Slice', 'T' ],
+    [ 'diamond_distance_from_phases',      'phases:Phases',          'T' ],
+    [ 'diamond_distance_one_qubit',        'u:Mat2 v:Mat2',          'T' ],
+    [ 'canonical_overlap',                 'c:R3 e:R3',              'Complex' ],
+    [ 'canonical_process_fidelity',        'c:R3 e:R3',              'T' ],
+    [ 'canonical_average_gate_infidelity', 'c:R3 e:R3',              'T' ],
+    [ 'process_fidelity',                  'd:Size u:Slice v:Slice', 'T' ],
+    [ 'average_gate_fidelity',             'd:Size u:Slice v:Slice', 'T' ],
+    [ 'average_gate_infidelity',           'd:Size u:Slice v:Slice', 'T' ],
+    [ 'special_unitary',                   'u:Mat4',                 'Special' ],
+    [ 'magic_basis',                       'u:Mat4',                 'Mat4' ],
+    [ 'from_magic_basis',                  'y:Mat4',                 'Mat4' ],
+    [ 'symmetric_unitary_eigen',           'm:Mat4',                 'Eigen' ],
+    [ 'kak_decompose',                     'u:Mat4',                 'Kak' ],
+    [ 'three_cnot_angles',                 'c:R3',                   'R3' ],
+    [ 'three_cnot_circuit',                'angles:R3',              'Mat4' ],
+    [ 'synthesize',                        'u:Mat4',                 'Mat4' ],
+    [ 'weyl_coordinates',                  'u:Mat4',                 'R3' ],
+    [ 'mirror_weyl_coordinates',           'u:Mat4',                 'R3' ],
+    [ 'mirror_from_weyl',                  'c:R3',                   'R3' ],
+    [ 'cnot_count_from_weyl',              'c:R3 tol:T',             'Count' ],
+    [ 'cnot_count',                        'u:Mat4 tol:T',           'Count' ],
+    [ 'is_perfect_entangler',              'c:R3',                   'Bool' ],
 );
 
 sub abi_type {
@@ -172,6 +164,7 @@ sub bind_call {
     };
 }
 for my $row (@table) {
+    splice @{$row}, 1, 0, 'rm_unitary_' . $row->[0] if @{$row} == 3;
     for my $precision ( [ '', 'double', 64 ], [ '_f32', 'float', 32 ] ) {
         my $name = $row->[0] . $precision->[0];
 
@@ -330,19 +323,15 @@ C<operator_entanglement_from_weyl(c)> returns T.
 
 C<operator_entanglement(u)> returns T.
 
-=head2 Overlap
+=head2 Additional functions
 
 C<unitarity_defect(d, u)> / C<unitarity_defect_f32> returns T;
 C<trace_overlap(d, u, v)> / C<trace_overlap_f32> returns Complex;
-
-=head2 Distance
 
 C<frobenius_distance(d, u, v)> / C<frobenius_distance_f32> returns T;
 C<phase_invariant_distance(d, u, v)> / C<phase_invariant_distance_f32> returns T;
 C<diamond_distance_from_phases(phases)> / C<diamond_distance_from_phases_f32> returns T;
 C<diamond_distance_one_qubit(u, v)> / C<diamond_distance_one_qubit_f32> returns T;
-
-=head2 Fidelity
 
 C<canonical_overlap(c, e)> / C<canonical_overlap_f32> returns Complex;
 C<canonical_process_fidelity(c, e)> / C<canonical_process_fidelity_f32> returns T;
@@ -351,24 +340,16 @@ C<process_fidelity(d, u, v)> / C<process_fidelity_f32> returns T;
 C<average_gate_fidelity(d, u, v)> / C<average_gate_fidelity_f32> returns T;
 C<average_gate_infidelity(d, u, v)> / C<average_gate_infidelity_f32> returns T;
 
-=head2 Special
-
 C<special_unitary(u)> / C<special_unitary_f32> returns Special;
 C<magic_basis(u)> / C<magic_basis_f32> returns Mat4;
 C<from_magic_basis(y)> / C<from_magic_basis_f32> returns Mat4;
 
-=head2 Symmetric unitary
-
 C<symmetric_unitary_eigen(m)> / C<symmetric_unitary_eigen_f32> returns Eigen;
-
-=head2 KAK
 
 C<kak_decompose(u)> / C<kak_decompose_f32> returns Kak;
 C<three_cnot_angles(c)> / C<three_cnot_angles_f32> returns R3;
 C<three_cnot_circuit(angles)> / C<three_cnot_circuit_f32> returns Mat4;
 C<synthesize(u)> / C<synthesize_f32> returns Mat4;
-
-=head2 Weyl
 
 C<weyl_coordinates(u)> / C<weyl_coordinates_f32> returns R3;
 C<mirror_weyl_coordinates(u)> / C<mirror_weyl_coordinates_f32> returns R3;
