@@ -42,7 +42,7 @@ func weylCall[T Float](name string, a []T) ([]T, error) {
 func weylReplay[T Float](t *testing.T) {
 	r := replay[T](t, "weyl_coordinates", func(_ string, _ []int, a []T) ([]T, error) { return weylCall("weyl_coordinates", a) })
 	t.Logf("weyl_coordinates: %+v", r)
-	portCheck(t, !(r.rows != 21 || r.errorRows != 2), r)
+	portCheck(t, r.rows == 21 && r.errorRows == 2, r)
 }
 func TestWeylCoordinatesReplay(t *testing.T) { weylReplay[float64](t); weylReplay[float32](t) }
 
@@ -67,13 +67,13 @@ func extraWeylReplay[T Float](t *testing.T) {
 		want := row[table.Col("error")]
 		if want != "-" {
 			r.errorRows++
-			portCheck(t, !(!errorMatches(err, want)), name, err)
+			portCheck(t, errorMatches(err, want), name, err)
 			continue
 		}
 		portCheck(t, !(err != nil || maxDiff(got, args[T](row[table.Col("o")])) > 0), name, got, err)
 	}
 	t.Logf("%s: %+v", file, r)
-	portCheck(t, !(r.rows != 164), r)
+	portCheck(t, r.rows == 164, r)
 }
 
 func TestCnotCountMirrorFromWeylIsPerfectEntanglerSynthesizeReplay(t *testing.T) {
@@ -86,15 +86,15 @@ func weylProperties[T Float](t *testing.T) {
 	for _, c := range [][3]T{{}, {q, 0, 0}, {q, q, 0}, {q, q, q}, {T(.3), T(.2), T(.1)}, {T(.7), T(.4), T(-.2)}, {T(.5), T(.5), T(.5)}, {T(.6), T(.3), 0}} {
 		u := must(CanonicalGate(c[0], c[1], c[2]))
 		got := must(WeylCoordinates(u))
-		portCheck(t, !(!within(maxDiff(got[:], c[:]), 64*eps[T]())), got, c)
+		portCheck(t, within(maxDiff(got[:], c[:]), 64*eps[T]()), got, c)
 	}
 	for _, x := range []T{T(num("nan")), T(num("inf")), 2} {
 		u := identity4[T]()
 		u[0][0] = ComplexReal(x)
 		_, err := WeylCoordinates(u)
-		portCheck(t, !(!errorMatches(err, "InvalidInput:u")), err)
+		portCheck(t, errorMatches(err, "InvalidInput:u"), err)
 		_, err = KakDecompose(u)
-		portCheck(t, !(!errorMatches(err, "InvalidInput:u")), err)
+		portCheck(t, errorMatches(err, "InvalidInput:u"), err)
 	}
 	for i, cols := range [][4]int{{0, 1, 2, 3}, {0, 1, 3, 2}, {0, 2, 1, 3}, {0, 2, 1, 3}} {
 		u := permutationGate[T](cols)
@@ -104,7 +104,7 @@ func weylProperties[T Float](t *testing.T) {
 		}
 		c := checkKak(t, u).C
 		want := [4][3]T{{}, {q, 0, 0}, {q, q, 0}, {q, q, q}}[i]
-		portCheck(t, !(!within(maxDiff(c[:], want[:]), 64*eps[T]())), "named gate", c)
+		portCheck(t, within(maxDiff(c[:], want[:]), 64*eps[T]()), "named gate", c)
 	}
 }
 
@@ -146,5 +146,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			t.Errorf("Rust function missing: %s", name)
 		}
 	}
-	portCheck(t, !(len(seen) != 56 || len(ports) != 56), "API count", len(seen), len(ports))
+	portCheck(t, len(seen) == 56 && len(ports) == 56, "API count", len(seen), len(ports))
 }
