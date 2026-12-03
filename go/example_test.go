@@ -53,7 +53,7 @@ func ExampleUnitarityDefect() {
 	}
 	fmt.Printf("defect: %.10g\n", defect)
 	// Output:
-	// defect: pending
+	// defect: 4.565565792e-08
 }
 
 func Example_errors() {
