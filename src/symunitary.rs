@@ -204,9 +204,9 @@ mod tests {
 
     #[test]
     fn noncommuting_parts_hit_sweep_limit() {
-        extern crate std;
-        let (sender, receiver) = std::sync::mpsc::channel();
-        let worker = std::thread::spawn(move || {
+        extern crate std as test_std;
+        let (sender, receiver) = test_std::sync::mpsc::channel();
+        let worker = test_std::thread::spawn(move || {
             // A diagonal real part and an imaginary off-diagonal do not commute;
             // no real orthogonal basis can jointly diagonalize these parts.
             let mut m = [[Complex::zero(); 4]; 4];
@@ -216,7 +216,7 @@ mod tests {
             sender.send(super::joint(&m)).unwrap();
         });
         let result = receiver
-            .recv_timeout(std::time::Duration::from_secs(1))
+            .recv_timeout(core::time::Duration::from_secs(1))
             .unwrap();
         assert!(matches!(result, Err(Error::NoValue { .. })));
         worker.join().unwrap();
