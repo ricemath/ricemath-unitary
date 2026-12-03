@@ -309,6 +309,12 @@ def self_test() -> list[str]:
     if attributes(sample) != [("expect", 'dead_code, reason = "x"'),
                               ("allow", "unused_imports")]:
         out.append("self-test: multiple cfg_attr lint directives are not found")
+    quoted = '#![expect(dead_code, reason = "closing ) ] and , allow(unused)")]'
+    if attributes(quoted) != [("expect", 'dead_code, reason = "closing ) ] and , allow(unused)"')]:
+        out.append("self-test: a quoted reason is parsed as a lint directive")
+    multiple = '#[cfg_attr(any(), expect(dead_code, unused_imports, reason = "x"))]'
+    if sum(lint_names(body) for _, body in attributes(multiple)) != 2:
+        out.append("self-test: multiple expected lint names are not counted")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
