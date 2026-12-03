@@ -1,0 +1,3 @@
+I will inspect the C ABI and existing Perl distribution, then write failing binding tests.
+I will implement table-driven FFI calls and structured errors within the authorized files.
+Missing C exports will use the explicit exception; the full gate will verify the result.
