@@ -327,30 +327,24 @@ C<operator_entanglement(u)> returns T.
 
 C<unitarity_defect(d, u)> / C<unitarity_defect_f32> returns T;
 C<trace_overlap(d, u, v)> / C<trace_overlap_f32> returns Complex;
-
 C<frobenius_distance(d, u, v)> / C<frobenius_distance_f32> returns T;
 C<phase_invariant_distance(d, u, v)> / C<phase_invariant_distance_f32> returns T;
 C<diamond_distance_from_phases(phases)> / C<diamond_distance_from_phases_f32> returns T;
 C<diamond_distance_one_qubit(u, v)> / C<diamond_distance_one_qubit_f32> returns T;
-
 C<canonical_overlap(c, e)> / C<canonical_overlap_f32> returns Complex;
 C<canonical_process_fidelity(c, e)> / C<canonical_process_fidelity_f32> returns T;
 C<canonical_average_gate_infidelity(c, e)> / C<canonical_average_gate_infidelity_f32> returns T;
 C<process_fidelity(d, u, v)> / C<process_fidelity_f32> returns T;
 C<average_gate_fidelity(d, u, v)> / C<average_gate_fidelity_f32> returns T;
 C<average_gate_infidelity(d, u, v)> / C<average_gate_infidelity_f32> returns T;
-
 C<special_unitary(u)> / C<special_unitary_f32> returns Special;
 C<magic_basis(u)> / C<magic_basis_f32> returns Mat4;
 C<from_magic_basis(y)> / C<from_magic_basis_f32> returns Mat4;
-
 C<symmetric_unitary_eigen(m)> / C<symmetric_unitary_eigen_f32> returns Eigen;
-
 C<kak_decompose(u)> / C<kak_decompose_f32> returns Kak;
 C<three_cnot_angles(c)> / C<three_cnot_angles_f32> returns R3;
 C<three_cnot_circuit(angles)> / C<three_cnot_circuit_f32> returns Mat4;
 C<synthesize(u)> / C<synthesize_f32> returns Mat4;
-
 C<weyl_coordinates(u)> / C<weyl_coordinates_f32> returns R3;
 C<mirror_weyl_coordinates(u)> / C<mirror_weyl_coordinates_f32> returns R3;
 C<mirror_from_weyl(c)> / C<mirror_from_weyl_f32> returns R3;

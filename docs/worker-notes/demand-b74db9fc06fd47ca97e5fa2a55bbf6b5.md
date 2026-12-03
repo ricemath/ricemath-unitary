@@ -8,3 +8,5 @@ C smoke passed 749 checks. Split matrix conversion from the shared wrapper to me
 Generated result digests from a separate direct Rust-core executable for two inputs in f64 and f32; Perl lint passes.
 Focused part 2 and part 3 tests passed 456 assertions; full gate running. Grouped POD to keep additions small.
 Rust lint and C/JS/Python/shell lint stages passed. Reduced duplicated phase-slice boundary code and binding metadata.
+Gate passed no_std tests, documentation, microcontroller builds, regenerated-header check and all 749 C checks; WebAssembly stage running.
+WebAssembly equal-bit replay (738 rows) and Python tests (31) passed; Go and Perl gate stages remain.
