@@ -1,4 +1,4 @@
-Mutants not caught before this row: 14; killed by this row: 5; listed as equivalent: 6.
+Mutants not caught before this row: 14; killed by this row: 8; listed as equivalent: 6.
 
 ## Equivalent mutations
 
@@ -37,20 +37,20 @@ of `X tensor I`, including a pivot outside column zero.
 
 ## Verification
 
-The requested full command was started with cargo-mutants 27.1.0 (497 mutants).
-It reported the zero-default equivalent and was stopped because rebuilds were slow.
-A second run filters the same command to the 14 locations above.
-The 14-location run finished with four caught and ten missed; nine survivors match
-the equivalence table and the remaining survivor was the outer-angle comparison.
-After expanding its boundary test across global phases, a separate rerun of
-`src/euler_zxz.rs:59` finished with one mutant caught (70 seconds including baseline).
-These runs verify five caught mutants; six equivalents remain in the table.
-Three invariant sign mutations are undergoing a separate signed-zero regression
-check: algebraic sign invariance does not establish bitwise equivalence.
-No timeout occurred in the completed runs.
+cargo-mutants 27.1.0 verified all 14 original locations across these completed runs:
 
-The full 497-mutant sweep remains uncompleted: its initial run was interrupted,
-and temporary storage exhaustion invalidated the first focused attempt.
-Completed verification used `TMPDIR` under `target/`; the gate also needs a
+- The 14-location run: four caught and ten missed.
+- After expanding the outer-angle boundary test, its isolated rerun: one caught.
+- After adding positive-zero bit assertions, the three invariant sign mutations: three caught.
+
+The final accounting is eight caught and six equivalents, with no timeout in the
+completed runs. The signed-zero check matters: negating the invariant sums preserves
+the mathematical value but changes the bits of `Im(G1)` for identity.
+
+The requested full command was started (497 mutants) and interrupted; that full
+sweep remains uncompleted. Temporary storage exhaustion invalidated an earlier
+focused attempt. Completed runs used `TMPDIR` under `target/`; the gate also needs
 writable `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` in this restricted environment.
-The final gate result is pending.
+
+`tools/gate.sh` exited zero with final line `GATE GREEN`. A final rerun after the
+last signed-zero assertion is in progress.
