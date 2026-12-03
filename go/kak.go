@@ -197,7 +197,6 @@ func ThreeCnotCircuit[T Float](angles [3]T) (Mat4[T], error) {
 			return Mat4[T]{}, err
 		}
 	}
-	one := kakIdentity[T]()
 	c12, err := Controlled(kakPauli[T](0))
 	if err != nil {
 		return Mat4[T]{}, err

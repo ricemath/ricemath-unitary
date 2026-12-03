@@ -19,26 +19,18 @@ func symmetricReplay[T Float](t *testing.T) {
 					if i == j {
 						want = 1
 					}
-					if !closeValue(gram, want, 64) {
-						t.Fatal("orthogonality")
-					}
+					portCheck(t, !(!closeValue(gram, want, 64)), "orthogonality")
 				}
 			}
-			if !within(maxDiff4(back, m), 64*eps[T]()+2*float64(matrixDefect[T, [4]Complex[T]](m))) || !closeValue(rdet4(e.O), T(1), 64) {
-				t.Fatal("eigen rebuild or determinant")
-			}
+			portCheck(t, !(!within(maxDiff4(back, m), 64*eps[T]()+2*float64(matrixDefect[T, [4]Complex[T]](m))) || !closeValue(rdet4(e.O), T(1), 64)), "eigen rebuild or determinant")
 			for i := 1; i < 4; i++ {
-				if e.Phases[i] < e.Phases[i-1] {
-					t.Fatal("phase ordering")
-				}
+				portCheck(t, !(e.Phases[i] < e.Phases[i-1]), "phase ordering")
 			}
 		}
 		return e.Phases[:], err
 	})
 	t.Logf("symmetric_unitary_eigen: %+v", r)
-	if r.rows != 15 || r.errorRows != 3 {
-		t.Fatal(r)
-	}
+	portCheck(t, !(r.rows != 15 || r.errorRows != 3), r)
 }
 
 func TestSymmetricUnitaryEigenReplayRebuild(t *testing.T) {
@@ -49,27 +41,26 @@ func TestSymmetricUnitaryEigenReplayRebuild(t *testing.T) {
 func TestSymmetricUnitaryEigenDiagonalAndChecks(t *testing.T) {
 	m := identity4[float64]()
 	e := must(SymmetricUnitaryEigen(m))
-	if maxDiff(e.Phases[:], make([]float64, 4)) > 0 {
-		t.Fatal(e)
-	}
+	portCheck(t, !(maxDiff(e.Phases[:], make([]float64, 4)) > 0), e)
 	n := identity4[float32]()
 	n[1][1] = NewComplex(float32(0), float32(1))
 	n[2][2] = NewComplex(float32(0), float32(-1))
 	f := must(SymmetricUnitaryEigen(n))
-	if !closeValue(f.Phases[0], float32(-1.5707963267948966), 0) || !closeValue(f.Phases[3], float32(1.5707963267948966), 0) {
-		t.Fatal(f)
-	}
+	portCheck(t, !(!closeValue(f.Phases[0], float32(-1.5707963267948966), 0) || !closeValue(f.Phases[3], float32(1.5707963267948966), 0)), f)
 	for _, u := range []Mat4[float64]{permutationGate[float64]([4]int{1, 0, 2, 3}), m} {
 		u[0][1] = ComplexReal(.5)
 		_, err := SymmetricUnitaryEigen(u)
-		if !errorMatches(err, "InvalidInput:m") {
-			t.Fatal(err)
-		}
+		portCheck(t, !(!errorMatches(err, "InvalidInput:m")), err)
 	}
 	m = permutationGate[float64]([4]int{1, 0, 2, 3})
 	m[1][0] = NewComplex(0.0, 1.0)
 	_, err := SymmetricUnitaryEigen(m)
-	if !errorMatches(err, "InvalidInput:m") {
-		t.Fatal(err)
+	portCheck(t, !(!errorMatches(err, "InvalidInput:m")), err)
+}
+
+func portCheck(t *testing.T, ok bool, detail ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail...)
 	}
 }
