@@ -48,7 +48,7 @@ func CanonicalProcessFidelity[T Float](c, e [3]T) (T, error) {
 		return 0, err
 	}
 	sa, ca, sb, cb, sc, cc := s[0][0], s[0][1], s[1][0], s[1][1], s[2][0], s[2][1]
-	return canonicalResult(T(T(T(T(ca*ca)*cb)*cb)*cc)*cc + T(T(T(T(sa*sa)*sb)*sb)*sc)*sc)
+	return canonicalResult(T(T(T(T(T(ca*ca)*cb)*cb)*cc)*cc) + T(T(T(T(T(sa*sa)*sb)*sb)*sc)*sc))
 }
 
 // CanonicalAverageGateInfidelity returns 4/5 times (sa²+ca²*sb²+ca²*cb²*sc²-sa²*sb²*sc²),
