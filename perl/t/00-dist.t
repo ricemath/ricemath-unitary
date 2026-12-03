@@ -3,7 +3,7 @@ package main;
 use strict;
 use warnings;
 
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Find ();
 use File::Spec;
 use FindBin qw($Bin);
@@ -30,7 +30,7 @@ sub dist_files {
     my $wanted = sub {
         return if -d $File::Find::name;
         my $path = File::Spec->abs2rel( $File::Find::name, $root );
-        my $rel = join q{/}, File::Spec->splitdir($path);
+        my $rel  = join q{/}, File::Spec->splitdir($path);
         return if $rel =~ m{\A(?:blib|[.]git)/}x || $generated{$rel};
         push @found, $rel;
         return;
