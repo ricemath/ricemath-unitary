@@ -16,3 +16,4 @@ The full gate cleared Rust lint and is running the remaining language checks. Th
 The C generator now passes lint standard v1 without baseline changes. Waiting for the full gate; the remaining scope issue is the explicit 400-line budget.
 C lint required splitting the new smoke checks into a separate helper; no lint exceptions were added. The gate is running again with that fix.
 All language lint stages now pass. The full gate is compiling and running the repository tests; no fixture, core algorithm, dependency or baseline changes were made.
+Recorded NEEDS_OWNER.json with two concrete options for the line-budget conflict: approve the current change up to 900 lines, or split it into prerequisite and Perl rows.
