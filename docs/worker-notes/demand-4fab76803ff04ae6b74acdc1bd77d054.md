@@ -23,3 +23,4 @@ Mutation verification found that the single phi input still misses >=. Expanded 
 The phase grid includes inputs rounding just above pi; check the exact-pi subset and require it nonempty. Both Pauli multiplication/division mutations survive as expected because signs are +/-1. Gate is in Go checks.
 Expanded phi boundary test passes on real code in 0.00 s; running the single >= mutant against that final test. Waiting for final 14-mutant equivalents and Go gate checks.
 14-mutant run completed: four caught and ten missed, including phi before its expanded test. Nine other survivors match the documented equivalents. Gate reached Go lint but staticcheck cache was read-only; relocating per-process caches under target and rerunning.
+Expanded phi boundary test kills the >= mutant: separate cargo-mutants rerun reports one caught in 70 s. All 14 originals are accounted for: five killed and nine equivalents. Updated report; final gate reruns with writable caches.

@@ -1,4 +1,4 @@
-Mutants not caught before this row: 14; killed by this row: verification pending; listed as equivalent: 9.
+Mutants not caught before this row: 14; killed by this row: 5; listed as equivalent: 9.
 
 ## Equivalent mutations
 
@@ -40,4 +40,15 @@ of `X tensor I`, including a pivot outside column zero.
 The requested full command was started with cargo-mutants 27.1.0 (497 mutants).
 It reported the zero-default equivalent and was stopped because rebuilds were slow.
 A second run filters the same command to the 14 locations above.
-Results and the final gate status will be recorded after completion.
+The 14-location run finished with four caught and ten missed; nine survivors match
+the equivalence table and the remaining survivor was the outer-angle comparison.
+After expanding its boundary test across global phases, a separate rerun of
+`src/euler_zxz.rs:59` finished with one mutant caught (70 seconds including baseline).
+Together these runs account for all 14 original mutants: five caught and nine
+equivalents; no timeout occurred in the completed runs.
+
+The full 497-mutant sweep remains uncompleted: its initial run was interrupted,
+and temporary storage exhaustion invalidated the first focused attempt.
+Completed verification used `TMPDIR` under `target/`; the gate also needs a
+writable `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` in this restricted environment.
+The final gate result is pending.
