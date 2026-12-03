@@ -106,6 +106,8 @@ func kakPauli[T Float](axis int) Mat2[T] {
 
 func kakApply[T Float](step ChamberMove, left, right *Mat4[T]) error {
 	switch step.Kind {
+	case ChamberMoveNone:
+		return nil
 	case ChamberMoveShift:
 		one := kakIdentity[T]()
 		r, err := Kron(one, one)
@@ -207,46 +209,40 @@ func ThreeCnotCircuit[T Float](angles [3]T) (Mat4[T], error) {
 			c21[i][j] = c12[p][q]
 		}
 	}
-	z, err := Rz(T(math.Pi / 2))
+	locals, err := cnotLocals(angles)
 	if err != nil {
 		return Mat4[T]{}, err
 	}
-	u, err := Kron(one, z)
-	if err != nil {
-		return Mat4[T]{}, err
-	}
-	z, err = Rz(angles[0])
-	if err != nil {
-		return Mat4[T]{}, err
-	}
-	y, err := Ry(angles[1])
-	if err != nil {
-		return Mat4[T]{}, err
-	}
-	a, err := Kron(z, y)
-	if err != nil {
-		return Mat4[T]{}, err
-	}
-	y, err = Ry(angles[2])
-	if err != nil {
-		return Mat4[T]{}, err
-	}
-	b, err := Kron(one, y)
-	if err != nil {
-		return Mat4[T]{}, err
-	}
-	z, err = Rz(-T(math.Pi / 2))
-	if err != nil {
-		return Mat4[T]{}, err
-	}
-	d, err := Kron(z, one)
-	if err != nil {
-		return Mat4[T]{}, err
-	}
-	for _, gate := range [6]Mat4[T]{c21, a, c12, b, c21, d} {
+	u := locals[0]
+	for _, gate := range [6]Mat4[T]{c21, locals[1], c12, locals[2], c21, locals[3]} {
 		u = mul[T, [4]Complex[T]](u, gate)
 	}
 	return u, nil
+}
+
+func cnotLocals[T Float](angles [3]T) ([4]Mat4[T], error) {
+	var out [4]Mat4[T]
+	// A nil rotation is the identity; pairs follow the circuit's product order.
+	rotations := [4][2]func(T) (Mat2[T], error){{nil, Rz[T]}, {Rz[T], Ry[T]}, {nil, Ry[T]}, {Rz[T], nil}}
+	values := [4][2]T{{0, T(math.Pi / 2)}, {angles[0], angles[1]}, {0, angles[2]}, {-T(math.Pi / 2), 0}}
+	for i, pair := range rotations {
+		local := [2]Mat2[T]{kakIdentity[T](), kakIdentity[T]()}
+		for j, rotation := range pair {
+			if rotation != nil {
+				m, err := rotation(values[i][j])
+				if err != nil {
+					return out, err
+				}
+				local[j] = m
+			}
+		}
+		m, err := Kron(local[0], local[1])
+		if err != nil {
+			return out, err
+		}
+		out[i] = m
+	}
+	return out, nil
 }
 
 // Synthesize returns exp(i*phase) kron(a0,a1) circuit kron(b0,b1), equal
