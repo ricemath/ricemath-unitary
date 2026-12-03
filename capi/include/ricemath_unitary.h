@@ -118,6 +118,44 @@ int32_t rm_unitary_special_unitary_f32(const rm_unitary_mat4_f32 *u, rm_unitary_
 int32_t rm_unitary_error_kind(int32_t code);
 const char *rm_unitary_error_kind_name(int32_t code);
 const char *rm_unitary_version(void);
+/* Euler angles */
+int32_t rm_unitary_xyx_angles(const rm_unitary_mat2 *u, rm_unitary_euler_angles *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_xyx_angles_f32(const rm_unitary_mat2_f32 *u, rm_unitary_euler_angles_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_xzx_angles(const rm_unitary_mat2 *u, rm_unitary_euler_angles *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_xzx_angles_f32(const rm_unitary_mat2_f32 *u, rm_unitary_euler_angles_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_yzy_angles(const rm_unitary_mat2 *u, rm_unitary_euler_angles *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_yzy_angles_f32(const rm_unitary_mat2_f32 *u, rm_unitary_euler_angles_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_zsx_angles(const rm_unitary_mat2 *u, const double out[4], rm_unitary_error_detail *detail);
+int32_t rm_unitary_zsx_angles_f32(const rm_unitary_mat2_f32 *u, const float out[4], rm_unitary_error_detail *detail);
+int32_t rm_unitary_psx_angles(const rm_unitary_mat2 *u, const double out[4], rm_unitary_error_detail *detail);
+int32_t rm_unitary_psx_angles_f32(const rm_unitary_mat2_f32 *u, const float out[4], rm_unitary_error_detail *detail);
+/* gates */
+int32_t rm_unitary_rxx(double theta, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_rxx_f32(float theta, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_ryy(double theta, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_ryy_f32(float theta, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_rzz(double theta, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_rzz_f32(float theta, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_cphase(double phi, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_cphase_f32(float phi, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_fsim(double theta, double phi, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_fsim_f32(float theta, float phi, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_controlled(const rm_unitary_mat2 *u, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_controlled_f32(const rm_unitary_mat2_f32 *u, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);
+/* invariants */
+int32_t rm_unitary_entangling_power_from_weyl(const double c[3], double *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_entangling_power_from_weyl_f32(const float c[3], float *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_entangling_power(const rm_unitary_mat4 *u, double *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_entangling_power_f32(const rm_unitary_mat4_f32 *u, float *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_locally_equivalent(const rm_unitary_mat4 *u, const rm_unitary_mat4 *v, double tol, int32_t *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_locally_equivalent_f32(const rm_unitary_mat4_f32 *u, const rm_unitary_mat4_f32 *v, float tol, int32_t *out, rm_unitary_error_detail *detail);
+/* local */
+int32_t rm_unitary_operator_schmidt_from_weyl(const double c[3], const double out[4], rm_unitary_error_detail *detail);
+int32_t rm_unitary_operator_schmidt_from_weyl_f32(const float c[3], const float out[4], rm_unitary_error_detail *detail);
+int32_t rm_unitary_operator_entanglement_from_weyl(const double c[3], double *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_operator_entanglement_from_weyl_f32(const float c[3], float *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_operator_entanglement(const rm_unitary_mat4 *u, double *out, rm_unitary_error_detail *detail);
+int32_t rm_unitary_operator_entanglement_f32(const rm_unitary_mat4_f32 *u, float *out, rm_unitary_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

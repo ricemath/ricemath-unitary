@@ -139,6 +139,25 @@ static void TYPE(check_details, S)(void) { \
     SUCCESS(TYPE(weyl_coordinates, S)(&v, coordinates, &d)); FINITE_ARRAY(coordinates, 3, S); \
     SUCCESS(TYPE(makhlin_invariants, S)(&v, invariants, &d)); FINITE_ARRAY(invariants, 3, S); \
     SUCCESS(TYPE(makhlin_from_weyl, S)(coordinates, invariants, &d)); FINITE_ARRAY(invariants, 3, S); \
+    T four[4] = {0}; \
+    int32_t equivalent = 0; \
+    SUCCESS(TYPE(xyx_angles, S)(&u, &angles, &d)); \
+    SUCCESS(TYPE(xzx_angles, S)(&u, &angles, &d)); \
+    SUCCESS(TYPE(yzy_angles, S)(&u, &angles, &d)); \
+    SUCCESS(TYPE(zsx_angles, S)(&u, four, &d)); \
+    SUCCESS(TYPE(psx_angles, S)(&u, four, &d)); \
+    SUCCESS(TYPE(rxx, S)((T)0.2, &restored, &d)); \
+    SUCCESS(TYPE(ryy, S)((T)0.2, &restored, &d)); \
+    SUCCESS(TYPE(rzz, S)((T)0.2, &restored, &d)); \
+    SUCCESS(TYPE(cphase, S)((T)0.2, &restored, &d)); \
+    SUCCESS(TYPE(fsim, S)((T)0.2, (T)0.3, &restored, &d)); \
+    SUCCESS(TYPE(controlled, S)(&u, &restored, &d)); \
+    SUCCESS(TYPE(entangling_power_from_weyl, S)(coordinates, &out, &d)); \
+    SUCCESS(TYPE(entangling_power, S)(&v, &out, &d)); \
+    SUCCESS(TYPE(locally_equivalent, S)(&v, &v, (T)0.001, &equivalent, &d)); \
+    SUCCESS(TYPE(operator_schmidt_from_weyl, S)(coordinates, four, &d)); \
+    SUCCESS(TYPE(operator_entanglement_from_weyl, S)(coordinates, &out, &d)); \
+    SUCCESS(TYPE(operator_entanglement, S)(&v, &out, &d)); \
     SUCCESS(TYPE(kak_decompose, S)(&v, &kak, &d)); CHECK(isfinite((double)kak.phase)); \
     FINITE_ARRAY(kak.c, 3, S); FINITE_MATRIX(kak.a0, 2, S); FINITE_MATRIX(kak.a1, 2, S); \
     FINITE_MATRIX(kak.b0, 2, S); FINITE_MATRIX(kak.b1, 2, S); \
