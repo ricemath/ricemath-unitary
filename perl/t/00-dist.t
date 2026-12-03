@@ -1,0 +1,66 @@
+use strict;
+use warnings;
+
+use File::Find ();
+use File::Spec;
+use FindBin qw($Bin);
+use Test2::V0;
+
+use lib "$Bin/../lib";
+
+my $root = File::Spec->catdir( $Bin, File::Spec->updir );
+
+# Files that a build writes into perl/ and that MANIFEST must not list.
+my %generated = map { $_ => 1 } qw(Makefile Makefile.old pm_to_blib MYMETA.json MYMETA.yml);
+
+sub read_lines {
+    my ($path) = @_;
+    open my $fh, '<', $path or die "cannot open $path: $!";
+    my @lines = <$fh>;
+    close $fh or die "cannot close $path: $!";
+    chomp @lines;
+    return @lines;
+}
+
+sub dist_files {
+    my @found;
+    my $wanted = sub {
+        return if -d $File::Find::name;
+        my $path = File::Spec->abs2rel( $File::Find::name, $root );
+        my $rel = join q{/}, File::Spec->splitdir($path);
+        return if $rel =~ m{\A(?:blib|[.]git)/} || $generated{$rel};
+        push @found, $rel;
+        return;
+    };
+    File::Find::find( { wanted => $wanted, no_chdir => 1 }, $root );
+    return sort @found;
+}
+
+sub manifest_entries {
+    my @entries;
+    for my $line ( read_lines( File::Spec->catfile( $root, 'MANIFEST' ) ) ) {
+        next if $line =~ m{\A\s*(?:\#|\z)};
+        my ($name) = split m{\s+}, $line;
+        push @entries, $name;
+    }
+    return @entries;
+}
+
+my @on_disk = dist_files();
+my @listed  = manifest_entries();
+my %listed  = map { $_ => 1 } @listed;
+
+is( [ grep { !$listed{$_} } @on_disk ], [], 'every file of perl/ is in MANIFEST' );
+is( [ grep { !-e File::Spec->catfile( $root, $_ ) } @listed ], [], 'every MANIFEST line exists' );
+
+my $loaded = eval { require Math::RiceMath::Unitary; 1 };
+ok( $loaded, 'the module loads' ) or diag($@);
+
+SKIP: {
+    my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
+    skip 'Cargo.toml is not next to the dist', 1 if !-f $cargo;
+    my ($version) = map { m{\Aversion\s*=\s*"([^"]+)"} ? $1 : () } read_lines($cargo);
+    is( $Math::RiceMath::Unitary::VERSION, $version, '$VERSION equals the version of Cargo.toml' );
+}
+
+done_testing;

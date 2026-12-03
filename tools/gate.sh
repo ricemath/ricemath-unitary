@@ -177,4 +177,40 @@ if have_go "cross builds"; then
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+perl_mod() { perl -e "use $1; 1" >/dev/null 2>&1 || { echo "SKIPPED: Perl module $1 is not installed"; return 1; }; }
+PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -type f 2>/dev/null | sort || true)
+step "Perl: perl -c and podchecker (perl/)"
+if [ -z "$PERL_FILES" ]; then echo "SKIPPED: no Perl files"
+elif have perl; then
+  perl_deps=1
+  perl_mod "FFI::Platypus 2.00" || perl_deps=0
+  perl_mod Test2::V0 || perl_deps=0
+  for f in $PERL_FILES; do
+    if [ "$f" = "perl/Makefile.PL" ] || [ "$perl_deps" = 1 ]; then perl -Iperl/lib -c "$f"; fi
+  done
+  if have podchecker; then
+    for f in $(echo "$PERL_FILES" | grep '[.]pm$' || true); do
+      pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$pod_out"; exit 1; }
+      case "$pod_out" in *WARNING*|*ERROR*) printf '%s\n' "$pod_out"; exit 1 ;; *) ;; esac
+    done
+  fi
+fi
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if [ -n "$PERL_FILES" ]; then
+  if have perlcritic; then perlcritic --profile perl/.perlcriticrc $PERL_FILES; fi
+  bad_critic=$(grep -nE '##[[:space:]]*no[[:space:]]+critic' $PERL_FILES | grep -vE '## no critic \([A-Za-z]+(::[A-Za-z]+)+\) -- .+' || true)
+  if [ -n "$bad_critic" ]; then printf '%s\n' "$bad_critic"; echo "a ## no critic line needs a named policy and a reason after ' -- '"; exit 1; fi
+fi
+step "Perl: perltidy -st shows no change"
+if [ -n "$PERL_FILES" ] && have perltidy; then
+  for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+fi
+step "Perl: tests under prove"
+if have prove && perl_mod "FFI::Platypus 2.00" && perl_mod Test2::V0; then
+  cargo build --offline --locked $J --release -p ricemath-unitary-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" RICEMATH_UNITARY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
 printf '\nGATE GREEN\n'
