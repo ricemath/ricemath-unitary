@@ -61,8 +61,7 @@ type result[T unitary.Float] struct {
 	moves [31]int32
 }
 
-// run gives each call independent C outputs and error details. All pointers refer
-// to scalar storage and remain valid only for this synchronous boundary call.
+// run owns independent scalar buffers and error details for each synchronous C call.
 func run[T unitary.Float](fn int, a []T, d, nu, nv int) (result[T], error) {
 	var r result[T]
 	var detail C.rm_unitary_error_detail
