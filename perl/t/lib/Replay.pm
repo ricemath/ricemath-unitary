@@ -135,3 +135,16 @@ sub replay_row {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - helpers for the fixture replay test
+
+=head1 DESCRIPTION
+
+Reads the fixture results file and compares status, result bits and detail
+fields through the public subs of Math::RiceMath::Unitary.
+
+=cut
