@@ -54,8 +54,7 @@ func localProperties[T Float](t *testing.T) {
 	}
 	for _, c := range [][3]T{{}, {T(.3), T(.2), T(-.1)}, {T(.7853981633974483), T(.7853981633974483), T(.7853981633974483)}} {
 		s := must(OperatorSchmidtFromWeyl(c))
-		var sum T
-		previous := s[0]
+		sum, previous := T(0), s[0]
 		for _, v := range s {
 			sum += T(v * v)
 			if v < 0 || v > previous {

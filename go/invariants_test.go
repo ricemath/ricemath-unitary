@@ -95,7 +95,7 @@ func TestEntanglingPowerLocalToleranceBoundaries(t *testing.T) {
 	u, v := must(CanonicalGate(.2, .1, 0.0)), must(CanonicalGate(.5, .3, .1))
 	a, b := must(MakhlinInvariants(u)), must(MakhlinInvariants(v))
 	delta := maxDiff(a[:], b[:])
-	if !must(LocallyEquivalent(u, v, delta)) || must(LocallyEquivalent(u, v, delta*.99)) || !must(LocallyEquivalent(u, u, -0.0)) {
+	if !must(LocallyEquivalent(u, v, delta)) || must(LocallyEquivalent(u, v, delta*.99)) || !must(LocallyEquivalent(u, u, -num("0"))) {
 		t.Fatal("tolerance boundary")
 	}
 }
