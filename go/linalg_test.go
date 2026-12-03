@@ -13,6 +13,7 @@ func identity4[T Float]() Mat4[T] {
 	}
 	return m
 }
+
 func TestLinalgAccessAndProducts(t *testing.T) {
 	m := identity4[float64]()
 	put(&m, 0, 1, NewComplex(0., 2.))
@@ -40,6 +41,7 @@ func TestLinalgAccessAndProducts(t *testing.T) {
 	put(&m, -1, 0, ComplexOne[float64]())
 	rput(&r, 0, -1, 3)
 }
+
 func TestLinalgDeterminants(t *testing.T) {
 	var m Mat4[float64]
 	m[0][1] = ComplexReal(1.)
@@ -54,6 +56,7 @@ func TestLinalgDeterminants(t *testing.T) {
 		t.Fatal("real determinant")
 	}
 }
+
 func polishProperties[T Float](t *testing.T) {
 	t.Helper()
 	x := identity4[T]()
@@ -66,14 +69,14 @@ func polishProperties[T Float](t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !(matrixDefect(y) <= 16*epsilon[T]()) {
+	if !within(float64(matrixDefect(y)), 16*eps[T]()) {
 		t.Fatal("polish defect")
 	}
 	a := make([]Complex[T], 0, 16)
 	for _, row := range y {
 		a = append(a, row[:]...)
 	}
-	if !(defect(4, a) <= 16*epsilon[T]()) {
+	if !within(float64(defect(4, a)), 16*eps[T]()) {
 		t.Fatal("slice defect")
 	}
 	far := identity4[T]()
@@ -91,10 +94,12 @@ func polishProperties[T Float](t *testing.T) {
 		t.Fatal("nonfinite polish", err)
 	}
 }
+
 func TestLinalgPolishReachesAUnitaryMatrix(t *testing.T) {
 	polishProperties[float64](t)
 	polishProperties[float32](t)
 }
+
 func magicProperties[T Float](t *testing.T) {
 	t.Helper()
 	p := magicP[T]()
@@ -120,6 +125,7 @@ func magicProperties[T Float](t *testing.T) {
 		t.Fatal("magic roundtrip")
 	}
 }
+
 func TestLinalgMagicBasisIsUnitary(t *testing.T) {
 	magicProperties[float64](t)
 	magicProperties[float32](t)

@@ -11,16 +11,20 @@ func TestZyzAnglesU3AnglesReplay(t *testing.T) {
 	replayEuler(t, "u3_angles", U3Angles[float64])
 	replayEuler(t, "u3_angles", U3Angles[float32])
 }
+
 func knownEuler[T Float]() []EulerAngles[T] {
 	return []EulerAngles[T]{{T(.3), T(.6), T(-.8), T(.4)}, {T(1.2), T(-1.1), T(.5), T(-.3)}, {T(2.9), T(-.7), T(-1.4), T(1.2)}, {T(1e-6), T(.9), T(-.2), 0}, {T(math.Pi) - T(1e-5), T(-1.6), T(1.3), T(-.9)}, {T(.3), T(1.5), T(.4), T(.7)}}
 }
+
 func u3Operator[T Float](e EulerAngles[T]) Mat2[T] {
 	c, s := cos(e.Theta*T(.5)), sin(e.Theta*T(.5))
 	return phaseMatrix(Mat2[T]{{{Re: c}, ComplexCis(e.Lambda).Scale(-s)}, {ComplexCis(e.Phi).Scale(s), ComplexCis(e.Phi + e.Lambda).Scale(c)}}, e.Phase)
 }
+
 func zyzDiagonals[T Float]() []Mat2[T] {
 	return []Mat2[T]{rotation('z', T(.9)), rotation('z', T(-1.2)), {{{Re: 1}, {}}, {{}, {Im: 1}}}}
 }
+
 func assertZyzU3[T Float](t *testing.T, u Mat2[T]) {
 	t.Helper()
 	assertEulerRebuild(t, "zyz", u, must(ZyzAngles(u)))
@@ -39,6 +43,7 @@ func assertZyzU3[T Float](t *testing.T, u Mat2[T]) {
 		}
 	}
 }
+
 func zyzProperties[T Float](t *testing.T) {
 	for _, e := range knownEuler[T]() {
 		assertZyzU3(t, eulerOperator("zyz", e))
@@ -67,6 +72,7 @@ func promoteMatrix(u Mat2[float32]) Mat2[float64] {
 	}
 	return v
 }
+
 func TestZyzAnglesU3AnglesF32AgreesWithF64(t *testing.T) {
 	a, b := knownEuler[float64](), knownEuler[float32]()
 	for i, e := range a {
@@ -83,6 +89,7 @@ func TestZyzAnglesU3AnglesF32AgreesWithF64(t *testing.T) {
 		compareZyzPromoted(t, d[i])
 	}
 }
+
 func compareZyzPromoted(t *testing.T, u Mat2[float32]) {
 	t.Helper()
 	v := promoteMatrix(u)
@@ -96,6 +103,7 @@ func sxFunction[T Float](name string, u Mat2[T]) ([4]T, error) {
 	}
 	return PsxAngles(u)
 }
+
 func sxOperator[T Float](name string, a []T) Mat2[T] {
 	sx := Mat2[T]{{{Re: T(.5), Im: T(.5)}, {Re: T(.5), Im: T(-.5)}}, {{Re: T(.5), Im: T(-.5)}, {Re: T(.5), Im: T(.5)}}}
 	z := func(angle T) Mat2[T] {
@@ -106,6 +114,7 @@ func sxOperator[T Float](name string, a []T) Mat2[T] {
 	}
 	return phaseMatrix(mul2(z(a[0]), mul2(sx, mul2(z(a[1]), mul2(sx, z(a[2]))))), a[3])
 }
+
 func sxReplay[T Float](t *testing.T) {
 	replayExtraEuler(t, "sx", func(n string, u Mat2[T]) ([]T, error) { a, err := sxFunction(n, u); return a[:], err }, sxOperator[T])
 }

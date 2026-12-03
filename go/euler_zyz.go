@@ -56,6 +56,7 @@ func ZsxAngles[T Float](u Mat2[T]) ([4]T, error) { return sxAngles(u, false) }
 // Angles are radians in (-pi,pi]; pole conventions follow U3Angles, without polishing.
 // InvalidInputError names "u" for nonfinite entries or a unitarity violation.
 func PsxAngles[T Float](u Mat2[T]) ([4]T, error) { return sxAngles(u, true) }
+
 func sxAngles[T Float](u Mat2[T], phaseGates bool) ([4]T, error) {
 	e, err := U3Angles(u)
 	if err != nil {
@@ -81,6 +82,7 @@ func sxAngles[T Float](u Mat2[T], phaseGates bool) ([4]T, error) {
 	}
 	return [4]T{a2, a1, e.Lambda, phase}, nil
 }
+
 func sxShift[T Float](angle T, phase *T) T {
 	if angle > 0 {
 		*phase += T(math.Pi)
