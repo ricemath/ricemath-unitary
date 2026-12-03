@@ -14,6 +14,8 @@ fn invariant_sums_preserve_identity() {
         makhlin_invariants(&identity).unwrap(),
         makhlin_from_weyl([0.0_f64; 3]).unwrap(),
     ] {
+        // The identity has positive-zero Im(G1); negating an accumulated sum flips its bits.
+        assert_eq!(got[1].to_bits(), 0.0_f64.to_bits());
         for (value, expected) in got.into_iter().zip([1.0, 0.0, 3.0]) {
             assert!((value - expected).abs() <= 32.0 * f64::EPSILON);
         }
