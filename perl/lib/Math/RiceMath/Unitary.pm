@@ -330,109 +330,52 @@ C<operator_entanglement_from_weyl(c)> returns T.
 
 C<operator_entanglement(u)> returns T.
 
-=head2 unitarity_defect / unitarity_defect_f32
+=head2 Overlap
 
-C<unitarity_defect(d, u)> returns T.
+C<unitarity_defect(d, u)> / C<unitarity_defect_f32> returns T;
+C<trace_overlap(d, u, v)> / C<trace_overlap_f32> returns Complex;
 
-=head2 trace_overlap / trace_overlap_f32
+=head2 Distance
 
-C<trace_overlap(d, u, v)> returns Complex.
+C<frobenius_distance(d, u, v)> / C<frobenius_distance_f32> returns T;
+C<phase_invariant_distance(d, u, v)> / C<phase_invariant_distance_f32> returns T;
+C<diamond_distance_from_phases(phases)> / C<diamond_distance_from_phases_f32> returns T;
+C<diamond_distance_one_qubit(u, v)> / C<diamond_distance_one_qubit_f32> returns T;
 
-=head2 frobenius_distance / frobenius_distance_f32
+=head2 Fidelity
 
-C<frobenius_distance(d, u, v)> returns T.
+C<canonical_overlap(c, e)> / C<canonical_overlap_f32> returns Complex;
+C<canonical_process_fidelity(c, e)> / C<canonical_process_fidelity_f32> returns T;
+C<canonical_average_gate_infidelity(c, e)> / C<canonical_average_gate_infidelity_f32> returns T;
+C<process_fidelity(d, u, v)> / C<process_fidelity_f32> returns T;
+C<average_gate_fidelity(d, u, v)> / C<average_gate_fidelity_f32> returns T;
+C<average_gate_infidelity(d, u, v)> / C<average_gate_infidelity_f32> returns T;
 
-=head2 phase_invariant_distance / phase_invariant_distance_f32
+=head2 Special
 
-C<phase_invariant_distance(d, u, v)> returns T.
+C<special_unitary(u)> / C<special_unitary_f32> returns Special;
+C<magic_basis(u)> / C<magic_basis_f32> returns Mat4;
+C<from_magic_basis(y)> / C<from_magic_basis_f32> returns Mat4;
 
-=head2 diamond_distance_from_phases / diamond_distance_from_phases_f32
+=head2 Symmetric unitary
 
-C<diamond_distance_from_phases(phases)> returns T.
+C<symmetric_unitary_eigen(m)> / C<symmetric_unitary_eigen_f32> returns Eigen;
 
-=head2 diamond_distance_one_qubit / diamond_distance_one_qubit_f32
+=head2 KAK
 
-C<diamond_distance_one_qubit(u, v)> returns T.
+C<kak_decompose(u)> / C<kak_decompose_f32> returns Kak;
+C<three_cnot_angles(c)> / C<three_cnot_angles_f32> returns R3;
+C<three_cnot_circuit(angles)> / C<three_cnot_circuit_f32> returns Mat4;
+C<synthesize(u)> / C<synthesize_f32> returns Mat4;
 
-=head2 canonical_overlap / canonical_overlap_f32
+=head2 Weyl
 
-C<canonical_overlap(c, e)> returns Complex.
-
-=head2 canonical_process_fidelity / canonical_process_fidelity_f32
-
-C<canonical_process_fidelity(c, e)> returns T.
-
-=head2 canonical_average_gate_infidelity / canonical_average_gate_infidelity_f32
-
-C<canonical_average_gate_infidelity(c, e)> returns T.
-
-=head2 process_fidelity / process_fidelity_f32
-
-C<process_fidelity(d, u, v)> returns T.
-
-=head2 average_gate_fidelity / average_gate_fidelity_f32
-
-C<average_gate_fidelity(d, u, v)> returns T.
-
-=head2 average_gate_infidelity / average_gate_infidelity_f32
-
-C<average_gate_infidelity(d, u, v)> returns T.
-
-=head2 special_unitary / special_unitary_f32
-
-C<special_unitary(u)> returns Special.
-
-=head2 magic_basis / magic_basis_f32
-
-C<magic_basis(u)> returns Mat4.
-
-=head2 from_magic_basis / from_magic_basis_f32
-
-C<from_magic_basis(y)> returns Mat4.
-
-=head2 symmetric_unitary_eigen / symmetric_unitary_eigen_f32
-
-C<symmetric_unitary_eigen(m)> returns Eigen.
-
-=head2 kak_decompose / kak_decompose_f32
-
-C<kak_decompose(u)> returns Kak.
-
-=head2 three_cnot_angles / three_cnot_angles_f32
-
-C<three_cnot_angles(c)> returns R3.
-
-=head2 three_cnot_circuit / three_cnot_circuit_f32
-
-C<three_cnot_circuit(angles)> returns Mat4.
-
-=head2 synthesize / synthesize_f32
-
-C<synthesize(u)> returns Mat4.
-
-=head2 weyl_coordinates / weyl_coordinates_f32
-
-C<weyl_coordinates(u)> returns R3.
-
-=head2 mirror_weyl_coordinates / mirror_weyl_coordinates_f32
-
-C<mirror_weyl_coordinates(u)> returns R3.
-
-=head2 mirror_from_weyl / mirror_from_weyl_f32
-
-C<mirror_from_weyl(c)> returns R3.
-
-=head2 cnot_count_from_weyl / cnot_count_from_weyl_f32
-
-C<cnot_count_from_weyl(c, tol)> returns Count.
-
-=head2 cnot_count / cnot_count_f32
-
-C<cnot_count(u, tol)> returns Count.
-
-=head2 is_perfect_entangler / is_perfect_entangler_f32
-
-C<is_perfect_entangler(c)> returns Bool.
+C<weyl_coordinates(u)> / C<weyl_coordinates_f32> returns R3;
+C<mirror_weyl_coordinates(u)> / C<mirror_weyl_coordinates_f32> returns R3;
+C<mirror_from_weyl(c)> / C<mirror_from_weyl_f32> returns R3;
+C<cnot_count_from_weyl(c, tol)> / C<cnot_count_from_weyl_f32> returns Count;
+C<cnot_count(u, tol)> / C<cnot_count_f32> returns Count;
+C<is_perfect_entangler(c)> / C<is_perfect_entangler_f32> returns Bool;
 
 =head1 ERRORS
 
