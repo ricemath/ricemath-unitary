@@ -15,7 +15,7 @@ standard library. It is independent of the C library and requires no cgo.
 | 6 | Overlap, fidelity, distance, special unitary and magic basis | done |
 | 7 | Symmetric eigen decomposition, KAK, Weyl functions; all 56 ports | done |
 | 8 | Document, checked examples, README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -282,3 +282,45 @@ invalid input: true
 argument: theta; reason: must be finite
 error: invalid input theta: must be finite
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-unitary-rust/go/cgo` as `unitarycgo`.
+Build the static library from the repository root before building or testing Go:
+
+```sh
+cargo build --release -p ricemath-unitary-capi
+(cd go && go test -race ./cgo/)
+```
+
+This optional package calls Rust through the C library and gives the Rust results
+for the same inputs and precision. It wraps all 26 mathematical functions in the
+current C header, using the pure Go package's argument and result types.
+Unsuffixed functions take `float64`; append `F32` for `float32`.
+Functions without a C entry point remain in `unitary`; the cgo package comment
+lists them. Errors support the same `errors.Is` and `errors.As` checks as `unitary`.
+Each call owns its error record, so concurrent calls do not share error state.
+
+A C compiler and cgo are required to call these functions. With `CGO_ENABLED=0`,
+only the package documentation builds; the pure Go functions remain available.
+The supplied static-library link flags target Unix hosts (`dl`, `pthread`, `m`).
+
+One run on Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz:
+
+```sh
+(cd go && GOMAXPROCS=2 go test -run '^$' -bench . -benchtime 1x ./cgo/)
+```
+
+| Benchmark | ns/op |
+|---|---:|
+| SymmetricUnitaryEigenGo | 36708 |
+| SymmetricUnitaryEigenCgo | 59451 |
+| WeylChamberGo | 11256 |
+| WeylChamberCgo | 26108 |
+
+These single-iteration measurements include cold-call costs and are illustrative,
+not stable throughput estimates. Both pairs use the first successful row of their
+function in `tests/fixtures/values.tsv`, with setup outside the timed loop.
+Choose `unitary` by default for portability and a Go-only toolchain. Choose
+`unitarycgo` when the exact Rust results matter and the C toolchain and archive are
+available. The scalar-buffer conversion and C boundary add overhead.
