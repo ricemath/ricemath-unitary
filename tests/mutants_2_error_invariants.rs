@@ -23,7 +23,7 @@ fn invariant_sums_preserve_identity() {
 #[test]
 fn product_with_off_diagonal_pivot_rebuilds() {
     // X tensor I has its first nonzero entry in column two, testing q = j / 2.
-    let z = Complex::zero();
+    let z = Complex::<f64>::zero();
     let o = Complex::one();
     let u = [[z, z, o, z], [z, z, z, o], [o, z, z, z], [z, o, z, z]];
     let f = kron_factor(&u).unwrap();
