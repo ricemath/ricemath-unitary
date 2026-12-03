@@ -1,11 +1,13 @@
+## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong to this internal loader.
 package Math::RiceMath::Unitary::FFI;
 use strict;
 use warnings;
 use FFI::Platypus 2.00;
+use Cwd qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Unitary::Error;
-my $root = dirname(dirname(dirname(dirname(dirname(dirname(__FILE__))))));
+my $root = dirname(dirname(dirname(dirname(dirname(dirname(abs_path(__FILE__)))))));
 my $fallback = File::Spec->rel2abs("$root/target/release/libricemath_unitary_capi" . ($^O eq 'darwin' ? '.dylib' : '.so'));
 my $path = $ENV{RICEMATH_UNITARY_LIB} // $fallback;
 if (!-f $path) {
