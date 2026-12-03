@@ -292,6 +292,12 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return the faults of the self test (R6): one pass and three failing changes."""
     out = []
+    # A cfg_attr may contain several lint directives, including nested cfg_attr.
+    sample = ('#[cfg_attr(any(), expect(dead_code, reason = "x"), '
+              'cfg_attr(all(), allow(unused_imports)))]')
+    if attributes(sample) != [("expect", 'dead_code, reason = "x"'),
+                              ("allow", "unused_imports")]:
+        out.append("self-test: multiple cfg_attr lint directives are not found")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
