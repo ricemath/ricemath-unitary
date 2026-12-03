@@ -148,6 +148,8 @@ The C library `capi/` exposes every function in f64 and f32 with the bits of the
 also without `std` for microcontrollers. It uses `unsafe` only at the C boundary; the Rust
 crate has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `unitary`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## JavaScript and WebAssembly
 
 The WebAssembly module `wasm/` exposes the C library functions in f64 and f32 through the
