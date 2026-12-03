@@ -308,15 +308,15 @@ The supplied static-library link flags target Unix hosts (`dl`, `pthread`, `m`).
 One run on Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz:
 
 ```sh
-(cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/)
+(cd go && GOMAXPROCS=2 go test -run '^$' -bench . -benchtime 1x ./cgo/)
 ```
 
 | Benchmark | ns/op |
 |---|---:|
-| SymmetricUnitaryEigenGo | 42291 |
-| SymmetricUnitaryEigenCgo | 63130 |
-| WeylChamberGo | 10996 |
-| WeylChamberCgo | 36228 |
+| SymmetricUnitaryEigenGo | 36708 |
+| SymmetricUnitaryEigenCgo | 59451 |
+| WeylChamberGo | 11256 |
+| WeylChamberCgo | 26108 |
 
 These single-iteration measurements include cold-call costs and are illustrative,
 not stable throughput estimates. Both pairs use the first successful row of their
