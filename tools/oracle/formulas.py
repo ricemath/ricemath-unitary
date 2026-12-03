@@ -303,10 +303,8 @@ def sym_phases(m: list, route: str = "O") -> list:
     return sorted(ph)
 
 
-def chamber(phases: list, eps: float) -> list:
-    """Return the method of src/chamber.rs at 60 digits (the snap uses the eps of the file type)."""
-    check_finite("phases", phases)
-    t = [mp.mpf(p) / 2 for p in phases]
+def _shift_sum(t: list) -> None:
+    """Shift the half-phases t by multiples of pi until their sum is within pi/2."""
     s = mp.fsum(t)
     while s > PI / 2:
         k = max(range(4), key=lambda i: (t[i], -i))
@@ -319,6 +317,13 @@ def chamber(phases: list, eps: float) -> list:
     if abs(s) > UNITARY_TOL:
         msg = "InvalidInput"
         raise OracleError(msg, "phases")
+
+
+def chamber(phases: list, eps: float) -> list:
+    """Return the method of src/chamber.rs at 60 digits (the snap uses the eps of the file type)."""
+    check_finite("phases", phases)
+    t = [mp.mpf(p) / 2 for p in phases]
+    _shift_sum(t)
     c = [(t[0] + t[1]) / 2, (t[1] + t[3]) / 2, (t[0] + t[3]) / 2]
     for i in range(3):
         while c[i] > PI / 4:
@@ -612,40 +617,68 @@ def np_phases(m: np.ndarray) -> list:
     return sorted(float(np.angle(z)) for z in np.linalg.eigvals(m))
 
 
+def _x_rot(fn: str, _ints: list, a: list, _eps: float) -> list:
+    k = {"rx": 1, "ry": 2, "rz": 3}[fn]
+    return npflat(scipy.linalg.expm(-0.5j * a[0] * np.array(pauli(k), dtype=complex)))
+
+
+def _x_canonical(_fn: str, _ints: list, a: list, _eps: float) -> list:
+    h = sum(c * np.kron(np.array(pauli(k), dtype=complex), np.array(pauli(k), dtype=complex))
+            for c, k in zip(a, (1, 2, 3), strict=True))
+    return npflat(scipy.linalg.expm(1j * h))
+
+
+def _x_kron(_fn: str, _ints: list, a: list, _eps: float) -> list:
+    return npflat(np.kron(npm(a[:8], 2), npm(a[8:], 2)))
+
+
+def _x_sym(_fn: str, _ints: list, a: list, _eps: float) -> list:
+    m = npm(a, 4)
+    s = np.tril(m) + np.tril(m, -1).T
+    return np_phases(np_polar(s))
+
+
+def _x_weyl(_fn: str, _ints: list, a: list, eps: float) -> list:
+    x = np_polar(npm(a, 4))
+    x = x * np.exp(-1j * np.angle(np.linalg.det(x)) / 4)
+    q = np.array(P_MAGIC, dtype=complex) / math.sqrt(2)
+    y = q.conj().T @ x @ q
+    ph = np_phases(y.T @ y)
+    return [float(v) for v in chamber([mp.mpf(p) for p in ph], eps)]
+
+
+def _x_trace(_fn: str, ints: list, a: list, _eps: float) -> list:
+    d = ints[0]
+    n = 2 * d * d
+    t = np.trace(npm(a[:n], d).conj().T @ npm(a[n:], d))
+    return [float(t.real), float(t.imag)]
+
+
+def _x_fidelity(fn: str, ints: list, a: list, _eps: float) -> list:
+    d = ints[0]
+    n = 2 * d * d
+    u, v = npm(a[:n], d), npm(a[n:], d)
+    t = abs(np.trace(u.conj().T @ v))
+    return [{"process_fidelity": (t / d) ** 2,
+             "average_gate_fidelity": (t * t / d + 1) / (d + 1),
+             "frobenius_distance": float(np.linalg.norm(u - v))}[fn]]
+
+
+_X_ROUTES = {
+    **dict.fromkeys(("rx", "ry", "rz"), _x_rot),
+    "canonical_gate": _x_canonical,
+    "kron": _x_kron,
+    "symmetric_unitary_eigen": _x_sym,
+    **dict.fromkeys(("weyl_coordinates", "kak_decompose"), _x_weyl),
+    "trace_overlap": _x_trace,
+    **dict.fromkeys(("process_fidelity", "average_gate_fidelity", "frobenius_distance"),
+                    _x_fidelity),
+}
+
+
 def x_route(fn: str, ints: list, args: list, eps: float) -> list | None:
     """Route X values, or None where the function has no route X."""
-    a = [float(v) for v in args]
-    if fn in ("rx", "ry", "rz"):
-        k = {"rx": 1, "ry": 2, "rz": 3}[fn]
-        return npflat(scipy.linalg.expm(-0.5j * a[0] * np.array(pauli(k), dtype=complex)))
-    if fn == "canonical_gate":
-        h = sum(c * np.kron(np.array(pauli(k), dtype=complex), np.array(pauli(k), dtype=complex))
-                for c, k in zip(a, (1, 2, 3), strict=True))
-        return npflat(scipy.linalg.expm(1j * h))
-    if fn == "kron":
-        return npflat(np.kron(npm(a[:8], 2), npm(a[8:], 2)))
-    if fn == "symmetric_unitary_eigen":
-        m = npm(a, 4)
-        s = np.tril(m) + np.tril(m, -1).T
-        return np_phases(np_polar(s))
-    if fn in ("weyl_coordinates", "kak_decompose"):
-        x = np_polar(npm(a, 4))
-        x = x * np.exp(-1j * np.angle(np.linalg.det(x)) / 4)
-        q = np.array(P_MAGIC, dtype=complex) / math.sqrt(2)
-        y = q.conj().T @ x @ q
-        ph = np_phases(y.T @ y)
-        return [float(v) for v in chamber([mp.mpf(p) for p in ph], eps)]
-    if fn == "trace_overlap":
-        d = ints[0]
-        n = 2 * d * d
-        t = np.trace(npm(a[:n], d).conj().T @ npm(a[n:], d))
-        return [float(t.real), float(t.imag)]
-    if fn in ("process_fidelity", "average_gate_fidelity", "frobenius_distance"):
-        d = ints[0]
-        n = 2 * d * d
-        u, v = npm(a[:n], d), npm(a[n:], d)
-        t = abs(np.trace(u.conj().T @ v))
-        return [{"process_fidelity": (t / d) ** 2,
-                 "average_gate_fidelity": (t * t / d + 1) / (d + 1),
-                 "frobenius_distance": float(np.linalg.norm(u - v))}[fn]]
-    return None
+    route = _X_ROUTES.get(fn)
+    if route is None:
+        return None
+    return route(fn, ints, [float(v) for v in args], eps)
