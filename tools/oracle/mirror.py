@@ -509,8 +509,9 @@ def _slice_pair(k: M, d: int, a: list) -> tuple:
     return [z for row in us[0] for z in row], [z for row in us[1] for z in row]
 
 
-def _slice_phase(k: M, fn: str, nn: object, aa: object, t: tuple, vecs: tuple) -> list:
-    """The phase-aligned distances."""
+def _slice_phase(k: M, fn: str, scal: tuple, vecs: tuple) -> list:
+    """Return the phase-aligned distances."""
+    nn, aa, t = scal
     uu, vv = vecs
     w = k.c(1.0) if aa == 0 else k.scale(k.conj(t), k.one / aa)
     d2 = k.zero
@@ -551,7 +552,7 @@ def slices(k: M, fn: str, d: int, a: list) -> list:
         for x, y in zip(uu, vv, strict=True):
             s = s + k.norm_sqr(k.sub(x, y))
         return [np.sqrt(s)]
-    return _slice_phase(k, fn, nn, aa, t, (uu, vv))
+    return _slice_phase(k, fn, (nn, aa, t), (uu, vv))
 
 
 def kron_mags(k: M, a: list) -> list:
