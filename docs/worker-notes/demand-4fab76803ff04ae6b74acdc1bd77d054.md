@@ -31,3 +31,4 @@ Rechecked algebraic equivalence against the required bit observability: invarian
 Identity signed-zero assertion passes in focused tests (0.01 s). Three invariant mutations are being checked against it; final gate passed Go lint and race tests and reached cross builds.
 Removed the three invariant sign mutations from the equivalence table pending bit-level verification; algebraic equality alone is insufficient. Their targeted run baseline passes. Go cross builds continue.
 GATE GREEN achieved. All three invariant sign mutations are caught by signed-zero bits: final total eight caught, six equivalents. Final gate rerun checks the last assertion and report.
+Final report records eight killed and six equivalent original mutants, with the uncompleted broader 497-mutant sweep explicitly disclosed. Final gate rerun is validating the signed-zero assertion in both feature modes.
