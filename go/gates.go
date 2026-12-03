@@ -91,14 +91,9 @@ func Kron[T Float](a, b Mat2[T]) (Mat4[T], error) {
 	if err := checkEntries("b", gateEntries2(b)); err != nil {
 		return m, err
 	}
-	for p := 0; p < 2; p++ {
-		for q := 0; q < 2; q++ {
-			for r := 0; r < 2; r++ {
-				for s := 0; s < 2; s++ {
-					m[2*p+r][2*q+s] = a[p][q].Mul(b[r][s])
-				}
-			}
-		}
+	for n := 0; n < 16; n++ {
+		i, j := n/4, n%4
+		m[i][j] = a[i/2][j/2].Mul(b[i%2][j%2])
 	}
 	return m, nil
 }
