@@ -30,16 +30,16 @@ func TestLinalgAccessAndProducts(t *testing.T) {
 		t.Fatal("product")
 	}
 	var r RealMat4[float32]
-	rput[float64, [4]Complex[float64]](&r, 1, 2, 3)
-	rput[float64, [4]Complex[float64]](&r, 9, 2, 3)
-	if abs(rat[float64, [4]Complex[float64]](r, 1, 2)-3) > 0 || abs(rat[float64, [4]Complex[float64]](r, 9, 9)) > 0 || sat[float64, [4]Complex[float64]]([]Complex[float64]{NewComplex(1., 1.)}, 3).Abs() > 0 {
+	rput(&r, 1, 2, 3)
+	rput(&r, 9, 2, 3)
+	if abs(rat(r, 1, 2)-3) > 0 || abs(rat(r, 9, 9)) > 0 || sat([]Complex[float64]{NewComplex(1., 1.)}, 3).Abs() > 0 {
 		t.Fatal("real/slice access")
 	}
-	if at[float64, [2]Complex[float64]](m, -1, 0).Abs() > 0 || abs(rat[float64, [2]Complex[float64]](r, -1, 0)) > 0 || sat[float64, [2]Complex[float64]]([]Complex[float64]{}, -1).Abs() > 0 {
+	if at[float64, [2]Complex[float64]](m, -1, 0).Abs() > 0 || abs(rat(r, -1, 0)) > 0 || sat([]Complex[float64]{}, -1).Abs() > 0 {
 		t.Fatal("negative access")
 	}
 	put[float64, [2]Complex[float64]](&m, -1, 0, ComplexOne[float64]())
-	rput[float64, [2]Complex[float64]](&r, 0, -1, 3)
+	rput(&r, 0, -1, 3)
 }
 
 func TestLinalgDeterminants(t *testing.T) {
