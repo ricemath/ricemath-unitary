@@ -44,37 +44,35 @@ func numbers(s string) []float64 {
 
 // fill consumes the fixture's row-major scalar representation, rounded to the argument type.
 func fill(v reflect.Value, a *[]float64) {
-	switch v.Kind() {
-	case reflect.Float32, reflect.Float64:
+	if v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64 {
 		v.SetFloat((*a)[0])
 		*a = (*a)[1:]
-	case reflect.Array, reflect.Slice:
+	} else if v.Kind() == reflect.Array || v.Kind() == reflect.Slice {
 		for i := 0; i < v.Len(); i++ {
 			fill(v.Index(i), a)
 		}
-	case reflect.Struct:
+	} else if v.Kind() == reflect.Struct {
 		for i := 0; i < v.NumField(); i++ {
 			fill(v.Field(i), a)
 		}
-	default:
+	} else {
 		panic("unsupported fixture input kind")
 	}
 }
 
 func flatten(v reflect.Value) []float64 {
 	var out []float64
-	switch v.Kind() {
-	case reflect.Float32, reflect.Float64:
+	if v.Kind() == reflect.Float32 || v.Kind() == reflect.Float64 {
 		out = append(out, v.Float())
-	case reflect.Array, reflect.Slice:
+	} else if v.Kind() == reflect.Array || v.Kind() == reflect.Slice {
 		for i := 0; i < v.Len(); i++ {
 			out = append(out, flatten(v.Index(i))...)
 		}
-	case reflect.Struct:
+	} else if v.Kind() == reflect.Struct {
 		for i := 0; i < v.NumField(); i++ {
 			out = append(out, flatten(v.Field(i))...)
 		}
-	default:
+	} else {
 		panic("unsupported fixture output kind")
 	}
 	return out
@@ -164,16 +162,12 @@ func difference(a, b []float64) float64 {
 	return d
 }
 
-func equalBits(a, b []float64, small bool) bool {
+func equalBits(a, b []float64) bool {
 	if len(a) != len(b) {
 		return false
 	}
 	for i, v := range a {
-		if small {
-			if math.Float32bits(float32(v)) != math.Float32bits(float32(b[i])) {
-				return false
-			}
-		} else if math.Float64bits(v) != math.Float64bits(b[i]) {
+		if math.Float64bits(v) != math.Float64bits(b[i]) {
 			return false
 		}
 	}
@@ -219,7 +213,7 @@ func agreement[T unitary.Float](t *testing.T, small bool) {
 			}
 			checkX(t, field("x"), oracle, a, b, bound)
 			total++
-			if equalBits(a, b, small) {
+			if equalBits(a, b) {
 				equal++
 			}
 		}
