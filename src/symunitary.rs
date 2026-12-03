@@ -203,6 +203,29 @@ mod tests {
     use crate::types::Mat4;
 
     #[test]
+    fn equal_phases_keep_column_order() {
+        let e = super::joint(&identity::<f64, 4>()).unwrap();
+        for (i, row) in e.o.iter().enumerate() {
+            for (j, &x) in row.iter().enumerate() {
+                assert_eq!(x.to_bits(), if i == j { 1.0_f64 } else { 0.0 }.to_bits());
+            }
+        }
+    }
+
+    #[test]
+    fn exact_jacobi_tolerance_does_not_rotate() {
+        // Four off-diagonal entries of 4 eps give off = 64 eps^2;
+        // adding these squares to the unit diagonal rounds n2 to one.
+        let mut m = [[Complex::zero(); 4]; 4];
+        put(&mut m, 0, 0, Complex::one());
+        for (i, j) in [(0, 1), (1, 0), (2, 3), (3, 2)] {
+            put(&mut m, i, j, Complex::real(4.0 * f64::EPSILON));
+        }
+        let e = super::joint(&m).unwrap();
+        assert!(Float::abs(e.o[0][3] - 1.0) <= 0.0);
+    }
+
+    #[test]
     fn diagonal_and_degenerate_inputs() {
         let id: Mat4<f64> = identity();
         let e = symmetric_unitary_eigen(&id).unwrap();

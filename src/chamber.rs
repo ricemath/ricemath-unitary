@@ -231,6 +231,18 @@ mod tests {
     use crate::types::ChamberMove;
 
     #[test]
+    fn extrema_choose_first_tie() {
+        for (values, largest, expected) in [
+            ([1.0_f64, 3.0, 3.0, 2.0], true, 1),
+            ([3.0, 1.0, 1.0, 2.0], false, 1),
+            ([0.0, 1.0, 2.0, 3.0], true, 3),
+            ([3.0, 2.0, 1.0, 0.0], false, 3),
+        ] {
+            assert_eq!(super::extreme(&values, largest), expected);
+        }
+    }
+
+    #[test]
     fn identity_and_swap_classes() {
         let r = weyl_chamber([0.0_f64; 4]).unwrap();
         assert_eq!(r.count, 0);

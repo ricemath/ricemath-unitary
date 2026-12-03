@@ -335,3 +335,59 @@ pub fn synthesize<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
     let result = mul(&mul(&kron(&k.a0, &k.a1)?, &circuit), &kron(&k.b0, &k.b1)?);
     Ok(result.map(|row| row.map(|z| Complex::cis(k.phase) * z)))
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{apply, factor};
+    use crate::gates::canonical_gate;
+    use crate::linalg::{identity, mul};
+    use crate::{ChamberMove, Complex, Float, Mat4};
+
+    fn close(a: &Mat4<f64>, b: &Mat4<f64>) {
+        for (x, y) in a.iter().flatten().zip(b.iter().flatten()) {
+            assert!((*x - *y).abs() < 2e-14);
+        }
+    }
+
+    #[test]
+    fn shift_powers_preserve_global_sign() {
+        let id: Mat4<f64> = identity();
+        for k in [0, 2, 4, -2] {
+            let mut left = id;
+            let mut right = id;
+            apply(ChamberMove::Shift { axis: 0, k }, &mut left, &mut right).unwrap();
+            let expected = if k % 4 == 0 {
+                id
+            } else {
+                id.map(|row| row.map(|z| -z))
+            };
+            close(&right, &expected);
+            close(&left, &id);
+        }
+    }
+
+    #[test]
+    fn swap_and_flip_rebuild_canonical_gate() {
+        let old = canonical_gate(0.5_f64, 0.25, 0.125).unwrap();
+        for (step, c) in [
+            (ChamberMove::Swap { i: 0, j: 2 }, [0.125, 0.25, 0.5]),
+            (ChamberMove::Flip { i: 0, j: 1 }, [-0.5, -0.25, 0.125]),
+        ] {
+            let mut left = identity();
+            let mut right = identity();
+            apply(step, &mut left, &mut right).unwrap();
+            let gate = canonical_gate(c[0], c[1], c[2]).unwrap();
+            close(&mul(&mul(&left, &gate), &right), &old);
+        }
+    }
+
+    #[test]
+    fn factor_phase_at_positive_endpoint() {
+        let pi = core::f64::consts::PI;
+        let e = factor(&identity::<f64, 4>(), pi).unwrap();
+        assert_eq!(e.phase.to_bits(), pi.to_bits());
+        let e = factor(&identity::<f64, 4>(), 1.5 * pi).unwrap();
+        assert!(Float::abs(e.phase + pi * 0.5) < 1e-14);
+        let _ = Complex::<f64>::one();
+    }
+}
