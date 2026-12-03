@@ -125,8 +125,7 @@ func observed(name string, out []reflect.Value) []float64 {
 		for _, key := range []string{"A", "B"} {
 			m := out[0].FieldByName(key)
 			for j := 0; j < 2; j++ {
-				z := flatten(m.Index(0).Index(j))
-				y = append(y, math.Hypot(z[0], z[1]))
+				y = append(y, m.Index(0).Index(j).MethodByName("Abs").Call(nil)[0].Float())
 			}
 		}
 		return y
