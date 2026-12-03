@@ -192,6 +192,7 @@ mod tests {
             [w * c(0.0, y), w * c(-x, 0.0)],
         ];
         let e = extract_zxz(&u);
+        std::eprintln!("DBG {:?}", e);
         assert_eq!(e.phi, core::f64::consts::PI);
         // A second wrap would move the phase by a rounding error of 9e-16.
         assert_eq!(e.phase, 1.870_796_326_794_896_4);
