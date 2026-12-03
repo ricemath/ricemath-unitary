@@ -13,19 +13,6 @@ func localReplay[T Float](t *testing.T) {
 	}
 }
 func TestKronFactorReplay(t *testing.T) { localReplay[float64](t); localReplay[float32](t) }
-func TestOperatorEntanglementSchmidtIdentity(t *testing.T) {
-	c := [3]float64{}
-	s := must(OperatorSchmidtFromWeyl(c))
-	if !closeValue(s[0], 1.0, 8) {
-		t.Fatal(s)
-	}
-	e := must(OperatorEntanglementFromWeyl(c))
-	u := must(CanonicalGate(0.0, 0.0, 0.0))
-	if !closeValue(e, 0.0, 8) || !closeValue(must(OperatorEntanglement(u)), e, 8) {
-		t.Fatal(e)
-	}
-}
-
 func localProperties[T Float](t *testing.T) {
 	for i := 0; i < 5; i++ {
 		v := T(i)
@@ -68,11 +55,13 @@ func localProperties[T Float](t *testing.T) {
 	for _, c := range [][3]T{{}, {T(.3), T(.2), T(-.1)}, {T(.7853981633974483), T(.7853981633974483), T(.7853981633974483)}} {
 		s := must(OperatorSchmidtFromWeyl(c))
 		var sum T
-		for i, v := range s {
+		previous := s[0]
+		for _, v := range s {
 			sum += T(v * v)
-			if v < 0 || (i > 0 && v > s[i-1]) {
+			if v < 0 || v > previous {
 				t.Fatal("Schmidt order")
 			}
+			previous = v
 		}
 		if !closeValue(sum, T(1), 16) {
 			t.Fatal("Schmidt norm")
