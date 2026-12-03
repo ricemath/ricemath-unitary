@@ -89,3 +89,54 @@ func compareZyzPromoted(t *testing.T, u Mat2[float32]) {
 	compareEuler(t, must(ZyzAngles(v)), must(ZyzAngles(u)))
 	compareEuler(t, must(U3Angles(v)), must(U3Angles(u)))
 }
+
+func sxFunction[T Float](name string, u Mat2[T]) ([4]T, error) {
+	if name == "zsx_angles" {
+		return ZsxAngles(u)
+	}
+	return PsxAngles(u)
+}
+func sxOperator[T Float](name string, a []T) Mat2[T] {
+	sx := Mat2[T]{{{Re: T(.5), Im: T(.5)}, {Re: T(.5), Im: T(-.5)}}, {{Re: T(.5), Im: T(-.5)}, {Re: T(.5), Im: T(.5)}}}
+	z := func(angle T) Mat2[T] {
+		if name == "zsx_angles" {
+			return rotation('z', angle)
+		}
+		return Mat2[T]{{{Re: 1}, {}}, {{}, ComplexCis(angle)}}
+	}
+	return phaseMatrix(mul2(z(a[0]), mul2(sx, mul2(z(a[1]), mul2(sx, z(a[2]))))), a[3])
+}
+func sxReplay[T Float](t *testing.T) {
+	replayExtraEuler(t, "sx", func(n string, u Mat2[T]) ([]T, error) { a, err := sxFunction(n, u); return a[:], err }, sxOperator[T])
+}
+func TestZsxAnglesPsxAnglesReplay(t *testing.T) { sxReplay[float64](t); sxReplay[float32](t) }
+func TestZsxAnglesPsxAnglesEndpointsWrapsAndF32Agreement(t *testing.T) {
+	for _, name := range []string{"zsx_angles", "psx_angles"} {
+		for _, theta := range []float64{0, 1e-7, .3, 1.7, math.Pi - 1e-6, math.Pi} {
+			for _, phi := range []float64{-3, -.7, 0, 2.9} {
+				u := u3Operator(EulerAngles[float64]{theta, phi, 1.2, 2.8})
+				a := must(sxFunction(name, u))
+				if !within(matrixResidual(u, sxOperator(name, a[:])), 128*eps[float64]()) {
+					t.Fatal(name, "rebuild", a)
+				}
+				v := roundMatrix(u)
+				b := must(sxFunction(name, v))
+				if !within(matrixResidual(v, sxOperator(name, b[:])), 128*eps[float32]()) {
+					t.Fatal(name, "f32 rebuild", b)
+				}
+				z, p := must(ZsxAngles(v)), must(PsxAngles(v))
+				if !within(float64(abs(z[1]-p[1])), 8*eps[float32]()) {
+					t.Fatal("middle angle mismatch")
+				}
+				if theta > 1e-5 && theta < math.Pi-1e-5 && math.Abs(phi) > 1e-5 {
+					for i, x := range a {
+						d := math.Abs(x - float64(b[i]))
+						if !within(math.Min(d, math.Abs(d-2*math.Pi)), 256*eps[float32]()) {
+							t.Fatal(name, "precision mismatch", a, b)
+						}
+					}
+				}
+			}
+		}
+	}
+}
