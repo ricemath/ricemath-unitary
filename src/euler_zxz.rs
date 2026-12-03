@@ -184,9 +184,21 @@ mod tests {
     // Exact entries: arg(u11) = arg(i u10) = pi/2, so phi is exactly pi and is not wrapped.
     #[test]
     fn phi_exactly_pi_is_kept() {
+        for k in 1..1000 {
+            let x = f64::from(k) / 1000.0;
+            let y = (1.0 - x * x).sqrt();
+            for g in 0..8 {
+                let w = Complex::cis(f64::from(g) * 0.3);
+                let u = [[w * c(x, 0.0), w * c(0.0, -y)], [w * c(0.0, y), w * c(-x, 0.0)]];
+                let e = extract_zxz(&u);
+                if e.phi == core::f64::consts::PI {
+                    let m = ((e.phase + core::f64::consts::PI) + core::f64::consts::PI) - core::f64::consts::TAU;
+                    std::eprintln!("HIT {} {} {:?} {:?}", x, g, e.phase, m);
+                }
+            }
+        }
         let u = [[c(0.6, 0.0), c(0.0, -0.8)], [c(0.0, 0.8), c(-0.6, 0.0)]];
         let e = extract_zxz(&u);
-        std::eprintln!("{:?}", e);
         assert_eq!(e.phi, core::f64::consts::PI);
         assert_eq!(e.phase, 0.0);
     }
