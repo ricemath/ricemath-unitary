@@ -113,6 +113,28 @@ sub input_values {
     return @converted;
 }
 
+sub record_values {
+    my ($name, $args, $bits, @values) = @_;
+        for my $i ( 0 .. $#args ) {
+            my $type = $args->[$i][1];
+            if ( $type =~ m{\AMat[24]\z}x ) {
+                my $class  = 'Math::RiceMath::Unitary::FFI::' . $type . $bits;
+                my $data   = $values[$i];
+                my $length = $type eq 'Mat2' ? 8 : 32;
+                croak "$name: $args->[$i][0] requires $length scalars"
+                    if ref($data) ne 'HASH'
+                    || ref( $data->{m} ) ne 'ARRAY'
+                    || @{ $data->{m} } != $length;
+                $values[$i] = $class->new( m => $data->{m} );
+            }
+            elsif ( $type =~ m{\AR([34])\z}x ) {
+                croak "$name: $args->[$i][0] requires $1 scalars"
+                    if ref( $values[$i] ) ne 'ARRAY' || @{ $values[$i] } != $1;
+            }
+        }
+    return @values;
+}
+
 sub bind_call {
     my ( $row,  $suffix, $scalar, $bits ) = @_;
     my ( $name, $cname,  $args,   $out )  = @{$row};
@@ -133,23 +155,7 @@ sub bind_call {
         );
         my @values = @_;
         croak "$name expects " . scalar(@args) . " arguments" if @values != @args;
-        for my $i ( 0 .. $#args ) {
-            my $type = $args[$i][1];
-            if ( $type =~ m{\AMat[24]\z}x ) {
-                my $class  = 'Math::RiceMath::Unitary::FFI::' . $type . $bits;
-                my $data   = $values[$i];
-                my $length = $type eq 'Mat2' ? 8 : 32;
-                croak "$name: $args[$i][0] requires $length scalars"
-                    if ref($data) ne 'HASH'
-                    || ref( $data->{m} ) ne 'ARRAY'
-                    || @{ $data->{m} } != $length;
-                $values[$i] = $class->new( m => $data->{m} );
-            }
-            elsif ( $type =~ m{\AR([34])\z}x ) {
-                croak "$name: $args[$i][0] requires $1 scalars"
-                    if ref( $values[$i] ) ne 'ARRAY' || @{ $values[$i] } != $1;
-            }
-        }
+        @values = record_values($name, \@args, $bits, @values);
         my $class     = 'Math::RiceMath::Unitary::FFI::' . $out . $bits;
         my $is_struct = $out                            !~ m{\A(?:R[34]|T|Bool|Count|Special)\z}x;
         my $value     = $is_struct ? $class->new : $out =~ m{\AR([34])\z}x ? [ (0) x $1 ] : [0];
