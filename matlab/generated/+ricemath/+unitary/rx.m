@@ -1,9 +1,9 @@
 function result = rx(theta)
-% RX Evaluate the C library rx function.
-% Usage: result = ricemath.unitary.rx(theta).
+% RX Evaluate rx.
+% Usage: result = rx(theta).
 % theta: real radians. Single/double.
-% Output: numeric value or struct with C field names; batch shape preserved.
-% Errors: ricemath:unitary:<C kind>, with the C error detail text.
+% Output: numeric or C-field struct; batch shape retained.
+% Errors: ricemath:unitary:<kind> with C field, reason and status.
 % Copyright (c) 2026 Kevin J. Rice
     result = ricemath_unitary_call('rx', [0], theta);
 end

@@ -1,9 +1,9 @@
 function result = kron_factor(u)
-% KRON_FACTOR Evaluate the C library kron_factor function.
-% Usage: result = ricemath.unitary.kron_factor(u).
+% KRON_FACTOR Evaluate kron_factor.
+% Usage: result = kron_factor(u).
 % u: matrix (dimensionless). Single/double.
-% Output: numeric value or struct with C field names; batch shape preserved.
-% Errors: ricemath:unitary:<C kind>, with the C error detail text.
+% Output: numeric or C-field struct; batch shape retained.
+% Errors: ricemath:unitary:<kind> with C field, reason and status.
 % Copyright (c) 2026 Kevin J. Rice
     result = ricemath_unitary_call('kron_factor', [-4], u);
 end
