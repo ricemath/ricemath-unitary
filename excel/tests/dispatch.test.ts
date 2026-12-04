@@ -20,9 +20,9 @@ await test("Excel functions preserve wrapper bits and field order", (): void => 
     const u = module.f64.rx(theta);
     const range = u.map((row): number[] => row.flatMap((z): number[] => [z.re, z.im]));
     for (const [excel, wrapper] of [
-      [zxz_angles, module.f64.zxzAngles],
-      [xyx_angles, module.f64.xyxAngles],
-      [xzx_angles, module.f64.xzxAngles],
+      [zxz_angles, (u: Matrix): EulerAngles => module.f64.zxzAngles(u)],
+      [xyx_angles, (u: Matrix): EulerAngles => module.f64.xyxAngles(u)],
+      [xzx_angles, (u: Matrix): EulerAngles => module.f64.xzxAngles(u)],
     ] as const) {
       const e = wrapper(u);
       assert.deepEqual(bits(excel(range).flat()), bits([e.theta, e.phi, e.lambda, e.phase]));
