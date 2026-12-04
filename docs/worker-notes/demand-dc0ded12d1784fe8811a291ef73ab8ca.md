@@ -6,3 +6,4 @@ Keep fixture generators, core code, and gate configuration unchanged.
 Confirmed the gate compiles harness.c alone; include replay.c there without changing gate wiring. Use typed shape helpers for numeric and range arguments and independent C comparisons.
 Wrote fixture replay, direct C smoke checks, and header-based missing-export checks before the UDF implementation. Started the gate to establish the failing baseline.
 Focused cross-compilation exercises the new harness before implementation. Corrected typed baseline plumbing; the base still lacks the new shape/UDF rows. Proceeding with the matching wrappers and registration.
+Added all 56 total UDF rows and typed scalar/range signatures. The new test fails against the base's missing helpers; now checking strict compiler/lint diagnostics and range-bound edge cases before wine replay.
