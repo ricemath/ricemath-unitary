@@ -5,3 +5,4 @@ Reproduced both baseline failures. Removed exception comments and redundant Wind
 Replacing windows.h with windef.h and direct API headers compiles with MinGW; checking clang-tidy before full gate.
 Direct MinGW headers compile without windows.h; stddef.h after platform headers keeps size_t attribution correct. Baseline lint check passes.
 Full gate passed the previously failing baseline check and its self-test. Resolving remaining size_t header attribution in clang-tidy.
+Clang identifies size_t in MinGW corecrt.h. Direct corecrt.h plus API headers passes clang-tidy with zero project diagnostics and no exceptions.
