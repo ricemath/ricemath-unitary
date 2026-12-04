@@ -35,15 +35,9 @@ function argumentsFor(name: string, a: number[]): (number | number[][])[] {
       a.slice(start + i * 2 * d, start + (i + 1) * 2 * d),
     );
   if (
-    [
-      "unitarity_defect",
-      "trace_overlap",
-      "frobenius_distance",
-      "phase_invariant_distance",
-      "process_fidelity",
-      "average_gate_fidelity",
-      "average_gate_infidelity",
-    ].includes(name)
+    "unitarity_defect trace_overlap frobenius_distance phase_invariant_distance process_fidelity average_gate_fidelity average_gate_infidelity"
+      .split(" ")
+      .includes(name)
   ) {
     const end = 2 + 2 * (a[1] ?? 0);
     const args: (number | number[][])[] = [a[0] ?? NaN, [a.slice(2, end)]];
@@ -59,48 +53,33 @@ function argumentsFor(name: string, a: number[]): (number | number[][])[] {
   )
     return [[a.slice(0, 3)], [a.slice(3)]];
   if (
-    [
-      "diamond_distance_from_phases",
-      "three_cnot_angles",
-      "three_cnot_circuit",
-      "is_perfect_entangler",
-    ].includes(name)
+    "diamond_distance_from_phases three_cnot_angles three_cnot_circuit is_perfect_entangler"
+      .split(" ")
+      .includes(name)
   )
     return [[a]];
   if (name === "diamond_distance_one_qubit") return [range(0, 2), range(8, 2)];
   if (name === "cnot_count_from_weyl") return [[a.slice(0, 3)], a[3] ?? NaN];
   if (name === "cnot_count") return [range(0, 4), a[32] ?? NaN];
   if (
-    [
-      "special_unitary",
-      "magic_basis",
-      "from_magic_basis",
-      "symmetric_unitary_eigen",
-      "kak_decompose",
-      "synthesize",
-      "weyl_coordinates",
-      "mirror_weyl_coordinates",
-    ].includes(name)
+    "special_unitary magic_basis from_magic_basis symmetric_unitary_eigen kak_decompose synthesize weyl_coordinates mirror_weyl_coordinates"
+      .split(" ")
+      .includes(name)
   )
     return [range(0, 4)];
   if (name === "kron") return [range(0, 2), range(8, 2)];
   if (name === "locally_equivalent") return [range(0, 4), range(32, 4), a[64] ?? NaN];
   if (name.endsWith("angles") || name === "controlled") return [range(0, 2)];
   if (
-    [
-      "makhlin_from_weyl",
-      "mirror_from_weyl",
-      "entangling_power_from_weyl",
-      "operator_schmidt_from_weyl",
-      "operator_entanglement_from_weyl",
-      "weyl_chamber",
-    ].includes(name)
+    "makhlin_from_weyl mirror_from_weyl entangling_power_from_weyl operator_schmidt_from_weyl operator_entanglement_from_weyl weyl_chamber"
+      .split(" ")
+      .includes(name)
   )
     return [[a]];
   if (
-    ["kron_factor", "makhlin_invariants", "entangling_power", "operator_entanglement"].includes(
-      name,
-    )
+    "kron_factor makhlin_invariants entangling_power operator_entanglement"
+      .split(" ")
+      .includes(name)
   )
     return [range(0, 4)];
   return a;
