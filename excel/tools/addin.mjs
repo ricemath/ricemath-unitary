@@ -13,7 +13,8 @@ const shape = (type) => {
 };
 function metadata() {
   const functions = [];
-  for (const file of fs.readdirSync(resolve(root, "excel/src"))
+  for (const file of fs
+    .readdirSync(resolve(root, "excel/src"))
     .sort()
     .filter((f) => f.endsWith(".ts"))) {
     const source = read(`excel/src/${file}`);
