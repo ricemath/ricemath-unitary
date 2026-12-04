@@ -280,8 +280,6 @@ mod tests {
             6: &[ui.clone(), ui.clone()].concat() => matrix(gates::kron(&u, &u).unwrap());
             20: &ui => euler(euler_zyz::u3_angles(&u).unwrap());
             24: &ui => euler(euler_zxz::zxz_angles(&u).unwrap());
-            256: &ui => euler(euler_zxz::xyx_angles(&u).unwrap());
-            257: &ui => euler(euler_zxz::xzx_angles(&u).unwrap());
             25: &ui => euler(euler_zyz::zyz_angles(&u).unwrap());
             4: &vi => matrix(special::from_magic_basis(&v).unwrap());
             8: &vi => matrix(special::magic_basis(&v).unwrap());
@@ -312,6 +310,24 @@ mod tests {
     fn fixed_bits() {
         fixed::<f64>();
         fixed::<f32>();
+        other_euler_bits::<f64>();
+        other_euler_bits::<f32>();
+    }
+    fn other_euler_bits<T: Float>() {
+        for theta in [0.0, 0.3, core::f64::consts::PI, -0.7] {
+            let input = gates::u3(theta, 0.4, -0.2).unwrap();
+            let u = rounded::<T, 2>(input);
+            let args = matrix(input);
+            let euler = |e: ricemath_unitary::EulerAngles<T>| {
+                [e.theta, e.phi, e.lambda, e.phase]
+                    .map(Float::to_f64)
+                    .to_vec()
+            };
+            checks! { T;
+                256: &args => euler(euler_zxz::xyx_angles(&u).unwrap());
+                257: &args => euler(euler_zxz::xzx_angles(&u).unwrap());
+            }
+        }
     }
     #[test]
     fn errors_and_state() {

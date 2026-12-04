@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { KIND, load, UnitaryError } from "../../wasm/js/unitary.js";
+import type { Matrix, EulerAngles } from "../../wasm/js/unitary.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import { weyl_chamber, zxz_angles, xyx_angles, xzx_angles } from "../src/functions.ts";
 
