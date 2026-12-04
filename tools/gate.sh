@@ -235,8 +235,7 @@ done
 step "MATLAB: MEX gateway C lint"
 if ! command -v mkoctfile >/dev/null 2>&1; then echo "SKIPPED: mkoctfile is not installed; MEX C lint"
 else
-  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-  M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"; M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
   M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
   if have gcc; then gcc -std=c99 $M_WARN $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null; fi
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_SYS"; fi

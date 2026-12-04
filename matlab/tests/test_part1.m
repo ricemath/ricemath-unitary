@@ -39,7 +39,7 @@ end
 %!test % Given generated names, when enumerated, then every name has a wrapper.
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 %! generator = fullfile(root, 'tools/matlab/gen_mex.py');
-%! [status, names] = system(['python3 -I  generator  --list']); assert(status, 0);
+%! [status, names] = system(sprintf('python3 -I "%s" --list', generator)); assert(status, 0);
 %! names = strsplit(strtrim(names), '\n');
 %! package = fullfile(root, 'matlab/generated/+ricemath/+unitary');
 %! for name = names, assert(exist(fullfile(package, [name{1} '.m']), 'file'), 2); end
