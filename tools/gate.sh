@@ -267,7 +267,7 @@ fi
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 while IFS= read -r -d '' f; do
   awk '
-    /eslint-disable/ && !/^[[:space:]]*\/\/ eslint-disable-next-line [@a-zA-Z0-9_\/, -]+ -- [^[:space:]]/ {
+    /eslint-disable/ && !/^[[:space:]]*\/\/ eslint-disable-next-line [@a-zA-Z0-9_][@a-zA-Z0-9_\/, -]* -- [^[:space:]]/ {
       print FILENAME ":" FNR ": eslint-disable needs named rules and a reason after --"; bad = 1
     }
     END { exit bad }
