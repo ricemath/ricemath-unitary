@@ -70,8 +70,9 @@ sub read_rows {
     close $fh or croak "cannot close $path: $!";
     chomp @lines;
     my $end = pop @lines;
-    croak 'the last line is not END' if !defined $end || $end !~ m{\AEND[ ](\d+)\z}x;
-    return ( $1, map { [ split m{\t}x, $_, -1 ] } @lines );
+    my ($count) = defined $end ? ( $end =~ m{\AEND[ ](\d+)\z}x ) : ();
+    croak 'the last line is not END' if !defined $count;
+    return ( $count, map { [ split m{\t}x, $_, -1 ] } @lines );
 }
 
 sub arguments {
