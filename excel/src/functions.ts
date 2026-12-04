@@ -404,11 +404,11 @@ export function canonical_overlap(c: number[][], e: number[][]): number[][] {
 export function canonical_process_fidelity(c: number[][], e: number[][]): number {
   return call(() => engine().f64.canonicalProcessFidelity(c.flat(), e.flat()));
 }
-/** Computes canonical average gate infidelity.
+/** Computes stable canonical average gate infidelity.
  * @customfunction CANONICAL_AVERAGE_GATE_INFIDELITY
  * @param c Three finite angles in radians, row by row; no chamber restriction.
  * @param e Three finite angles in radians, row by row; no chamber restriction.
- * @returns Dimensionless scalar in [0, 1]. */
+ * @returns Dimensionless scalar in [0, 4/5]. */
 export function canonical_average_gate_infidelity(c: number[][], e: number[][]): number {
   return call(() => engine().f64.canonicalAverageGateInfidelity(c.flat(), e.flat()));
 }
