@@ -7,7 +7,7 @@ end
 %!test
 %! % Given three modules, when called, then match bits from one Rust run.
 %! lines = strsplit(fileread(getenv('RICEMATH_UNITARY_RESULTS')), '\n');
-%! names = {'rx', 'makhlin_from_weyl', 'three_cnot_angles'};
+%! names = {'rx', 'makhlin_from_weyl', 'zyz_angles'};
 %! for precision = {'f64', 'f32'}
 %!     for name = names
 %!         prefix = sprintf('R\t%s\t%s\t', precision{1}, name{1});
@@ -20,10 +20,18 @@ end
 %!         args = typecast(bits, 'double');
 %!         expected = strsplit(cols{7}, ',');
 %!         if strcmp(precision{1}, 'f32'), args = single(args); end
-%!         if strcmp(name{1}, 'rx'), args = {args(1)}; else, args = {args(:)}; end
+%!         if strcmp(name{1}, 'rx')
+%!             args = {args(1)};
+%!         elseif strcmp(name{1}, 'zyz_angles')
+%!             args = {reshape(complex(args(1:2:end), args(2:2:end)), 2, 2).'};
+%!         else
+%!             args = {args(:)};
+%!         end
 %!         result = feval(['ricemath.unitary.' name{1}], args{:});
-%!         if isstruct(result)
+%!         if isstruct(result) && isfield(result, 'm')
 %!             z = reshape(result.m.', 1, []); result = [real(z); imag(z)];
+%!         elseif isstruct(result)
+%!             result = cell2mat(struct2cell(result));
 %!         end
 %!         actual = cellstr(lower(dec2hex(typecast(double(result(:)), 'uint64'), 16)));
 %!         assert(actual(:), expected(:));
