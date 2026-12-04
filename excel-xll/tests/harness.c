@@ -85,6 +85,8 @@ static void exercise(HMODULE module, size_t row) {
         memcpy(expected, output.theta, sizeof output.theta);
         memcpy(expected + 4, output.raw, sizeof output.raw);
         memcpy(expected + 7, output.c, sizeof output.c);
+        check(output.count <= RM_UNITARY_MAX_MOVES, "C move count");
+        if (output.count > RM_UNITARY_MAX_MOVES) { return; }
         width = 11 + 3 * output.count;
         expected[width - 1] = (double)output.count;
         for (size_t i = 0; i < output.count; ++i) {

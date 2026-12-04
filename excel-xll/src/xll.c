@@ -81,7 +81,7 @@ static int text(XLOPER12 *value, XCHAR *buffer, const char *ascii) {
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *argument, const char *help) {
     XCHAR strings[10][256]; XLOPER12 values[10] = {0}; XLOPER12 *args[11] = {module}; XLOPER12 registered = {0};
-    const char *const labels[] = {procedure, "QQ$", name, argument, "1", "ricemath unitary", "", "", help, "Finite radians; matrix: 2 rows of re, im pairs."};
+    const char *const labels[] = {procedure, "QQ$", name, argument, "1", "ricemath unitary", "", "", help, "Four finite phases (radians), or unitary 2 by 4 re, im pairs."};
     for (size_t i = 0; i < 10; ++i) {
         if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
         else if (text(&values[i], strings[i], labels[i]) == 0) { return 0; }
@@ -97,7 +97,7 @@ int xlAutoOpen(void) {
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0}; int ok = 1;
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
-#define UDF(fn, id, shape, help) ok = register_udf(&module, "xll_" #fn, "UNITARY." #id, #fn, help) && ok;
+#define UDF(fn, id, shape, help) ok = register_udf(&module, "xll_" #fn, "UNITARY." #id, strcmp(#shape, "chamber") == 0 ? "phases" : "u", help) && ok;
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, NULL, 1, release); return ok;
@@ -108,6 +108,6 @@ __declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[] = {16, 'r', 'i', 'c', 'e', 'm', 'a', 't', 'h', ' ', 'u', 'n', 'i', 't', 'a', 'r', 'y'};
     result.xltype = xltypeErr; result.val.err = xlerrValue;
-    if (action != NULL && action->xltype == xltypeNum && action->val.num == 1.0) { result.xltype = xltypeStr; result.val.str = name; }
+    if (action != NULL && ((action->xltype == xltypeNum && action->val.num == 1.0) || (action->xltype == xltypeInt && action->val.w == 1))) { result.xltype = xltypeStr; result.val.str = name; }
     return &result;
 }
