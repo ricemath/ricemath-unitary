@@ -11,3 +11,5 @@ Full gate continues through Rust workspace tests; observed test groups pass. No 
 Full gate passed std/no_std Rust tests, documentation, microcontroller builds, and C smoke tests; continuing binding checks.
 Full gate stopped at existing Go static-analysis step before XLL; reproducing its diagnostic without changing protected files.
 Go staticcheck failure is a read-only default cache outside workspace. Rerun gate with XDG_CACHE_HOME inside target/cache.
+Verification continues with writable tool caches; monitoring full gate and focused XLL cross-build/harness.
+XLL cross-build and static analysis pass. Wine default /run/user/1001/wine is read-only; use target/xll/runtime for XDG_RUNTIME_DIR.
