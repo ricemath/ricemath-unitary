@@ -36,11 +36,12 @@ function [result, err] = ricemath_unitary_call(name, cores, varargin)
         return
     end
     if numel(output) == 1
-        result = output{1};
+        result = restore_complex(output{1});
     elseif isempty(output) || isstruct(output{1}) || isscalar(output{1})
+        output = cellfun(@restore_complex, output, 'UniformOutput', false);
         result = reshape([output{:}], shape);
     else
-        result = reshape(output, shape);
+        result = reshape(cellfun(@restore_complex, output, 'UniformOutput', false), shape);
     end
 end
 
@@ -60,4 +61,21 @@ function result = core_input(value, core)
         end
     end
     result = {value};
+end
+
+function result = restore_complex(result)
+    % Transport complex planes separately: Octave MEX drops zero imaginary planes.
+    if isstruct(result)
+        fields = fieldnames(result);
+        for k = 1:numel(fields)
+            result.(fields{k}) = restore_complex(result.(fields{k}));
+        end
+    elseif iscell(result)
+        if numel(result) == 2 && isnumeric(result{1}) && isnumeric(result{2})
+            parts = [result{1}(:).'; result{2}(:).'];
+            result = reshape(typecast(parts(:), [class(parts) ' complex']), size(result{1}));
+        else
+            result = cellfun(@restore_complex, result, 'UniformOutput', false);
+        end
+    end
 end

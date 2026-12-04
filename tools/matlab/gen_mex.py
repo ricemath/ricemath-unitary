@@ -16,16 +16,23 @@ def array_code(typ: str, dims: list[int], value: str, target: str) -> str:
     rows, cols = ([*dims, 1, 1])[:2] if dims else (1, 1)
     scalar = "float" if typ == "float" or typ.endswith("_f32") else "double"
     cls = "mxSINGLE_CLASS" if scalar == "float" else "mxDOUBLE_CLASS"
-    mode = "mxCOMPLEX" if "complex" in typ else "mxREAL"
+    complex_output = "complex" in typ
     value += ("[array_row]" if dims else "") + ("[array_col]" if len(dims) > 1 else "")
-    code = f"mxArray *{target} = mxCreateNumericMatrix({rows}, {cols}, {cls}, {mode});\n"
-    code += f"for (size_t array_row = 0; array_row < {rows}; ++array_row) {{\n"
-    code += f"for (size_t array_col = 0; array_col < {cols}; ++array_col) {{\n"
-    parts = (("Data", ".re"), ("ImagData", ".im")) if "complex" in typ else (("Data", ""),)
-    for getter, component in parts:
-        code += f"(({scalar} *)mxGet{getter}({target}))[array_row+{rows}*array_col] = "
-        code += f"{value}{component};\n"
-    return code + "}}\n"
+    code = ""
+    parts = (("re", ".re"), ("im", ".im")) if complex_output else (("value", ""),)
+    for plane, component in parts:
+        dest = target + "_" + plane
+        code += f"mxArray *{dest} = mxCreateNumericMatrix({rows}, {cols}, {cls}, mxREAL);\n"
+        code += f"for (size_t array_row = 0; array_row < {rows}; ++array_row) {{\n"
+        code += f"for (size_t array_col = 0; array_col < {cols}; ++array_col) {{\n"
+        code += f"(({scalar} *)mxGetData({dest}))[array_row+{rows}*array_col] = "
+        code += f"{value}{component};\n}}}}\n"
+    if complex_output:
+        code += f"mxArray *{target} = mxCreateCellMatrix(1, 2);\n"
+        code += f"mxSetCell({target}, 0, {target}_re); mxSetCell({target}, 1, {target}_im);\n"
+    else:
+        code += f"mxArray *{target} = {target}_value;\n"
+    return code
 
 
 def writers(structs: dict[str, str]) -> str:
