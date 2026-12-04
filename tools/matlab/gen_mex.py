@@ -17,12 +17,13 @@ def array_code(typ: str, dims: list[int], value: str, target: str) -> str:
     scalar = "float" if typ == "float" or typ.endswith("_f32") else "double"
     cls = "mxSINGLE_CLASS" if scalar == "float" else "mxDOUBLE_CLASS"
     mode = "mxCOMPLEX" if "complex" in typ else "mxREAL"
-    value += ("[r]" if dims else "") + ("[c]" if len(dims) > 1 else "")
+    value += ("[array_row]" if dims else "") + ("[array_col]" if len(dims) > 1 else "")
     code = f"mxArray *{target} = mxCreateNumericMatrix({rows}, {cols}, {cls}, {mode});\n"
-    code += f"for (size_t r = 0; r < {rows}; ++r) {{ for (size_t c = 0; c < {cols}; ++c) {{\n"
+    code += f"for (size_t array_row = 0; array_row < {rows}; ++array_row) {{\n"
+    code += f"for (size_t array_col = 0; array_col < {cols}; ++array_col) {{\n"
     parts = (("Data", ".re"), ("ImagData", ".im")) if "complex" in typ else (("Data", ""),)
     for getter, component in parts:
-        code += f"(({scalar} *)mxGet{getter}({target}))[r+{rows}*c] = {value}{component};\n"
+        code += f"(({scalar} *)mxGet{getter}({target}))[array_row+{rows}*array_col] = {value}{component};\n"
     return code + "}}\n"
 
 
@@ -78,8 +79,9 @@ def argument_code(args: list, inputs: list, suffix: str, structs: dict) -> tuple
         else:
             count = int(dim[1:-1]) if dim else 1
             code += f"require_real(inputs[{j}], {count});\n"
+            cast = "(float)" if suffix else ""
             for i in range(count):
-                code += f"{field}{f'[{i}]' if dim else ''} = ({typ})number(inputs[{j}], {i}, 0);\n"
+                code += f"{field}{f'[{i}]' if dim else ''} = {cast}number(inputs[{j}], {i}, 0);\n"
     return code, params, outputs
 
 
