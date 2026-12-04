@@ -5,3 +5,4 @@ Keep fixture generators, core code, and gate configuration unchanged.
 - 2026-12-04T12:43:51Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-dc0ded12d1784fe8811a291ef73ab8ca.md.
 Confirmed the gate compiles harness.c alone; include replay.c there without changing gate wiring. Use typed shape helpers for numeric and range arguments and independent C comparisons.
 Wrote fixture replay, direct C smoke checks, and header-based missing-export checks before the UDF implementation. Started the gate to establish the failing baseline.
+Focused cross-compilation exercises the new harness before implementation. Corrected typed baseline plumbing; the base still lacks the new shape/UDF rows. Proceeding with the matching wrappers and registration.
