@@ -1,7 +1,7 @@
 function test_part1()
-% Check generated bindings against one native Rust fixture-results run.
-% Usage: test('test_part1.m'). Inputs and expected bits come from the Rust run.
-% Copyright (c) 2026 Kevin J. Rice
+    % Check generated bindings against one native Rust fixture-results run.
+    % Usage: test('test_part1.m'). Inputs and expected bits come from the Rust run.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test

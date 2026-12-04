@@ -227,7 +227,9 @@ for path in pathlib.Path("matlab").rglob("*.m"):
             raise SystemExit(f"{path}: metric exception needs a reason")
 PYMAT
 for tool in mh_style mh_lint mh_metric; do
-  if have "$tool"; then "$tool" --ci matlab/; fi
+  if have "$tool"; then
+    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" --brief matlab/; fi
+  fi
 done
 step "MATLAB: MEX gateway C lint"
 if ! command -v mkoctfile >/dev/null 2>&1; then echo "SKIPPED: mkoctfile is not installed; MEX C lint"
