@@ -1,6 +1,6 @@
 /* Registration and UDF contract checks; independent Excel callback host. */
 #include <stdint.h>
-#include <corecrt.h>
+#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnt.h>
@@ -131,6 +131,7 @@ static void exercise(HMODULE module, size_t row) {
     coerce_failure = 1; result = call(&argument); coerce_failure = 0;
     check(is_error(result, xlerrValue), "coercion failure");
 }
+// NOLINTNEXTLINE(bugprone-suspicious-include): the gate builds one harness translation unit.
 #include "replay.c"
 int main(int argc, char **argv) {
     WCHAR path[1024]; int (*open_addin)(void) = NULL; FARPROC address;
