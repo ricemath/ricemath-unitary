@@ -53,3 +53,22 @@ end
 %! assert(isempty(result) && err.status == 257 && strcmp(err.field, 'd'));
 %! [result, err] = ricemath.unitary.process_fidelity(2, [1, 0, 0, 1], []);
 %! assert(isempty(result) && err.status == 1025 && strcmp(err.field, 'v'));
+
+%!test % Given a later invalid angle, when either form runs, then retain its position and text.
+%! for precision = {'double', 'single'}
+%!     zero = cast(0, precision{1}); bad = cast(Inf, precision{1});
+%!     [result, err] = ricemath.unitary.u3(zero, zero, bad);
+%!     assert(isempty(result) && err.status == 769 && err.code == 769);
+%!     assert(err.set == 0 && strcmp(err.field, 'lambda'));
+%!     assert(strcmp(err.reason, 'must be finite'));
+%!     assert(strcmp(err.message, 'invalid input lambda: must be finite'));
+%!     caught = false;
+%!     try
+%!         ricemath.unitary.u3(zero, zero, bad);
+%!     catch exception
+%!         caught = true;
+%!         assert(strcmp(exception.identifier, 'ricemath:unitary:invalid_input'));
+%!         assert(strcmp(exception.message, err.message));
+%!     end
+%!     assert(caught);
+%! end
