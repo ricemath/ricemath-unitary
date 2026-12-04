@@ -17,7 +17,7 @@ setEngine(module);
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 await test("gate rejects malformed lint exceptions with file and line", (): void => {
-  const checker = /  awk '([\s\S]*?)\n  ' "\$f"/.exec(gate)?.[1];
+  const checker = /  awk '(\n    \/eslint[\s\S]*?)\n  ' "\$f"/.exec(gate)?.[1];
   assert.ok(checker);
   const directive = ["eslint", "disable"].join("-");
   for (const suffix of ["", "-next-line", "-next-line -- reason", "-next-line rule"]) {
