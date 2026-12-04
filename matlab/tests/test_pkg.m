@@ -6,6 +6,7 @@ function test_pkg()
     prefix = tempname();
     list_file = tempname();
     mkdir(prefix);
+    prefix = canonicalize_file_name(prefix);
     addpath(fullfile(root, 'matlab/pkg'));
     [old_prefix, old_arch] = pkg('prefix');
     old_list = pkg('local_list');
@@ -29,6 +30,9 @@ function test_pkg()
     end
     if ~strcmp(before, tree_stamp(root))
         error('test:pkg', 'package build wrote into the tree');
+    end
+    if ~strcmp(class(cleaner), 'onCleanup')
+        error('test:pkg', 'cleanup was not armed');
     end
 end
 
