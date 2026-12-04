@@ -74,11 +74,11 @@ function values = decode_bits(text)
     if strcmp(text, '-')
         return
     end
-    hex = strsplit(text, ',');
-    assert(all(cellfun(@(h) numel(h) == 16 && all(isstrprop(h, 'xdigit')), hex)), ...
+    hex = char(strsplit(text, ','));
+    assert(size(hex, 2) == 16 && all(isstrprop(hex(:), 'xdigit')), ...
            'Invalid hexadecimal field');
-    bits = cellfun(@(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), ...
-                              uint64(hex2dec(h(9:16)))), hex);
+    bits = bitor(bitshift(uint64(hex2dec(hex(:, 1:8))), 32), ...
+                 uint64(hex2dec(hex(:, 9:16))));
     values = typecast(bits, 'double');
 end
 
@@ -119,9 +119,8 @@ function flat = flatten_result(value)
         for k = 1:numel(fields)
             item = value.(fields{k});
             if strcmp(fields{k}, 'm')
-                item = reshape(item.', 1, []);
-                parts = [double(real(item)); double(imag(item))];
-                flat = [flat, reshape(parts, 1, [])];
+                parts = reshape(typecast(item, class(item)), 2, size(item, 1), size(item, 2));
+                flat = [flat, double(reshape(permute(parts, [1, 3, 2]), 1, []))];
             else
                 flat = [flat, flatten_result(item)];
             end
