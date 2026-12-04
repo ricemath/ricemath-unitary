@@ -1,0 +1,9 @@
+Name: ricemath-unitary
+Version: 0.1.0
+Date: 2026-12-04
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Unitary gate decomposition for Octave
+Description: Euler angles, KAK, Weyl coordinates, Makhlin invariants, fidelity and distance.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
