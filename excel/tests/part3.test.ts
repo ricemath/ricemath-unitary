@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load } from "../../wasm/js/unitary.js";
-import type { Matrix } from "../../wasm/js/unitary.js";
+import type { Complex, Matrix } from "../../wasm/js/unitary.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits } from "./lib/fixtures.ts";
@@ -23,15 +23,13 @@ function flat(value: unknown): number[] {
 const range = (m: Matrix): number[][] => m.map((r): number[] => flat(r));
 function check(name: string, args: unknown[], excel: unknown[]): void {
   const member = name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
-  const wrapper = members.get(member),
-    fn = bound.get(name);
-  assert.equal(typeof wrapper, "function", `missing wrapper ${member}`);
+  const fn = bound.get(name),
+    w = members.get(member);
+  assert.equal(typeof w, "function", `missing wrapper ${member}`);
   assert.ok(fn, `missing custom function ${member}`);
-  assert.equal(
-    bits(flat(Reflect.apply(fn, undefined, excel))),
-    bits(flat(Reflect.apply(wrapper as (...a: never[]) => unknown, undefined, args))),
-    name,
-  );
+  const actual = bits(flat(Reflect.apply(fn, undefined, excel)));
+  const expected = bits(flat(Reflect.apply(w as (...a: never[]) => unknown, undefined, args)));
+  assert.equal(actual, expected, name);
 }
 await test("Given two valid inputs per part 3 function, Excel preserves wrapper bits and field order", (): void => {
   for (const x of [0, 0.2]) {
@@ -57,8 +55,8 @@ await test("Given two valid inputs per part 3 function, Excel preserves wrapper 
     check("diamond_distance_from_phases", [[x, -x]], [[[x, -x]]]);
     check("diamond_distance_one_qubit", [v, f.ry(0.3)], [range(v), range(f.ry(0.3))]);
     const d = x === 0 ? 1 : 3;
-    const a = Array.from({ length: d * d }, (_, i): { re: number; im: number } => ({
-      re: i % (d + 1) === 0 ? 1 : 0,
+    const a = Array.from({ length: d * d }, (_, i): Complex => ({
+      re: Number(i % (d + 1) === 0),
       im: 0,
     }));
     check("unitarity_defect", [d, a], [d, [flat(a)]]);
