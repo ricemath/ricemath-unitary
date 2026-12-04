@@ -30,22 +30,34 @@ await test("Given the guide, when checked, then every function and required sect
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) assert.ok(doc.includes(`\`UNITARY.${id}\``), id);
   for (const section of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
-  ]) assert.ok(doc.includes(`## ${section}\n`), section);
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ])
+    assert.ok(doc.includes(`## ${section}\n`), section);
   assert.match(doc, /Owner steps/);
   assert.ok(!doc.includes("TO" + "DO"));
 });
 
 await test("Given the example source, when compared, then the guide contains it exactly", (): void => {
-  equalLines(block(document(), "ts"), readFileSync(new URL("excel/examples/example.ts", root), "utf8"));
+  equalLines(
+    block(document(), "ts"),
+    readFileSync(new URL("excel/examples/example.ts", root), "utf8"),
+  );
 });
 
 await test("Given the wasm module, when the example runs, then its output equals the guide", (): void => {
   const wasm = process.env.RICEMATH_UNITARY_WASM;
   assert.ok(wasm, "RICEMATH_UNITARY_WASM must name the wasm module");
-  const result = spawnSync(process.execPath, [
-    "--experimental-strip-types", new URL("excel/examples/example.ts", root).pathname, wasm,
-  ], { encoding: "utf8", timeout: 10000 });
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", new URL("excel/examples/example.ts", root).pathname, wasm],
+    { encoding: "utf8", timeout: 10000 },
+  );
   assert.equal(result.status, 0, result.stderr);
   equalLines(result.stdout, block(document(), "text"));
 });
