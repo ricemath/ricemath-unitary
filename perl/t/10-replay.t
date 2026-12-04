@@ -17,17 +17,18 @@ my @first       = @differences > 10 ? @differences[ 0 .. 9 ] : @differences;
 
 is( scalar @differences, 0, 'every R line has the same status, bits and detail field' )
     or diag( join "\n", @first );
-note( 'replayed ' . scalar(@rows) . ' R lines, END ' . $end . ', ' . @differences . ' differences' );
+note(
+    'replayed ' . scalar(@rows) . ' R lines, END ' . $end . ', ' . @differences . ' differences' );
 note($_) for @first;
 
 # Given the file, when counted, then the R count equals END and every function has a line.
 is( scalar @rows, $end, 'the R count equals END' );
 my %count;
 $count{ $_->[1] }++ for @rows;
-note( join q{ }, map { "$_=$count{$_}" } sort keys %count );
+note( join q{ }, map {"$_=$count{$_}"} sort keys %count );
 my %seen = map { $_->[2] => 1 } @rows;
-is( [ grep { !$seen{$_} } function_names() ], [],                'every function has a line' );
-is( [ sort keys %seen ],                      [ function_names() ], 'no line names an unknown function' );
+is( [ grep { !$seen{$_} } function_names() ], [], 'every function has a line' );
+is( [ sort keys %seen ], [ function_names() ],    'no line names an unknown function' );
 
 done_testing;
 
