@@ -1,7 +1,7 @@
 // Regression tests of the gate prerequisite block and the workflow pin check.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -95,4 +95,91 @@ test("folder without workflow passes the pin step", () => {
   const dir = mkdtempSync(join(tmpdir(), "gate-wf-"));
   const r = runGate({ env: { GATE_WORKFLOW_DIR: dir, GATE_PINS_ONLY: "1" } });
   assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+// Exercise the actual release step in isolation, including its failure exit status.
+function releaseRun(transform = () => {}) {
+  const dir = mkdtempSync(join(tmpdir(), "gate-release-"));
+  for (const name of ["CITATION.cff", ".zenodo.json"]) {
+    writeFileSync(join(dir, name), readFileSync(resolve(name)));
+  }
+  transform(dir);
+  const source = readFileSync(gate, "utf8");
+  const step = source.match(/^step "release files: CITATION.cff and .zenodo.json"\n[\s\S]*?^PYRELEASE$/m);
+  assert.ok(step, "release validation step exists");
+  return spawnSync("/bin/bash", ["-euc", `step() { :; }\n${step[0]}`], {
+    cwd: dir,
+    encoding: "utf8",
+  });
+}
+
+test("real release files pass with empty owner fields", () => {
+  const r = releaseRun();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+for (const name of ["CITATION.cff", ".zenodo.json"]) {
+  test(`filled doi in ${name} fails release validation`, () => {
+    const r = releaseRun((dir) => {
+      const path = join(dir, name);
+      const text = readFileSync(path, "utf8");
+      writeFileSync(path, name.endsWith("json")
+        ? JSON.stringify({ ...JSON.parse(text), doi: "assigned" })
+        : `${text}\ndoi: "assigned"\n`);
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /doi/);
+  });
+}
+
+for (const key of ["publication_date", "creator orcid", "title", "license"]) {
+  test(`invalid Zenodo ${key} fails release validation`, () => {
+    const r = releaseRun((dir) => {
+      const path = join(dir, ".zenodo.json");
+      const metadata = JSON.parse(readFileSync(path, "utf8"));
+      if (key === "creator orcid") metadata.creators[0].orcid = "assigned";
+      else metadata[key] = "invalid";
+      writeFileSync(path, JSON.stringify(metadata));
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.ok(r.stderr.includes(key), r.stderr);
+  });
+}
+
+for (const key of ["orcid", "date-released"]) {
+  test(`filled CFF ${key} fails release validation`, () => {
+    const r = releaseRun((dir) => {
+      const path = join(dir, "CITATION.cff");
+      writeFileSync(path, `${readFileSync(path, "utf8")}\n${key}: "assigned"\n`);
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.ok(r.stderr.includes(key), r.stderr);
+  });
+}
+
+test("explicitly empty CFF owner fields pass release validation", () => {
+  const r = releaseRun((dir) => {
+    const path = join(dir, "CITATION.cff");
+    writeFileSync(path, `${readFileSync(path, "utf8")}\norcid: ""\ndoi: ""\ndate-released: ""\n`);
+  });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test("CI runs setup, prerequisites and gate on pushes and pull requests", () => {
+  const workflow = readFileSync(resolve(".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read\n/);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+  assert.match(workflow, /rustup default 1\.100\.1/);
+  assert.ok(!workflow.includes("dtolnay/rust-toolchain"));
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
+  assert.match(workflow, /- run: bash \.github\/workflows\/gate-setup\.sh\n      - run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n      - run: nice -n 10 tools\/gate\.sh/);
+  const actions = [...workflow.matchAll(/uses: (.*)/g)].map((match) => match[1]);
+  assert.equal(actions.length, 3);
+  for (const action of actions) {
+    assert.match(action, /^actions\/[a-z-]+@[0-9a-f]{40} # v[0-9.]+$/);
+  }
 });
