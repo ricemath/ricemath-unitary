@@ -11,18 +11,22 @@ end
 %! for precision = {'f64', 'f32'}
 %!     for name = names
 %!         prefix = sprintf('R\t%s\t%s\t', precision{1}, name{1});
-%!         row = lines{find(strncmp(lines, prefix, numel(prefix)), 1)};
+%!         rows = find(strncmp(lines, prefix, numel(prefix)));
+%!         row = lines{rows(3)};
 %!         cols = strsplit(row, '\t');
-%!         bits = uint64(sscanf(cols{5}, '%16lx,'));
+%!         hex = strsplit(cols{5}, ',');
+%!         bits = cellfun(@(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), ...
+%!                                   uint64(hex2dec(h(9:16)))), hex);
 %!         args = typecast(bits, 'double');
-%!         expected = uint64(sscanf(cols{7}, '%16lx,'));
+%!         expected = strsplit(cols{7}, ',');
 %!         if strcmp(precision{1}, 'f32'), args = single(args); end
 %!         if strcmp(name{1}, 'rx'), args = {args(1)}; else, args = {args(:)}; end
 %!         result = feval(['ricemath.unitary.' name{1}], args{:});
 %!         if isstruct(result)
 %!             z = reshape(result.m.', 1, []); result = [real(z); imag(z)];
 %!         end
-%!         assert(typecast(double(result(:)), 'uint64')(:), expected(:));
+%!         actual = cellstr(lower(dec2hex(typecast(double(result(:)), 'uint64'), 16)));
+%!         assert(actual(:), expected(:));
 %!     end
 %! end
 
