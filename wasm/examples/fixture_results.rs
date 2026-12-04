@@ -264,6 +264,19 @@ fn extended() -> Result<()> {
         "operator_schmidt_from_weyl",
         "operator_entanglement_from_weyl",
         "operator_entanglement",
+        "diamond_distance_from_phases",
+        "diamond_distance_one_qubit",
+        "canonical_overlap",
+        "canonical_process_fidelity",
+        "canonical_average_gate_infidelity",
+        "three_cnot_angles",
+        "three_cnot_circuit",
+        "synthesize",
+        "mirror_weyl_coordinates",
+        "mirror_from_weyl",
+        "cnot_count_from_weyl",
+        "cnot_count",
+        "is_perfect_entangler",
     ];
     let mut count = 0;
     for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/data"))? {
@@ -289,13 +302,17 @@ fn extended() -> Result<()> {
             let Some(id) = names.iter().position(|s| s == name) else {
                 continue;
             };
-            let args = row
+            let mut args = row
                 .get(ac)
                 .ok_or("args")?
                 .split(';')
                 .filter(|s| *s != "-")
                 .map(str::parse)
                 .collect::<core::result::Result<Vec<f64>, _>>()?;
+            if matches!(*name, "cnot_count" | "cnot_count_from_weyl") {
+                let tc = columns.iter().position(|s| *s == "tol").ok_or("tol")?;
+                args.push(row.get(tc).ok_or("tol value")?.parse()?);
+            }
             let mut out = Vec::new();
             let (precision, (code, field)) = if file.contains("f32") {
                 ("f32", native::<f32>(256 + id, &args, &mut out)?)
