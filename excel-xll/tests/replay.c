@@ -42,17 +42,24 @@ static int baseline_v3su(int32_t (*function)(const double *, double, uint32_t *,
 static int baseline_m4su(int32_t (*function)(const rm_unitary_mat4 *, double, uint32_t *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) { (void)length; rm_unitary_mat4 a = {0}; memcpy(&a, input + 0, 32 * sizeof(double)); double y = input[32]; uint32_t out = {0}; int32_t status = function(&a, y, &out, NULL); double output[] = {(double)out}; size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status; }
 static int baseline_v3b(int32_t (*function)(const double *, int32_t *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) { (void)length; double a[3] = {0}; memcpy(&a, input + 0, 3 * sizeof(double)); int32_t out = {0}; int32_t status = function(a, &out, NULL); double output[] = {(double)out}; size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status; }
 static int baseline_m2v4(int32_t (*function)(const rm_unitary_mat2 *, const double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) { (void)length; rm_unitary_mat2 a = {0}; memcpy(&a, input + 0, 8 * sizeof(double)); double out[4] = {0}; int32_t status = function(&a, out, NULL); double output[4]; memcpy(output, &out, sizeof output); size_t width = 4; memcpy(expected, output, width * sizeof(double)); *count = width; return status; }
+static int pack_range(XLOPER12 *value, XLOPER12 *storage, int kind, const double *input, size_t width) {
+    if (width > 512) { return 0; }
+    for (size_t j = 0; j < width; ++j) { storage[j].xltype = xltypeNum; storage[j].val.num = input[j]; }
+    value->xltype = xltypeMulti; value->val.array.lparray = storage; value->val.array.rows = 1;
+    if (kind == 8) { value->val.array.rows = 2; } else if (kind == 32) { value->val.array.rows = 4; }
+    value->val.array.columns = (int32_t)(width / (size_t)value->val.array.rows); return 1;
+}
 static int pack(XLOPER12 *values, XLOPER12 storage[3][512], const int *descriptors, size_t count, const double *input, size_t length) {
     size_t offset = 0;
     for (size_t i = 0; i < count; ++i) {
-        int kind = descriptors[i]; size_t width = kind > 0 ? (size_t)kind : 1;
+        int kind = descriptors[i]; size_t width = 1;
+        if (kind > 0) { width = (size_t)kind; }
         if (kind == -1) { width = i == 1 ? (size_t)input[1] * 2 : length - offset; }
         if (kind == -2) { width = length; }
-        if (kind == 0) { if (offset >= length) { return 0; } values[i].xltype = xltypeNum; values[i].val.num = input[offset++]; if (count > 1 && descriptors[1] == -1) { offset = 2; } continue; }
-        if (width > 512 || offset > length || width > length - offset) { return 0; }
-        for (size_t j = 0; j < width; ++j) { storage[i][j].xltype = xltypeNum; storage[i][j].val.num = input[offset + j]; }
-        values[i].xltype = xltypeMulti; values[i].val.array.lparray = storage[i]; values[i].val.array.rows = kind == 8 ? 2 : kind == 32 ? 4 : 1;
-        values[i].val.array.columns = (int32_t)(width / (size_t)values[i].val.array.rows); offset += width;
+        if (offset > length || width > length - offset) { return 0; }
+        if (kind == 0) { values[i].xltype = xltypeNum; values[i].val.num = input[offset]; }
+        else if (!pack_range(&values[i], storage[i], kind, input + offset, width)) { return 0; }
+        offset += width; if (i == 0 && descriptors[count - 1] == -1) { offset = 2; }
     }
     return offset == length;
 }
@@ -112,20 +119,24 @@ static int dispatch(HMODULE module, const char *name, const double *input, size_
     for (size_t i = 0; i < sizeof rows / sizeof *rows; ++i) { if (strcmp(name, rows[i].name) == 0) { return equal_result(rows[i].invoke(module, rows[i].procedure, input, length), status, expected, width); } }
     return -1;
 }
+static int replay_line(HMODULE module, char *line, const char **name, const char **row) {
+        char *fields[8] = {0}; char *cursor = line;
+        for (size_t i = 0; i < 8; ++i) { fields[i] = cursor; char *tab = strchr(cursor, '\t'); if (tab == NULL) { if (i != 7) { cursor = NULL; } break; } *tab = '\0'; cursor = tab + 1; }
+        if (cursor == NULL || strcmp(fields[0], "R") != 0) { return 0; }
+        if (strcmp(fields[1], "f64") != 0) { return 2; }
+        double input[1026] = {0}; double expected[1026] = {0}; size_t length = decode(fields[4], input); size_t width = decode(fields[6], expected);
+        if (strcmp(fields[2], "weyl_chamber") == 0 && width == 41 && expected[40] >= 0 && expected[40] <= 10) { width = 11 + 3 * (size_t)expected[40]; expected[width - 1] = expected[40]; }
+        *name = fields[2]; *row = fields[3]; int status = (int)strtol(fields[5], NULL, 10); return length > 1026 || width > 1026 ? 0 : dispatch(module, fields[2], input, length, status, expected, width);
+}
 static int replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r"); char line[65536]; size_t total = 0; size_t replayed = 0; size_t skipped = 0; size_t differences = 0; size_t end_count = 0; int ended = 0;
     if (file == NULL) { (void)fprintf(stderr, "Missing results file: %s\n", path); return 1; }
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { if (ended) { ++differences; } ended = 1; end_count = (size_t)strtoull(line + 4, NULL, 10); continue; }
-        char *fields[8] = {0}; char *cursor = line;
-        for (size_t i = 0; i < 8; ++i) { fields[i] = cursor; char *tab = strchr(cursor, '\t'); if (tab == NULL) { if (i != 7) { cursor = NULL; } break; } *tab = '\0'; cursor = tab + 1; }
-        if (cursor == NULL || strcmp(fields[0], "R") != 0 || ended) { ++differences; continue; }
-        ++total; if (strcmp(fields[1], "f64") != 0) { continue; }
-        double input[1026] = {0}; double expected[1026] = {0}; size_t length = decode(fields[4], input); size_t width = decode(fields[6], expected);
-        if (strcmp(fields[2], "weyl_chamber") == 0 && width == 41 && expected[40] >= 0 && expected[40] <= 10) { width = 11 + 3 * (size_t)expected[40]; expected[width - 1] = expected[40]; }
-        int status = (int)strtol(fields[5], NULL, 10); int match = length > 1026 || width > 1026 ? 0 : dispatch(module, fields[2], input, length, status, expected, width);
-        if (match < 0) { ++skipped; (void)printf("Unregistered fixture UDF: %s\n", fields[2]); continue; } ++replayed;
-        if (!match && differences++ < 10) { (void)fprintf(stderr, "Replay difference: %s %s\n", fields[2], fields[3]); }
+        ++total; const char *name = "malformed"; const char *row = "unknown"; int match = ended ? 0 : replay_line(module, line, &name, &row);
+        if (match == 2) { continue; }
+        if (match < 0) { ++skipped; (void)printf("Unregistered fixture UDF: %s\n", name); continue; } ++replayed;
+        if (!match && differences++ < 10) { (void)fprintf(stderr, "Replay difference: %s %s\n", name, row); }
     }
     int read_failed = ferror(file); (void)fclose(file);
     (void)printf("XLL replay: %llu f64 rows, %llu unregistered, %llu differences\n", (unsigned long long)replayed, (unsigned long long)skipped, (unsigned long long)differences);
@@ -165,7 +176,7 @@ enum { size_v3b = 3 }; static void seed_v3b(double *input) { const double values
 enum { size_m2v4 = 8 }; static void seed_m2v4(double *input) { const double values[] = {1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0}; memcpy(input, values, sizeof values); }
 static void smoke(HMODULE module) {
     double input[1026] = {0}; double expected[41] = {0}; size_t width = 0; int status = 0;
-#define UDF(fn, id, shape, help) seed_##shape(input); status = baseline_##shape(rm_unitary_##fn, input, size_##shape, expected, &width); check(status == 0, "C smoke baseline " #fn); check(dispatch(module, #fn, input, size_##shape, status, expected, width) == 1, "C smoke bits " #fn);
+#define UDF(fn, id, shape, help) seed_##shape(input); status = baseline_##shape(rm_unitary_##fn, input, size_##shape, expected, &width); check(status == 0, "C smoke baseline " #fn); check(dispatch(module, #fn, input, size_##shape, status, expected, width) == 1, "C smoke bits " #fn); input[0] = NAN; check(dispatch(module, #fn, input, size_##shape, RM_UNITARY_INVALID_INPUT, expected, 0) == 1, "NaN input " #fn);
 #include "udf_list.h"
 #undef UDF
 }
