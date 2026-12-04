@@ -1,9 +1,9 @@
-function result = from_magic_basis(y)
+function varargout = from_magic_basis(y)
 % FROM_MAGIC_BASIS Evaluate from_magic_basis.
 % Usage: result = from_magic_basis(y).
 % y: matrix (dimensionless). Single/double.
-% Output: numeric or C-field struct; batch shape retained.
+% Output: numeric or C-field struct; [result, err] returns C errors as data.
 % Errors: ricemath:unitary:<kind> with C field, reason and status.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_unitary_call('from_magic_basis', [-4], y);
+    [varargout{1:nargout}] = ricemath_unitary_call('from_magic_basis', [-4], y);
 end

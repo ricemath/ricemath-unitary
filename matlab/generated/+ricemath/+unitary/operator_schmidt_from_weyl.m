@@ -1,9 +1,9 @@
-function result = operator_schmidt_from_weyl(c)
+function varargout = operator_schmidt_from_weyl(c)
 % OPERATOR_SCHMIDT_FROM_WEYL Evaluate operator_schmidt_from_weyl.
 % Usage: result = operator_schmidt_from_weyl(c).
 % c: real radians. Single/double.
-% Output: numeric or C-field struct; batch shape retained.
+% Output: numeric or C-field struct; [result, err] returns C errors as data.
 % Errors: ricemath:unitary:<kind> with C field, reason and status.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_unitary_call('operator_schmidt_from_weyl', [3], c);
+    [varargout{1:nargout}] = ricemath_unitary_call('operator_schmidt_from_weyl', [3], c);
 end

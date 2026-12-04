@@ -1,9 +1,9 @@
-function result = synthesize(u)
+function varargout = synthesize(u)
 % SYNTHESIZE Evaluate synthesize.
 % Usage: result = synthesize(u).
 % u: matrix (dimensionless). Single/double.
-% Output: numeric or C-field struct; batch shape retained.
+% Output: numeric or C-field struct; [result, err] returns C errors as data.
 % Errors: ricemath:unitary:<kind> with C field, reason and status.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_unitary_call('synthesize', [-4], u);
+    [varargout{1:nargout}] = ricemath_unitary_call('synthesize', [-4], u);
 end
