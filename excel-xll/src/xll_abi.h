@@ -3,6 +3,7 @@
 #define RICEMATH_XLL_ABI_H
 #include <stddef.h>
 #include <stdint.h>
+#include <windows.h> // IWYU pragma: export
 #ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
