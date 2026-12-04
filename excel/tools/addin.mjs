@@ -139,14 +139,14 @@ function checkManifest() {
     nodes.some(
       (n) =>
         n.name === "bt:String" &&
-        n.attrs.id === "Functions.Namespace" &&
+        nodes.some((r) => r.name === "Namespace" && r.attrs.resid === n.attrs.id) &&
         n.attrs.DefaultValue === "UNITARY",
     ),
     "Wrong namespace UNITARY",
   );
   for (const n of nodes) {
-    for (const value of [n.attrs.DefaultValue, n.attrs.SourceLocation]) {
-      if (!value?.startsWith("https:")) continue;
+    if (n.name === "bt:Url" || (n.name === "SourceLocation" && n.attrs.DefaultValue)) {
+      const value = n.attrs.DefaultValue;
       const url = new URL(value),
         source = resources.get(url.pathname);
       requireValue(

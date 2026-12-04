@@ -13,7 +13,7 @@ export const registrations = Object.fromEntries(
 );
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_unitary_wasm.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Cannot load Unitary module: ${response.status}`);
+  if (!response.ok) throw new Error(`Cannot load Unitary module: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   setErrorFactory((code, message): Error => {
     const codes = {
