@@ -146,6 +146,8 @@ dispatch! { out, v;
     23: weyl::weyl_coordinates("u": mat) [32; "out"] => values(out, v);
     24: euler_zxz::zxz_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
     25: euler_zyz::zyz_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    256: euler_zxz::xyx_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    257: euler_zxz::xzx_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
 }
 fn empty_detail() -> RmUnitaryErrorDetail {
     RmUnitaryErrorDetail {
@@ -205,6 +207,10 @@ macro_rules! exports {
     )* };
 }
 exports! {
+    rm_unitary_wasm_xyx_angles() -> i32 { run::<f64>(256) };
+    rm_unitary_wasm_xzx_angles() -> i32 { run::<f64>(257) };
+    rm_unitary_wasm_xyx_angles_f32() -> i32 { run::<f32>(256) };
+    rm_unitary_wasm_xzx_angles_f32() -> i32 { run::<f32>(257) };
     rm_unitary_wasm_args(count: u32) -> u32 { address(args_ptr(count)) };
     rm_unitary_wasm_call(function: u32) -> i32 { run::<f64>(function) };
     rm_unitary_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) };
@@ -274,6 +280,8 @@ mod tests {
             6: &[ui.clone(), ui.clone()].concat() => matrix(gates::kron(&u, &u).unwrap());
             20: &ui => euler(euler_zyz::u3_angles(&u).unwrap());
             24: &ui => euler(euler_zxz::zxz_angles(&u).unwrap());
+            256: &ui => euler(euler_zxz::xyx_angles(&u).unwrap());
+            257: &ui => euler(euler_zxz::xzx_angles(&u).unwrap());
             25: &ui => euler(euler_zyz::zyz_angles(&u).unwrap());
             4: &vi => matrix(special::from_magic_basis(&v).unwrap());
             8: &vi => matrix(special::magic_basis(&v).unwrap());
