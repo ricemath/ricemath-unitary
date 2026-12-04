@@ -1,12 +1,12 @@
 /* Registration and UDF contract checks; independent Excel callback host. */
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_unitary.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <windows.h>
 static int failures;
 static unsigned registered[4];
 static unsigned frees;
