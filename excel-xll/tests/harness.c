@@ -1,6 +1,6 @@
 /* Registration and UDF contract checks; independent Excel callback host. */
 #include <stdint.h>
-#include <corecrt.h>
+#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnt.h>
@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 static int failures;
-static unsigned registered[4];
+static unsigned registered[56];
 static unsigned frees;
 static int coerce_failure;
 static const char *const names[] = {
@@ -25,6 +25,7 @@ static const char *const ids[] = {
 #include "udf_list.h"
 #undef UDF
 };
+static const char *const signatures[] = {     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QB$",     "QB$",     "QB$",     "QBBB$",     "QBBB$",     "QQQ$",     "QB$",     "QB$",     "QB$",     "QB$",     "QBB$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQQB$",     "QQ$",     "QQ$",     "QBQ$",     "QBQQ$",     "QBQQ$",     "QBQQ$",     "QBQQ$",     "QBQQ$",     "QBQQ$",     "QQ$",     "QQQ$",     "QQQ$",     "QQQ$",     "QQQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQ$",     "QQB$",     "QQB$",     "QQ$", }; 
 static void check(int condition, const char *message) {
     if (!condition) { (void)fprintf(stderr, "FAIL: %s\n", message); ++failures; }
 }
@@ -52,7 +53,7 @@ int MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
                 char procedure[80];
                 (void)snprintf(procedure, sizeof procedure, "xll_%s", names[i]);
                 ++registered[i]; check(matches(args[1], procedure), "export name");
-                check(matches(args[2], "QQ$"), "thread-safe type text");
+                check(matches(args[2], signatures[i]), "thread-safe type text");
                 check(matches(args[6], "ricemath unitary"), "category");
                 result->xltype = xltypeNum; result->val.num = (double)i + 1.0; return xlretSuccess;
             }
@@ -130,15 +131,17 @@ static void exercise(HMODULE module, size_t row) {
     coerce_failure = 1; result = call(&argument); coerce_failure = 0;
     check(is_error(result, xlerrValue), "coercion failure");
 }
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness callback host and checks.
 int main(int argc, char **argv) {
     WCHAR path[1024]; int (*open_addin)(void) = NULL; FARPROC address;
-    if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    if (argc < 3 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
     check(module != NULL, "load XLL"); if (module == NULL) { return 1; }
     address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin);
     check(open_addin != NULL, "xlAutoOpen export");
     if (open_addin != NULL) { check(open_addin() == 1, "xlAutoOpen"); }
-    for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); exercise(module, i); }
+    for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); if (i < 4) { exercise(module, i); } }
+    coverage(); smoke(module); check(replay(module, argv[2]) == 0, "fixture replay");
     check(frees > 0, "Excel allocations freed");
     check(FreeLibrary(module) != 0, "unload XLL");
     (void)printf("XLL harness: %d failures, %u UDFs\n", failures, (unsigned)(sizeof ids / sizeof *ids));
