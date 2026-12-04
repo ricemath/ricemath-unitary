@@ -46,6 +46,48 @@ done
 [ "$pin_bad" = 0 ] || exit 1
 if [ -n "${GATE_PINS_ONLY:-}" ]; then echo "pins ok"; exit 0; fi
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYRELEASE'
+import json
+import pathlib
+import re
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"release files: {message}")
+
+
+# Read the scalar fields of this repository's CFF without a YAML dependency.
+fields = {}
+for line in pathlib.Path("CITATION.cff").read_text(encoding="utf-8").splitlines():
+    match = re.fullmatch(r"( *)(?:- +)?([a-z][a-z-]*): *(.*?) *", line)
+    if match:
+        indent, key, value = match.groups()
+        if key in ("orcid", "doi", "date-released"):
+            require(value == '\"\"', f"CITATION.cff {key} must be absent or an empty string")
+        if not indent:
+            require(key not in fields, f"CITATION.cff duplicate {key}")
+            fields[key] = value
+require(fields.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+require(fields.get("license") == '\"MIT OR Apache-2.0\"', "CITATION.cff license must be MIT OR Apache-2.0")
+title = fields.get("title", "")
+if title.startswith('"'):
+    title = json.loads(title)
+require(isinstance(title, str) and bool(title), "CITATION.cff title is required")
+metadata = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+require(isinstance(metadata, dict), ".zenodo.json must be an object")
+require(metadata.get("title") == title, ".zenodo.json title must match CITATION.cff")
+require(metadata.get("license") == "MIT OR Apache-2.0", ".zenodo.json license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    require(metadata.get(key) == "", f".zenodo.json {key} must be an empty string")
+creators = metadata.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json creators are required")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "",
+            ".zenodo.json creator orcid must be an empty string")
+PYRELEASE
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
