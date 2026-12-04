@@ -8,3 +8,4 @@ MinGW strict C syntax checks and cppcheck both pass for xll.c and the included r
 Waiting for the full project gate after clean focused C/compiler/lint checks; the Wine integration remains skipped because the Windows Rust target is unavailable.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in /tmp; this changes only the test process environment.
 - 2026-12-04T14:17:44Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/worker-notes/demand-4ddd15db7719478a9ccd76c22d30ad2a.md, excel-xll/tests/harness.c, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts, tools/lint/baseline.txt, wasm/examples/fixture_results.rs, wasm/js/unitary.d.ts, wasm/js/unitary.js, wasm/src/lib.rs, wasm/tests/replay.mjs.
+Rerun passed Go staticcheck and golangci-lint with writable temporary cache; remaining gate stages are running. No additional source changes needed.
