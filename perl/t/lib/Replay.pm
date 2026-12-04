@@ -102,7 +102,8 @@ sub flatten {
         my $order = $fields{$type} or croak "no field order for $type";
         return map { flatten( $_, $value->{$_} ) } @{$order};
     }
-    return $value + 0;
+    # Preserve floating-point bits, including the sign of zero, for replay comparisons.
+    return $value;
 }
 
 # Replays one R line. Returns the empty string when equal, else a difference text.
