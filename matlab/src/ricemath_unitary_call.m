@@ -72,8 +72,7 @@ function result = restore_complex(result)
         end
     elseif iscell(result)
         if numel(result) == 2 && isnumeric(result{1}) && isnumeric(result{2})
-            parts = [result{1}(:).'; result{2}(:).'];
-            result = reshape(typecast(parts(:), [class(parts) ' complex']), size(result{1}));
+            result = complex(result{1}, result{2});
         else
             result = cellfun(@restore_complex, result, 'UniformOutput', false);
         end
