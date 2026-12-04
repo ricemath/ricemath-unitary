@@ -68,6 +68,19 @@ const methods = [
   ['operatorSchmidtFromWeyl', 'operator_schmidt_from_weyl', ['v3'], 'angles'],
   ['operatorEntanglementFromWeyl', 'operator_entanglement_from_weyl', ['v3'], 'scalar'],
   ['operatorEntanglement', 'operator_entanglement', ['m4'], 'scalar'],
+  ['diamondDistanceFromPhases', 'diamond_distance_from_phases', ['list'], 'scalar'],
+  ['diamondDistanceOneQubit', 'diamond_distance_one_qubit', ['m2', 'm2'], 'scalar'],
+  ['canonicalOverlap', 'canonical_overlap', ['v3', 'v3'], 'complex'],
+  ['canonicalProcessFidelity', 'canonical_process_fidelity', ['v3', 'v3'], 'scalar'],
+  ['canonicalAverageGateInfidelity', 'canonical_average_gate_infidelity', ['v3', 'v3'], 'scalar'],
+  ['threeCnotAngles', 'three_cnot_angles', ['v3'], 'vector'],
+  ['threeCnotCircuit', 'three_cnot_circuit', ['v3'], 'm4'],
+  ['synthesize', 'synthesize', ['m4'], 'm4'],
+  ['mirrorWeylCoordinates', 'mirror_weyl_coordinates', ['m4'], 'vector'],
+  ['mirrorFromWeyl', 'mirror_from_weyl', ['v3'], 'vector'],
+  ['cnotCountFromWeyl', 'cnot_count_from_weyl', ['v3', 'n'], 'scalar'],
+  ['cnotCount', 'cnot_count', ['m4', 'n'], 'scalar'],
+  ['isPerfectEntangler', 'is_perfect_entangler', ['v3'], 'boolean'],
 ];
 
 /** @param {unknown} value @returns {number} */
@@ -81,6 +94,7 @@ function complex(value) {
 function encode(kind, value) {
   if (kind === 'n') return [number(value)];
   if (!Array.isArray(value)) return badCall('expected array');
+  if (kind === 'list') return Array.from(value, number);
   if (kind === 's') return Array.from(value, complex).flat();
   const d = Number(kind.slice(1));
   if (value.length !== d) return badCall(`expected ${kind}`);
@@ -142,7 +156,7 @@ export async function load(source) {
   const functions = f32 => {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     const call = (name, args) => {
-      const additional = ['yzy_angles', 'zsx_angles', 'psx_angles', 'rxx', 'ryy', 'rzz', 'cphase', 'fsim', 'controlled', 'entangling_power_from_weyl', 'entangling_power', 'locally_equivalent', 'operator_schmidt_from_weyl', 'operator_entanglement_from_weyl', 'operator_entanglement'];
+      const additional = ['yzy_angles', 'zsx_angles', 'psx_angles', 'rxx', 'ryy', 'rzz', 'cphase', 'fsim', 'controlled', 'entangling_power_from_weyl', 'entangling_power', 'locally_equivalent', 'operator_schmidt_from_weyl', 'operator_entanglement_from_weyl', 'operator_entanglement', 'diamond_distance_from_phases', 'diamond_distance_one_qubit', 'canonical_overlap', 'canonical_process_fidelity', 'canonical_average_gate_infidelity', 'three_cnot_angles', 'three_cnot_circuit', 'synthesize', 'mirror_weyl_coordinates', 'mirror_from_weyl', 'cnot_count_from_weyl', 'cnot_count', 'is_perfect_entangler'];
       const id = additional.includes(name) ? 258 + additional.indexOf(name) : functionNames.indexOf(name);
       const extra = name === 'xyx_angles' || name === 'xzx_angles';
       if (id < 0 && !extra) return badCall('unknown function name');
