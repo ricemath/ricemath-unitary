@@ -2,6 +2,7 @@
 
 import argparse
 import difflib
+import itertools
 import pathlib
 import re
 
@@ -11,22 +12,18 @@ COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
 def array_code(typ: str, dims: list[int], value: str, target: str) -> str:
-    """Emit typed, column-major numeric output from C row-major fields."""
+    """Emit typed column-major output from a C row-major numeric field."""
     rows, cols = ([*dims, 1, 1])[:2] if dims else (1, 1)
-    complex_type = "complex" in typ
     scalar = "float" if typ == "float" or typ.endswith("_f32") else "double"
     cls = "mxSINGLE_CLASS" if scalar == "float" else "mxDOUBLE_CLASS"
-    mode = "mxCOMPLEX" if complex_type else "mxREAL"
+    mode = "mxCOMPLEX" if "complex" in typ else "mxREAL"
+    value += ("[r]" if dims else "") + ("[c]" if len(dims) > 1 else "")
     code = f"mxArray *{target} = mxCreateNumericMatrix({rows}, {cols}, {cls}, {mode});\n"
-    for r in range(rows):
-        for c in range(cols):
-            access = value + (f"[{r}]" if dims else "") + (f"[{c}]" if len(dims) > 1 else "")
-            idx = r + rows * c
-            code += f"(({scalar} *)mxGetData({target}))[{idx}] = ({scalar}){access}"
-            code += ".re;\n" if complex_type else ";\n"
-            if complex_type:
-                code += f"(({scalar} *)mxGetImagData({target}))[{idx}] = {access}.im;\n"
-    return code.replace("(double)", "")
+    code += f"for (size_t r = 0; r < {rows}; ++r) {{ for (size_t c = 0; c < {cols}; ++c) {{\n"
+    parts = (("Data", ".re"), ("ImagData", ".im")) if "complex" in typ else (("Data", ""),)
+    for getter, component in parts:
+        code += f"(({scalar} *)mxGet{getter}({target}))[r+{rows}*c] = {value}{component};\n"
+    return code + "}}\n"
 
 
 def writers(structs: dict[str, str]) -> str:
@@ -54,7 +51,7 @@ def writers(structs: dict[str, str]) -> str:
                 code += array_code(ft, dims, f"v->{field}", field)
             code += f'mxSetField(result, 0, "{field}", {field});\n'
         code += "return result;\n}\n"
-    return code.replace("(double)", "")
+    return code
 
 
 def argument_code(args: list, inputs: list, suffix: str, structs: dict) -> tuple:
@@ -74,12 +71,10 @@ def argument_code(args: list, inputs: list, suffix: str, structs: dict) -> tuple
         if "mat" in t:
             n = int(t.removesuffix("_f32")[-1])
             code += f"require_size(inputs[{j}], {n * n});\n"
-            for r in range(n):
-                for c in range(n):
-                    for component in ("re", "im"):
-                        cast = "float" if suffix else "double"
-                        code += f"{field}.m[{r}][{c}].{component} = ({cast})"
-                        code += f"number(inputs[{j}], {r + n * c}, {int(component == 'im')});\n"
+            for r, c, component in itertools.product(range(n), range(n), ("re", "im")):
+                cast = "(float)" if suffix else ""
+                code += f"{field}.m[{r}][{c}].{component} = {cast}"
+                code += f"number(inputs[{j}], {r + n * c}, {int(component == 'im')});\n"
         else:
             count = int(dim[1:-1]) if dim else 1
             code += f"require_real(inputs[{j}], {count});\n"
@@ -111,7 +106,7 @@ def adapters(name: str, args: list, inputs: list, structs: dict) -> str:
             for _, f, _ in outputs:
                 code += f'mxSetField(result, 0, "{f}", result_{f});\n'
             code += "return result;\n}\n"
-    return code.replace("(double)", "")
+    return code
 
 
 def render() -> tuple[dict[str, str], list[str], list[str]]:
@@ -176,7 +171,7 @@ def main() -> int:
         actual = path.read_text() if path.exists() else ""
         if args.check and actual != expected:
             failed = True
-            diff = difflib.unified_diff(actual.splitlines(), expected.splitlines(),
+            diff = difflib.unified_diff(actual.splitlines(keepends=True), expected.splitlines(keepends=True),
                                         fromfile=name, tofile=name, lineterm="")
             print("\n".join(diff))
         elif not args.check:
