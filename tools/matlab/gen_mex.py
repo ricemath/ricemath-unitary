@@ -26,7 +26,7 @@ def array_code(typ: str, dims: list[int], value: str, target: str) -> str:
             code += ".re;\n" if complex_type else ";\n"
             if complex_type:
                 code += f"(({scalar} *)mxGetImagData({target}))[{idx}] = {access}.im;\n"
-    return code
+    return code.replace("(double)", "")
 
 
 def writers(structs: dict[str, str]) -> str:
@@ -56,7 +56,7 @@ def writers(structs: dict[str, str]) -> str:
                 code += array_code(ft, dims, f"v->{field}", field)
             code += f'mxSetField(result, 0, "{field}", {field});\n'
         code += "return result;\n}\n"
-    return code
+    return code.replace("(double)", "")
 
 
 def argument_code(args: list, inputs: list, suffix: str, structs: dict) -> tuple:
@@ -115,7 +115,7 @@ def adapters(name: str, args: list, inputs: list, structs: dict) -> str:
             for _, f, _ in outputs:
                 code += f'mxSetField(result, 0, "{f}", result_{f});\n'
             code += "return result;\n}\n"
-    return code
+    return code.replace("(double)", "")
 
 
 def render() -> tuple[dict[str, str], list[str], list[str]]:
