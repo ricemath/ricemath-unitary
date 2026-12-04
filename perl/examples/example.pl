@@ -21,7 +21,7 @@ print 'zyz_angles of rx(0.5): ', join( q{ }, sort keys %{$euler} ), "\n";
 
 # 3. A two-qubit gate and its Weyl coordinates.
 my $canonical = canonical_gate( 0.25, 0.125, 0.0625 );
-print 'weyl_coordinates: ',       fmt( @{ weyl_coordinates($canonical) } ), "\n";
+print 'weyl_coordinates: ', fmt( @{ weyl_coordinates($canonical) } ), "\n";
 
 # 4. The Kronecker product has 32 scalars.
 my $product = kron( $gate, ry(0.25) );
