@@ -171,8 +171,8 @@ def main() -> int:
         actual = path.read_text() if path.exists() else ""
         if args.check and actual != expected:
             failed = True
-            diff = difflib.unified_diff(actual.splitlines(keepends=True), expected.splitlines(keepends=True),
-                                        fromfile=name, tofile=name, lineterm="")
+            before, after = actual.splitlines(keepends=True), expected.splitlines(keepends=True)
+            diff = difflib.unified_diff(before, after, fromfile=name, tofile=name)
             print("\n".join(diff))
         elif not args.check:
             path.parent.mkdir(parents=True, exist_ok=True)
