@@ -46,8 +46,8 @@ Excel versions without dynamic arrays).
 | `UNITARY.YZY_ANGLES` | u: M2 | `rm_unitary_yzy_angles` | theta, phi, lambda, phase (rad) |
 | `UNITARY.ZYZ_ANGLES` | u: M2 | `rm_unitary_zyz_angles` | theta, phi, lambda, phase (rad) |
 | `UNITARY.U3_ANGLES` | u: M2 | `rm_unitary_u3_angles` | theta, phi, lambda, phase (rad) |
-| `UNITARY.ZSX_ANGLES` | u: M2 | `rm_unitary_zsx_angles` | 4 angles (rad), C API order |
-| `UNITARY.PSX_ANGLES` | u: M2 | `rm_unitary_psx_angles` | 4 angles (rad), C API order |
+| `UNITARY.ZSX_ANGLES` | u: M2 | `rm_unitary_zsx_angles` | a2, a1, a0, phase (rad) |
+| `UNITARY.PSX_ANGLES` | u: M2 | `rm_unitary_psx_angles` | a2, a1, a0, phase (rad) |
 | `UNITARY.RX` | theta (rad) | `rm_unitary_rx` | M2 |
 | `UNITARY.RY` | theta (rad) | `rm_unitary_ry` | M2 |
 | `UNITARY.RZ` | theta (rad) | `rm_unitary_rz` | M2 |
@@ -91,7 +91,7 @@ Excel versions without dynamic arrays).
 | `UNITARY.SYNTHESIZE` | u: M4 | `rm_unitary_synthesize` | M4 |
 | `UNITARY.SYMMETRIC_UNITARY_EIGEN` | m: symmetric unitary M4 | `rm_unitary_symmetric_unitary_eigen` | 4 phases (rad), real O: 16 cells |
 | `UNITARY.KAK_DECOMPOSE` | u: M4 | `rm_unitary_kak_decompose` | phase, a0, a1, c, b0, b1 (below) |
-| `UNITARY.THREE_CNOT_CIRCUIT` | c: 3 cells (rad) | `rm_unitary_three_cnot_circuit` | a0, a1, b0, b1: four M2 |
+| `UNITARY.THREE_CNOT_CIRCUIT` | angles: 3 cells (rad) | `rm_unitary_three_cnot_circuit` | M4 |
 | `UNITARY.CNOT_COUNT_FROM_WEYL` | c: 3 cells (rad), tol (rad) | `rm_unitary_cnot_count_from_weyl` | CNOT count: 0 to 3 |
 | `UNITARY.CNOT_COUNT` | u: M4, tol (rad) | `rm_unitary_cnot_count` | CNOT count: 0 to 3 |
 | `UNITARY.IS_PERFECT_ENTANGLER` | c: 3 cells (rad) | `rm_unitary_is_perfect_entangler` | 0 or 1 |
@@ -106,8 +106,10 @@ struct field meanings. The flattened compound results are:
   36 cells total. Local factors occupy 17 cells, phase first.
 - Symmetric eigen decomposition: four phases followed by the real orthogonal
   matrix O in row-major order; eigenvectors are its columns.
-- ZSX and PSX return four angles in the core function's order; see the Rust
-  module documentation for their gate sequences.
+- ZSX and PSX return `a2, a1, a0, phase` (rad). The sequences are
+  `exp(i phase) Rz(a2) SX Rz(a1) SX Rz(a0)` and
+  `exp(i phase) P(a2) SX P(a1) SX P(a0)` respectively, with
+  `P(x) = diag(1, exp(i x))` and `SX = exp(i*pi/4) Rx(pi/2)`.
 
 Chamber move enum numbers are `0 = NONE` (unused), `1 = SHIFT`, `2 = SWAP`,
 `3 = FLIP`. Coordinate indices are zero-based; SHIFT changes coordinate `a` by
