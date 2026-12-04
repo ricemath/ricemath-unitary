@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { engine, setErrorFactory } from "../src/engine.ts";
-
 const root = new URL("../../", import.meta.url);
 function sandbox(): string {
   const dir = mkdtempSync(join(tmpdir(), "unitary-addin-"));

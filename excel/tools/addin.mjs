@@ -1,17 +1,9 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const read = (path) => readFileSync(resolve(root, path), "utf8");
+const read = (path) => fs.readFileSync(resolve(root, path), "utf8");
 const requireValue = (ok, message) => {
   if (!ok) throw new Error(message);
 };
@@ -21,7 +13,7 @@ const shape = (type) => {
 };
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(resolve(root, "excel/src"))
+  for (const file of fs.readdirSync(resolve(root, "excel/src"))
     .sort()
     .filter((f) => f.endsWith(".ts"))) {
     const source = read(`excel/src/${file}`);
@@ -59,12 +51,12 @@ function functionsJson(check) {
     text = `${JSON.stringify(data, null, 2)}\n`;
   const path = resolve(root, "excel/generated/functions.json");
   if (!check) {
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, text);
+    fs.mkdirSync(dirname(path), { recursive: true });
+    fs.writeFileSync(path, text);
     return;
   }
   const expected = text.split("\n"),
-    actual = existsSync(path) ? readFileSync(path, "utf8").split("\n") : [];
+    actual = fs.existsSync(path) ? fs.readFileSync(path, "utf8").split("\n") : [];
   let id = data.functions[0].id;
   for (let i = 0; i < Math.max(expected.length, actual.length); i++) {
     const found = expected[i]?.match(/"id": "([^"]+)"/);
@@ -162,7 +154,7 @@ function checkManifest() {
           !url.search &&
           !url.hash &&
           source &&
-          existsSync(resolve(root, source)),
+          fs.existsSync(resolve(root, source)),
         `Missing manifest resource ${value}`,
       );
     }
@@ -183,8 +175,8 @@ function build(out) {
     { stdio: "inherit" },
   );
   const copy = (from, to = from) => {
-    mkdirSync(dirname(resolve(dest, to)), { recursive: true });
-    copyFileSync(resolve(root, from), resolve(dest, to));
+    fs.mkdirSync(dirname(resolve(dest, to)), { recursive: true });
+    fs.copyFileSync(resolve(root, from), resolve(dest, to));
   };
   for (const source of [
     "wasm/js/unitary.js",
@@ -194,7 +186,7 @@ function build(out) {
   ])
     copy(source);
   const wasm = "target/wasm/ricemath_unitary_wasm.wasm";
-  if (existsSync(resolve(root, wasm))) copy(wasm, "excel/src/ricemath_unitary_wasm.wasm");
+  if (fs.existsSync(resolve(root, wasm))) copy(wasm, "excel/src/ricemath_unitary_wasm.wasm");
   else console.log("SKIPPED: wasm module is not built");
 }
 try {
