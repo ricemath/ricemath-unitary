@@ -1,7 +1,11 @@
 /* Registration and UDF contract checks; independent Excel callback host. */
-#include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <winnt.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_unitary.h"
 #include <math.h>
