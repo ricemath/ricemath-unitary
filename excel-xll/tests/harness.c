@@ -131,6 +131,7 @@ static void exercise(HMODULE module, size_t row) {
     check(is_error(result, xlerrValue), "coercion failure");
 }
 #include "replay.c"
+#include "replay.c"
 int main(int argc, char **argv) {
     WCHAR path[1024]; int (*open_addin)(void) = NULL; FARPROC address;
     if (argc < 3 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -139,7 +140,8 @@ int main(int argc, char **argv) {
     address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin);
     check(open_addin != NULL, "xlAutoOpen export");
     if (open_addin != NULL) { check(open_addin() == 1, "xlAutoOpen"); }
-    for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); if (i < 4) { exercise(module, i); } }
+    for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); if (i < 4) { if (i < 4) { exercise(module, i); } } }
+    coverage(); smoke(module); check(replay(module, argv[2]) == 0, "fixture replay");
     coverage(); smoke(module); check(replay(module, argv[2]) == 0, "fixture replay");
     check(frees > 0, "Excel allocations freed");
     check(FreeLibrary(module) != 0, "unload XLL");
