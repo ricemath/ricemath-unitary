@@ -55,7 +55,7 @@ try {
       else assert.throws(() => m[type].call(name, [...values(args)]), error => error instanceof UnitaryError && error.code === Number(code) && (error.field || '-') === field, row);
     } catch (error) { failures.push(`${type} ${name} ${row}: ${error.message}`); }
   }
-  assert.equal(extraCount, 726, 'extended fixture count'); assert.equal(extraNames.size, 17, 'extended function coverage');
+  assert.equal(extraCount, 1386, 'extended fixture count'); assert.equal(extraNames.size, 30, 'extended function coverage');
   if (failures.length) throw new Error(failures.join('\n'));
   let checks = 0;
   const flat = value => {

@@ -24,7 +24,7 @@ export interface Functions {
   canonicalProcessFidelity(c: number[], e: number[]): number;
   canonicalAverageGateInfidelity(c: number[], e: number[]): number;
   threeCnotAngles(c: number[]): number[];
-  threeCnotCircuit(c: number[]): Matrix;
+  threeCnotCircuit(angles: number[]): Matrix;
   synthesize(u: Matrix): Matrix;
   mirrorWeylCoordinates(u: Matrix): number[];
   mirrorFromWeyl(c: number[]): number[];
