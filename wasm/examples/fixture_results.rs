@@ -245,7 +245,81 @@ fn replay<T: Float>(file: &str, text: &str, c: CCall) -> Result<usize> {
     }
     Ok(count)
 }
+fn extended() -> Result<()> {
+    let names = [
+        "xyx_angles",
+        "xzx_angles",
+        "yzy_angles",
+        "zsx_angles",
+        "psx_angles",
+        "rxx",
+        "ryy",
+        "rzz",
+        "cphase",
+        "fsim",
+        "controlled",
+        "entangling_power_from_weyl",
+        "entangling_power",
+        "locally_equivalent",
+        "operator_schmidt_from_weyl",
+        "operator_entanglement_from_weyl",
+        "operator_entanglement",
+    ];
+    let mut count = 0;
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/data"))? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|s| s != "tsv") {
+            continue;
+        }
+        let file = path.file_name().ok_or("filename")?.to_str().ok_or("utf8")?;
+        let text = std::fs::read_to_string(&path)?;
+        let mut lines = text
+            .lines()
+            .enumerate()
+            .filter(|(_, l)| !l.starts_with('#'));
+        let columns: Vec<_> = lines.next().ok_or("header")?.1.split('\t').collect();
+        let fc = columns
+            .iter()
+            .position(|s| *s == "function")
+            .ok_or("function")?;
+        let ac = columns.iter().position(|s| *s == "args").ok_or("args")?;
+        for (line, row) in lines {
+            let row: Vec<_> = row.split('\t').collect();
+            let name = row.get(fc).ok_or("name")?;
+            let Some(id) = names.iter().position(|s| s == name) else {
+                continue;
+            };
+            let args = row
+                .get(ac)
+                .ok_or("args")?
+                .split(';')
+                .filter(|s| *s != "-")
+                .map(str::parse)
+                .collect::<core::result::Result<Vec<f64>, _>>()?;
+            let mut out = Vec::new();
+            let (precision, (code, field)) = if file.contains("f32") {
+                ("f32", native::<f32>(256 + id, &args, &mut out)?)
+            } else {
+                ("f64", native::<f64>(256 + id, &args, &mut out)?)
+            };
+            writeln!(
+                io::stdout(),
+                "R\t{precision}\t{name}\t{file}:{}\t{}\t{code}\t{}\t{}",
+                line + 1,
+                hex(&args),
+                if code == 0 { hex(&out) } else { "-".into() },
+                if field.is_empty() { "-" } else { &field }
+            )?;
+            count += 1;
+        }
+    }
+    writeln!(io::stdout(), "END {count}")?;
+    Ok(())
+}
 fn main() -> Result<()> {
+    if std::env::args().any(|s| s == "--excel") {
+        return extended();
+    }
     let wide = include_str!("../../tests/fixtures/values.tsv");
     let narrow = include_str!("../../tests/fixtures/values_f32.tsv");
     let a = replay::<f64>("values.tsv", wide, c64);

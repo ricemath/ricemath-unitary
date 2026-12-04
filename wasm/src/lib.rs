@@ -345,6 +345,41 @@ mod tests {
         }
     }
     #[test]
+    fn excel_extension_bits() {
+        extension_bits::<f64>();
+        extension_bits::<f32>();
+    }
+    fn extension_bits<T: Float>() {
+        let t = T::from_f64;
+        for angle in [0.0, 0.3, -0.7, core::f64::consts::PI] {
+            let u = gates::rx(t(angle)).unwrap();
+            let v = gates::canonical_gate(t(angle), t(0.1), t(-0.2)).unwrap();
+            let a = matrix(u);
+            let b = matrix(v);
+            let c = [t(angle), t(0.1), t(-0.2)];
+            let ca = c.map(Float::to_f64);
+            let pair = [b.clone(), b.clone(), vec![0.0]].concat();
+            let e = euler_zxz::yzy_angles(&u).unwrap();
+            checks! { T;
+                258: &a => [e.theta, e.phi, e.lambda, e.phase].map(Float::to_f64).to_vec();
+                259: &a => euler_zyz::zsx_angles(&u).unwrap().map(Float::to_f64).to_vec();
+                260: &a => euler_zyz::psx_angles(&u).unwrap().map(Float::to_f64).to_vec();
+                261: &[angle] => matrix(gates::rxx(t(angle)).unwrap());
+                262: &[angle] => matrix(gates::ryy(t(angle)).unwrap());
+                263: &[angle] => matrix(gates::rzz(t(angle)).unwrap());
+                264: &[angle] => matrix(gates::cphase(t(angle)).unwrap());
+                265: &[angle, 0.1] => matrix(gates::fsim(t(angle), t(0.1)).unwrap());
+                266: &a => matrix(gates::controlled(&u).unwrap());
+                267: &ca => vec![invariants::entangling_power_from_weyl(c).unwrap().to_f64()];
+                268: &b => vec![invariants::entangling_power(&v).unwrap().to_f64()];
+                269: &pair => vec![f64::from(invariants::locally_equivalent(&v, &v, T::ZERO).unwrap())];
+                270: &ca => local::operator_schmidt_from_weyl(c).unwrap().map(Float::to_f64).to_vec();
+                271: &ca => vec![local::operator_entanglement_from_weyl(c).unwrap().to_f64()];
+                272: &b => vec![local::operator_entanglement(&v).unwrap().to_f64()];
+            }
+        }
+    }
+    #[test]
     fn errors_and_state() {
         args_ptr(1);
         STATE.with_borrow_mut(|s| s.0[0] = f64::NAN);
