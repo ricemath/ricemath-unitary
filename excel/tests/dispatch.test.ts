@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { KIND, load, UnitaryError } from "../../wasm/js/unitary.js";
 import type { Matrix, EulerAngles } from "../../wasm/js/unitary.js";
@@ -13,6 +14,60 @@ const path = process.env.RICEMATH_UNITARY_WASM;
 assert.ok(path, "RICEMATH_UNITARY_WASM must name the wasm module");
 const module = await load(readFileSync(path));
 setEngine(module);
+
+const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+await test("gate rejects malformed lint exceptions with file and line", (): void => {
+  const checker = /  awk '([\s\S]*?)\n  ' "\$f"/.exec(gate)?.[1];
+  assert.ok(checker);
+  const directive = ["eslint", "disable"].join("-");
+  for (const suffix of ["", "-next-line", "-next-line -- reason", "-next-line rule"]) {
+    const result = spawnSync("awk", [checker], {
+      input: `// ${directive}${suffix}\n`,
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /:1:.*named rules/);
+  }
+  const valid = spawnSync("awk", [checker], {
+    input: `// ${directive}-next-line @typescript-eslint/no-unsafe-call -- external API\n`,
+  });
+  assert.equal(valid.status, 0);
+});
+
+await test("gate skips absent tools and leaves Excel sources unchanged", (): void => {
+  const start = gate.indexOf('JS_TOOLS="');
+  assert.ok(start > 0);
+  const files = [
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
+  ];
+  const contents = (): Buffer[] =>
+    files.map((file): Buffer => readFileSync(new URL(`../${file}`, import.meta.url)));
+  const before = contents();
+  const result = spawnSync(
+    "bash",
+    [
+      "-c",
+      `
+    set -euo pipefail
+    step() { :; }
+    have() { echo "SKIPPED: $1 is not installed"; return 1; }
+    command() { if [ "$*" = "-v node" ]; then return 1; else builtin command "$@"; fi; }
+    ${gate.slice(start)}
+  `,
+    ],
+    { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-js-tools" } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /SKIPPED: tsc/);
+  assert.match(result.stdout, /SKIPPED: typescript-eslint/);
+  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.deepEqual(contents(), before);
+});
 
 await test("Excel functions preserve wrapper bits and field order", (): void => {
   const bits = (values: number[]): BigUint64Array =>
