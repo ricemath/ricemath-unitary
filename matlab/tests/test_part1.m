@@ -6,18 +6,15 @@ end
 %!test
 %! % Given three modules, when called, then match bits from one Rust run.
 %! lines = strsplit(fileread(getenv('RICEMATH_UNITARY_RESULTS')), '\n');
-%! names = {'rx', 'makhlin_from_weyl', 'zyz_angles'};
 %! for precision = {'f64', 'f32'}
-%!     for name = names
+%!     for name = {'rx', 'makhlin_from_weyl', 'zyz_angles'}
 %!         prefix = sprintf('R\t%s\t%s\t', precision{1}, name{1});
 %!         rows = find(strncmp(lines, prefix, numel(prefix)));
-%!         row = lines{rows(3)};
-%!         cols = strsplit(row, '\t');
+%!         cols = strsplit(lines{rows(3)}, '\t');
 %!         hex = strsplit(cols{5}, ',');
 %!         bits = cellfun(@(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), ...
 %!                                   uint64(hex2dec(h(9:16)))), hex);
-%!         args = typecast(bits, 'double');
-%!         expected = strsplit(cols{7}, ',');
+%!         args = typecast(bits, 'double'); expected = strsplit(cols{7}, ',');
 %!         if strcmp(precision{1}, 'f32'), args = single(args); end
 %!         if strcmp(name{1}, 'rx'), args = {args(1)};
 %!         elseif strcmp(name{1}, 'zyz_angles')
@@ -41,8 +38,7 @@ end
 %!test
 %! % Given invalid input, when evaluated, then throw the C kind identifier.
 %! try
-%!     ricemath.unitary.rx(NaN);
-%!     error('test:missing', 'Expected invalid input');
+%!     ricemath.unitary.rx(NaN); error('test:missing', 'Expected invalid input');
 %! catch fault
 %!     assert(fault.identifier, 'ricemath:unitary:invalid_input');
 %!     assert(~isempty(strfind(fault.message, 'theta')));
@@ -50,8 +46,8 @@ end
 %!test
 %! % Given generated names, when enumerated, then every name has a wrapper.
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-%! [status, names] = system(['python3 -I ' fullfile(root, 'tools/matlab/gen_mex.py') ' --list']);
-%! assert(status, 0);
+%! generator = fullfile(root, 'tools/matlab/gen_mex.py');
+%! [status, names] = system(['python3 -I  generator  --list']); assert(status, 0);
 %! names = strsplit(strtrim(names), '\n');
 %! for k = 1:numel(names)
 %!     path = fullfile(root, 'matlab/generated/+ricemath/+unitary', [names{k} '.m']);
