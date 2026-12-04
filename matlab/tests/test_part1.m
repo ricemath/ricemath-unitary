@@ -19,7 +19,9 @@ end
 %!         if strcmp(precision{1}, 'f32'), args = single(args); end
 %!         if strcmp(name{1}, 'rx'), args = {args(1)}; else, args = {args(:)}; end
 %!         result = feval(['ricemath.unitary.' name{1}], args{:});
-%!         if isstruct(result), result = reshape([real(result.m.'); imag(result.m.')], [], 1); end
+%!         if isstruct(result)
+%!             z = reshape(result.m.', 1, []); result = [real(z); imag(z)];
+%!         end
 %!         assert(typecast(double(result(:)), 'uint64')(:), expected(:));
 %!     end
 %! end
@@ -29,7 +31,8 @@ end
 %! result = ricemath.unitary.u3(single([0.1; 0.2]), single([0.3, 0.4, 0.5]), 0);
 %! assert(size(result), [2, 3]);
 %! assert(isa(result(1).m, 'single'));
-%! assert(result(2, 3).m, ricemath.unitary.u3(single(0.2), single(0.5), single(0)).m);
+%! scalar = ricemath.unitary.u3(single(0.2), single(0.5), single(0));
+%! assert(result(2, 3).m, scalar.m);
 
 %!test
 %! % Given invalid input, when evaluated, then throw the C kind identifier.
@@ -48,8 +51,10 @@ end
 %! assert(status, 0);
 %! names = strsplit(strtrim(names), '\n');
 %! for k = 1:numel(names)
-%!     assert(exist(fullfile(root, 'matlab/generated/+ricemath/+unitary', [names{k} '.m']), 'file'), 2);
+%!     path = fullfile(root, 'matlab/generated/+ricemath/+unitary', [names{k} '.m']);
+%!     assert(exist(path, 'file'), 2);
 %! end
-%! version = regexp(fileread(fullfile(root, 'Cargo.toml')), 'version = "([^"]+)"', 'tokens', 'once');
+%! manifest = fileread(fullfile(root, 'Cargo.toml'));
+%! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.unitary.version(), version{1});
 %! assert(sort(ricemath_unitary_mex('functions')), sort(names(:)));
