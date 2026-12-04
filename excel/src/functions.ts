@@ -8,7 +8,10 @@ function matrix(u: number[][]): Matrix {
     throw new UnitaryError(KIND.BAD_CALL, "bad_call", "u", "expected square re, im pairs");
   }
   return u.map((row): { re: number; im: number }[] =>
-    Array.from({ length: d }, (_, i): { re: number; im: number } => ({ re: row[2 * i] ?? NaN, im: row[2 * i + 1] ?? NaN })),
+    Array.from({ length: d }, (_, i): { re: number; im: number } => ({
+      re: row[2 * i] ?? NaN,
+      im: row[2 * i + 1] ?? NaN,
+    })),
   );
 }
 
@@ -70,7 +73,9 @@ export function xzx_angles(u: number[][]): number[][] {
 function range(u: Matrix): number[][] {
   return u.map((row): number[] => row.flatMap((z): number[] => [z.re, z.im]));
 }
-function column(v: number[]): number[][] { return v.map((x): number[] => [x]); }
+function column(v: number[]): number[][] {
+  return v.map((x): number[] => [x]);
+}
 
 /** Extracts YZY angles and global phase.
  * @customfunction YZY_ANGLES
@@ -311,5 +316,10 @@ export function locally_equivalent(u: number[][], v: number[][], tol: number): b
  * @returns One row: phase (radians), a then b (dimensionless row-major re, im pairs).
  */
 export function kron_factor(u: number[][]): number[][] {
-  return call(() => ((): number[][] => { const f = engine().f64.kronFactor(matrix(u)); return [[f.phase, ...range(f.a).flat(), ...range(f.b).flat()]]; })());
+  return call(() =>
+    ((): number[][] => {
+      const f = engine().f64.kronFactor(matrix(u));
+      return [[f.phase, ...range(f.a).flat(), ...range(f.b).flat()]];
+    })(),
+  );
 }
