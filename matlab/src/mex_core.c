@@ -67,10 +67,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         plhs[0] = strcmp(name, "version") == 0 ? mxCreateString(rm_unitary_version()) : functions();
         return;
     }
-    {
-        const Binding *binding = lookup(name);
-        if (binding == NULL) { return; }
-        if ((size_t)(nrhs - 1) != binding->nargs) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Wrong argument count"); }
-        plhs[0] = evaluate(binding, prhs);
-    }
+    const Binding *binding = lookup(name);
+    if (binding == NULL) { return; }
+    if ((size_t)(nrhs - 1) != binding->nargs) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Wrong argument count"); }
+    plhs[0] = evaluate(binding, prhs);
 }
