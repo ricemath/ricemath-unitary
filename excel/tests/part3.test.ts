@@ -44,11 +44,9 @@ await test("Given two valid inputs per part 3 function, Excel preserves wrapper 
       " ",
     ))
       check(name, [u], [range(u)]);
-    for (const name of [
-      "canonical_overlap",
-      "canonical_process_fidelity",
-      "canonical_average_gate_infidelity",
-    ])
+    for (const name of "canonical_overlap canonical_process_fidelity canonical_average_gate_infidelity".split(
+      " ",
+    ))
       check(name, [c, e], [[c], [e]]);
     for (const name of "three_cnot_angles three_cnot_circuit mirror_from_weyl is_perfect_entangler".split(
       " ",
@@ -71,20 +69,15 @@ await test("Given two valid inputs per part 3 function, Excel preserves wrapper 
   }
 });
 await test("Given invalid input per module, Excel reports the mapped error", (): void => {
+  const zero = range(module.f64.canonicalGate(0, 0, 0)).map((r): number[] =>
+    r.map((): number => 0),
+  );
   for (const [name, args, field] of [
     ["unitarity_defect", [0, [[1, 0]]], "d"],
     ["diamond_distance_from_phases", [[[NaN]]], "phases"],
     ["canonical_overlap", [[[NaN, 0, 0]], [[0, 0, 0]]], "c"],
-    [
-      "special_unitary",
-      [range(module.f64.canonicalGate(0, 0, 0)).map((r): number[] => r.map((): number => 0))],
-      "u",
-    ],
-    [
-      "symmetric_unitary_eigen",
-      [range(module.f64.canonicalGate(0, 0, 0)).map((r): number[] => r.map((): number => 0))],
-      "m",
-    ],
+    ["special_unitary", [zero], "u"],
+    ["symmetric_unitary_eigen", [zero], "m"],
     ["three_cnot_angles", [[[NaN, 0, 0]]], "c"],
     ["mirror_from_weyl", [[[2, 0, 0]]], "c"],
   ] as const) {
