@@ -161,7 +161,7 @@ static int text(XLOPER12 *value, XCHAR *buffer, const char *ascii) {
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *argument, const char *signature, const char *help) {
     XCHAR strings[10][256]; XLOPER12 values[10] = {0}; XLOPER12 *args[11] = {module}; XLOPER12 registered = {0};
-    const char *const labels[] = {procedure, signature, name, argument, "1", "ricemath unitary", "", "", help, "Four finite phases (radians), or unitary 2 by 4 re, im pairs."};
+    const char *const labels[] = {procedure, signature, name, argument, "1", "ricemath unitary", "", "", help, "Finite numbers; angles in radians. Matrices: 2 by 4 or 4 by 8 row-major re, im pairs."};
     for (size_t i = 0; i < 10; ++i) {
         if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
         else if (text(&values[i], strings[i], labels[i]) == 0) { return 0; }
