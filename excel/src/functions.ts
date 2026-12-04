@@ -1,5 +1,5 @@
 import { KIND, UnitaryError } from "../../wasm/js/unitary.js";
-import type { EulerAngles, Matrix } from "../../wasm/js/unitary.js";
+import type { Complex, EulerAngles, Matrix } from "../../wasm/js/unitary.js";
 import { call, engine } from "./engine.ts";
 
 function matrix(u: number[][]): Matrix {
@@ -290,4 +290,225 @@ export function kron_factor(u: number[][]): number[][] {
     const f = engine().f64.kronFactor(matrix(u));
     return [[f.phase, ...range(f.a).flat(), ...range(f.b).flat()]];
   });
+}
+
+function dimension(d: number): number {
+  if (!Number.isInteger(d) || d < 1 || d > 16)
+    throw new UnitaryError(KIND.INVALID_INPUT, "invalid_input", "d", "expected integer in 1..16");
+  return d;
+}
+function slice(u: number[][]): Complex[] {
+  const a = u.flat();
+  if (a.length % 2) throw new UnitaryError(KIND.BAD_CALL, "bad_call", "u", "expected re, im pairs");
+  return Array.from({ length: a.length / 2 }, (_, i): Complex => ({
+    re: a[2 * i] ?? NaN,
+    im: a[2 * i + 1] ?? NaN,
+  }));
+}
+// Wrapper records have the documented insertion order, including nested row-major arrays.
+function fields(value: unknown): number[] {
+  if (typeof value === "number") return [value];
+  if (Array.isArray(value)) return value.flatMap(fields);
+  return Object.values(value as Record<string, unknown>).flatMap(fields);
+}
+/** Measures the largest component of U dagger U - I.
+ * @customfunction UNITARITY_DEFECT
+ * @param d Integer matrix dimension in [1, 16], dimensionless.
+ * @param u d*d finite complex entries as re, im pairs, row by row; unitarity not required.
+ * @returns Dimensionless scalar. */
+export function unitarity_defect(d: number, u: number[][]): number {
+  return call(() => engine().f64.unitarityDefect(dimension(d), slice(u)));
+}
+/** Computes Tr(U dagger V), without dimension normalization.
+ * @customfunction TRACE_OVERLAP
+ * @param d Integer matrix dimension in [1, 16], dimensionless.
+ * @param u d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @param v d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @returns One row: real, imaginary, dimensionless. */
+export function trace_overlap(d: number, u: number[][], v: number[][]): number[][] {
+  return call(() => [fields(engine().f64.traceOverlap(dimension(d), slice(u), slice(v)))]);
+}
+/** Computes the Frobenius distance.
+ * @customfunction FROBENIUS_DISTANCE
+ * @param d Integer matrix dimension in [1, 16], dimensionless.
+ * @param u d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @param v d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @returns Dimensionless scalar. */
+export function frobenius_distance(d: number, u: number[][], v: number[][]): number {
+  return call(() => engine().f64.frobeniusDistance(dimension(d), slice(u), slice(v)));
+}
+/** Computes the distance up to global phase.
+ * @customfunction PHASE_INVARIANT_DISTANCE
+ * @param d Integer matrix dimension in [1, 16], dimensionless.
+ * @param u d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @param v d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @returns Dimensionless scalar. */
+export function phase_invariant_distance(d: number, u: number[][], v: number[][]): number {
+  return call(() => engine().f64.phaseInvariantDistance(dimension(d), slice(u), slice(v)));
+}
+/** Computes process fidelity.
+ * @customfunction PROCESS_FIDELITY
+ * @param d Integer matrix dimension in [1, 16], dimensionless.
+ * @param u d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @param v d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @returns Dimensionless scalar. */
+export function process_fidelity(d: number, u: number[][], v: number[][]): number {
+  return call(() => engine().f64.processFidelity(dimension(d), slice(u), slice(v)));
+}
+/** Computes average gate fidelity.
+ * @customfunction AVERAGE_GATE_FIDELITY
+ * @param d Integer matrix dimension in [1, 16], dimensionless.
+ * @param u d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @param v d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @returns Dimensionless scalar. */
+export function average_gate_fidelity(d: number, u: number[][], v: number[][]): number {
+  return call(() => engine().f64.averageGateFidelity(dimension(d), slice(u), slice(v)));
+}
+/** Computes stable average gate infidelity.
+ * @customfunction AVERAGE_GATE_INFIDELITY
+ * @param d Integer matrix dimension in [1, 16], dimensionless.
+ * @param u d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @param v d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
+ * @returns Dimensionless scalar. */
+export function average_gate_infidelity(d: number, u: number[][], v: number[][]): number {
+  return call(() => engine().f64.averageGateInfidelity(dimension(d), slice(u), slice(v)));
+}
+/** Computes channel diamond distance from relative eigenphases.
+ * @customfunction DIAMOND_DISTANCE_FROM_PHASES
+ * @param phases 1 to 16 finite eigenphases in radians, row by row.
+ * @returns Dimensionless scalar in [0, 2]. */
+export function diamond_distance_from_phases(phases: number[][]): number {
+  return call(() => engine().f64.diamondDistanceFromPhases(phases.flat()));
+}
+/** Computes one-qubit channel diamond distance.
+ * @customfunction DIAMOND_DISTANCE_ONE_QUBIT
+ * @param u Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.
+ * @param v Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.
+ * @returns Dimensionless scalar in [0, 2]. */
+export function diamond_distance_one_qubit(u: number[][], v: number[][]): number {
+  return call(() => engine().f64.diamondDistanceOneQubit(matrix(u), matrix(v)));
+}
+/** Computes canonical overlap.
+ * @customfunction CANONICAL_OVERLAP
+ * @param c Three finite angles in radians, row by row; no chamber restriction.
+ * @param e Three finite angles in radians, row by row; no chamber restriction.
+ * @returns One row: real, imaginary, dimensionless. */
+export function canonical_overlap(c: number[][], e: number[][]): number[][] {
+  return call(() => [fields(engine().f64.canonicalOverlap(c.flat(), e.flat()))]);
+}
+/** Computes canonical process fidelity.
+ * @customfunction CANONICAL_PROCESS_FIDELITY
+ * @param c Three finite angles in radians, row by row; no chamber restriction.
+ * @param e Three finite angles in radians, row by row; no chamber restriction.
+ * @returns Dimensionless scalar in [0, 1]. */
+export function canonical_process_fidelity(c: number[][], e: number[][]): number {
+  return call(() => engine().f64.canonicalProcessFidelity(c.flat(), e.flat()));
+}
+/** Computes stable canonical average gate infidelity.
+ * @customfunction CANONICAL_AVERAGE_GATE_INFIDELITY
+ * @param c Three finite angles in radians, row by row; no chamber restriction.
+ * @param e Three finite angles in radians, row by row; no chamber restriction.
+ * @returns Dimensionless scalar in [0, 4/5]. */
+export function canonical_average_gate_infidelity(c: number[][], e: number[][]): number {
+  return call(() => engine().f64.canonicalAverageGateInfidelity(c.flat(), e.flat()));
+}
+/** Removes global phase from the unitary polar factor.
+ * @customfunction SPECIAL_UNITARY
+ * @param u Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.
+ * @returns One row: x (dimensionless row-major re, im pairs), g in [-pi/4, pi/4] radians. */
+export function special_unitary(u: number[][]): number[][] {
+  return call(() => [fields(engine().f64.specialUnitary(matrix(u)))]);
+}
+/** Changes to the magic basis.
+ * @customfunction MAGIC_BASIS
+ * @param u Finite 4 by 8 re, im pairs; unitarity not required.
+ * @returns Dimensionless matrix as rows of re, im pairs. */
+export function magic_basis(u: number[][]): number[][] {
+  return call(() => range(engine().f64.magicBasis(matrix(u))));
+}
+/** Changes from the magic basis.
+ * @customfunction FROM_MAGIC_BASIS
+ * @param y Finite 4 by 8 re, im pairs; unitarity not required.
+ * @returns Dimensionless matrix as rows of re, im pairs. */
+export function from_magic_basis(y: number[][]): number[][] {
+  return call(() => range(engine().f64.fromMagicBasis(matrix(y))));
+}
+/** Decomposes a symmetric unitary matrix.
+ * @customfunction SYMMETRIC_UNITARY_EIGEN
+ * @param m Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10. Componentwise asymmetry at most 2^-10.
+ * @returns One row: phases (4 radians in [-pi, pi]), o (16 dimensionless row-major entries). */
+export function symmetric_unitary_eigen(m: number[][]): number[][] {
+  return call(() => [fields(engine().f64.symmetricUnitaryEigen(matrix(m)))]);
+}
+/** Extracts the KAK factors of the unitary polar factor.
+ * @customfunction KAK_DECOMPOSE
+ * @param u Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.
+ * @returns One row: phase, a0, a1, c, b0, b1; phase and c radians, matrices row-major re, im pairs, dimensionless. */
+export function kak_decompose(u: number[][]): number[][] {
+  return call(() => [fields(engine().f64.kakDecompose(matrix(u)))]);
+}
+/** Synthesizes the unitary polar factor using three CNOTs.
+ * @customfunction SYNTHESIZE
+ * @param u Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.
+ * @returns Dimensionless matrix as rows of re, im pairs. Includes the fixed phase exp(-i pi/4). */
+export function synthesize(u: number[][]): number[][] {
+  return call(() => range(engine().f64.synthesize(matrix(u))));
+}
+/** Computes Weyl chamber coordinates.
+ * @customfunction WEYL_COORDINATES
+ * @param u Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.
+ * @returns Column of three radians: pi/4 >= c0 >= c1 >= |c2|. */
+export function weyl_coordinates(u: number[][]): number[][] {
+  return call(() => column(engine().f64.weylCoordinates(matrix(u))));
+}
+/** Computes Weyl coordinates after a qubit swap.
+ * @customfunction MIRROR_WEYL_COORDINATES
+ * @param u Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.
+ * @returns Column of three radians: pi/4 >= c0 >= c1 >= |c2|. */
+export function mirror_weyl_coordinates(u: number[][]): number[][] {
+  return call(() => column(engine().f64.mirrorWeylCoordinates(matrix(u))));
+}
+/** Maps canonical coordinates to three-CNOT circuit angles.
+ * @customfunction THREE_CNOT_ANGLES
+ * @param c Three finite angles in radians, row by row; no chamber restriction.
+ * @returns Column of three circuit angles in radians. */
+export function three_cnot_angles(c: number[][]): number[][] {
+  return call(() => column(engine().f64.threeCnotAngles(c.flat())));
+}
+/** Evaluates the three-CNOT circuit.
+ * @customfunction THREE_CNOT_CIRCUIT
+ * @param angles Three finite angles in radians, row by row; no chamber restriction.
+ * @returns Dimensionless matrix as rows of re, im pairs. */
+export function three_cnot_circuit(angles: number[][]): number[][] {
+  return call(() => range(engine().f64.threeCnotCircuit(angles.flat())));
+}
+/** Computes the mirrored canonical class.
+ * @customfunction MIRROR_FROM_WEYL
+ * @param c Three finite radians, row by row; pi/4 >= c0 >= c1 >= |c2| within 4096 eps.
+ * @returns Column of three Weyl coordinates in radians. */
+export function mirror_from_weyl(c: number[][]): number[][] {
+  return call(() => column(engine().f64.mirrorFromWeyl(c.flat())));
+}
+/** Counts the minimal CNOT gates for a canonical class.
+ * @customfunction CNOT_COUNT_FROM_WEYL
+ * @param c Three finite radians, row by row; pi/4 >= c0 >= c1 >= |c2| within 4096 eps.
+ * @param tol Finite nonnegative absolute coordinate tolerance in radians.
+ * @returns Dimensionless integer in [0, 3]. */
+export function cnot_count_from_weyl(c: number[][], tol: number): number {
+  return call(() => engine().f64.cnotCountFromWeyl(c.flat(), tol));
+}
+/** Counts the minimal CNOT gates for an operator.
+ * @customfunction CNOT_COUNT
+ * @param u Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.
+ * @param tol Finite nonnegative absolute coordinate tolerance in radians.
+ * @returns Dimensionless integer in [0, 3]. */
+export function cnot_count(u: number[][], tol: number): number {
+  return call(() => engine().f64.cnotCount(matrix(u), tol));
+}
+/** Tests whether a canonical class can maximally entangle a product state.
+ * @customfunction IS_PERFECT_ENTANGLER
+ * @param c Three finite radians, row by row; pi/4 >= c0 >= c1 >= |c2| within 4096 eps.
+ * @returns TRUE or FALSE, dimensionless. */
+export function is_perfect_entangler(c: number[][]): boolean {
+  return call(() => engine().f64.isPerfectEntangler(c.flat()));
 }

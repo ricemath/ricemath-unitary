@@ -18,6 +18,19 @@ export interface ChamberReduction { theta: number[]; raw: number[]; c: number[];
 export interface KakDecomposition { phase: number; a0: Matrix; a1: Matrix; c: number[]; b0: Matrix; b1: Matrix }
 export interface LocalFactors { phase: number; a: Matrix; b: Matrix }
 export interface Functions {
+  diamondDistanceFromPhases(phases: number[]): number;
+  diamondDistanceOneQubit(u: Matrix, v: Matrix): number;
+  canonicalOverlap(c: number[], e: number[]): Complex;
+  canonicalProcessFidelity(c: number[], e: number[]): number;
+  canonicalAverageGateInfidelity(c: number[], e: number[]): number;
+  threeCnotAngles(c: number[]): number[];
+  threeCnotCircuit(angles: number[]): Matrix;
+  synthesize(u: Matrix): Matrix;
+  mirrorWeylCoordinates(u: Matrix): number[];
+  mirrorFromWeyl(c: number[]): number[];
+  cnotCountFromWeyl(c: number[], tol: number): number;
+  cnotCount(u: Matrix, tol: number): number;
+  isPerfectEntangler(c: number[]): boolean;
   call(name: string, args: number[]): Float64Array;
   yzyAngles(u: Matrix): EulerAngles;
   zsxAngles(u: Matrix): number[];
