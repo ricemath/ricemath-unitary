@@ -30,7 +30,9 @@ await test("Given changed parameter text, when checked, then the first drift nam
     file,
     readFileSync(file, "utf8").replace("Four finite radians", "Four changed radians"),
   );
+  const generated = readFileSync(join(dir, "excel/generated/functions.json"), "utf8");
   const result = run(dir, "functions-json", "--check");
+  assert.equal(readFileSync(join(dir, "excel/generated/functions.json"), "utf8"), generated);
   assert.equal(result.status, 1);
   assert.match(String(result.stderr), /WEYL_CHAMBER.*line/);
 });
@@ -63,6 +65,7 @@ await test("Given a manifest, when checked, then bad XML, namespace, version and
     assert.ok(before && after);
     writeFileSync(file, original.replace(before, after));
     assert.equal(run(dir, "check-manifest").status, 1, after);
+    assert.equal(run(dir, "build", join(dir, "dist")).status, 1, after);
   }
 });
 await test("Given registration, when Office becomes ready, then exactly the metadata IDs associate", async (): Promise<void> => {
