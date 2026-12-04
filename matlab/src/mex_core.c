@@ -65,6 +65,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     {
         const Binding *binding = lookup(name);
+        if (binding == NULL) { return; }
         if ((size_t)(nrhs - 1) != binding->nargs) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Wrong argument count"); }
         for (size_t j = 0; j < binding->nargs; ++j) {
             if (!mxIsCell(prhs[j + 1]) || mxGetNumberOfElements(prhs[j + 1]) != mxGetNumberOfElements(prhs[1])) {
