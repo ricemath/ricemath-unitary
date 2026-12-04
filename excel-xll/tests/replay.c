@@ -35,10 +35,10 @@ static int baseline_mm4(int32_t (*function)(const rm_unitary_mat2 *, const rm_un
 static int baseline_m24(int32_t (*function)(const rm_unitary_mat2 *, rm_unitary_mat4 *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
     (void)length; rm_unitary_mat2 a = {0}; memcpy(&a, input + 0, 8 * sizeof(double)); rm_unitary_mat4 out = {0}; int32_t status = function(&a, &out, NULL); double output[32]; memcpy(output, &out, sizeof output); size_t width = 32; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
-static int baseline_m43(int32_t (*function)(const rm_unitary_mat4 *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
+static int baseline_m43(int32_t (*function)(const rm_unitary_mat4 *, const double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
     (void)length; rm_unitary_mat4 a = {0}; memcpy(&a, input + 0, 32 * sizeof(double)); double out[3] = {0}; int32_t status = function(&a, out, NULL); double output[3]; memcpy(output, &out, sizeof output); size_t width = 3; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
-static int baseline_v33(int32_t (*function)(const double *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
+static int baseline_v33(int32_t (*function)(const double *, const double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
     (void)length; double a[3] = {0}; memcpy(&a, input + 0, 3 * sizeof(double)); double out[3] = {0}; int32_t status = function(a, out, NULL); double output[3]; memcpy(output, &out, sizeof output); size_t width = 3; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
 static int baseline_v3s(int32_t (*function)(const double *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
@@ -53,23 +53,23 @@ static int baseline_mms(int32_t (*function)(const rm_unitary_mat4 *, const rm_un
 static int baseline_local(int32_t (*function)(const rm_unitary_mat4 *, rm_unitary_local_factors *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
     (void)length; rm_unitary_mat4 a = {0}; memcpy(&a, input + 0, 32 * sizeof(double)); rm_unitary_local_factors out = {0}; int32_t status = function(&a, &out, NULL); double output[17]; memcpy(output, &out, sizeof output); size_t width = 17; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
-static int baseline_v34(int32_t (*function)(const double *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
+static int baseline_v34(int32_t (*function)(const double *, const double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
     (void)length; double a[3] = {0}; memcpy(&a, input + 0, 3 * sizeof(double)); double out[4] = {0}; int32_t status = function(a, out, NULL); double output[4]; memcpy(output, &out, sizeof output); size_t width = 4; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
-static int baseline_dus(int32_t (*function)(double, const rm_unitary_complex *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
-    (void)length; double x = input[0]; size_t d = 0; if (!dimension(x, &d)) { return 1; } size_t na = (length - 2) / 1; rm_unitary_complex b[512] = {0}; memcpy(&b, input + 1, na * sizeof(double)); double out = {0}; int32_t status = function(d, a, na / 2, &out, NULL); double output[1]; memcpy(output, &out, sizeof output); size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
+static int baseline_dus(int32_t (*function)(size_t, const rm_unitary_complex *, size_t, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
+    (void)length; double x = input[0]; size_t d = 0; if (!dimension(x, &d)) { return 1; } size_t na = ((size_t)input[1]) * 2; rm_unitary_complex a[512] = {0}; memcpy(&a, input + 2, na * sizeof(double)); double out = {0}; int32_t status = function(d, a, na / 2, &out, NULL); double output[1]; memcpy(output, &out, sizeof output); size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
-static int baseline_duvs(int32_t (*function)(double, const rm_unitary_complex *, const rm_unitary_complex *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
-    (void)length; double x = input[0]; size_t d = 0; if (!dimension(x, &d)) { return 1; } size_t na = (length - 2) / 2; rm_unitary_complex b[512] = {0}; memcpy(&b, input + 1, na * sizeof(double)); size_t nb = length - 2 - na; rm_unitary_complex a[512] = {0}; memcpy(&a, input + 2 + na, nb * sizeof(double)); double out = {0}; int32_t status = function(d, a, na / 2, b, nb / 2, &out, NULL); double output[1]; memcpy(output, &out, sizeof output); size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
+static int baseline_duvs(int32_t (*function)(size_t, const rm_unitary_complex *, size_t, const rm_unitary_complex *, size_t, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
+    (void)length; double x = input[0]; size_t d = 0; if (!dimension(x, &d)) { return 1; } size_t na = ((size_t)input[1]) * 2; rm_unitary_complex a[512] = {0}; memcpy(&a, input + 2, na * sizeof(double)); size_t nb = length - 2 - na; rm_unitary_complex b[512] = {0}; memcpy(&b, input + 2 + na, nb * sizeof(double)); double out = {0}; int32_t status = function(d, a, na / 2, b, nb / 2, &out, NULL); double output[1]; memcpy(output, &out, sizeof output); size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
-static int baseline_duvc(int32_t (*function)(double, const rm_unitary_complex *, const rm_unitary_complex *, rm_unitary_complex *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
-    (void)length; double x = input[0]; size_t d = 0; if (!dimension(x, &d)) { return 1; } size_t na = (length - 2) / 2; rm_unitary_complex b[512] = {0}; memcpy(&b, input + 1, na * sizeof(double)); size_t nb = length - 2 - na; rm_unitary_complex a[512] = {0}; memcpy(&a, input + 2 + na, nb * sizeof(double)); rm_unitary_complex out = {0}; int32_t status = function(d, a, na / 2, b, nb / 2, &out, NULL); double output[2]; memcpy(output, &out, sizeof output); size_t width = 2; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
+static int baseline_duvc(int32_t (*function)(size_t, const rm_unitary_complex *, size_t, const rm_unitary_complex *, size_t, rm_unitary_complex *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
+    (void)length; double x = input[0]; size_t d = 0; if (!dimension(x, &d)) { return 1; } size_t na = ((size_t)input[1]) * 2; rm_unitary_complex a[512] = {0}; memcpy(&a, input + 2, na * sizeof(double)); size_t nb = length - 2 - na; rm_unitary_complex b[512] = {0}; memcpy(&b, input + 2 + na, nb * sizeof(double)); rm_unitary_complex out = {0}; int32_t status = function(d, a, na / 2, b, nb / 2, &out, NULL); double output[2]; memcpy(output, &out, sizeof output); size_t width = 2; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
 static int baseline_m22s(int32_t (*function)(const rm_unitary_mat2 *, const rm_unitary_mat2 *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
     (void)length; rm_unitary_mat2 a = {0}; memcpy(&a, input + 0, 8 * sizeof(double)); rm_unitary_mat2 b = {0}; memcpy(&b, input + 8, 8 * sizeof(double)); double out = {0}; int32_t status = function(&a, &b, &out, NULL); double output[1]; memcpy(output, &out, sizeof output); size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
-static int baseline_phases(int32_t (*function)(const double *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
-    (void)length; double a[16] = {0}; memcpy(&a, input + 0, length * sizeof(double)); double out = {0}; int32_t status = function(a, na, &out, NULL); double output[1]; memcpy(output, &out, sizeof output); size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
+static int baseline_phases(int32_t (*function)(const double *, size_t, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
+    (void)length; double a[16] = {0}; memcpy(&a, input + 0, length * sizeof(double)); double out = {0}; int32_t status = function(a, length, &out, NULL); double output[1]; memcpy(output, &out, sizeof output); size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
 static int baseline_vvs(int32_t (*function)(const double *, const double *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
     (void)length; double a[3] = {0}; memcpy(&a, input + 0, 3 * sizeof(double)); double b[3] = {0}; memcpy(&b, input + 3, 3 * sizeof(double)); double out = {0}; int32_t status = function(a, b, &out, NULL); double output[1]; memcpy(output, &out, sizeof output); size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
@@ -101,7 +101,7 @@ static int baseline_m4su(int32_t (*function)(const rm_unitary_mat4 *, double, ui
 static int baseline_v3b(int32_t (*function)(const double *, int32_t *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
     (void)length; double a[3] = {0}; memcpy(&a, input + 0, 3 * sizeof(double)); int32_t out = {0}; int32_t status = function(a, &out, NULL); double output[] = {(double)out}; size_t width = 1; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
-static int baseline_m2v4(int32_t (*function)(const rm_unitary_mat2 *, double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
+static int baseline_m2v4(int32_t (*function)(const rm_unitary_mat2 *, const double *, rm_unitary_error_detail *), const double *input, size_t length, double *expected, size_t *count) {
     (void)length; rm_unitary_mat2 a = {0}; memcpy(&a, input + 0, 8 * sizeof(double)); double out[4] = {0}; int32_t status = function(&a, out, NULL); double output[4]; memcpy(output, &out, sizeof output); size_t width = 4; memcpy(expected, output, width * sizeof(double)); *count = width; return status;
 }
 static int pack(XLOPER12 *values, XLOPER12 storage[3][512], const int *descriptors, size_t count, const double *input, size_t length) {
@@ -345,7 +345,7 @@ static int replay(HMODULE module, const char *path) {
         if (!match && differences++ < 10) { (void)fprintf(stderr, "Replay difference: %s %s\n", fields[2], fields[3]); }
     }
     int read_failed = ferror(file); (void)fclose(file);
-    (void)printf("XLL replay: %zu f64 rows, %zu unregistered, %zu differences\n", replayed, skipped, differences);
+    (void)printf("XLL replay: %llu f64 rows, %llu unregistered, %llu differences\n", (unsigned long long)replayed, (unsigned long long)skipped, (unsigned long long)differences);
     return read_failed || !ended || total != end_count || replayed == 0 || differences != 0;
 }
 enum { size_euler = 8 }; static void seed_euler(double *input) { const double values[] = {1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0}; memcpy(input, values, sizeof values); }
