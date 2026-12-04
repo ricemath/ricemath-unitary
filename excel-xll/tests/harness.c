@@ -131,7 +131,7 @@ static void exercise(HMODULE module, size_t row) {
     coerce_failure = 1; result = call(&argument); coerce_failure = 0;
     check(is_error(result, xlerrValue), "coercion failure");
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness callback host and checks.
 int main(int argc, char **argv) {
     WCHAR path[1024]; int (*open_addin)(void) = NULL; FARPROC address;
     if (argc < 3 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
