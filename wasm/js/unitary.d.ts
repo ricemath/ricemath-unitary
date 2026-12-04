@@ -19,6 +19,21 @@ export interface KakDecomposition { phase: number; a0: Matrix; a1: Matrix; c: nu
 export interface LocalFactors { phase: number; a: Matrix; b: Matrix }
 export interface Functions {
   call(name: string, args: number[]): Float64Array;
+  yzyAngles(u: Matrix): EulerAngles;
+  zsxAngles(u: Matrix): number[];
+  psxAngles(u: Matrix): number[];
+  rxx(theta: number): Matrix;
+  ryy(theta: number): Matrix;
+  rzz(theta: number): Matrix;
+  cphase(phi: number): Matrix;
+  fsim(theta: number, phi: number): Matrix;
+  controlled(u: Matrix): Matrix;
+  entanglingPowerFromWeyl(c: number[]): number;
+  entanglingPower(u: Matrix): number;
+  locallyEquivalent(u: Matrix, v: Matrix, tol: number): boolean;
+  operatorSchmidtFromWeyl(c: number[]): number[];
+  operatorEntanglementFromWeyl(c: number[]): number;
+  operatorEntanglement(u: Matrix): number;
   rx(theta: number): Matrix;
   ry(theta: number): Matrix;
   rz(theta: number): Matrix;
