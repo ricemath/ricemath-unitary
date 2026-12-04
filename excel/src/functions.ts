@@ -312,9 +312,7 @@ function slice(u: number[][]): Complex[] {
  * @returns Dimensionless scalar.
  */
 export function unitarity_defect(d: number, u: number[][]): number {
-  return call(() => {
-    return engine().f64.unitarityDefect(dimension(d), slice(u));
-  });
+  return call(() => engine().f64.unitarityDefect(dimension(d), slice(u)));
 }
 /** Computes Tr(U dagger V), without dimension normalization.
  * @customfunction TRACE_OVERLAP
@@ -337,9 +335,7 @@ export function trace_overlap(d: number, u: number[][], v: number[][]): number[]
  * @returns Dimensionless scalar.
  */
 export function frobenius_distance(d: number, u: number[][], v: number[][]): number {
-  return call(() => {
-    return engine().f64.frobeniusDistance(dimension(d), slice(u), slice(v));
-  });
+  return call(() => engine().f64.frobeniusDistance(dimension(d), slice(u), slice(v)));
 }
 /** Computes the distance up to global phase.
  * @customfunction PHASE_INVARIANT_DISTANCE
@@ -349,9 +345,7 @@ export function frobenius_distance(d: number, u: number[][], v: number[][]): num
  * @returns Dimensionless scalar.
  */
 export function phase_invariant_distance(d: number, u: number[][], v: number[][]): number {
-  return call(() => {
-    return engine().f64.phaseInvariantDistance(dimension(d), slice(u), slice(v));
-  });
+  return call(() => engine().f64.phaseInvariantDistance(dimension(d), slice(u), slice(v)));
 }
 /** Computes process fidelity.
  * @customfunction PROCESS_FIDELITY
@@ -361,9 +355,7 @@ export function phase_invariant_distance(d: number, u: number[][], v: number[][]
  * @returns Dimensionless scalar.
  */
 export function process_fidelity(d: number, u: number[][], v: number[][]): number {
-  return call(() => {
-    return engine().f64.processFidelity(dimension(d), slice(u), slice(v));
-  });
+  return call(() => engine().f64.processFidelity(dimension(d), slice(u), slice(v)));
 }
 /** Computes average gate fidelity.
  * @customfunction AVERAGE_GATE_FIDELITY
@@ -373,9 +365,7 @@ export function process_fidelity(d: number, u: number[][], v: number[][]): numbe
  * @returns Dimensionless scalar.
  */
 export function average_gate_fidelity(d: number, u: number[][], v: number[][]): number {
-  return call(() => {
-    return engine().f64.averageGateFidelity(dimension(d), slice(u), slice(v));
-  });
+  return call(() => engine().f64.averageGateFidelity(dimension(d), slice(u), slice(v)));
 }
 /** Computes stable average gate infidelity.
  * @customfunction AVERAGE_GATE_INFIDELITY
@@ -385,9 +375,7 @@ export function average_gate_fidelity(d: number, u: number[][], v: number[][]): 
  * @returns Dimensionless scalar.
  */
 export function average_gate_infidelity(d: number, u: number[][], v: number[][]): number {
-  return call(() => {
-    return engine().f64.averageGateInfidelity(dimension(d), slice(u), slice(v));
-  });
+  return call(() => engine().f64.averageGateInfidelity(dimension(d), slice(u), slice(v)));
 }
 /** Computes channel diamond distance from relative eigenphases.
  * @customfunction DIAMOND_DISTANCE_FROM_PHASES
@@ -395,9 +383,7 @@ export function average_gate_infidelity(d: number, u: number[][], v: number[][])
  * @returns Dimensionless scalar in [0, 2].
  */
 export function diamond_distance_from_phases(phases: number[][]): number {
-  return call(() => {
-    return engine().f64.diamondDistanceFromPhases(phases.flat());
-  });
+  return call(() => engine().f64.diamondDistanceFromPhases(phases.flat()));
 }
 /** Computes one-qubit channel diamond distance.
  * @customfunction DIAMOND_DISTANCE_ONE_QUBIT
@@ -406,9 +392,7 @@ export function diamond_distance_from_phases(phases: number[][]): number {
  * @returns Dimensionless scalar in [0, 2].
  */
 export function diamond_distance_one_qubit(u: number[][], v: number[][]): number {
-  return call(() => {
-    return engine().f64.diamondDistanceOneQubit(matrix(u), matrix(v));
-  });
+  return call(() => engine().f64.diamondDistanceOneQubit(matrix(u), matrix(v)));
 }
 /** Computes canonical overlap.
  * @customfunction CANONICAL_OVERLAP
@@ -429,9 +413,7 @@ export function canonical_overlap(c: number[][], e: number[][]): number[][] {
  * @returns Dimensionless scalar in [0, 1].
  */
 export function canonical_process_fidelity(c: number[][], e: number[][]): number {
-  return call(() => {
-    return engine().f64.canonicalProcessFidelity(c.flat(), e.flat());
-  });
+  return call(() => engine().f64.canonicalProcessFidelity(c.flat(), e.flat()));
 }
 /** Computes canonical average gate infidelity.
  * @customfunction CANONICAL_AVERAGE_GATE_INFIDELITY
@@ -440,9 +422,7 @@ export function canonical_process_fidelity(c: number[][], e: number[][]): number
  * @returns Dimensionless scalar in [0, 1].
  */
 export function canonical_average_gate_infidelity(c: number[][], e: number[][]): number {
-  return call(() => {
-    return engine().f64.canonicalAverageGateInfidelity(c.flat(), e.flat());
-  });
+  return call(() => engine().f64.canonicalAverageGateInfidelity(c.flat(), e.flat()));
 }
 /** Removes global phase from the unitary polar factor.
  * @customfunction SPECIAL_UNITARY
@@ -461,9 +441,7 @@ export function special_unitary(u: number[][]): number[][] {
  * @returns Dimensionless matrix as rows of re, im pairs.
  */
 export function magic_basis(u: number[][]): number[][] {
-  return call(() => {
-    return range(engine().f64.magicBasis(matrix(u)));
-  });
+  return call(() => range(engine().f64.magicBasis(matrix(u))));
 }
 /** Changes from the magic basis.
  * @customfunction FROM_MAGIC_BASIS
@@ -471,9 +449,7 @@ export function magic_basis(u: number[][]): number[][] {
  * @returns Dimensionless matrix as rows of re, im pairs.
  */
 export function from_magic_basis(y: number[][]): number[][] {
-  return call(() => {
-    return range(engine().f64.fromMagicBasis(matrix(y)));
-  });
+  return call(() => range(engine().f64.fromMagicBasis(matrix(y))));
 }
 /** Decomposes a symmetric unitary matrix.
  * @customfunction SYMMETRIC_UNITARY_EIGEN
@@ -512,9 +488,7 @@ export function kak_decompose(u: number[][]): number[][] {
  * @returns Dimensionless matrix as rows of re, im pairs. Includes the fixed phase exp(-i pi/4).
  */
 export function synthesize(u: number[][]): number[][] {
-  return call(() => {
-    return range(engine().f64.synthesize(matrix(u)));
-  });
+  return call(() => range(engine().f64.synthesize(matrix(u))));
 }
 /** Computes Weyl chamber coordinates.
  * @customfunction WEYL_COORDINATES
@@ -522,9 +496,7 @@ export function synthesize(u: number[][]): number[][] {
  * @returns Column of three radians: pi/4 >= c0 >= c1 >= |c2|.
  */
 export function weyl_coordinates(u: number[][]): number[][] {
-  return call(() => {
-    return column(engine().f64.weylCoordinates(matrix(u)));
-  });
+  return call(() => column(engine().f64.weylCoordinates(matrix(u))));
 }
 /** Computes Weyl coordinates after a qubit swap.
  * @customfunction MIRROR_WEYL_COORDINATES
@@ -532,9 +504,7 @@ export function weyl_coordinates(u: number[][]): number[][] {
  * @returns Column of three radians: pi/4 >= c0 >= c1 >= |c2|.
  */
 export function mirror_weyl_coordinates(u: number[][]): number[][] {
-  return call(() => {
-    return column(engine().f64.mirrorWeylCoordinates(matrix(u)));
-  });
+  return call(() => column(engine().f64.mirrorWeylCoordinates(matrix(u))));
 }
 /** Maps canonical coordinates to three-CNOT circuit angles.
  * @customfunction THREE_CNOT_ANGLES
@@ -542,9 +512,7 @@ export function mirror_weyl_coordinates(u: number[][]): number[][] {
  * @returns Column of three circuit angles in radians.
  */
 export function three_cnot_angles(c: number[][]): number[][] {
-  return call(() => {
-    return column(engine().f64.threeCnotAngles(c.flat()));
-  });
+  return call(() => column(engine().f64.threeCnotAngles(c.flat())));
 }
 /** Evaluates the three-CNOT circuit.
  * @customfunction THREE_CNOT_CIRCUIT
@@ -552,9 +520,7 @@ export function three_cnot_angles(c: number[][]): number[][] {
  * @returns Dimensionless matrix as rows of re, im pairs.
  */
 export function three_cnot_circuit(angles: number[][]): number[][] {
-  return call(() => {
-    return range(engine().f64.threeCnotCircuit(angles.flat()));
-  });
+  return call(() => range(engine().f64.threeCnotCircuit(angles.flat())));
 }
 /** Computes the mirrored canonical class.
  * @customfunction MIRROR_FROM_WEYL
@@ -562,9 +528,7 @@ export function three_cnot_circuit(angles: number[][]): number[][] {
  * @returns Column of three Weyl coordinates in radians.
  */
 export function mirror_from_weyl(c: number[][]): number[][] {
-  return call(() => {
-    return column(engine().f64.mirrorFromWeyl(c.flat()));
-  });
+  return call(() => column(engine().f64.mirrorFromWeyl(c.flat())));
 }
 /** Counts the minimal CNOT gates for a canonical class.
  * @customfunction CNOT_COUNT_FROM_WEYL
@@ -573,9 +537,7 @@ export function mirror_from_weyl(c: number[][]): number[][] {
  * @returns Dimensionless integer in [0, 3].
  */
 export function cnot_count_from_weyl(c: number[][], tol: number): number {
-  return call(() => {
-    return engine().f64.cnotCountFromWeyl(c.flat(), tol);
-  });
+  return call(() => engine().f64.cnotCountFromWeyl(c.flat(), tol));
 }
 /** Counts the minimal CNOT gates for an operator.
  * @customfunction CNOT_COUNT
@@ -584,9 +546,7 @@ export function cnot_count_from_weyl(c: number[][], tol: number): number {
  * @returns Dimensionless integer in [0, 3].
  */
 export function cnot_count(u: number[][], tol: number): number {
-  return call(() => {
-    return engine().f64.cnotCount(matrix(u), tol);
-  });
+  return call(() => engine().f64.cnotCount(matrix(u), tol));
 }
 /** Tests whether a canonical class can maximally entangle a product state.
  * @customfunction IS_PERFECT_ENTANGLER
@@ -594,7 +554,5 @@ export function cnot_count(u: number[][], tol: number): number {
  * @returns TRUE or FALSE, dimensionless.
  */
 export function is_perfect_entangler(c: number[][]): boolean {
-  return call(() => {
-    return engine().f64.isPerfectEntangler(c.flat());
-  });
+  return call(() => engine().f64.isPerfectEntangler(c.flat()));
 }

@@ -25,7 +25,9 @@ function coverage(functions: ReadonlyMap<string, unknown>): void {
 await test("Given a wrapper member without a custom function, coverage fails and names it", (): void => {
   const missing = new Map(bound);
   missing.delete("trace_overlap");
-  assert.throws((): void => coverage(missing), /missing custom function traceOverlap/);
+  assert.throws((): void => {
+    coverage(missing);
+  }, /missing custom function traceOverlap/);
 });
 function argumentsFor(name: string, a: number[]): (number | number[][])[] {
   const range = (start: number, d: number): number[][] =>
@@ -48,13 +50,21 @@ function argumentsFor(name: string, a: number[]): (number | number[][])[] {
     if (name !== "unitarity_defect") args.push([a.slice(end)]);
     return args;
   }
-  if (name.startsWith("canonical_") && name !== "canonical_gate")
+  if (
+    [
+      "canonical_overlap",
+      "canonical_process_fidelity",
+      "canonical_average_gate_infidelity",
+    ].includes(name)
+  )
     return [[a.slice(0, 3)], [a.slice(3)]];
   if (
-    name === "diamond_distance_from_phases" ||
-    name === "three_cnot_angles" ||
-    name === "three_cnot_circuit" ||
-    name === "is_perfect_entangler"
+    [
+      "diamond_distance_from_phases",
+      "three_cnot_angles",
+      "three_cnot_circuit",
+      "is_perfect_entangler",
+    ].includes(name)
   )
     return [[a]];
   if (name === "diamond_distance_one_qubit") return [range(0, 2), range(8, 2)];
