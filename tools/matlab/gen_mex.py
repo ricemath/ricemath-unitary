@@ -48,8 +48,8 @@ def writers(structs: dict[str, str]) -> str:
             if ft in structs and "complex" not in ft:
                 if dims:
                     code += f"mxArray *{field} = mxCreateCellMatrix({dims[0]}, 1);\n"
-                    code += f"for (size_t i = 0; i < {dims[0]}; ++i) mxSetCell({field}, (mwIndex)i, "
-                             f"write_{ft}(&v->{field}[i]));\n"
+                    code += f"for (mwIndex i = 0; i < {dims[0]}; ++i) "
+                    code += f"mxSetCell({field}, i, write_{ft}(&v->{field}[i]));\n"
                 else:
                     code += f"mxArray *{field} = write_{ft}(&v->{field});\n"
             else:
@@ -80,8 +80,9 @@ def argument_code(args: list, inputs: list, suffix: str, structs: dict) -> tuple
             for r in range(n):
                 for c in range(n):
                     for component in ("re", "im"):
-                        code += f"{field}.m[{r}][{c}].{component} = ({'float' if suffix else 'double'})"
-                                 f"number(inputs[{j}], {r + n * c}, {int(component == 'im')});\n"
+                        cast = "float" if suffix else "double"
+                        code += f"{field}.m[{r}][{c}].{component} = ({cast})"
+                        code += f"number(inputs[{j}], {r + n * c}, {int(component == 'im')});\n"
         else:
             count = int(dim[1:-1]) if dim else 1
             code += f"require_real(inputs[{j}], {count});\n"
@@ -110,7 +111,7 @@ def adapters(name: str, args: list, inputs: list, structs: dict) -> str:
         else:
             fields = ", ".join(f'"{f}"' for _, f, _ in outputs)
             code += f"const char *fields[] = {{{fields}}};\n"
-                     f"mxArray *result = mxCreateStructMatrix(1, 1, {len(outputs)}, fields);\n"
+            code += f"mxArray *result = mxCreateStructMatrix(1, 1, {len(outputs)}, fields);\n"
             for _, f, _ in outputs:
                 code += f'mxSetField(result, 0, "{f}", result_{f});\n'
             code += "return result;\n}\n"
@@ -140,7 +141,7 @@ def render() -> tuple[dict[str, str], list[str], list[str]]:
         entries.append(f'{{"{name}", {len(inputs)}, call_{name}, call_{name}_f32}}')
         params = ", ".join(a[3] for a in inputs)
         help_inputs = "\n".join(
-            f"%   {a[3]}: {'matrix (dimensionless)' if core < 0 else 'real radians'}. Single/double."
+            f"% {a[3]}: {'matrix (dimensionless)' if core < 0 else 'real radians'}. Single/double."
             for a, core in zip(inputs, cores, strict=True)
         )
         files[f"+ricemath/+unitary/{name}.m"] = (
@@ -150,7 +151,8 @@ def render() -> tuple[dict[str, str], list[str], list[str]]:
             f"{help_inputs}\n"
             f"% Output: numeric value or struct with C field names; batch shape preserved.\n"
             f"% Errors: ricemath:unitary:<C kind>, with the C error detail text.\n"
-            f"{COPYRIGHT}    result = ricemath_unitary_call('{name}', [{' '.join(map(str, cores))}], {params});\n"
+            f"{COPYRIGHT}    result = ricemath_unitary_call('{name}', "
+            f"[{' '.join(map(str, cores))}], {params});\n"
             "end\n"
         )
     code += "static const Binding bindings[] = {\n" + ",\n".join(entries) + "\n};\n"
