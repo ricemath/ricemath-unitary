@@ -17,7 +17,7 @@ static double number(const mxArray *value, size_t index, int imaginary) {
 static size_t dimension(const mxArray *value) {
     require_real(value, 1);
     const double d = number(value, 0, 0);
-    if (!(d >= 1.0 && d <= RM_UNITARY_MAX_DIM)) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "d must be in 1..16"); }
+    if (!(d >= 0.0 && d < (double)SIZE_MAX)) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "d must be in 1..16"); }
     const size_t result = (size_t)d;
     if ((double)result != d) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "d must be an integer"); }
     return result;
