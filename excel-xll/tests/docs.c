@@ -1,4 +1,5 @@
-/* Guide contract checks, included after the fixture replay helpers. */
+/* Guide contract checks and fixture replay, included by the harness build. */
+#include "replay.c"
 static int docs_vector_line(char *line, size_t capacity, const char *label,
                             const XLOPER12 *value, size_t width) {
     if (value == NULL || value->xltype != xltypeMulti ||
@@ -40,7 +41,7 @@ static int docs_difference(size_t number, const char *expected, const char *actu
                   (unsigned long long)number, expected, actual);
     return 0;
 }
-static int docs_output(FILE *file, size_t *number, char lines[4][256]) {
+static int docs_output(FILE *file, size_t *number, const char *const lines[4]) {
     char line[1024];
     for (size_t i = 0; i < 6; ++i) {
         const char *expected = "```";
@@ -64,7 +65,7 @@ static int docs_function(const char *line, unsigned *seen) {
     }
     return 0;
 }
-static int docs_read(FILE *file, char lines[4][256]) {
+static int docs_read(FILE *file, const char *const lines[4]) {
     char line[1024]; size_t number = 0; unsigned blocks = 0;
     unsigned seen[sizeof ids / sizeof *ids] = {0};
     while (fgets(line, sizeof line, file) != NULL) {
@@ -88,7 +89,8 @@ static int docs_check(HMODULE module) {
     if (!docs_example(module, lines)) { (void)fprintf(stderr, "XLL guide example: unexpected UDF result\n"); return 0; }
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { (void)fprintf(stderr, "docs/excel-xll.md: cannot open guide\n"); return 0; }
-    int ok = docs_read(file, lines);
+    const char *const expected[] = {lines[0], lines[1], lines[2], lines[3]};
+    int ok = docs_read(file, expected);
     if (fclose(file) != 0) { return 0; }
     return ok;
 }
