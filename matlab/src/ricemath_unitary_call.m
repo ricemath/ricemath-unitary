@@ -10,7 +10,13 @@ function result = ricemath_unitary_call(name, cores, varargin)
         if ~(isa(value, 'single') || isa(value, 'double')) || issparse(value)
             error('ricemath:unitary:invalid_input', 'Expected full single or double input');
         end
-        if cores(k) == 0
+        if isinf(cores(k))
+            if ~ismatrix(value) || (~isvector(value) && ~isempty(value)) ...
+                    || (cores(k) > 0 && ~isreal(value))
+                error('ricemath:unitary:invalid_input', 'Expected a slice vector');
+            end
+            args{k} = {value};
+        elseif cores(k) == 0
             args{k} = num2cell(value);
         else
             count = abs(cores(k));

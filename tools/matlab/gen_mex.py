@@ -1,4 +1,4 @@
-"""Generate fixed-size MATLAB bindings from the C header (standard library only)."""
+"""Generate MATLAB bindings from the C header (standard library only)."""
 
 import argparse
 import difflib
@@ -63,14 +63,35 @@ def argument_code(args: list, inputs: list, suffix: str, structs: dict) -> tuple
         if field == "detail":
             params.append("&detail")
             continue
+        if field.endswith("_len"):
+            params.append(field)
+            continue
         typ = ("float" if t == "double" else t + "_f32" if t in structs else t) if suffix else t
+        if any(a[3] == field + "_len" for a in args):
+            j = [x[3] for x in inputs].index(field)
+            complex_input = "complex" in t
+            limit = "RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM" if complex_input else "RM_UNITARY_MAX_DIM"
+            code += f"size_t {field}_len = require_vector(inputs[{j}], {limit}, {int(not complex_input)});\n"
+            code += f"{typ} {field}[{limit}] = {{0}};\n"
+            code += f"for (size_t i = 0; i < {field}_len; ++i) {{\n"
+            cast = "(float)" if suffix else ""
+            if complex_input:
+                for component, imaginary in (("re", 0), ("im", 1)):
+                    code += f"{field}[i].{component} = {cast}number(inputs[{j}], i, {imaginary});\n"
+            else:
+                code += f"{field}[i] = {cast}number(inputs[{j}], i, 0);\n"
+            code += "}\n"
+            params.append(field)
+            continue
         code += f"{typ} {field}{dim} = {{0}};\n"
         params.append(field if dim else "&" + field if ptr else field)
         if field.startswith("out"):
             outputs.append((typ, field, dim))
             continue
         j = [x[3] for x in inputs].index(field)
-        if "mat" in t:
+        if t == "size_t":
+            code += f"{field} = dimension(inputs[{j}]);\n"
+        elif "mat" in t:
             n = int(t.removesuffix("_f32")[-1])
             code += f"require_size(inputs[{j}], {n * n});\n"
             for r, c, component in itertools.product(range(n), range(n), ("re", "im")):
@@ -122,19 +143,27 @@ def render() -> tuple[dict[str, str], list[str], list[str]]:
     for name, signature in declarations:
         if name.endswith("_f32") or name == "error_kind":
             continue
-        if "size_t" in signature or "callback" in signature:
+        if "callback" in signature:
             skipped.append(name)
             continue
         args = re.findall(r"(const )?(\w+) (\*?)(\w+)(\[\d+\])?", signature)
-        inputs = [a for a in args if not a[3].startswith("out") and a[3] != "detail"]
-        cores = [-int(t[-1]) if "mat" in t else int(d[1:-1] or 0)
-                 for _, t, _, _, d in inputs]
+        inputs = [a for a in args if not a[3].startswith("out")
+                  and a[3] != "detail" and not a[3].endswith("_len")]
+        slices = {a[3][:-4] for a in args if a[3].endswith("_len")}
+        cores = [("-Inf" if "complex" in t else "Inf") if f in slices
+                 else -int(t[-1]) if "mat" in t else int(d[1:-1] or 0)
+                 for _, t, _, f, d in inputs]
         names.append(name)
         code += adapters(name, args, inputs, structs)
         entries.append(f'{{"{name}", {len(inputs)}, call_{name}, call_{name}_f32}}')
         params = ", ".join(a[3] for a in inputs)
         help_inputs = "\n".join(
-            f"% {a[3]}: {'matrix (dimensionless)' if core < 0 else 'real radians'}. Single/double."
+            f"% {a[3]}: " + (
+                "flat row-major complex vector (dimensionless)" if core == "-Inf" else
+                "real phase vector (radians)" if core == "Inf" else
+                "integer dimension 1..16" if a[1] == "size_t" else
+                "matrix (dimensionless)" if core < 0 else "real radians"
+            ) + ". Single/double."
             for a, core in zip(inputs, cores, strict=True)
         )
         help_text = f"% {name.upper()} Evaluate {name}.\n% Usage: result = {name}({params}).\n"
@@ -164,7 +193,8 @@ def main() -> int:
     args = parser.parse_args()
     files, names, skipped = render()
     if args.list or args.list_skipped:
-        print("\n".join(skipped if args.list_skipped else names))
+        for name in skipped if args.list_skipped else names:
+            print(name)
         return 0
     stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
     failed = bool(stale)

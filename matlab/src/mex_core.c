@@ -1,4 +1,4 @@
-/* Fixed-size C library dispatch. Copyright (c) 2026 Kevin J. Rice. */
+/* C library dispatch. Copyright (c) 2026 Kevin J. Rice. */
 #include <stdio.h>
 #include <string.h>
 #include "mex.h"
@@ -13,6 +13,22 @@ static double number(const mxArray *value, size_t index, int imaginary) {
     const void *data = imaginary != 0 ? mxGetImagData(value) : mxGetData(value);
     if (data == NULL) { return 0.0; }
     return mxIsSingle(value) ? (double)((const float *)data)[index] : ((const double *)data)[index];
+}
+static size_t dimension(const mxArray *value) {
+    require_real(value, 1);
+    const double d = number(value, 0, 0);
+    if (!(d >= 1.0 && d <= RM_UNITARY_MAX_DIM)) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "d must be in 1..16"); }
+    const size_t result = (size_t)d;
+    if ((double)result != d) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "d must be an integer"); }
+    return result;
+}
+static size_t require_vector(const mxArray *value, size_t limit, int real_only) {
+    const size_t count = mxGetNumberOfElements(value);
+    require_size(value, count);
+    if (mxGetNumberOfDimensions(value) != 2 || (count != 0 && mxGetM(value) != 1 && mxGetN(value) != 1) || count > limit || (real_only != 0 && mxIsComplex(value))) {
+        mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Expected a vector of at most %zu entries with the required real/complex type", limit);
+    }
+    return count;
 }
 static void check_status(int32_t status, const rm_unitary_error_detail *detail) {
     if (status != 0) {
