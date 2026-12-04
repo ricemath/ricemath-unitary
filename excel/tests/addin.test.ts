@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { engine, setErrorFactory } from "../src/engine.ts";
 
 const root = new URL("../../", import.meta.url);
 function sandbox(): string {
@@ -56,6 +57,8 @@ await test("Given a manifest, when checked, then bad XML, namespace, version and
     ["functions.json", "missing.json"],
     ["0.1.0.0", "0.2.0.0"],
     ["</OfficeApp>", "</Wrong>"],
+    ["https://localhost", "http://localhost"],
+    ["e8b43a96", "invalid!"],
   ]) {
     assert.ok(before && after);
     writeFileSync(file, original.replace(before, after));
@@ -87,4 +90,33 @@ await test("Given registration, when Office becomes ready, then exactly the meta
     metadata.functions.map((f): string => f.id).sort(),
   );
   assert.equal(ready.length, 1);
+  const wasm = process.env.RICEMATH_UNITARY_WASM;
+  if (!wasm) return;
+  const originalFetch = globalThis.fetch;
+  let requested = "";
+  Object.assign(globalThis, {
+    fetch: (url: URL): Promise<Response> => {
+      requested = url.pathname;
+      return Promise.resolve(new Response(new Uint8Array(readFileSync(wasm))));
+    },
+  });
+  Object.assign(globalThis, {
+    CustomFunctions: {
+      associate: (id: string): void => {
+        calls.push(id);
+      },
+      Error,
+      ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
+    },
+  });
+  try {
+    await ready[0]?.();
+    assert.match(requested, /ricemath_unitary_wasm\.wasm$/);
+    assert.deepEqual(calls.sort(), Object.keys(registrations).sort());
+    assert.ok(engine().f64.rx(0).length);
+    assert.throws((): unknown => registrations["rx".toUpperCase()]?.(NaN as never), /#NUM!/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
+  }
 });
