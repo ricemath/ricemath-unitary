@@ -213,4 +213,40 @@ if have prove && perl_mod "FFI::Platypus 2.00" && perl_mod Test2::V0; then
   cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" RICEMATH_UNITARY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+python3 -I - <<'PYMAT'
+import pathlib
+import re
+for path in pathlib.Path("matlab").rglob("*.m"):
+    for line in path.read_text().splitlines():
+        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style -- \S", line):
+            raise SystemExit(f"{path}: style exception needs a reason")
+        if "pragma Justify" in line and not re.search(r'Justify\(mh_metric, "[^"]+", "[^" ]', line):
+            raise SystemExit(f"{path}: metric exception needs a reason")
+PYMAT
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then "$tool" --ci matlab/; fi
+done
+step "MATLAB: MEX gateway C lint"
+if ! command -v mkoctfile >/dev/null 2>&1; then echo "SKIPPED: mkoctfile is not installed; MEX C lint"
+else
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  M_SYS=$(mkoctfile -p OCTINCLUDEDIR)
+  M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+  if have gcc; then gcc -std=c99 $M_WARN $M_INC -isystem "$M_SYS" -c matlab/src/mex_core.c -o /dev/null; fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_WARN $M_INC -isystem "$M_SYS"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -i"$M_SYS" matlab/src/mex_core.c; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! command -v octave >/dev/null 2>&1 || ! command -v mkoctfile >/dev/null 2>&1; then
+  echo "SKIPPED: octave or mkoctfile is not installed; MEX build and tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-unitary-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_unitary_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_unitary_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_UNITARY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
 printf '\nGATE GREEN\n'
