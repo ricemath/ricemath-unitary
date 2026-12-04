@@ -64,3 +64,40 @@ end
 %!         catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input'); end
 %!     end
 %! end
+
+%!test % Given boundary dimensions and orientations, when called, then preserve scalar results.
+%! u = reshape(eye(16).', 1, []);
+%! assert(ricemath.unitary.unitarity_defect(16, u), 0);
+%! assert(ricemath.unitary.process_fidelity(16, u, u.'), 1);
+%! assert(ricemath.unitary.diamond_distance_from_phases(zeros(1, 16)), 0);
+%! assert(ricemath.unitary.diamond_distance_from_phases(single(.5)), single(0));
+%! z = ricemath.unitary.trace_overlap(1, 1i, 1);
+%! assert(z.re, 0); assert(z.im, -1);
+%! u = [1, 0, 0, 1];
+%! assert(ricemath.unitary.unitarity_defect([2; 2], u), [0; 0]);
+
+%!test % Given invalid dimensions or vectors, when called, then reject before unsafe conversion.
+%! u = [1, 0, 0, 1];
+%! cases = {{'unitarity_defect', {NaN, u}}, {'unitarity_defect', {Inf, u}}, ...
+%!          {'unitarity_defect', {-1, u}}, {'unitarity_defect', {1.5, u}}, ...
+%!          {'unitarity_defect', {17, u}}, {'unitarity_defect', {2, []}}, ...
+%!          {'unitarity_defect', {2, eye(2)}}, ...
+%!          {'unitarity_defect', {2, zeros(1, 257)}}, ...
+%!          {'unitarity_defect', {2, [NaN, 0, 0, 1]}}, ...
+%!          {'diamond_distance_from_phases', {zeros(1, 17)}}, ...
+%!          {'diamond_distance_from_phases', {eye(2)}}, ...
+%!          {'diamond_distance_from_phases', {[0, 1i]}}, ...
+%!          {'diamond_distance_from_phases', {[0, Inf]}}};
+%! for k = 1:numel(cases)
+%!     entry = cases{k};
+%!     try, feval(['ricemath.unitary.' entry{1}], entry{2}{:});
+%!         error('test:missing', 'Expected invalid input');
+%!     catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input'); end
+%! end
+%! % The public MEX entry also validates callers that bypass the MATLAB shape helper.
+%! try, ricemath_unitary_mex('unitarity_defect', {NaN}, {u});
+%!     error('test:missing', 'Expected invalid input');
+%! catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input'); end
+%! try, ricemath_unitary_mex('diamond_distance_from_phases', {eye(2)});
+%!     error('test:missing', 'Expected invalid input');
+%! catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input'); end
