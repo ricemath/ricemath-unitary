@@ -16,3 +16,4 @@ The gate passed no_std, Rust documentation, C smoke/example checks and Python bi
 The gate stopped in Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to target/cache; no project configuration change is needed.
 The rerun uses only writable build-cache paths and has passed the core checks again. Final changes are confined to the four requested files plus this required worker note; no fixture, source API, gate or lint configuration changed.
 The writable-cache rerun passed staticcheck and golangci-lint with zero issues; Go race tests and remaining binding checks are in progress. No further source changes are planned.
+Go race tests and benchmarks passed. The gate is compiling its configured cross-platform Go targets; all requested documentation and checker code is finished and separately validated.
