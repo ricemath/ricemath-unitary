@@ -132,6 +132,7 @@ static void exercise(HMODULE module, size_t row) {
     check(is_error(result, xlerrValue), "coercion failure");
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness callback host and checks.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): Guide checks share the registered UDFs and replay invocation helpers.
 int main(int argc, char **argv) {
     WCHAR path[1024]; int (*open_addin)(void) = NULL; FARPROC address;
     if (argc < 3 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -142,6 +143,7 @@ int main(int argc, char **argv) {
     if (open_addin != NULL) { check(open_addin() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); if (i < 4) { exercise(module, i); } }
     coverage(); smoke(module); check(replay(module, argv[2]) == 0, "fixture replay");
+    check(docs_check(module), "XLL guide");
     check(frees > 0, "Excel allocations freed");
     check(FreeLibrary(module) != 0, "unload XLL");
     (void)printf("XLL harness: %d failures, %u UDFs\n", failures, (unsigned)(sizeof ids / sizeof *ids));
