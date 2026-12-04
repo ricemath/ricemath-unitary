@@ -36,11 +36,11 @@ static int docs_example(HMODULE module, char lines[4][256]) {
 }
 static void docs_trim(char *line) { line[strcspn(line, "\r\n")] = '\0'; }
 static int docs_difference(size_t number, const char *expected, const char *actual) {
-    (void)fprintf(stderr, "docs/excel-xll.md:%zu: first differing line\nexpected: %s\nactual:   %s\n",
-                  number, expected, actual);
+    (void)fprintf(stderr, "docs/excel-xll.md:%llu: first differing line\nexpected: %s\nactual:   %s\n",
+                  (unsigned long long)number, expected, actual);
     return 0;
 }
-static int docs_output(FILE *file, size_t *number, const char lines[4][256]) {
+static int docs_output(FILE *file, size_t *number, char lines[4][256]) {
     char line[1024];
     for (size_t i = 0; i < 6; ++i) {
         const char *expected = "```";
@@ -64,7 +64,7 @@ static int docs_function(const char *line, unsigned *seen) {
     }
     return 0;
 }
-static int docs_read(FILE *file, const char lines[4][256]) {
+static int docs_read(FILE *file, char lines[4][256]) {
     char line[1024]; size_t number = 0; unsigned blocks = 0;
     unsigned seen[sizeof ids / sizeof *ids] = {0};
     while (fgets(line, sizeof line, file) != NULL) {
