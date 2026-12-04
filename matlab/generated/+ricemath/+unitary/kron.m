@@ -1,10 +1,10 @@
-function result = kron(a, b)
+function varargout = kron(a, b)
 % KRON Evaluate kron.
 % Usage: result = kron(a, b).
 % a: matrix (dimensionless). Single/double.
 % b: matrix (dimensionless). Single/double.
-% Output: numeric or C-field struct; batch shape retained.
+% Output: numeric or C-field struct; [result, err] returns C errors as data.
 % Errors: ricemath:unitary:<kind> with C field, reason and status.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_unitary_call('kron', [-2 -2], a, b);
+    [varargout{1:nargout}] = ricemath_unitary_call('kron', [-2 -2], a, b);
 end
