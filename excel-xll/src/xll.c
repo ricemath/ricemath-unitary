@@ -47,7 +47,7 @@ static XLOPER12 *euler(XLOPER12 *input, Euler function) {
     if (status != 0) { return error_result(status); }
     for (size_t i = 0; i < 4; ++i) { matrix.m[i / 2][i % 2].re = values[2 * i]; matrix.m[i / 2][i % 2].im = values[2 * i + 1]; }
     status = function(&matrix, &angles, NULL);
-    double output[] = {angles.theta, angles.phi, angles.lambda, angles.phase};
+    const double output[] = {angles.theta, angles.phi, angles.lambda, angles.phase};
     return status == 0 ? numbers(output, 4) : error_result(status);
 }
 typedef int32_t (*Chamber)(const double *, rm_unitary_chamber_reduction *, rm_unitary_error_detail *);
@@ -81,7 +81,6 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *nam
     XCHAR strings[10][256]; XLOPER12 values[10] = {0}; XLOPER12 *args[11] = {module}; XLOPER12 registered = {0};
     const char *const labels[] = {procedure, "QQ$", name, argument, "1", "ricemath unitary", "", "", help, "Finite radians; matrix: 2 rows of re, im pairs."};
     for (size_t i = 0; i < 10; ++i) { if (text(&values[i], strings[i], labels[i]) == 0) { return 0; } args[i + 1] = &values[i]; }
-    values[4].xltype = xltypeNum; values[4].val.num = 1;
     return excel(xlfRegister, &registered, 11, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int xlAutoOpen(void);
@@ -99,8 +98,8 @@ int xlAutoOpen(void) {
 }
 __declspec(dllexport) int xlAutoClose(void);
 int xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[] = {16, 'r', 'i', 'c', 'e', 'm', 'a', 't', 'h', ' ', 'u', 'n', 'i', 't', 'a', 'r', 'y'};
     result.xltype = xltypeErr; result.val.err = xlerrValue;
     if (action != NULL && action->xltype == xltypeNum && action->val.num > 0.5 && action->val.num < 1.5) { result.xltype = xltypeStr; result.val.str = name; }

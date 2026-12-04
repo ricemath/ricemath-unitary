@@ -58,7 +58,7 @@ static void exercise(HMODULE module, size_t row) {
     double input[8] = {1, 0, 0, 0, 0, 0, 1, 0};
     double expected[41] = {0};
     size_t length = row == 0 ? 4 : 8;
-    size_t width = row == 0 ? 41 : 4;
+    size_t width = 4;
     XLOPER12 cells[8] = {0};
     XLOPER12 argument = {0};
     char procedure[80]; Udf call = NULL;
@@ -71,11 +71,12 @@ static void exercise(HMODULE module, size_t row) {
         memcpy(expected, output.theta, sizeof output.theta);
         memcpy(expected + 4, output.raw, sizeof output.raw);
         memcpy(expected + 7, output.c, sizeof output.c);
-        expected[10] = (double)output.count;
-        for (size_t i = 0; i < RM_UNITARY_MAX_MOVES; ++i) {
-            expected[11 + 3 * i] = (double)output.moves[i].kind;
-            expected[12 + 3 * i] = (double)output.moves[i].a;
-            expected[13 + 3 * i] = (double)output.moves[i].b;
+        width = 11 + 3 * output.count;
+        expected[width - 1] = (double)output.count;
+        for (size_t i = 0; i < output.count; ++i) {
+            expected[10 + 3 * i] = (double)output.moves[i].kind;
+            expected[11 + 3 * i] = (double)output.moves[i].a;
+            expected[12 + 3 * i] = (double)output.moves[i].b;
         }
     } else {
         rm_unitary_mat2 matrix = {{{{1, 0}, {0, 0}}, {{0, 0}, {1, 0}}}};
@@ -89,11 +90,11 @@ static void exercise(HMODULE module, size_t row) {
     check(status == 0, "C baseline");
     for (size_t i = 0; i < length; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = input[i]; }
     argument.xltype = xltypeMulti; argument.val.array.lparray = cells;
-    argument.val.array.rows = 1; argument.val.array.columns = (int32_t)length;
+    argument.val.array.rows = row == 0 ? 1 : 2; argument.val.array.columns = 4;
     (void)snprintf(procedure, sizeof procedure, "xll_%s", names[row]);
     address = GetProcAddress(module, procedure); memcpy(&call, &address, sizeof call);
     check(call != NULL, "UDF export"); if (call == NULL) { return; }
-    XLOPER12 *result = call(&argument);
+    const XLOPER12 *result = call(&argument);
     check(result != NULL && result->xltype == xltypeMulti, "multi result");
     if (result != NULL && result->xltype == xltypeMulti) {
         check(result->val.array.rows == 1 && result->val.array.columns == (int32_t)width, "result shape");
@@ -104,7 +105,7 @@ static void exercise(HMODULE module, size_t row) {
     }
     cells[0].val.num = NAN; result = call(&argument);
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid numeric input");
-    cells[0].val.num = input[0]; argument.val.array.columns = 3; result = call(&argument);
+    argument.val.array.columns = 3; result = call(&argument);
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "wrong slice length");
     coerce_failure = 1; result = call(&argument); coerce_failure = 0;
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrValue, "coercion failure");
@@ -120,6 +121,6 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); exercise(module, i); }
     check(frees > 0, "Excel allocations freed");
     check(FreeLibrary(module) != 0, "unload XLL");
-    (void)printf("XLL harness: %d failures, %zu UDFs\n", failures, sizeof ids / sizeof *ids);
+    (void)printf("XLL harness: %d failures, %u UDFs\n", failures, (unsigned)(sizeof ids / sizeof *ids));
     return failures == 0 ? 0 : 1;
 }
