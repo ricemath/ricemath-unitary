@@ -68,5 +68,7 @@ await test("Given one changed output line, when compared, then the failure names
   const lines = original.split("\n");
   lines[2] = "changed result";
   const changed = doc.replace(original, lines.join("\n"));
-  assert.throws((): void => equalLines(original, block(changed, "text")), /example output line 3/);
+  assert.throws((): void => {
+    equalLines(original, block(changed, "text"));
+  }, /example output line 3/);
 });

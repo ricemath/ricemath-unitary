@@ -205,6 +205,14 @@ separators. Error cells show the code followed by the hover message.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
+Formula | Result (rows separated by ;)
+=UNITARY.RY(0.5) | 0.968912421711, 0.00000000000, -0.247403959255, 0.00000000000; 0.247403959255, 0.00000000000, 0.968912421711, 0.00000000000
+=UNITARY.ZYZ_ANGLES(UNITARY.RY(0.5)) | 0.500000000000, 0.00000000000, 0.00000000000, 0.00000000000
+=UNITARY.MAKHLIN_FROM_WEYL({0,0,0}) | 1.00000000000; 0.00000000000; 3.00000000000
+=UNITARY.PROCESS_FIDELITY(2,UNITARY.RY(0),UNITARY.RY(0.5)) | 0.938791280945
+=UNITARY.DIAMOND_DISTANCE_FROM_PHASES({0,0.5}) | 0.494807918509
+=UNITARY.UNITARITY_DEFECT(17,{1,0}) | #NUM!: invalid_input (code 1): d: expected integer in 1..16
+=UNITARY.ZYZ_ANGLES({1}) | #VALUE!: bad_call (code 100): u: expected square re, im pairs
 ```
 
 ```ts
