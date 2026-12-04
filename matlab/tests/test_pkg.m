@@ -11,7 +11,7 @@ function test_pkg()
     [old_prefix, old_arch] = pkg('prefix');
     old_list = pkg('local_list');
     cleaner = onCleanup(@() release_pkg(root, prefix, out_dir, list_file, ...
-        old_prefix, old_arch, old_list));
+                                        old_prefix, old_arch, old_list));
     before = tree_stamp(root);
     mex_file = fullfile(root, 'target/matlab/ricemath_unitary_mex.mex');
     tarball = build_pkg(out_dir, mex_file);
@@ -39,9 +39,9 @@ end
 function hide_dev_paths(root)
     % Drop checkout paths so pkg load resolves the installed package.
     folders = { ...
-        fullfile(root, 'matlab/src'), ...
-        fullfile(root, 'matlab/generated'), ...
-        fullfile(root, 'target/matlab')};
+               fullfile(root, 'matlab/src'), ...
+               fullfile(root, 'matlab/generated'), ...
+               fullfile(root, 'target/matlab')};
     current = path();
     for k = 1:numel(folders)
         if ~isempty(strfind(current, folders{k}))
@@ -75,7 +75,7 @@ function release_pkg(root, prefix, out_dir, list_file, old_prefix, old_arch, old
         delete(list_file);
     end
     addpath(fullfile(root, 'matlab/src'), fullfile(root, 'matlab/generated'), ...
-        fullfile(root, 'target/matlab'));
+            fullfile(root, 'target/matlab'));
     pkg_dir = fullfile(root, 'matlab/pkg');
     if ~isempty(strfind(path(), pkg_dir))
         rmpath(pkg_dir);
@@ -92,8 +92,8 @@ end
 function text = tree_stamp(root)
     % List file sizes and times outside .git so a tree write is visible.
     command = sprintf( ...
-        'find "%s" -path "%s/.git" -prune -o -type f -printf "%%p %%s %%T@\\n" | sort', ...
-        root, root);
+                      'find "%s" -path "%s/.git" -prune -o -type f -printf "%%p %%s %%T@\\n" | sort', ...
+                      root, root);
     [status, text] = system(command);
     if status ~= 0
         error('test:pkg', 'tree stamp failed');
