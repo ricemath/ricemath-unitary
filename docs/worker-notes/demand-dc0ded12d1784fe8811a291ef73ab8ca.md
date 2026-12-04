@@ -11,3 +11,4 @@ Strict gcc compiles the harness. Static analysis identifies readability fixes in
 Removed unsafe struct aliasing from range reads, preserved Excel coercion/free behavior, and replaced macro-expanded branches with registration/replay tables. Resolving the remaining lint complexity warnings before the focused run.
 Windows static library built. Focused wine harness is running; added invalid-number checks for every UDF and split replay parsing to satisfy the unchanged lint limits.
 The initial gate hit a read-only Go cache and wine runtime directory. Rerunning with cache/runtime environment variables pointing inside target; no gate changes. Focused linkage now uses Rust's declared native libraries.
+Full C lint checks now pass except the required replay.c inclusion: its suppression conflicts with the protected zero-exception baseline. Investigating a normal include/build arrangement within the four authorized files. Wine still selects a read-only runtime location.
