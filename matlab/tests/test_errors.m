@@ -26,7 +26,7 @@ function check_error(call, status, kind, field, reason, message)
     assert(strcmp(err.kind_name, kind) && strcmp(err.field, field));
     assert(strcmp(err.reason, reason) && strcmp(err.message, message));
     assert(isequal(sort(fieldnames(err)), ...
-                  sort({'status'; 'code'; 'set'; 'kind_name'; 'field'; 'reason'; 'message'})));
+                   sort({'status'; 'code'; 'set'; 'kind_name'; 'field'; 'reason'; 'message'})));
     caught = false;
     try
         call();

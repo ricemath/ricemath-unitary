@@ -33,7 +33,7 @@ function [result, err] = ricemath_unitary_call(name, cores, varargin)
         if nargout < 2
             error(['ricemath:unitary:' err.kind_name], '%s', err.message);
         end
-        return;
+        return
     end
     if numel(output) == 1
         result = output{1};
