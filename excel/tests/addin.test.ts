@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { engine, setErrorFactory } from "../src/engine.ts";
+import { rx } from "../src/functions.ts";
 const root = new URL("../../", import.meta.url);
 function sandbox(): string {
   const dir = mkdtempSync(join(tmpdir(), "unitary-addin-"));
@@ -116,7 +117,7 @@ await test("Given registration, when Office becomes ready, then exactly the meta
     assert.match(requested, /ricemath_unitary_wasm\.wasm$/);
     assert.deepEqual(calls.sort(), Object.keys(registrations).sort());
     assert.ok(engine().f64.rx(0).length);
-    assert.throws((): unknown => registrations["rx".toUpperCase()]?.(NaN as never), /#NUM!/);
+    assert.throws((): unknown => rx(NaN), /#NUM!/);
   } finally {
     globalThis.fetch = originalFetch;
     setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
