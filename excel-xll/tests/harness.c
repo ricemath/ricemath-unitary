@@ -74,7 +74,11 @@ static void verify_result(const XLOPER12 *result, const double *expected, size_t
         check(result->val.array.lparray[i].xltype == xltypeNum && actual_bits == expected_bits, "C result bits");
     }
 }
+static int is_error(const XLOPER12 *value, int32_t code) {
+    return value != NULL && value->xltype == xltypeErr && value->val.err == code;
+}
 static void exercise(HMODULE module, size_t row) {
+    if (row >= sizeof names / sizeof *names) { check(0, "UDF row bound"); return; }
     double input[8] = {1, 0, 0, 0, 0, 0, 1, 0};
     double expected[41] = {0};
     size_t length = row == 0 ? 4 : 8;
@@ -121,11 +125,11 @@ static void exercise(HMODULE module, size_t row) {
     const XLOPER12 *result = call(&argument);
     verify_result(result, expected, width);
     argument.val.array.columns = 3; result = call(&argument);
-    check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "wrong slice length");
+    check(is_error(result, xlerrNum), "wrong slice length");
     argument.val.array.columns = 4; cells[0].val.num = NAN; result = call(&argument);
-    check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid numeric input");
+    check(is_error(result, xlerrNum), "invalid numeric input");
     coerce_failure = 1; result = call(&argument); coerce_failure = 0;
-    check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrValue, "coercion failure");
+    check(is_error(result, xlerrValue), "coercion failure");
 }
 int main(int argc, char **argv) {
     WCHAR path[1024]; int (*open_addin)(void) = NULL; FARPROC address;
