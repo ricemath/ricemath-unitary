@@ -20,6 +20,7 @@ function coverage(functions: ReadonlyMap<string, unknown>): void {
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
     assert.ok(functions.has(name), `missing custom function ${member}`);
     assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length - 1, 1, member);
+    assert.ok(results.includes(`\t${name}\t`), `no replay rows for ${member}`);
   }
 }
 await test("Given a wrapper member without a custom function, coverage fails and names it", (): void => {
@@ -30,57 +31,44 @@ await test("Given a wrapper member without a custom function, coverage fails and
   }, /missing custom function traceOverlap/);
 });
 function argumentsFor(name: string, a: number[]): (number | number[][])[] {
+  const is = (names: string): boolean => names.split(" ").includes(name);
   const range = (start: number, d: number): number[][] =>
     Array.from({ length: d }, (_, i): number[] =>
       a.slice(start + i * 2 * d, start + (i + 1) * 2 * d),
     );
   if (
-    "unitarity_defect trace_overlap frobenius_distance phase_invariant_distance process_fidelity average_gate_fidelity average_gate_infidelity"
-      .split(" ")
-      .includes(name)
+    is(
+      "unitarity_defect trace_overlap frobenius_distance phase_invariant_distance process_fidelity average_gate_fidelity average_gate_infidelity",
+    )
   ) {
     const end = 2 + 2 * (a[1] ?? 0);
     const args: (number | number[][])[] = [a[0] ?? NaN, [a.slice(2, end)]];
     if (name !== "unitarity_defect") args.push([a.slice(end)]);
     return args;
   }
-  if (
-    [
-      "canonical_overlap",
-      "canonical_process_fidelity",
-      "canonical_average_gate_infidelity",
-    ].includes(name)
-  )
+  if (is("canonical_overlap canonical_process_fidelity canonical_average_gate_infidelity"))
     return [[a.slice(0, 3)], [a.slice(3)]];
-  if (
-    "diamond_distance_from_phases three_cnot_angles three_cnot_circuit is_perfect_entangler"
-      .split(" ")
-      .includes(name)
-  )
+  if (is("diamond_distance_from_phases three_cnot_angles three_cnot_circuit is_perfect_entangler"))
     return [[a]];
   if (name === "diamond_distance_one_qubit") return [range(0, 2), range(8, 2)];
   if (name === "cnot_count_from_weyl") return [[a.slice(0, 3)], a[3] ?? NaN];
   if (name === "cnot_count") return [range(0, 4), a[32] ?? NaN];
   if (
-    "special_unitary magic_basis from_magic_basis symmetric_unitary_eigen kak_decompose synthesize weyl_coordinates mirror_weyl_coordinates"
-      .split(" ")
-      .includes(name)
+    is(
+      "special_unitary magic_basis from_magic_basis symmetric_unitary_eigen kak_decompose synthesize weyl_coordinates mirror_weyl_coordinates",
+    )
   )
     return [range(0, 4)];
   if (name === "kron") return [range(0, 2), range(8, 2)];
   if (name === "locally_equivalent") return [range(0, 4), range(32, 4), a[64] ?? NaN];
   if (name.endsWith("angles") || name === "controlled") return [range(0, 2)];
   if (
-    "makhlin_from_weyl mirror_from_weyl entangling_power_from_weyl operator_schmidt_from_weyl operator_entanglement_from_weyl weyl_chamber"
-      .split(" ")
-      .includes(name)
+    is(
+      "makhlin_from_weyl mirror_from_weyl entangling_power_from_weyl operator_schmidt_from_weyl operator_entanglement_from_weyl weyl_chamber",
+    )
   )
     return [[a]];
-  if (
-    "kron_factor makhlin_invariants entangling_power operator_entanglement"
-      .split(" ")
-      .includes(name)
-  )
+  if (is("kron_factor makhlin_invariants entangling_power operator_entanglement"))
     return [range(0, 4)];
   return a;
 }
