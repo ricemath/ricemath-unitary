@@ -33,13 +33,8 @@ function metadata() {
       const tag = lines.find((line) => line.startsWith("@customfunction "));
       if (!tag) continue;
       const id = tag.slice(16).trim();
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const firstTag = lines.findIndex((line) => line.startsWith("@"));
+      const description = lines.slice(0, firstTag).join(" ").trim();
       requireValue(description, `${name}: missing description`);
       const parameters = args
         ? args.split(",").map((arg) => {
@@ -87,7 +82,14 @@ function xml(text) {
     requireValue(token.index === end, "Malformed XML");
     end += token[0].length;
     const value = token[0];
-    if (value.startsWith("<!--") || value.startsWith("<?xml")) continue;
+    if (value.startsWith("<!--")) {
+      requireValue(!value.slice(4, -3).includes("--"), "Malformed XML comment");
+      continue;
+    }
+    if (value.startsWith("<?xml")) {
+      requireValue(token.index === 0, "Misplaced XML declaration");
+      continue;
+    }
     if (!value.startsWith("<")) {
       requireValue(stack.length || !value.trim(), "XML text outside root");
       requireValue(
@@ -104,11 +106,17 @@ function xml(text) {
       );
       continue;
     }
-    const tag = value.match(/^<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*\/?>$/);
+    const tag = value.match(
+      /^<([A-Za-z_][\w:.-]*)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*\/?>$/,
+    );
     requireValue(tag, "Malformed XML element");
     const attrs = {};
-    for (const a of tag[2].matchAll(/([\w:.-]+)\s*=\s*(["'])(.*?)\2/g)) {
+    for (const a of tag[2].matchAll(/([A-Za-z_][\w:.-]*)\s*=\s*(["'])(.*?)\2/g)) {
       requireValue(!(a[1] in attrs), "Duplicate XML attribute");
+      requireValue(
+        !/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(a[3]),
+        "Bad XML attribute entity",
+      );
       attrs[a[1]] = a[3];
     }
     const node = { name: tag[1], attrs, text: "" };
