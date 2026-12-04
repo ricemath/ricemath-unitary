@@ -13,13 +13,7 @@ function result = ricemath_unitary_call(name, cores, varargin)
         if cores(k) == 0
             args{k} = num2cell(value);
         else
-            count = abs(cores(k));
-            bad = cores(k) < 0 && (size(value, 1) ~= count || size(value, 2) ~= count);
-            count = count^(1 + (cores(k) < 0));
-            if bad || numel(value) ~= count
-                error('ricemath:unitary:invalid_input', 'Wrong fixed-size input shape');
-            end
-            args{k} = {value};
+            args{k} = core_input(value, cores(k));
         end
         shape = size(bsxfun(@plus, zeros(shape), zeros(size(args{k}))));
     end
@@ -36,4 +30,22 @@ function result = ricemath_unitary_call(name, cores, varargin)
     else
         result = reshape(output, shape);
     end
+end
+
+function result = core_input(value, core)
+    % Keep a vector or fixed-size argument together as one broadcast input.
+    if isinf(core)
+        if ~ismatrix(value) || (~isvector(value) && ~isempty(value)) || ...
+                (core > 0 && ~isreal(value))
+            error('ricemath:unitary:invalid_input', 'Expected a slice vector');
+        end
+    else
+        count = abs(core);
+        bad = core < 0 && (size(value, 1) ~= count || size(value, 2) ~= count);
+        count = count^(1 + (core < 0));
+        if bad || numel(value) ~= count
+            error('ricemath:unitary:invalid_input', 'Wrong fixed-size input shape');
+        end
+    end
+    result = {value};
 end

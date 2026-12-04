@@ -1268,6 +1268,336 @@ check_status(rm_unitary_kron_factor_f32(&u, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_local_factors_f32(&out);
 return result_out;
 }
+static mxArray *call_unitarity_defect(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = number(inputs[1], i, 0);
+u[i].im = number(inputs[1], i, 1);
+}
+double out = {0};
+check_status(rm_unitary_unitarity_defect(d, u, u_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_unitarity_defect_f32(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = (float)number(inputs[1], i, 0);
+u[i].im = (float)number(inputs[1], i, 1);
+}
+float out = {0};
+check_status(rm_unitary_unitarity_defect_f32(d, u, u_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_trace_overlap(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = number(inputs[1], i, 0);
+u[i].im = number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = number(inputs[2], i, 0);
+v[i].im = number(inputs[2], i, 1);
+}
+rm_unitary_complex out = {0};
+check_status(rm_unitary_trace_overlap(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = write_rm_unitary_complex(&out);
+return result_out;
+}
+static mxArray *call_trace_overlap_f32(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = (float)number(inputs[1], i, 0);
+u[i].im = (float)number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = (float)number(inputs[2], i, 0);
+v[i].im = (float)number(inputs[2], i, 1);
+}
+rm_unitary_complex_f32 out = {0};
+check_status(rm_unitary_trace_overlap_f32(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = write_rm_unitary_complex_f32(&out);
+return result_out;
+}
+static mxArray *call_process_fidelity(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = number(inputs[1], i, 0);
+u[i].im = number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = number(inputs[2], i, 0);
+v[i].im = number(inputs[2], i, 1);
+}
+double out = {0};
+check_status(rm_unitary_process_fidelity(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_process_fidelity_f32(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = (float)number(inputs[1], i, 0);
+u[i].im = (float)number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = (float)number(inputs[2], i, 0);
+v[i].im = (float)number(inputs[2], i, 1);
+}
+float out = {0};
+check_status(rm_unitary_process_fidelity_f32(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_average_gate_fidelity(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = number(inputs[1], i, 0);
+u[i].im = number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = number(inputs[2], i, 0);
+v[i].im = number(inputs[2], i, 1);
+}
+double out = {0};
+check_status(rm_unitary_average_gate_fidelity(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_average_gate_fidelity_f32(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = (float)number(inputs[1], i, 0);
+u[i].im = (float)number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = (float)number(inputs[2], i, 0);
+v[i].im = (float)number(inputs[2], i, 1);
+}
+float out = {0};
+check_status(rm_unitary_average_gate_fidelity_f32(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_average_gate_infidelity(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = number(inputs[1], i, 0);
+u[i].im = number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = number(inputs[2], i, 0);
+v[i].im = number(inputs[2], i, 1);
+}
+double out = {0};
+check_status(rm_unitary_average_gate_infidelity(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_average_gate_infidelity_f32(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = (float)number(inputs[1], i, 0);
+u[i].im = (float)number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = (float)number(inputs[2], i, 0);
+v[i].im = (float)number(inputs[2], i, 1);
+}
+float out = {0};
+check_status(rm_unitary_average_gate_infidelity_f32(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_frobenius_distance(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = number(inputs[1], i, 0);
+u[i].im = number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = number(inputs[2], i, 0);
+v[i].im = number(inputs[2], i, 1);
+}
+double out = {0};
+check_status(rm_unitary_frobenius_distance(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_frobenius_distance_f32(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = (float)number(inputs[1], i, 0);
+u[i].im = (float)number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = (float)number(inputs[2], i, 0);
+v[i].im = (float)number(inputs[2], i, 1);
+}
+float out = {0};
+check_status(rm_unitary_frobenius_distance_f32(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_phase_invariant_distance(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = number(inputs[1], i, 0);
+u[i].im = number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = number(inputs[2], i, 0);
+v[i].im = number(inputs[2], i, 1);
+}
+double out = {0};
+check_status(rm_unitary_phase_invariant_distance(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_phase_invariant_distance_f32(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t d = {0};
+d = dimension(inputs[0]);
+size_t u_len = require_vector(inputs[1], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 u[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < u_len; ++i) {
+u[i].re = (float)number(inputs[1], i, 0);
+u[i].im = (float)number(inputs[1], i, 1);
+}
+size_t v_len = require_vector(inputs[2], RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM, 0);
+rm_unitary_complex_f32 v[RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < v_len; ++i) {
+v[i].re = (float)number(inputs[2], i, 0);
+v[i].im = (float)number(inputs[2], i, 1);
+}
+float out = {0};
+check_status(rm_unitary_phase_invariant_distance_f32(d, u, u_len, v, v_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
 static mxArray *call_special_unitary(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 rm_unitary_mat4 u = {0};
@@ -2742,6 +3072,38 @@ for (size_t array_col = 0; array_col < 1; ++array_col) {
 }}
 return result_out;
 }
+static mxArray *call_diamond_distance_from_phases(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t phases_len = require_vector(inputs[0], RM_UNITARY_MAX_DIM, 1);
+double phases[RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < phases_len; ++i) {
+phases[i] = number(inputs[0], i, 0);
+}
+double out = {0};
+check_status(rm_unitary_diamond_distance_from_phases(phases, phases_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
+static mxArray *call_diamond_distance_from_phases_f32(const mxArray *const *inputs) {
+rm_unitary_error_detail detail = {0};
+size_t phases_len = require_vector(inputs[0], RM_UNITARY_MAX_DIM, 1);
+float phases[RM_UNITARY_MAX_DIM] = {0};
+for (size_t i = 0; i < phases_len; ++i) {
+phases[i] = (float)number(inputs[0], i, 0);
+}
+float out = {0};
+check_status(rm_unitary_diamond_distance_from_phases_f32(phases, phases_len, &out, &detail), &detail);
+mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
+}}
+return result_out;
+}
 static const Binding bindings[] = {
 {"rx", 1, call_rx, call_rx_f32},
 {"ry", 1, call_ry, call_ry_f32},
@@ -2761,6 +3123,13 @@ static const Binding bindings[] = {
 {"makhlin_from_weyl", 1, call_makhlin_from_weyl, call_makhlin_from_weyl_f32},
 {"kak_decompose", 1, call_kak_decompose, call_kak_decompose_f32},
 {"kron_factor", 1, call_kron_factor, call_kron_factor_f32},
+{"unitarity_defect", 2, call_unitarity_defect, call_unitarity_defect_f32},
+{"trace_overlap", 3, call_trace_overlap, call_trace_overlap_f32},
+{"process_fidelity", 3, call_process_fidelity, call_process_fidelity_f32},
+{"average_gate_fidelity", 3, call_average_gate_fidelity, call_average_gate_fidelity_f32},
+{"average_gate_infidelity", 3, call_average_gate_infidelity, call_average_gate_infidelity_f32},
+{"frobenius_distance", 3, call_frobenius_distance, call_frobenius_distance_f32},
+{"phase_invariant_distance", 3, call_phase_invariant_distance, call_phase_invariant_distance_f32},
 {"special_unitary", 1, call_special_unitary, call_special_unitary_f32},
 {"xyx_angles", 1, call_xyx_angles, call_xyx_angles_f32},
 {"xzx_angles", 1, call_xzx_angles, call_xzx_angles_f32},
@@ -2790,5 +3159,6 @@ static const Binding bindings[] = {
 {"mirror_from_weyl", 1, call_mirror_from_weyl, call_mirror_from_weyl_f32},
 {"cnot_count_from_weyl", 2, call_cnot_count_from_weyl, call_cnot_count_from_weyl_f32},
 {"cnot_count", 2, call_cnot_count, call_cnot_count_f32},
-{"is_perfect_entangler", 1, call_is_perfect_entangler, call_is_perfect_entangler_f32}
+{"is_perfect_entangler", 1, call_is_perfect_entangler, call_is_perfect_entangler_f32},
+{"diamond_distance_from_phases", 1, call_diamond_distance_from_phases, call_diamond_distance_from_phases_f32}
 };
