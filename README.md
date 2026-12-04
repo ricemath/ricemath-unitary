@@ -162,6 +162,7 @@ The package `ricemath_unitary` in `python/` binds the C library with ctypes (sta
 library only), with every function in f64 and f32, replayed bit for bit against the
 fixtures. It is not published; see [docs/python.md](docs/python.md).
 
+- MATLAB and Octave functions `ricemath.unitary` call the C library through one MEX file; see [docs/matlab.md](docs/matlab.md).
 - [Excel XLL](docs/excel-xll.md)
 
 ## Citations and licence
