@@ -19,3 +19,5 @@ Verification continues with writable tool caches; monitoring full gate and focus
 Writable cache resolves Go staticcheck. Wine ignores runtime overrides and attempts a forbidden read-only /run/user/1001/wine directory; harness execution is environment-blocked.
 Verification continues with writable tool caches; monitoring full gate and focused XLL cross-build/harness.
 Verification continues with writable tool caches; monitoring full gate and focused XLL cross-build/harness.
+Testing Wine in a private mount namespace with temporary runtime storage; no host runtime files are changed.
+Private namespace permits Wine startup, but LoadLibraryW fails. Diagnosing imported DLL availability; full gate remains running in original sandbox.
