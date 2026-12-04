@@ -67,6 +67,9 @@ await test("Given two valid inputs per part 3 function, Excel preserves wrapper 
   }
 });
 await test("Given invalid input per module, Excel reports the mapped error", (): void => {
+  for (const d of [-1, 1.5, 17, NaN, Infinity])
+    assert.throws((): unknown => functions.unitarity_defect(d, [[1, 0]]), /#NUM!.*d/);
+  assert.throws((): unknown => functions.unitarity_defect(1, [[1]]), /#VALUE!/);
   const zero = range(module.f64.canonicalGate(0, 0, 0)).map((r): number[] =>
     r.map((): number => 0),
   );
