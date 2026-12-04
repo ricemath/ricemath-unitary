@@ -56,6 +56,24 @@ def writers(structs: dict[str, str]) -> str:
     return code
 
 
+def slice_code(typ: str, field: str, j: int, suffix: str) -> str:
+    """Copy a bounded vector into aligned C storage, retaining its actual length."""
+    complex_input = "complex" in typ
+    limit = "RM_UNITARY_MAX_DIM"
+    if complex_input:
+        limit += " * RM_UNITARY_MAX_DIM"
+    code = f"size_t {field}_len = require_vector(inputs[{j}], {limit}, "
+    code += f"{int(not complex_input)});\n{typ} {field}[{limit}] = {{0}};\n"
+    code += f"for (size_t i = 0; i < {field}_len; ++i) {{\n"
+    cast = "(float)" if suffix else ""
+    if complex_input:
+        for component, imaginary in (("re", 0), ("im", 1)):
+            code += f"{field}[i].{component} = {cast}number(inputs[{j}], i, {imaginary});\n"
+    else:
+        code += f"{field}[i] = {cast}number(inputs[{j}], i, 0);\n"
+    return code + "}\n"
+
+
 def argument_code(args: list, inputs: list, suffix: str, structs: dict) -> tuple:
     """Marshal typed inputs and declare outputs."""
     code, params, outputs = "", [], []
@@ -69,18 +87,7 @@ def argument_code(args: list, inputs: list, suffix: str, structs: dict) -> tuple
         typ = ("float" if t == "double" else t + "_f32" if t in structs else t) if suffix else t
         if any(a[3] == field + "_len" for a in args):
             j = [x[3] for x in inputs].index(field)
-            complex_input = "complex" in t
-            limit = "RM_UNITARY_MAX_DIM * RM_UNITARY_MAX_DIM" if complex_input else "RM_UNITARY_MAX_DIM"
-            code += f"size_t {field}_len = require_vector(inputs[{j}], {limit}, {int(not complex_input)});\n"
-            code += f"{typ} {field}[{limit}] = {{0}};\n"
-            code += f"for (size_t i = 0; i < {field}_len; ++i) {{\n"
-            cast = "(float)" if suffix else ""
-            if complex_input:
-                for component, imaginary in (("re", 0), ("im", 1)):
-                    code += f"{field}[i].{component} = {cast}number(inputs[{j}], i, {imaginary});\n"
-            else:
-                code += f"{field}[i] = {cast}number(inputs[{j}], i, 0);\n"
-            code += "}\n"
+            code += slice_code(typ, field, j, suffix)
             params.append(field)
             continue
         code += f"{typ} {field}{dim} = {{0}};\n"
