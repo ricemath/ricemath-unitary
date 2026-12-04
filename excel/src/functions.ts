@@ -305,6 +305,12 @@ function slice(u: number[][]): Complex[] {
     im: a[2 * i + 1] ?? NaN,
   }));
 }
+// Wrapper records have the documented insertion order, including nested row-major arrays.
+function fields(value: unknown): number[] {
+  if (typeof value === "number") return [value];
+  if (Array.isArray(value)) return value.flatMap(fields);
+  return Object.values(value as Record<string, unknown>).flatMap(fields);
+}
 /** Measures the largest component of U dagger U - I.
  * @customfunction UNITARITY_DEFECT
  * @param d Integer matrix dimension in [1, 16], dimensionless.
@@ -320,10 +326,7 @@ export function unitarity_defect(d: number, u: number[][]): number {
  * @param v d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.
  * @returns One row: real, imaginary, dimensionless. */
 export function trace_overlap(d: number, u: number[][], v: number[][]): number[][] {
-  return call(() => {
-    const z = engine().f64.traceOverlap(dimension(d), slice(u), slice(v));
-    return [[z.re, z.im]];
-  });
+  return call(() => [fields(engine().f64.traceOverlap(dimension(d), slice(u), slice(v)))]);
 }
 /** Computes the Frobenius distance.
  * @customfunction FROBENIUS_DISTANCE
@@ -391,10 +394,7 @@ export function diamond_distance_one_qubit(u: number[][], v: number[][]): number
  * @param e Three finite angles in radians, row by row; no chamber restriction.
  * @returns One row: real, imaginary, dimensionless. */
 export function canonical_overlap(c: number[][], e: number[][]): number[][] {
-  return call(() => {
-    const z = engine().f64.canonicalOverlap(c.flat(), e.flat());
-    return [[z.re, z.im]];
-  });
+  return call(() => [fields(engine().f64.canonicalOverlap(c.flat(), e.flat()))]);
 }
 /** Computes canonical process fidelity.
  * @customfunction CANONICAL_PROCESS_FIDELITY
@@ -417,10 +417,7 @@ export function canonical_average_gate_infidelity(c: number[][], e: number[][]):
  * @param u Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.
  * @returns One row: x (dimensionless row-major re, im pairs), g in [-pi/4, pi/4] radians. */
 export function special_unitary(u: number[][]): number[][] {
-  return call(() => {
-    const r = engine().f64.specialUnitary(matrix(u));
-    return [[...range(r.x).flat(), r.g]];
-  });
+  return call(() => [fields(engine().f64.specialUnitary(matrix(u)))]);
 }
 /** Changes to the magic basis.
  * @customfunction MAGIC_BASIS
@@ -441,29 +438,14 @@ export function from_magic_basis(y: number[][]): number[][] {
  * @param m Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10. Componentwise asymmetry at most 2^-10.
  * @returns One row: phases (4 radians in [-pi, pi]), o (16 dimensionless row-major entries). */
 export function symmetric_unitary_eigen(m: number[][]): number[][] {
-  return call(() => {
-    const r = engine().f64.symmetricUnitaryEigen(matrix(m));
-    return [[...r.phases, ...r.o.flat()]];
-  });
+  return call(() => [fields(engine().f64.symmetricUnitaryEigen(matrix(m)))]);
 }
 /** Extracts the KAK factors of the unitary polar factor.
  * @customfunction KAK_DECOMPOSE
  * @param u Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.
  * @returns One row: phase, a0, a1, c, b0, b1; phase and c radians, matrices row-major re, im pairs, dimensionless. */
 export function kak_decompose(u: number[][]): number[][] {
-  return call(() => {
-    const r = engine().f64.kakDecompose(matrix(u));
-    return [
-      [
-        r.phase,
-        ...range(r.a0).flat(),
-        ...range(r.a1).flat(),
-        ...r.c,
-        ...range(r.b0).flat(),
-        ...range(r.b1).flat(),
-      ],
-    ];
-  });
+  return call(() => [fields(engine().f64.kakDecompose(matrix(u)))]);
 }
 /** Synthesizes the unitary polar factor using three CNOTs.
  * @customfunction SYNTHESIZE
