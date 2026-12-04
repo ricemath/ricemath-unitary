@@ -1,7 +1,6 @@
 /* Registration and UDF contract checks; independent Excel callback host. */
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_unitary.h"
 #include <math.h>
@@ -31,8 +30,8 @@ static int matches(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
-int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
+__declspec(dllexport) int MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+int MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR filename[] = {4, 't', 'e', 's', 't'};
     if (function == xlGetName && count == 0 && result != NULL) {
         result->xltype = xltypeStr; result->val.str = filename; return xlretSuccess;
@@ -119,7 +118,7 @@ static void exercise(HMODULE module, size_t row) {
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrValue, "coercion failure");
 }
 int main(int argc, char **argv) {
-    wchar_t path[1024]; int (*open_addin)(void) = NULL; FARPROC address;
+    WCHAR path[1024]; int (*open_addin)(void) = NULL; FARPROC address;
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
     check(module != NULL, "load XLL"); if (module == NULL) { return 1; }
