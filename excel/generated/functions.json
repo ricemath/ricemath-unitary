@@ -1,0 +1,1118 @@
+{
+  "functions": [
+    {
+      "id": "WEYL_CHAMBER",
+      "name": "WEYL_CHAMBER",
+      "description": "Reduces four eigenvalue phases to the Weyl chamber.",
+      "parameters": [
+        {
+          "name": "phases",
+          "description": "Four finite radians, row by row; half sum within 2^-10 of a multiple of pi.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZXZ_ANGLES",
+      "name": "ZXZ_ANGLES",
+      "description": "Extracts a Z-X-Z rotation sequence and global phase.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; each component of U dagger U - I at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "XYX_ANGLES",
+      "name": "XYX_ANGLES",
+      "description": "Extracts an X-Y-X rotation sequence and global phase.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; each component of U dagger U - I at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "XZX_ANGLES",
+      "name": "XZX_ANGLES",
+      "description": "Extracts an X-Z-X rotation sequence and global phase.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; each component of U dagger U - I at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "YZY_ANGLES",
+      "name": "YZY_ANGLES",
+      "description": "Extracts YZY angles and global phase.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZYZ_ANGLES",
+      "name": "ZYZ_ANGLES",
+      "description": "Extracts ZYZ angles and global phase.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "U3_ANGLES",
+      "name": "U3_ANGLES",
+      "description": "Extracts U3 angles and global phase.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZSX_ANGLES",
+      "name": "ZSX_ANGLES",
+      "description": "Extracts the ZSX sequence and global phase.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PSX_ANGLES",
+      "name": "PSX_ANGLES",
+      "description": "Extracts the PSX sequence and global phase.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RX",
+      "name": "RX",
+      "description": "Constructs the RX gate.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RY",
+      "name": "RY",
+      "description": "Constructs the RY gate.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RZ",
+      "name": "RZ",
+      "description": "Constructs the RZ gate.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RXX",
+      "name": "RXX",
+      "description": "Constructs the RXX gate.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RYY",
+      "name": "RYY",
+      "description": "Constructs the RYY gate.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RZZ",
+      "name": "RZZ",
+      "description": "Constructs the RZZ gate.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CPHASE",
+      "name": "CPHASE",
+      "description": "Constructs the CPHASE gate.",
+      "parameters": [
+        {
+          "name": "phi",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "U3",
+      "name": "U3",
+      "description": "Constructs the u3 gate.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lambda",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CANONICAL_GATE",
+      "name": "CANONICAL_GATE",
+      "description": "Constructs the canonical_gate gate.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FSIM",
+      "name": "FSIM",
+      "description": "Constructs the fsim gate.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KRON",
+      "name": "KRON",
+      "description": "Forms the Kronecker product, a on the most significant qubit.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite 2 by 4 re, im pairs; need not be unitary.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Finite 2 by 4 re, im pairs; need not be unitary.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONTROLLED",
+      "name": "CONTROLLED",
+      "description": "Constructs diag(I, u), with qubit zero as control.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAKHLIN_INVARIANTS",
+      "name": "MAKHLIN_INVARIANTS",
+      "description": "Computes the Makhlin invariants.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAKHLIN_FROM_WEYL",
+      "name": "MAKHLIN_FROM_WEYL",
+      "description": "Computes Makhlin invariants from canonical angles.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite canonical angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENTANGLING_POWER_FROM_WEYL",
+      "name": "ENTANGLING_POWER_FROM_WEYL",
+      "description": "Computes entangling power from canonical angles.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite canonical angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENTANGLING_POWER",
+      "name": "ENTANGLING_POWER",
+      "description": "Computes entangling power.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OPERATOR_SCHMIDT_FROM_WEYL",
+      "name": "OPERATOR_SCHMIDT_FROM_WEYL",
+      "description": "Computes normalized operator Schmidt coefficients.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite canonical angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OPERATOR_ENTANGLEMENT_FROM_WEYL",
+      "name": "OPERATOR_ENTANGLEMENT_FROM_WEYL",
+      "description": "Computes operator linear entropy from canonical angles.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite canonical angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OPERATOR_ENTANGLEMENT",
+      "name": "OPERATOR_ENTANGLEMENT",
+      "description": "Computes operator linear entropy of the unitary polar factor.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOCALLY_EQUIVALENT",
+      "name": "LOCALLY_EQUIVALENT",
+      "description": "Compares Makhlin invariants up to the absolute tolerance.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tol",
+          "description": "Finite nonnegative absolute tolerance on dimensionless invariants.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KRON_FACTOR",
+      "name": "KRON_FACTOR",
+      "description": "Factors a local two-qubit gate into one-qubit factors.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNITARITY_DEFECT",
+      "name": "UNITARITY_DEFECT",
+      "description": "Measures the largest component of U dagger U - I.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer matrix dimension in [1, 16], dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "d*d finite complex entries as re, im pairs, row by row; unitarity not required.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRACE_OVERLAP",
+      "name": "TRACE_OVERLAP",
+      "description": "Computes Tr(U dagger V), without dimension normalization.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer matrix dimension in [1, 16], dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FROBENIUS_DISTANCE",
+      "name": "FROBENIUS_DISTANCE",
+      "description": "Computes the Frobenius distance.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer matrix dimension in [1, 16], dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PHASE_INVARIANT_DISTANCE",
+      "name": "PHASE_INVARIANT_DISTANCE",
+      "description": "Computes the distance up to global phase.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer matrix dimension in [1, 16], dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PROCESS_FIDELITY",
+      "name": "PROCESS_FIDELITY",
+      "description": "Computes process fidelity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer matrix dimension in [1, 16], dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AVERAGE_GATE_FIDELITY",
+      "name": "AVERAGE_GATE_FIDELITY",
+      "description": "Computes average gate fidelity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer matrix dimension in [1, 16], dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AVERAGE_GATE_INFIDELITY",
+      "name": "AVERAGE_GATE_INFIDELITY",
+      "description": "Computes stable average gate infidelity.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Integer matrix dimension in [1, 16], dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "d*d finite complex entries as re, im pairs, row by row; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIAMOND_DISTANCE_FROM_PHASES",
+      "name": "DIAMOND_DISTANCE_FROM_PHASES",
+      "description": "Computes channel diamond distance from relative eigenphases.",
+      "parameters": [
+        {
+          "name": "phases",
+          "description": "1 to 16 finite eigenphases in radians, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIAMOND_DISTANCE_ONE_QUBIT",
+      "name": "DIAMOND_DISTANCE_ONE_QUBIT",
+      "description": "Computes one-qubit channel diamond distance.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Finite 2 by 4 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CANONICAL_OVERLAP",
+      "name": "CANONICAL_OVERLAP",
+      "description": "Computes canonical overlap.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Three finite angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CANONICAL_PROCESS_FIDELITY",
+      "name": "CANONICAL_PROCESS_FIDELITY",
+      "description": "Computes canonical process fidelity.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Three finite angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CANONICAL_AVERAGE_GATE_INFIDELITY",
+      "name": "CANONICAL_AVERAGE_GATE_INFIDELITY",
+      "description": "Computes stable canonical average gate infidelity.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Three finite angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPECIAL_UNITARY",
+      "name": "SPECIAL_UNITARY",
+      "description": "Removes global phase from the unitary polar factor.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAGIC_BASIS",
+      "name": "MAGIC_BASIS",
+      "description": "Changes to the magic basis.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; unitarity not required.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FROM_MAGIC_BASIS",
+      "name": "FROM_MAGIC_BASIS",
+      "description": "Changes from the magic basis.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Finite 4 by 8 re, im pairs; unitarity not required.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SYMMETRIC_UNITARY_EIGEN",
+      "name": "SYMMETRIC_UNITARY_EIGEN",
+      "description": "Decomposes a symmetric unitary matrix.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10. Componentwise asymmetry at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KAK_DECOMPOSE",
+      "name": "KAK_DECOMPOSE",
+      "description": "Extracts the KAK factors of the unitary polar factor.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SYNTHESIZE",
+      "name": "SYNTHESIZE",
+      "description": "Synthesizes the unitary polar factor using three CNOTs.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEYL_COORDINATES",
+      "name": "WEYL_COORDINATES",
+      "description": "Computes Weyl chamber coordinates.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIRROR_WEYL_COORDINATES",
+      "name": "MIRROR_WEYL_COORDINATES",
+      "description": "Computes Weyl coordinates after a qubit swap.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THREE_CNOT_ANGLES",
+      "name": "THREE_CNOT_ANGLES",
+      "description": "Maps canonical coordinates to three-CNOT circuit angles.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THREE_CNOT_CIRCUIT",
+      "name": "THREE_CNOT_CIRCUIT",
+      "description": "Evaluates the three-CNOT circuit.",
+      "parameters": [
+        {
+          "name": "angles",
+          "description": "Three finite angles in radians, row by row; no chamber restriction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIRROR_FROM_WEYL",
+      "name": "MIRROR_FROM_WEYL",
+      "description": "Computes the mirrored canonical class.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite radians, row by row; pi/4 >= c0 >= c1 >= |c2| within 4096 eps.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CNOT_COUNT_FROM_WEYL",
+      "name": "CNOT_COUNT_FROM_WEYL",
+      "description": "Counts the minimal CNOT gates for a canonical class.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite radians, row by row; pi/4 >= c0 >= c1 >= |c2| within 4096 eps.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tol",
+          "description": "Finite nonnegative absolute coordinate tolerance in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CNOT_COUNT",
+      "name": "CNOT_COUNT",
+      "description": "Counts the minimal CNOT gates for an operator.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Finite 4 by 8 re, im pairs; componentwise unitarity defect at most 2^-10.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tol",
+          "description": "Finite nonnegative absolute coordinate tolerance in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_PERFECT_ENTANGLER",
+      "name": "IS_PERFECT_ENTANGLER",
+      "description": "Tests whether a canonical class can maximally entangle a product state.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Three finite radians, row by row; pi/4 >= c0 >= c1 >= |c2| within 4096 eps.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
