@@ -3,7 +3,6 @@
 #define RICEMATH_XLL_ABI_H
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
@@ -29,5 +28,5 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
        xltypeInt = 2048, xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
-typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
+typedef int (*ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 #endif

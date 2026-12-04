@@ -1,10 +1,10 @@
 /* Native Excel entry points over the checked C library. */
-#include "xll_abi.h"
-#include "ricemath_unitary.h"
-#include <string.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <windows.h>
+#include "xll_abi.h"
+#include "ricemath_unitary.h"
+#include <string.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
 static _Thread_local XLOPER12 cells[41];
