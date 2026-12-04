@@ -162,6 +162,8 @@ The package `ricemath_unitary` in `python/` binds the C library with ctypes (sta
 library only), with every function in f64 and f32, replayed bit for bit against the
 fixtures. It is not published; see [docs/python.md](docs/python.md).
 
+- [Excel XLL](docs/excel-xll.md)
+
 ## Citations and licence
 
 The specs in `spec/` cite these sources. All are recorded as `read: none` (the text was not read):
