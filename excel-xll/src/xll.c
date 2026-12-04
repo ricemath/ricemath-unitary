@@ -1,6 +1,6 @@
 /* Native Excel entry points over the checked C library. */
 #include <stdint.h>
-#include <corecrt.h>
+#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
@@ -177,9 +177,15 @@ int xlAutoOpen(void) {
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0}; int ok = 1;
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
-#define UDF(fn, id, shape, help) ok = register_udf(&module, "xll_" #fn, "UNITARY." #id, strlen(TYPE_##shape) == 3 ? "x" : strlen(TYPE_##shape) == 4 ? "x,y" : "x,y,z", TYPE_##shape, help) && ok;
+    const struct { const char *procedure; const char *name; const char *signature; const char *help; } rows[] = {
+#define UDF(fn, id, shape, help) {"xll_" #fn, "UNITARY." #id, TYPE_##shape, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t i = 0; i < sizeof rows / sizeof *rows; ++i) {
+        size_t count = strlen(rows[i].signature); const char *labels = count == 3 ? "x" : count == 4 ? "x,y" : "x,y,z";
+        ok &= register_udf(&module, rows[i].procedure, rows[i].name, labels, rows[i].signature, rows[i].help);
+    }
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, NULL, 1, release); return ok;
 }
 __declspec(dllexport) int xlAutoClose(void);
