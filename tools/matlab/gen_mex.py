@@ -16,16 +16,23 @@ def array_code(typ: str, dims: list[int], value: str, target: str) -> str:
     rows, cols = ([*dims, 1, 1])[:2] if dims else (1, 1)
     scalar = "float" if typ == "float" or typ.endswith("_f32") else "double"
     cls = "mxSINGLE_CLASS" if scalar == "float" else "mxDOUBLE_CLASS"
-    mode = "mxCOMPLEX" if "complex" in typ else "mxREAL"
+    complex_output = "complex" in typ
     value += ("[array_row]" if dims else "") + ("[array_col]" if len(dims) > 1 else "")
-    code = f"mxArray *{target} = mxCreateNumericMatrix({rows}, {cols}, {cls}, {mode});\n"
-    code += f"for (size_t array_row = 0; array_row < {rows}; ++array_row) {{\n"
-    code += f"for (size_t array_col = 0; array_col < {cols}; ++array_col) {{\n"
-    parts = (("Data", ".re"), ("ImagData", ".im")) if "complex" in typ else (("Data", ""),)
-    for getter, component in parts:
-        code += f"(({scalar} *)mxGet{getter}({target}))[array_row+{rows}*array_col] = "
-        code += f"{value}{component};\n"
-    return code + "}}\n"
+    code = ""
+    parts = (("re", ".re"), ("im", ".im")) if complex_output else (("value", ""),)
+    for plane, component in parts:
+        dest = target + "_" + plane
+        code += f"mxArray *{dest} = mxCreateNumericMatrix({rows}, {cols}, {cls}, mxREAL);\n"
+        code += f"for (size_t array_row = 0; array_row < {rows}; ++array_row) {{\n"
+        code += f"for (size_t array_col = 0; array_col < {cols}; ++array_col) {{\n"
+        code += f"(({scalar} *)mxGetData({dest}))[array_row+{rows}*array_col] = "
+        code += f"{value}{component};\n}}}}\n"
+    if complex_output:
+        code += f"mxArray *{target} = mxCreateCellMatrix(1, 2);\n"
+        code += f"mxSetCell({target}, 0, {target}_re); mxSetCell({target}, 1, {target}_im);\n"
+    else:
+        code += f"mxArray *{target} = {target}_value;\n"
+    return code
 
 
 def writers(structs: dict[str, str]) -> str:
@@ -118,11 +125,13 @@ def adapters(name: str, args: list, inputs: list, structs: dict) -> str:
     """Generate both precision entry points for one signature."""
     code = ""
     for suffix in ("", "_f32"):
-        code += f"static mxArray *call_{name}{suffix}(const mxArray *const *inputs) {{\n"
+        code += f"static mxArray *call_{name}{suffix}("
+        code += "const mxArray *const *inputs, mxArray **error) {\n"
         code += "rm_unitary_error_detail detail = {0};\n"
         segment, params, outputs = argument_code(args, inputs, suffix, structs)
         code += segment
-        code += f"check_status(rm_unitary_{name}{suffix}({', '.join(params)}), &detail);\n"
+        code += f"int32_t status = rm_unitary_{name}{suffix}({', '.join(params)});\n"
+        code += "if (status != 0) { *error = write_error(status, &detail); return NULL; }\n"
         for t, field, dim in outputs:
             if t in structs:
                 code += f"mxArray *result_{field} = write_{t}(&{field});\n"
@@ -174,11 +183,13 @@ def render() -> tuple[dict[str, str], list[str], list[str]]:
             for a, core in zip(inputs, cores, strict=True)
         )
         help_text = f"% {name.upper()} Evaluate {name}.\n% Usage: result = {name}({params}).\n"
-        help_text += help_inputs + "\n% Output: numeric or C-field struct; batch shape retained.\n"
+        help_text += help_inputs + "\n% Output: numeric or C-field struct.\n"
+        help_text += "% [result, err] returns C errors as data; batch shape retained.\n"
         help_text += "% Errors: ricemath:unitary:<kind> with C field, reason and status.\n"
         call = f"ricemath_unitary_call('{name}', [{' '.join(map(str, cores))}], {params})"
         files[f"+ricemath/+unitary/{name}.m"] = (
-            f"function result = {name}({params})\n{help_text}{COPYRIGHT}    result = {call};\nend\n"
+            f"function varargout = {name}({params})\n{help_text}{COPYRIGHT}"
+            f"    [varargout{{1:nargout}}] = {call};\nend\n"
         )
     files["ricemath_unitary_mex_table.h"] = (
         code + "static const Binding bindings[] = {\n" + ",\n".join(entries) + "\n};\n"
