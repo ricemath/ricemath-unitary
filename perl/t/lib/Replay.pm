@@ -9,32 +9,32 @@ our @EXPORT_OK = qw(read_rows replay_row function_names bits64 bits32 values_fro
 # Each function: [ argument layout, result type ]. Layout letters: S rest as scalars,
 # V one real array, M2 and M4 one matrix, U dimension and one slice, W dimension and two slices.
 my %function = (
-    average_gate_fidelity    => [ ['W'],        'T' ],
-    average_gate_infidelity  => [ ['W'],        'T' ],
-    canonical_gate           => [ ['S'],        'M4' ],
-    frobenius_distance       => [ ['W'],        'T' ],
-    from_magic_basis         => [ ['M4'],       'M4' ],
-    kak_decompose            => [ ['M4'],       'Kak' ],
+    average_gate_fidelity    => [ ['W'],          'T' ],
+    average_gate_infidelity  => [ ['W'],          'T' ],
+    canonical_gate           => [ ['S'],          'M4' ],
+    frobenius_distance       => [ ['W'],          'T' ],
+    from_magic_basis         => [ ['M4'],         'M4' ],
+    kak_decompose            => [ ['M4'],         'Kak' ],
     kron                     => [ [ 'M2', 'M2' ], 'M4' ],
-    kron_factor              => [ ['M4'],       'Local' ],
-    magic_basis              => [ ['M4'],       'M4' ],
-    makhlin_from_weyl        => [ ['V'],        'T3' ],
-    makhlin_invariants       => [ ['M4'],       'T3' ],
-    phase_invariant_distance => [ ['W'],        'T' ],
-    process_fidelity         => [ ['W'],        'T' ],
-    rx                       => [ ['S'],        'M2' ],
-    ry                       => [ ['S'],        'M2' ],
-    rz                       => [ ['S'],        'M2' ],
-    special_unitary          => [ ['M4'],       'Special' ],
-    symmetric_unitary_eigen  => [ ['M4'],       'Eigen' ],
-    trace_overlap            => [ ['W'],        'Complex' ],
-    u3                       => [ ['S'],        'M2' ],
-    u3_angles                => [ ['M2'],       'Euler' ],
-    unitarity_defect         => [ ['U'],        'T' ],
-    weyl_chamber             => [ ['V'],        'Chamber' ],
-    weyl_coordinates         => [ ['M4'],       'T3' ],
-    zxz_angles               => [ ['M2'],       'Euler' ],
-    zyz_angles               => [ ['M2'],       'Euler' ],
+    kron_factor              => [ ['M4'],         'Local' ],
+    magic_basis              => [ ['M4'],         'M4' ],
+    makhlin_from_weyl        => [ ['V'],          'T3' ],
+    makhlin_invariants       => [ ['M4'],         'T3' ],
+    phase_invariant_distance => [ ['W'],          'T' ],
+    process_fidelity         => [ ['W'],          'T' ],
+    rx                       => [ ['S'],          'M2' ],
+    ry                       => [ ['S'],          'M2' ],
+    rz                       => [ ['S'],          'M2' ],
+    special_unitary          => [ ['M4'],         'Special' ],
+    symmetric_unitary_eigen  => [ ['M4'],         'Eigen' ],
+    trace_overlap            => [ ['W'],          'Complex' ],
+    u3                       => [ ['S'],          'M2' ],
+    u3_angles                => [ ['M2'],         'Euler' ],
+    unitarity_defect         => [ ['U'],          'T' ],
+    weyl_chamber             => [ ['V'],          'Chamber' ],
+    weyl_coordinates         => [ ['M4'],         'T3' ],
+    zxz_angles               => [ ['M2'],         'Euler' ],
+    zyz_angles               => [ ['M2'],         'Euler' ],
 );
 
 # Field order of record results, the order of the C structures.
@@ -70,15 +70,16 @@ sub read_rows {
     close $fh or croak "cannot close $path: $!";
     chomp @lines;
     my $end = pop @lines;
-    croak 'the last line is not END' if !defined $end || $end !~ m{\AEND[ ](\d+)\z}x;
-    return ( $1, map { [ split m{\t}x, $_, -1 ] } @lines );
+    my ($count) = defined $end ? ( $end =~ m{\AEND[ ](\d+)\z}x ) : ();
+    croak 'the last line is not END' if !defined $count;
+    return ( $count, map { [ split m{\t}x, $_, -1 ] } @lines );
 }
 
 sub arguments {
     my ( $layout, @values ) = @_;
     my @args;
     for my $kind ( @{$layout} ) {
-        if ( $kind eq 'S' ) { push @args, splice @values; }
+        if    ( $kind eq 'S' ) { push @args, splice @values; }
         elsif ( $kind eq 'V' ) { push @args, [ splice @values ]; }
         elsif ( $kind =~ m{\AM([24])\z}x ) {
             my $count = $kind eq 'M2' ? 8 : 32;
@@ -101,7 +102,9 @@ sub flatten {
         my $order = $fields{$type} or croak "no field order for $type";
         return map { flatten( $_, $value->{$_} ) } @{$order};
     }
-    return $value + 0;
+
+    # Preserve floating-point bits, including the sign of zero, for replay comparisons.
+    return $value;
 }
 
 # Replays one R line. Returns the empty string when equal, else a difference text.
@@ -110,7 +113,7 @@ sub replay_row {
     my ( $tag, $precision, $name, $where, $input, $code, $expected, $field ) = @{$row};
     return "bad row $where" if @{$row} != 8 || $tag ne 'R' || $precision !~ m{\Af(?:32|64)\z}x;
     my $entry = $function{$name} or return "$precision $name $where: unknown function";
-    my $sub = Math::RiceMath::Unitary->can( $precision eq 'f32' ? "${name}_f32" : $name )
+    my $sub   = Math::RiceMath::Unitary->can( $precision eq 'f32' ? "${name}_f32" : $name )
         or return "$precision $name $where: no public sub";
     my @args   = arguments( $entry->[0], values_from_hex($input) );
     my $result = eval { $sub->(@args) };
@@ -119,7 +122,10 @@ sub replay_row {
             if !ref $error || !$error->can('status');
         my $actual = $error->field // q{};
         $actual = q{-} if $actual eq q{};
-        return "$precision $name $where: code " . $error->status . " field $actual, want $code $field"
+        return
+              "$precision $name $where: code "
+            . $error->status
+            . " field $actual, want $code $field"
             if $error->status != $code || $actual ne $field;
         return q{};
     }
