@@ -17,3 +17,4 @@ The gate stopped in Go staticcheck because its default cache is read-only. Rerun
 The rerun uses only writable build-cache paths and has passed the core checks again. Final changes are confined to the four requested files plus this required worker note; no fixture, source API, gate or lint configuration changed.
 The writable-cache rerun passed staticcheck and golangci-lint with zero issues; Go race tests and remaining binding checks are in progress. No further source changes are planned.
 Go race tests and benchmarks passed. The gate is compiling its configured cross-platform Go targets; all requested documentation and checker code is finished and separately validated.
+The rerun passed Go cross builds and advanced through Perl and MATLAB/Octave checks to Excel checks. The XLL runtime remains unavailable without the Windows Rust target; strict cross-compiler/lint checks and the host-adapted UDF replay passed separately.
