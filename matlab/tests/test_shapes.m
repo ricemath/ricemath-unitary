@@ -101,3 +101,25 @@ end
 %! try, ricemath_unitary_mex('diamond_distance_from_phases', {eye(2)});
 %!     error('test:missing', 'Expected invalid input');
 %! catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input'); end
+
+%!test % Given pair slices, when either length differs from d*d, then name the core field.
+%! names = {'trace_overlap', 'frobenius_distance', 'phase_invariant_distance', ...
+%!          'process_fidelity', 'average_gate_fidelity', 'average_gate_infidelity'};
+%! for precision = {'double', 'single'}
+%!     good = cast([1, 0, 0, 1], precision{1});
+%!     for count = [0, 3, 5]
+%!         bad = cast(zeros(count, 1), precision{1});
+%!         for slot = 2:3
+%!             args = {2, good, good}; args{slot} = bad;
+%!             field = 'u'; if slot == 3, field = 'v'; end
+%!             for k = 1:numel(names)
+%!                 try, feval(['ricemath.unitary.' names{k}], args{:});
+%!                     error('test:missing', 'Expected invalid input');
+%!                 catch fault
+%!                     assert(fault.identifier, 'ricemath:unitary:invalid_input');
+%!                     assert(~isempty(strfind(fault.message, [field ':'])));
+%!                 end
+%!             end
+%!         end
+%!     end
+%! end
