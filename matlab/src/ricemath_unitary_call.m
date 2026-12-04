@@ -8,6 +8,7 @@ function result = ricemath_unitary_call(name, cores, varargin)
     shape = [1, 1];
     for k = 1:numel(args)
         value = varargin{k};
+        if isstruct(value) && isfield(value, 'm'), value = value.m; end
         if ~(isa(value, 'single') || isa(value, 'double')) || issparse(value)
             error('ricemath:unitary:invalid_input', 'Expected full single or double input');
         end
@@ -37,8 +38,7 @@ function result = ricemath_unitary_call(name, cores, varargin)
     output = ricemath_unitary_mex(name, args{:});
     if numel(output) == 1
         result = output{1};
-    elseif isempty(output)
-        result = reshape([], shape);
+    elseif isempty(output), result = reshape([], shape);
     elseif isstruct(output{1}) || isscalar(output{1})
         result = reshape([output{:}], shape);
     else

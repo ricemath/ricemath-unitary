@@ -3,7 +3,6 @@ function test_part1()
     % Usage: test('test_part1.m'). Inputs and expected bits come from the Rust run.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! % Given three modules, when called, then match bits from one Rust run.
 %! lines = strsplit(fileread(getenv('RICEMATH_UNITARY_RESULTS')), '\n');
@@ -20,24 +19,18 @@ end
 %!         args = typecast(bits, 'double');
 %!         expected = strsplit(cols{7}, ',');
 %!         if strcmp(precision{1}, 'f32'), args = single(args); end
-%!         if strcmp(name{1}, 'rx')
-%!             args = {args(1)};
+%!         if strcmp(name{1}, 'rx'), args = {args(1)};
 %!         elseif strcmp(name{1}, 'zyz_angles')
 %!             args = {reshape(complex(args(1:2:end), args(2:2:end)), 2, 2).'};
-%!         else
-%!             args = {args(:)};
-%!         end
+%!         else, args = {args(:)}; end
 %!         result = feval(['ricemath.unitary.' name{1}], args{:});
 %!         if isstruct(result) && isfield(result, 'm')
 %!             z = reshape(result.m.', 1, []); result = [real(z); imag(z)];
-%!         elseif isstruct(result)
-%!             result = cell2mat(struct2cell(result));
-%!         end
+%!         elseif isstruct(result), result = cell2mat(struct2cell(result)); end
 %!         actual = cellstr(lower(dec2hex(typecast(double(result(:)), 'uint64'), 16)));
 %!         assert(actual(:), expected(:));
 %!     end
 %! end
-
 %!test
 %! % Given broadcast angles, when evaluated, then preserve the expanded shape.
 %! result = ricemath.unitary.u3(single([0.1; 0.2]), single([0.3, 0.4, 0.5]), 0);
@@ -45,7 +38,6 @@ end
 %! assert(isa(result(1).m, 'single'));
 %! scalar = ricemath.unitary.u3(single(0.2), single(0.5), single(0));
 %! assert(result(2, 3).m, scalar.m);
-
 %!test
 %! % Given invalid input, when evaluated, then throw the C kind identifier.
 %! try
@@ -55,7 +47,6 @@ end
 %!     assert(fault.identifier, 'ricemath:unitary:invalid_input');
 %!     assert(~isempty(strfind(fault.message, 'theta')));
 %! end
-
 %!test
 %! % Given generated names, when enumerated, then every name has a wrapper.
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
