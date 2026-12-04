@@ -40,16 +40,9 @@ await test("Given two valid inputs per part 3 function, Excel preserves wrapper 
       e = [0.3, 0.1, 0.05];
     const u = f.canonicalGate(...(c as [number, number, number])),
       v = f.rx(x);
-    for (const name of [
-      "special_unitary",
-      "magic_basis",
-      "from_magic_basis",
-      "symmetric_unitary_eigen",
-      "kak_decompose",
-      "synthesize",
-      "weyl_coordinates",
-      "mirror_weyl_coordinates",
-    ])
+    for (const name of "special_unitary magic_basis from_magic_basis symmetric_unitary_eigen kak_decompose synthesize weyl_coordinates mirror_weyl_coordinates".split(
+      " ",
+    ))
       check(name, [u], [range(u)]);
     for (const name of [
       "canonical_overlap",
@@ -57,12 +50,9 @@ await test("Given two valid inputs per part 3 function, Excel preserves wrapper 
       "canonical_average_gate_infidelity",
     ])
       check(name, [c, e], [[c], [e]]);
-    for (const name of [
-      "three_cnot_angles",
-      "three_cnot_circuit",
-      "mirror_from_weyl",
-      "is_perfect_entangler",
-    ])
+    for (const name of "three_cnot_angles three_cnot_circuit mirror_from_weyl is_perfect_entangler".split(
+      " ",
+    ))
       check(name, [c], [[c]]);
     check("cnot_count_from_weyl", [c, 1e-9], [[c], 1e-9]);
     check("cnot_count", [u, 1e-9], [range(u), 1e-9]);
@@ -74,14 +64,9 @@ await test("Given two valid inputs per part 3 function, Excel preserves wrapper 
       im: 0,
     }));
     check("unitarity_defect", [d, a], [d, [flat(a)]]);
-    for (const name of [
-      "trace_overlap",
-      "frobenius_distance",
-      "phase_invariant_distance",
-      "process_fidelity",
-      "average_gate_fidelity",
-      "average_gate_infidelity",
-    ])
+    for (const name of "trace_overlap frobenius_distance phase_invariant_distance process_fidelity average_gate_fidelity average_gate_infidelity".split(
+      " ",
+    ))
       check(name, [d, a, a], [d, [flat(a)], [flat(a)]]);
   }
 });
