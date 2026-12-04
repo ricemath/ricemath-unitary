@@ -46,9 +46,9 @@ static const Binding *lookup(const char *name)
 static mxArray *functions(void)
 {
     const size_t count = sizeof(bindings) / sizeof(bindings[0]);
-    mxArray *result = mxCreateCellMatrix(count + 1, 1);
-    for (size_t i = 0; i < count; ++i) { mxSetCell(result, i, mxCreateString(bindings[i].name)); }
-    mxSetCell(result, count, mxCreateString("version"));
+    mxArray *result = mxCreateCellMatrix((mwSize)(count + 1), 1);
+    for (size_t i = 0; i < count; ++i) { mxSetCell(result, (mwIndex)i, mxCreateString(bindings[i].name)); }
+    mxSetCell(result, (mwIndex)count, mxCreateString("version"));
     return result;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
@@ -76,11 +76,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             const mxArray *args[8] = {NULL};
             int narrow = 0;
             for (size_t j = 0; j < binding->nargs; ++j) {
-                args[j] = mxGetCell(prhs[j + 1], i);
+                args[j] = mxGetCell(prhs[j + 1], (mwIndex)i);
                 if (args[j] == NULL) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Empty argument cell"); }
                 narrow = narrow || mxIsSingle(args[j]);
             }
-            mxSetCell(plhs[0], i, (narrow != 0 ? binding->narrow : binding->wide)(args));
+            mxSetCell(plhs[0], (mwIndex)i, (narrow != 0 ? binding->narrow : binding->wide)(args));
         }
     }
 }

@@ -41,11 +41,14 @@ def writers(structs: dict[str, str]) -> str:
         code += f"const char *fields[] = {{{names}}};\n"
         code += f"mxArray *result = mxCreateStructMatrix(1, 1, {len(fields)}, fields);\n"
         for ft, field, sizes in fields:
-            dims = [int(n.replace("RM_UNITARY_MAX_MOVES", "10")) for n in re.findall(r"\[(\w+)\]", sizes)]
+            dims = [
+                int(n.replace("RM_UNITARY_MAX_MOVES", "10"))
+                for n in re.findall(r"\[(\w+)\]", sizes)
+            ]
             if ft in structs and "complex" not in ft:
                 if dims:
                     code += f"mxArray *{field} = mxCreateCellMatrix({dims[0]}, 1);\n"
-                    code += f"for (size_t i = 0; i < {dims[0]}; ++i) mxSetCell({field}, i, write_{ft}(&v->{field}[i]));\n"
+                    code += f"for (size_t i = 0; i < {dims[0]}; ++i) mxSetCell({field}, (mwIndex)i, write_{ft}(&v->{field}[i]));\n"
                 else:
                     code += f"mxArray *{field} = write_{ft}(&v->{field});\n"
             else:
@@ -72,11 +75,11 @@ def argument_code(args: list, inputs: list, suffix: str, structs: dict) -> tuple
         j = [x[3] for x in inputs].index(field)
         if "mat" in t:
             n = int(t.removesuffix("_f32")[-1])
-            code += f"require_size(inputs[{j}], {n*n});\n"
+            code += f"require_size(inputs[{j}], {n * n});\n"
             for r in range(n):
                 for c in range(n):
                     for component in ("re", "im"):
-                        code += f"{field}.m[{r}][{c}].{component} = ({'float' if suffix else 'double'})number(inputs[{j}], {r+n*c}, {int(component == 'im')});\n"
+                        code += f"{field}.m[{r}][{c}].{component} = ({'float' if suffix else 'double'})number(inputs[{j}], {r + n * c}, {int(component == 'im')});\n"
         else:
             count = int(dim[1:-1]) if dim else 1
             code += f"require_real(inputs[{j}], {count});\n"
@@ -126,17 +129,26 @@ def render() -> tuple[dict[str, str], list[str], list[str]]:
             continue
         args = re.findall(r"(const )?(\w+) (\*?)(\w+)(\[\d+\])?", signature)
         inputs = [a for a in args if not a[3].startswith("out") and a[3] != "detail"]
-        cores = [(-int(t[-1]) if "mat" in t else int(d[1:-1]) if d else 0) for _, t, _, _, d in inputs]
+        cores = [
+            (-int(t[-1]) if "mat" in t else int(d[1:-1]) if d else 0) for _, t, _, _, d in inputs
+        ]
         names.append(name)
         code += adapters(name, args, inputs, structs)
         entries.append(f'{{"{name}", {len(inputs)}, call_{name}, call_{name}_f32}}')
         params = ", ".join(a[3] for a in inputs)
-        help_inputs = "\n".join(f"%   {a[3]}: {'matrix (dimensionless)' if core < 0 else 'real radians'}, single or double." for a, core in zip(inputs, cores, strict=True))
-        files[f"+ricemath/+unitary/{name}.m"] = f"function result = {name}({params})\n% {name.upper()} Evaluate the C library {name} function.\n% Usage: result = ricemath.unitary.{name}({params}).\n{help_inputs}\n% Output: numeric value or struct with C field names; batch shape preserved.\n% Errors: ricemath:unitary:<C kind>, with the C error detail text.\n{COPYRIGHT}    result = ricemath_unitary_call('{name}', [{' '.join(map(str, cores))}], {params});\nend\n"
+        help_inputs = "\n".join(
+            f"%   {a[3]}: {'matrix (dimensionless)' if core < 0 else 'real radians'}, single or double."
+            for a, core in zip(inputs, cores, strict=True)
+        )
+        files[f"+ricemath/+unitary/{name}.m"] = (
+            f"function result = {name}({params})\n% {name.upper()} Evaluate the C library {name} function.\n% Usage: result = ricemath.unitary.{name}({params}).\n{help_inputs}\n% Output: numeric value or struct with C field names; batch shape preserved.\n% Errors: ricemath:unitary:<C kind>, with the C error detail text.\n{COPYRIGHT}    result = ricemath_unitary_call('{name}', [{' '.join(map(str, cores))}], {params});\nend\n"
+        )
     code += "static const Binding bindings[] = {\n" + ",\n".join(entries) + "\n};\n"
     files["ricemath_unitary_mex_table.h"] = code
     files["miss_hit.cfg"] = "# Generated; wrappers are mechanical.\nenable: false\n"
-    files["+ricemath/+unitary/version.m"] = f"function result = version()\n% VERSION Return the C library version string.\n% Usage: result = ricemath.unitary.version(). No inputs or errors.\n{COPYRIGHT}    result = ricemath_unitary_mex('version');\nend\n"
+    files["+ricemath/+unitary/version.m"] = (
+        f"function result = version()\n% VERSION Return the C library version string.\n% Usage: result = ricemath.unitary.version(). No inputs or errors.\n{COPYRIGHT}    result = ricemath_unitary_mex('version');\nend\n"
+    )
     return files, [*names, "version"], skipped
 
 
@@ -159,7 +171,17 @@ def main() -> int:
         actual = path.read_text() if path.exists() else ""
         if args.check and actual != expected:
             failed = True
-            print("".join(difflib.unified_diff(actual.splitlines(keepends=True), expected.splitlines(keepends=True), fromfile=name, tofile=name)), end="")
+            print(
+                "".join(
+                    difflib.unified_diff(
+                        actual.splitlines(keepends=True),
+                        expected.splitlines(keepends=True),
+                        fromfile=name,
+                        tofile=name,
+                    )
+                ),
+                end="",
+            )
         elif not args.check:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected)
