@@ -86,7 +86,17 @@ function argumentsFor(name: string, a: number[]): (number | number[][])[] {
   if (name === "kron") return [range(0, 2), range(8, 2)];
   if (name === "locally_equivalent") return [range(0, 4), range(32, 4), a[64] ?? NaN];
   if (name.endsWith("angles") || name === "controlled") return [range(0, 2)];
-  if (name.endsWith("from_weyl") || name === "weyl_chamber") return [[a]];
+  if (
+    [
+      "makhlin_from_weyl",
+      "mirror_from_weyl",
+      "entangling_power_from_weyl",
+      "operator_schmidt_from_weyl",
+      "operator_entanglement_from_weyl",
+      "weyl_chamber",
+    ].includes(name)
+  )
+    return [[a]];
   if (
     ["kron_factor", "makhlin_invariants", "entangling_power", "operator_entanglement"].includes(
       name,
