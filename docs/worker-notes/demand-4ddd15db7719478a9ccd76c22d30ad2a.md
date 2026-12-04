@@ -6,3 +6,4 @@ Focused clang-tidy and baseline checks pass. Rust windows-gnu target is absent, 
 MinGW strict C syntax checks and cppcheck both pass for xll.c and the included replay harness. Full gate still running; no further source changes indicated.
 - 2026-12-04T14:15:42Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-4ddd15db7719478a9ccd76c22d30ad2a.md, excel-xll/tests/harness.c, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts, tools/lint/baseline.txt, wasm/examples/fixture_results.rs, wasm/js/unitary.d.ts, wasm/js/unitary.js, wasm/src/lib.rs, wasm/tests/replay.mjs.
 Waiting for the full project gate after clean focused C/compiler/lint checks; the Wine integration remains skipped because the Windows Rust target is unavailable.
+Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in /tmp; this changes only the test process environment.
