@@ -23,7 +23,8 @@ def array_code(typ: str, dims: list[int], value: str, target: str) -> str:
     code += f"for (size_t array_col = 0; array_col < {cols}; ++array_col) {{\n"
     parts = (("Data", ".re"), ("ImagData", ".im")) if "complex" in typ else (("Data", ""),)
     for getter, component in parts:
-        code += f"(({scalar} *)mxGet{getter}({target}))[array_row+{rows}*array_col] = {value}{component};\n"
+        code += f"(({scalar} *)mxGet{getter}({target}))[array_row+{rows}*array_col] = "
+        code += f"{value}{component};\n"
     return code + "}}\n"
 
 
