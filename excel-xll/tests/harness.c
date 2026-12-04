@@ -1,6 +1,12 @@
 /* Registration and UDF contract checks; independent Excel callback host. */
 #include <stddef.h>
 #include <stdint.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Required preamble for MinGW component headers.
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <winnt.h>
+#include <stringapiset.h>
+#include <winnls.h>
 #include "xll_abi.h"
 #include "ricemath_unitary.h"
 #include <math.h>
@@ -80,7 +86,7 @@ static void exercise(HMODULE module, size_t row) {
     int32_t status;
     if (row == 0) {
         rm_unitary_chamber_reduction output = {0};
-        memset(input, 0, sizeof input);
+        for (size_t i = 0; i < 4; ++i) { input[i] = (double)i - 1.5; }
         status = rm_unitary_weyl_chamber(input, &output, NULL);
         memcpy(expected, output.theta, sizeof output.theta);
         memcpy(expected + 4, output.raw, sizeof output.raw);
@@ -95,7 +101,9 @@ static void exercise(HMODULE module, size_t row) {
             expected[12 + 3 * i] = (double)output.moves[i].b;
         }
     } else {
-        rm_unitary_mat2 matrix = {{{{1, 0}, {0, 0}}, {{0, 0}, {1, 0}}}};
+        rm_unitary_mat2 matrix = {0};
+        check(rm_unitary_u3(0.7, 0.3, -0.4, &matrix, NULL) == 0, "construct input");
+        for (size_t i = 0; i < 4; ++i) { input[2 * i] = matrix.m[i / 2][i % 2].re; input[2 * i + 1] = matrix.m[i / 2][i % 2].im; }
         rm_unitary_euler_angles output = {0};
         if (row == 1) { status = rm_unitary_zxz_angles(&matrix, &output, NULL); }
         else if (row == 2) { status = rm_unitary_xyx_angles(&matrix, &output, NULL); }
@@ -112,10 +120,10 @@ static void exercise(HMODULE module, size_t row) {
     check(call != NULL, "UDF export"); if (call == NULL) { return; }
     const XLOPER12 *result = call(&argument);
     verify_result(result, expected, width);
-    cells[0].val.num = NAN; result = call(&argument);
-    check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid numeric input");
     argument.val.array.columns = 3; result = call(&argument);
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "wrong slice length");
+    argument.val.array.columns = 4; cells[0].val.num = NAN; result = call(&argument);
+    check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid numeric input");
     coerce_failure = 1; result = call(&argument); coerce_failure = 0;
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrValue, "coercion failure");
 }
