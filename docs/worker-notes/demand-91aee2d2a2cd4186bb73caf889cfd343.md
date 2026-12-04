@@ -13,3 +13,5 @@ Full gate stopped at existing Go static-analysis step before XLL; reproducing it
 Go staticcheck failure is a read-only default cache outside workspace. Rerun gate with XDG_CACHE_HOME inside target/cache.
 Verification continues with writable tool caches; monitoring full gate and focused XLL cross-build/harness.
 XLL cross-build and static analysis pass. Wine default /run/user/1001/wine is read-only; use target/xll/runtime for XDG_RUNTIME_DIR.
+Verification continues with writable tool caches; monitoring full gate and focused XLL cross-build/harness.
+XDG_RUNTIME_DIR override alone did not move wineserver runtime. Checking Wine launcher and runtime environment without reading implementation source.
