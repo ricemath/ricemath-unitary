@@ -12,7 +12,8 @@ end
 %!         prefix = sprintf('R\t%s\t%s\t', precision{1}, name{1});
 %!         rows = find(strncmp(lines, prefix, numel(prefix)));
 %!         cols = strsplit(lines{rows(3)}, '\t');
-%!         hex = strsplit(cols{5}, ','); bits = cellfun(@(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), ...
+%!         hex = strsplit(cols{5}, ',');
+%!         bits = cellfun(@(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), ...
 %!                                   uint64(hex2dec(h(9:16)))), hex);
 %!         args = typecast(bits, 'double'); expected = strsplit(cols{7}, ',');
 %!         if strcmp(precision{1}, 'f32'), args = single(args); end

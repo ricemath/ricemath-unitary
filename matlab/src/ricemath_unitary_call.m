@@ -15,7 +15,7 @@ function result = ricemath_unitary_call(name, cores, varargin)
         else
             count = abs(cores(k));
             bad = cores(k) < 0 && (size(value, 1) ~= count || size(value, 2) ~= count);
-            count = count ^ (1 + (cores(k) < 0));
+            count = count^(1 + (cores(k) < 0));
             if bad || numel(value) ~= count
                 error('ricemath:unitary:invalid_input', 'Wrong fixed-size input shape');
             end

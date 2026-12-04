@@ -43,20 +43,20 @@ static mxArray *functions(void) {
     return result;
 }
 static mxArray *evaluate(const Binding *binding, const mxArray *prhs[]) {
+    for (size_t j = 0; j < binding->nargs; ++j) {
+        if (!mxIsCell(prhs[j + 1]) || mxGetNumberOfElements(prhs[j + 1]) != mxGetNumberOfElements(prhs[1])) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Expected equally shaped argument cells"); }
+    }
+    mxArray *result = mxCreateCellArray(mxGetNumberOfDimensions(prhs[1]), mxGetDimensions(prhs[1]));
+    for (size_t i = 0; i < mxGetNumberOfElements(prhs[1]); ++i) {
+        const mxArray *args[8] = {NULL};
+        int narrow = 0;
         for (size_t j = 0; j < binding->nargs; ++j) {
-            if (!mxIsCell(prhs[j + 1]) || mxGetNumberOfElements(prhs[j + 1]) != mxGetNumberOfElements(prhs[1])) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Expected equally shaped argument cells"); }
+            args[j] = mxGetCell(prhs[j + 1], (mwIndex)i);
+            if (args[j] == NULL) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Empty argument cell"); }
+            narrow = narrow || mxIsSingle(args[j]);
         }
-        mxArray *result = mxCreateCellArray(mxGetNumberOfDimensions(prhs[1]), mxGetDimensions(prhs[1]));
-        for (size_t i = 0; i < mxGetNumberOfElements(prhs[1]); ++i) {
-            const mxArray *args[8] = {NULL};
-            int narrow = 0;
-            for (size_t j = 0; j < binding->nargs; ++j) {
-                args[j] = mxGetCell(prhs[j + 1], (mwIndex)i);
-                if (args[j] == NULL) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Empty argument cell"); }
-                narrow = narrow || mxIsSingle(args[j]);
-            }
-            mxSetCell(result, (mwIndex)i, (narrow != 0 ? binding->narrow : binding->wide)(args));
-        }
+        mxSetCell(result, (mwIndex)i, (narrow != 0 ? binding->narrow : binding->wide)(args));
+    }
     return result;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
