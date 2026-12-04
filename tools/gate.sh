@@ -263,24 +263,18 @@ XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-con
 step "XLL: capi static library (windows-gnu)"
 cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-unitary-capi
 step "XLL: cross build with -Werror"
-if xll_ready; then
-  mkdir -p target/xll
-  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-unitary-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -1)
-  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-  XLL_LIB="target/$XLL_TARGET/release/libricemath_unitary_capi.a"
-  "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_unitary.xll
-  "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-fi
+mkdir -p target/xll
+NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-unitary-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_unitary_capi.a"
+"$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_unitary.xll
+"$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
-if xll_ready; then
-  XLL_SYSTEM=$("$XLL_CC" -print-sysroot)/include
-  if [ ! -f "$XLL_SYSTEM/windows.h" ]; then XLL_SYSTEM="/usr/$($XLL_CC -dumpmachine)/include"; fi
-  if have clang-tidy; then clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYSTEM"; fi
-  if have cppcheck; then cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c; fi
-fi
+XLL_SYSTEM=$("$XLL_CC" -print-sysroot)/include
+if [ ! -f "$XLL_SYSTEM/windows.h" ]; then XLL_SYSTEM="/usr/$($XLL_CC -dumpmachine)/include"; fi
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_SYSTEM"
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
-if xll_ready && have wine; then
-  cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_unitary.xll target/xll/fixture_results.tsv tests/fixtures
-fi
+cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_unitary.xll target/xll/fixture_results.tsv tests/fixtures
 printf '\nGATE GREEN\n'
