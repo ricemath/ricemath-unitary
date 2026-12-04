@@ -63,8 +63,10 @@ await test("Given the wasm module, when the example runs, then its output equals
 });
 
 await test("Given one changed output line, when compared, then the failure names that line", (): void => {
-  const original = block(document(), "text");
+  const doc = document();
+  const original = block(doc, "text");
   const lines = original.split("\n");
   lines[2] = "changed result";
-  assert.throws((): void => equalLines(original, lines.join("\n")), /example output line 3/);
+  const changed = doc.replace(original, lines.join("\n"));
+  assert.throws((): void => equalLines(original, block(changed, "text")), /example output line 3/);
 });
