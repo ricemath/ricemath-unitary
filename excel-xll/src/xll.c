@@ -1,7 +1,8 @@
 /* Native Excel entry points over the checked C library. */
-#include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_unitary.h"
 #include <string.h>
