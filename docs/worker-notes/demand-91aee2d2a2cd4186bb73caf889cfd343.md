@@ -7,3 +7,4 @@ Direct MinGW headers compile without windows.h; stddef.h after platform headers 
 Full gate passed the previously failing baseline check and its self-test. Resolving remaining size_t header attribution in clang-tidy.
 Clang identifies size_t in MinGW corecrt.h. Direct corecrt.h plus API headers passes clang-tidy with zero project diagnostics and no exceptions.
 - 2026-12-04T12:21:49Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/worker-notes/demand-91aee2d2a2cd4186bb73caf889cfd343.md, excel-xll/src/xll.c, excel-xll/tests/harness.c.
+Full gate continues through Rust workspace tests; observed test groups pass. No source changes after focused lint success.
