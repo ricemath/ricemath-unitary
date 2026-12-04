@@ -22,3 +22,4 @@ Verification continues with writable tool caches; monitoring full gate and focus
 Testing Wine in a private mount namespace with temporary runtime storage; no host runtime files are changed.
 Private namespace permits Wine startup, but LoadLibraryW fails. Diagnosing imported DLL availability; full gate remains running in original sandbox.
 Wine isolated run exposed missing libgcc_s_seh-1.dll in XLL imports. Add -static-libgcc only to XLL shared-link command to keep the add-in self-contained.
+XLL harness now passes all four UDFs under isolated Wine (kept prefix: 0.91 seconds). Existing Excel absent-tools test exposes direct compiler detection; use shared have helper so absence checks remain testable.
