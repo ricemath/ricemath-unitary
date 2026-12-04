@@ -10,3 +10,4 @@ Clang identifies size_t in MinGW corecrt.h. Direct corecrt.h plus API headers pa
 Full gate continues through Rust workspace tests; observed test groups pass. No source changes after focused lint success.
 Full gate passed std/no_std Rust tests, documentation, microcontroller builds, and C smoke tests; continuing binding checks.
 Full gate stopped at existing Go static-analysis step before XLL; reproducing its diagnostic without changing protected files.
+Go staticcheck failure is a read-only default cache outside workspace. Rerun gate with XDG_CACHE_HOME inside target/cache.
