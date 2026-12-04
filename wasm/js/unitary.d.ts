@@ -28,6 +28,8 @@ export interface Functions {
   zyzAngles(u: Matrix): EulerAngles;
   u3Angles(u: Matrix): EulerAngles;
   zxzAngles(u: Matrix): EulerAngles;
+  xyxAngles(u: Matrix): EulerAngles;
+  xzxAngles(u: Matrix): EulerAngles;
   magicBasis(u: Matrix): Matrix;
   fromMagicBasis(y: Matrix): Matrix;
   symmetricUnitaryEigen(m: Matrix): SymmetricEigen;
