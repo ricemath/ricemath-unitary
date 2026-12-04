@@ -25,12 +25,15 @@ export function table(file: URL): Record<string, string>[] {
   const first = lines.findIndex((l): boolean => !l.startsWith("#"));
   const header = lines[first];
   if (!header) throw new Error("missing fixture header");
-  return lines.slice(first + 1).map((line, i): Record<string, string> => ({
-    ...Object.fromEntries(
-      header.split("\t").map((key, j): [string, string] => [key, line.split("\t")[j] ?? ""]),
-    ),
-    line: String(first + i + 2),
-  }));
+  return lines
+    .slice(first + 1)
+    .map((line, i): Record<string, string> => ({
+      ...Object.fromEntries(
+        header.split("\t").map((key, j): [string, string] => [key, line.split("\t")[j] ?? ""]),
+      ),
+      line: String(first + i + 2),
+    }))
+    .filter((row): boolean => !(row.function ?? "").startsWith("#"));
 }
 
 export function extendedResults(): string {
