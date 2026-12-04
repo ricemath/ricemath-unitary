@@ -120,7 +120,7 @@ await test("Given native results, bound Excel functions preserve bits and mapped
     }
     replayed++;
   }
-  assert.equal(replayed, 0);
+  assert.equal(replayed, 1062);
   console.log(
     `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; all wrapper members bound`,
   );
