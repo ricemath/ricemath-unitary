@@ -4,6 +4,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 static int failures;
 static unsigned registered[4];
 static unsigned frees;
@@ -54,6 +57,18 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     check(0, "unexpected callback"); return 1;
 }
 typedef XLOPER12 *(*Udf)(XLOPER12 *);
+static void verify_result(const XLOPER12 *result, const double *expected, size_t width) {
+    check(result != NULL && result->xltype == xltypeMulti, "multi result");
+    if (result == NULL || result->xltype != xltypeMulti) { return; }
+    int shape = result->val.array.rows == 1 && result->val.array.columns == (int32_t)width && result->val.array.lparray != NULL;
+    check(shape, "result shape"); if (shape == 0) { return; }
+    for (size_t i = 0; i < width; ++i) {
+        uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+        memcpy(&actual_bits, &result->val.array.lparray[i].val.num, sizeof actual_bits);
+        memcpy(&expected_bits, &expected[i], sizeof expected_bits);
+        check(result->val.array.lparray[i].xltype == xltypeNum && actual_bits == expected_bits, "C result bits");
+    }
+}
 static void exercise(HMODULE module, size_t row) {
     double input[8] = {1, 0, 0, 0, 0, 0, 1, 0};
     double expected[41] = {0};
@@ -92,17 +107,10 @@ static void exercise(HMODULE module, size_t row) {
     argument.xltype = xltypeMulti; argument.val.array.lparray = cells;
     argument.val.array.rows = row == 0 ? 1 : 2; argument.val.array.columns = 4;
     (void)snprintf(procedure, sizeof procedure, "xll_%s", names[row]);
-    address = GetProcAddress(module, procedure); memcpy(&call, &address, sizeof call);
+    address = GetProcAddress(module, procedure); memcpy((void *)&call, (const void *)&address, sizeof call);
     check(call != NULL, "UDF export"); if (call == NULL) { return; }
     const XLOPER12 *result = call(&argument);
-    check(result != NULL && result->xltype == xltypeMulti, "multi result");
-    if (result != NULL && result->xltype == xltypeMulti) {
-        check(result->val.array.rows == 1 && result->val.array.columns == (int32_t)width, "result shape");
-        for (size_t i = 0; i < width; ++i) {
-            check(result->val.array.lparray[i].xltype == xltypeNum &&
-                  memcmp(&result->val.array.lparray[i].val.num, &expected[i], sizeof(double)) == 0, "C result bits");
-        }
-    }
+    verify_result(result, expected, width);
     cells[0].val.num = NAN; result = call(&argument);
     check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid numeric input");
     argument.val.array.columns = 3; result = call(&argument);
@@ -115,7 +123,7 @@ int main(int argc, char **argv) {
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
     check(module != NULL, "load XLL"); if (module == NULL) { return 1; }
-    address = GetProcAddress(module, "xlAutoOpen"); memcpy(&open_addin, &address, sizeof open_addin);
+    address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin);
     check(open_addin != NULL, "xlAutoOpen export");
     if (open_addin != NULL) { check(open_addin() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); exercise(module, i); }

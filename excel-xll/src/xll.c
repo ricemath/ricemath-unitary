@@ -2,6 +2,9 @@
 #include "xll_abi.h"
 #include "ricemath_unitary.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
 static _Thread_local XLOPER12 cells[41];
@@ -87,7 +90,7 @@ __declspec(dllexport) int xlAutoOpen(void);
 int xlAutoOpen(void) {
     HMODULE host = GetModuleHandleW(NULL);
     FARPROC address = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
-    memcpy(&callback, &address, sizeof callback);
+    memcpy((void *)&callback, (const void *)&address, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0}; int ok = 1;
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
