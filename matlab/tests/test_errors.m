@@ -40,3 +40,16 @@ end
 
 %!test
 %! test_errors();
+
+%!test % Given a failing batch element, then return its C detail and no partial result.
+%! [result, err] = ricemath.unitary.u3([0, 0], [0, Inf], 0);
+%! assert(isempty(result) && err.status == 513 && strcmp(err.field, 'phi'));
+%! assert(strcmp(err.message, 'invalid input phi: must be finite'));
+%! [result, err] = ricemath.unitary.rx([0, 1]);
+%! assert(isempty(err) && isequal(size(result), [1, 2]));
+
+%!test % Given invalid core dimensions and lengths, then two outputs retain encoded status.
+%! [result, err] = ricemath.unitary.unitarity_defect(0, []);
+%! assert(isempty(result) && err.status == 257 && strcmp(err.field, 'd'));
+%! [result, err] = ricemath.unitary.process_fidelity(2, [1, 0, 0, 1], []);
+%! assert(isempty(result) && err.status == 1025 && strcmp(err.field, 'v'));
