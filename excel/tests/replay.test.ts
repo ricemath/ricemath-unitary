@@ -10,43 +10,77 @@ const path = process.env.RICEMATH_UNITARY_RESULTS;
 assert.ok(path, "RICEMATH_UNITARY_RESULTS must name the native results file");
 const wasm = process.env.RICEMATH_UNITARY_WASM;
 assert.ok(wasm, "RICEMATH_UNITARY_WASM must name the wasm module");
-setEngine(await load(readFileSync(wasm)));
+const module = await load(readFileSync(wasm));
+setEngine(module);
 const results = readFileSync(path, "utf8") + extendedResults();
 const bound = new Map<string, (...args: never[]) => unknown>(Object.entries(functions));
-const requested =
-  "yzy_angles zyz_angles u3_angles zsx_angles psx_angles rx ry rz u3 canonical_gate kron rxx ryy rzz cphase fsim controlled makhlin_invariants makhlin_from_weyl entangling_power_from_weyl entangling_power locally_equivalent kron_factor operator_schmidt_from_weyl operator_entanglement_from_weyl operator_entanglement".split(
-    " ",
-  );
+function coverage(functions: ReadonlyMap<string, unknown>): void {
+  const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+  for (const member of Object.keys(module.f64).filter((n): boolean => n !== "call")) {
+    const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
+    assert.ok(functions.has(name), `missing custom function ${member}`);
+    assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length - 1, 1, member);
+    assert.ok(results.includes(`\t${name}\t`), `no replay rows for ${member}`);
+  }
+}
+await test("Given a wrapper member without a custom function, coverage fails and names it", (): void => {
+  const missing = new Map(bound);
+  missing.delete("trace_overlap");
+  assert.throws((): void => {
+    coverage(missing);
+  }, /missing custom function traceOverlap/);
+});
 function argumentsFor(name: string, a: number[]): (number | number[][])[] {
+  const is = (names: string): boolean => names.split(" ").includes(name);
   const range = (start: number, d: number): number[][] =>
     Array.from({ length: d }, (_, i): number[] =>
       a.slice(start + i * 2 * d, start + (i + 1) * 2 * d),
     );
+  if (
+    is(
+      "unitarity_defect trace_overlap frobenius_distance phase_invariant_distance process_fidelity average_gate_fidelity average_gate_infidelity",
+    )
+  ) {
+    const end = 2 + 2 * (a[1] ?? 0);
+    const args: (number | number[][])[] = [a[0] ?? NaN, [a.slice(2, end)]];
+    if (name !== "unitarity_defect") args.push([a.slice(end)]);
+    return args;
+  }
+  if (is("canonical_overlap canonical_process_fidelity canonical_average_gate_infidelity"))
+    return [[a.slice(0, 3)], [a.slice(3)]];
+  if (is("diamond_distance_from_phases three_cnot_angles three_cnot_circuit is_perfect_entangler"))
+    return [[a]];
+  if (name === "diamond_distance_one_qubit") return [range(0, 2), range(8, 2)];
+  if (name === "cnot_count_from_weyl") return [[a.slice(0, 3)], a[3] ?? NaN];
+  if (name === "cnot_count") return [range(0, 4), a[32] ?? NaN];
+  if (
+    is(
+      "special_unitary magic_basis from_magic_basis symmetric_unitary_eigen kak_decompose synthesize weyl_coordinates mirror_weyl_coordinates",
+    )
+  )
+    return [range(0, 4)];
   if (name === "kron") return [range(0, 2), range(8, 2)];
   if (name === "locally_equivalent") return [range(0, 4), range(32, 4), a[64] ?? NaN];
   if (name.endsWith("angles") || name === "controlled") return [range(0, 2)];
-  if (name.endsWith("from_weyl") || name === "weyl_chamber") return [[a]];
   if (
-    ["kron_factor", "makhlin_invariants", "entangling_power", "operator_entanglement"].includes(
-      name,
+    is(
+      "makhlin_from_weyl mirror_from_weyl entangling_power_from_weyl operator_schmidt_from_weyl operator_entanglement_from_weyl weyl_chamber",
     )
   )
+    return [[a]];
+  if (is("kron_factor makhlin_invariants entangling_power operator_entanglement"))
     return [range(0, 4)];
   return a;
 }
 
 await test("Given native results, bound Excel functions preserve bits and mapped errors", (): void => {
-  for (const name of requested) assert.ok(bound.has(name), `missing custom function ${name}`);
-  let replayed = 0,
-    unbound = 0;
+  coverage(bound);
+  let replayed = 0;
   for (const line of results.trimEnd().split("\n")) {
     if (!line.startsWith("R\tf64\t")) continue;
     const [, , name = "", row = "", input = "-", code, expected = "-", field] = line.split("\t");
     const fn = bound.get(name);
-    if (!fn) {
-      unbound++;
-      continue;
-    }
+    assert.ok(fn, `missing custom function ${name}`);
     const invoke = (): unknown => Reflect.apply(fn, undefined, argumentsFor(name, values(input)));
     if (Number(code) === 0) {
       const result = invoke();
@@ -73,10 +107,9 @@ await test("Given native results, bound Excel functions preserve bits and mapped
     }
     replayed++;
   }
-  assert.equal(replayed, 539);
-  assert.equal(unbound, 193);
+  assert.equal(replayed, 1062);
   console.log(
-    `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound result rows`,
+    `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; all wrapper members bound`,
   );
 });
 

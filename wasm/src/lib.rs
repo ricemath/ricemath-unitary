@@ -102,7 +102,7 @@ macro_rules! dispatch {
             $out.clear();
             match function {
                 $($id => {
-                    if args.len() != $count { return Err(Fault::BadCall("argument count")); }
+                    if function != 273 && args.len() != $count { return Err(Fault::BadCall("argument count")); }
                     let mut a = args.iter().copied().map(T::from_f64);
                     let $v = ricemath_unitary::$module::$f($(input!($arg, a)),*)
                         .map_err(|e| Fault::Core(e, &[$($name,)* $($outname),+]))?;
@@ -116,6 +116,9 @@ macro_rules! dispatch {
     };
 }
 macro_rules! input {
+    (slice, $a:ident) => {
+        &$a.by_ref().collect::<Vec<_>>()
+    };
     (scalar, $a:ident) => {
         next(&mut $a)
     };
@@ -163,6 +166,19 @@ dispatch! { out, v;
     270: local::operator_schmidt_from_weyl("c": array) [3; "out"] => values(out, v);
     271: local::operator_entanglement_from_weyl("c": array) [3; "out"] => values(out, [v]);
     272: local::operator_entanglement("u": mat) [32; "out"] => values(out, [v]);
+    273: distance::diamond_distance_from_phases("phases": slice) [0; "out"] => values(out, [v]);
+    274: distance::diamond_distance_one_qubit("u": mat, "v": mat) [16; "out"] => values(out, [v]);
+    275: fidelity::canonical_overlap("c": array, "e": array) [6; "out"] => values(out, [v.re, v.im]);
+    276: fidelity::canonical_process_fidelity("c": array, "e": array) [6; "out"] => values(out, [v]);
+    277: fidelity::canonical_average_gate_infidelity("c": array, "e": array) [6; "out"] => values(out, [v]);
+    278: kak::three_cnot_angles("c": array) [3; "out"] => values(out, v);
+    279: kak::three_cnot_circuit("angles": array) [3; "out"] => matrix(out, v);
+    280: kak::synthesize("u": mat) [32; "out"] => matrix(out, v);
+    281: weyl::mirror_weyl_coordinates("u": mat) [32; "out"] => values(out, v);
+    282: weyl::mirror_from_weyl("c": array) [3; "out"] => values(out, v);
+    283: weyl::cnot_count_from_weyl("c": array, "tol": scalar) [4; "out"] => out.push(f64::from(v));
+    284: weyl::cnot_count("u": mat, "tol": scalar) [33; "out"] => out.push(f64::from(v));
+    285: weyl::is_perfect_entangler("c": array) [3; "out"] => out.push(f64::from(v));
 }
 fn empty_detail() -> RmUnitaryErrorDetail {
     RmUnitaryErrorDetail {
