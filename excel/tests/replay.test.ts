@@ -94,7 +94,7 @@ await test("Given all fixture tables, every bound row has a native result", (): 
         }
         if (!file.includes("f32"))
           assert.ok(
-            results.includes(`\t${row.function ?? ""}\t${file}:`),
+            results.includes(`\t${row.function ?? ""}\t${file}:${row.line ?? ""}\t`),
             `${file}: ${row.function ?? ""}`,
           );
       }
