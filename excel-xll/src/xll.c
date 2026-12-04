@@ -44,7 +44,7 @@ static size_t flatten_chamber(const rm_unitary_chamber_reduction *out, double *v
     values[10 + 3*out->count] = (double)out->count; return 11 + 3*out->count;
 }
 static size_t range_length(XLOPER12 *input) {
-    XLOPER12 converted = {0}, type = {0}; XLOPER12 *args[] = {input, &type}; size_t length = 513;
+    XLOPER12 converted = {0}; XLOPER12 type = {0}; XLOPER12 *args[] = {input, &type}; size_t length = 513;
     type.xltype = xltypeInt; type.val.w = xltypeMulti;
     if (input == NULL || excel(xlCoerce, &converted, 2, args) != 0) { return length; }
     if ((converted.xltype & 0x0FFFU) == xltypeMulti && converted.val.array.rows > 0 && converted.val.array.columns > 0 && converted.val.array.rows <= 512 && converted.val.array.columns <= 512) { length = (size_t)converted.val.array.rows * (size_t)converted.val.array.columns; }
@@ -183,7 +183,7 @@ int xlAutoOpen(void) {
 #undef UDF
     };
     for (size_t i = 0; i < sizeof rows / sizeof *rows; ++i) {
-        size_t count = strlen(rows[i].signature); const char *labels = count == 3 ? "x" : count == 4 ? "x,y" : "x,y,z";
+        size_t count = strlen(rows[i].signature); const char *labels = "x,y,z"; if (count == 3) { labels = "x"; } else if (count == 4) { labels = "x,y"; }
         ok &= register_udf(&module, rows[i].procedure, rows[i].name, labels, rows[i].signature, rows[i].help);
     }
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, NULL, 1, release); return ok;
