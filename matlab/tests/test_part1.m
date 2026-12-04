@@ -1,11 +1,9 @@
 function test_part1()
     % Check generated bindings against one native Rust fixture-results run.
-    % Usage: test('test_part1.m'). Inputs and expected bits come from the Rust run.
     % Copyright (c) 2026 Kevin J. Rice
 end
 
-%!test
-%! % Given three modules, when called, then match bits from one Rust run.
+%!test % Given three modules, when called, then match bits from one Rust run.
 %! lines = strsplit(fileread(getenv('RICEMATH_UNITARY_RESULTS')), '\n');
 %! for precision = {'f64', 'f32'}
 %!     for name = {'rx', 'makhlin_from_weyl', 'zyz_angles'}
@@ -29,26 +27,22 @@ end
 %!         assert(actual(:), expected(:));
 %!     end
 %! end
-%!test
-%! % Given broadcast angles, when evaluated, then preserve the expanded shape.
+%!test % Given broadcast angles, when evaluated, then preserve the expanded shape.
 %! result = ricemath.unitary.u3(single([0.1; 0.2]), single([0.3, 0.4, 0.5]), 0);
 %! assert(size(result), [2, 3]); assert(isa(result(1).m, 'single'));
 %! scalar = ricemath.unitary.u3(single(0.2), single(0.5), single(0));
 %! assert(result(2, 3).m, scalar.m);
-%!test
-%! % Given invalid input, when evaluated, then throw the C kind identifier.
+%!test % Given invalid input, when evaluated, then throw the C kind identifier.
 %! try, ricemath.unitary.rx(NaN); error('test:missing', 'Expected invalid input');
 %! catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input');
 %!     assert(~isempty(strfind(fault.message, 'theta'))); end
-%!test
-%! % Given generated names, when enumerated, then every name has a wrapper.
+%!test % Given generated names, when enumerated, then every name has a wrapper.
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 %! generator = fullfile(root, 'tools/matlab/gen_mex.py');
 %! [status, names] = system(['python3 -I  generator  --list']); assert(status, 0);
 %! names = strsplit(strtrim(names), '\n');
-%! for k = 1:numel(names)
-%!     path = fullfile(root, 'matlab/generated/+ricemath/+unitary', [names{k} '.m']);
-%!     assert(exist(path, 'file'), 2); end
+%! package = fullfile(root, 'matlab/generated/+ricemath/+unitary');
+%! for name = names, assert(exist(fullfile(package, [name{1} '.m']), 'file'), 2); end
 %! manifest = fileread(fullfile(root, 'Cargo.toml'));
 %! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.unitary.version(), version{1});
