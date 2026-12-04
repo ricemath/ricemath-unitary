@@ -41,8 +41,8 @@ def writers(structs: dict[str, str]) -> str:
         code += f"const char *fields[] = {{{names}}};\n"
         code += f"mxArray *result = mxCreateStructMatrix(1, 1, {len(fields)}, fields);\n"
         for ft, field, sizes in fields:
-            sizes = sizes.replace("RM_UNITARY_MAX_MOVES", "10")
-            dims = [int(n) for n in re.findall(r"\[(\w+)\]", sizes)]
+            shape = sizes.replace("RM_UNITARY_MAX_MOVES", "10")
+            dims = [int(n) for n in re.findall(r"\[(\w+)\]", shape)]
             if ft in structs and "complex" not in ft:
                 if dims:
                     code += f"mxArray *{field} = mxCreateCellMatrix({dims[0]}, 1);\n"
