@@ -146,6 +146,8 @@ dispatch! { out, v;
     23: weyl::weyl_coordinates("u": mat) [32; "out"] => values(out, v);
     24: euler_zxz::zxz_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
     25: euler_zyz::zyz_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    256: euler_zxz::xyx_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    257: euler_zxz::xzx_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
 }
 fn empty_detail() -> RmUnitaryErrorDetail {
     RmUnitaryErrorDetail {
@@ -205,6 +207,10 @@ macro_rules! exports {
     )* };
 }
 exports! {
+    rm_unitary_wasm_xyx_angles() -> i32 { run::<f64>(256) };
+    rm_unitary_wasm_xzx_angles() -> i32 { run::<f64>(257) };
+    rm_unitary_wasm_xyx_angles_f32() -> i32 { run::<f32>(256) };
+    rm_unitary_wasm_xzx_angles_f32() -> i32 { run::<f32>(257) };
     rm_unitary_wasm_args(count: u32) -> u32 { address(args_ptr(count)) };
     rm_unitary_wasm_call(function: u32) -> i32 { run::<f64>(function) };
     rm_unitary_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) };
@@ -304,6 +310,24 @@ mod tests {
     fn fixed_bits() {
         fixed::<f64>();
         fixed::<f32>();
+        other_euler_bits::<f64>();
+        other_euler_bits::<f32>();
+    }
+    fn other_euler_bits<T: Float>() {
+        for theta in [0.0, 0.3, core::f64::consts::PI, -0.7] {
+            let input = gates::u3(theta, 0.4, -0.2).unwrap();
+            let u = rounded::<T, 2>(input);
+            let args = matrix(input);
+            let euler = |e: ricemath_unitary::EulerAngles<T>| {
+                [e.theta, e.phi, e.lambda, e.phase]
+                    .map(Float::to_f64)
+                    .to_vec()
+            };
+            checks! { T;
+                256: &args => euler(euler_zxz::xyx_angles(&u).unwrap());
+                257: &args => euler(euler_zxz::xzx_angles(&u).unwrap());
+            }
+        }
     }
     #[test]
     fn errors_and_state() {

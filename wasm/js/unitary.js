@@ -34,6 +34,8 @@ const methods = [
   ['zyzAngles', 'zyz_angles', ['m2'], 'euler'],
   ['u3Angles', 'u3_angles', ['m2'], 'euler'],
   ['zxzAngles', 'zxz_angles', ['m2'], 'euler'],
+  ['xyxAngles', 'xyx_angles', ['m2'], 'euler'],
+  ['xzxAngles', 'xzx_angles', ['m2'], 'euler'],
   ['magicBasis', 'magic_basis', ['m4'], 'm4'],
   ['fromMagicBasis', 'from_magic_basis', ['m4'], 'm4'],
   ['symmetricUnitaryEigen', 'symmetric_unitary_eigen', ['m4'], 'eigen'],
@@ -124,12 +126,13 @@ export async function load(source) {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     const call = (name, args) => {
       const id = functionNames.indexOf(name);
-      if (id < 0) return badCall('unknown function name');
+      const extra = name === 'xyx_angles' || name === 'xzx_angles';
+      if (id < 0 && !extra) return badCall('unknown function name');
       if (!Array.isArray(args)) return badCall('expected flat numeric arguments');
       Array.from(args, number);
       const address = abi('args', args.length);
       new Float64Array(memory.buffer, address, args.length).set(args);
-      const code = abi(f32 ? 'call_f32' : 'call', id);
+      const code = extra ? abi(`${name}${f32 ? '_f32' : ''}`) : abi(f32 ? 'call_f32' : 'call', id);
       if (code !== KIND.OK) {
         const detail = abi('detail_ptr');
         const kindName = text(abi('kind_name', code));
