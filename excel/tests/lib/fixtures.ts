@@ -21,16 +21,16 @@ export function bits(values: number[]): string {
 }
 
 export function table(file: URL): Record<string, string>[] {
-  const [header, ...rows] = readFileSync(file, "utf8")
-    .trimEnd()
-    .split("\n")
-    .filter((l): boolean => !l.startsWith("#"));
+  const lines = readFileSync(file, "utf8").trimEnd().split("\n");
+  const first = lines.findIndex((l): boolean => !l.startsWith("#"));
+  const header = lines[first];
   if (!header) throw new Error("missing fixture header");
-  return rows.map((line): Record<string, string> =>
-    Object.fromEntries(
-      header.split("\t").map((key, i): [string, string] => [key, line.split("\t")[i] ?? ""]),
+  return lines.slice(first + 1).map((line, i): Record<string, string> => ({
+    ...Object.fromEntries(
+      header.split("\t").map((key, j): [string, string] => [key, line.split("\t")[j] ?? ""]),
     ),
-  );
+    line: String(first + i + 2),
+  }));
 }
 
 export function extendedResults(): string {

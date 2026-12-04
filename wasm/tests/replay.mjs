@@ -43,7 +43,7 @@ try {
   assert.equal(m.functionNames.length, 26, 'function count');
   for (const name of m.functionNames) assert(names.has(name), `no fixture row: ${name}`);
   if (failures.length) throw new Error(`${failures.length} replay differences:\n${failures.slice(0, 20).join('\n')}`);
-  const extra = spawnSync(new URL('../../target/debug/examples/fixture_results', import.meta.url), ['--excel'], { encoding: 'utf8' });
+  const extra = spawnSync(new URL('../../target/debug/examples/fixture_results', import.meta.url).pathname, ['--excel'], { encoding: 'utf8' });
   assert.equal(extra.status, 0, extra.stderr);
   const extraNames = new Set(); let extraCount = 0;
   for (const line of extra.stdout.trimEnd().split('\n')) {
