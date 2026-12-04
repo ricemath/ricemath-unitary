@@ -23,37 +23,88 @@ function flat(value: unknown): number[] {
 const range = (m: Matrix): number[][] => m.map((r): number[] => flat(r));
 function check(name: string, args: unknown[], excel: unknown[]): void {
   const member = name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
-  const wrapper = members.get(member), fn = bound.get(name);
+  const wrapper = members.get(member),
+    fn = bound.get(name);
   assert.equal(typeof wrapper, "function", `missing wrapper ${member}`);
   assert.ok(fn, `missing custom function ${member}`);
-  assert.equal(bits(flat(Reflect.apply(fn, undefined, excel))), bits(flat(Reflect.apply(wrapper as (...a: never[]) => unknown, undefined, args))), name);
+  assert.equal(
+    bits(flat(Reflect.apply(fn, undefined, excel))),
+    bits(flat(Reflect.apply(wrapper as (...a: never[]) => unknown, undefined, args))),
+    name,
+  );
 }
 await test("Given two valid inputs per part 3 function, Excel preserves wrapper bits and field order", (): void => {
   for (const x of [0, 0.2]) {
-    const f = module.f64, c = [x, x / 2, -x / 4], e = [0.3, 0.1, 0.05];
-    const u = f.canonicalGate(...c as [number, number, number]), v = f.rx(x);
-    for (const name of ["special_unitary", "magic_basis", "from_magic_basis", "symmetric_unitary_eigen", "kak_decompose", "synthesize", "weyl_coordinates", "mirror_weyl_coordinates"]) check(name, [u], [range(u)]);
-    for (const name of ["canonical_overlap", "canonical_process_fidelity", "canonical_average_gate_infidelity"]) check(name, [c, e], [[c], [e]]);
-    for (const name of ["three_cnot_angles", "three_cnot_circuit", "mirror_from_weyl", "is_perfect_entangler"]) check(name, [c], [[c]]);
+    const f = module.f64,
+      c = [x, x / 2, -x / 4],
+      e = [0.3, 0.1, 0.05];
+    const u = f.canonicalGate(...(c as [number, number, number])),
+      v = f.rx(x);
+    for (const name of [
+      "special_unitary",
+      "magic_basis",
+      "from_magic_basis",
+      "symmetric_unitary_eigen",
+      "kak_decompose",
+      "synthesize",
+      "weyl_coordinates",
+      "mirror_weyl_coordinates",
+    ])
+      check(name, [u], [range(u)]);
+    for (const name of [
+      "canonical_overlap",
+      "canonical_process_fidelity",
+      "canonical_average_gate_infidelity",
+    ])
+      check(name, [c, e], [[c], [e]]);
+    for (const name of [
+      "three_cnot_angles",
+      "three_cnot_circuit",
+      "mirror_from_weyl",
+      "is_perfect_entangler",
+    ])
+      check(name, [c], [[c]]);
     check("cnot_count_from_weyl", [c, 1e-9], [[c], 1e-9]);
     check("cnot_count", [u, 1e-9], [range(u), 1e-9]);
     check("diamond_distance_from_phases", [[x, -x]], [[[x, -x]]]);
     check("diamond_distance_one_qubit", [v, f.ry(0.3)], [range(v), range(f.ry(0.3))]);
     const d = x === 0 ? 1 : 3;
-    const a = Array.from({ length: d * d }, (_, i): { re: number; im: number } => ({ re: i % (d + 1) === 0 ? 1 : 0, im: 0 }));
+    const a = Array.from({ length: d * d }, (_, i): { re: number; im: number } => ({
+      re: i % (d + 1) === 0 ? 1 : 0,
+      im: 0,
+    }));
     check("unitarity_defect", [d, a], [d, [flat(a)]]);
-    for (const name of ["trace_overlap", "frobenius_distance", "phase_invariant_distance", "process_fidelity", "average_gate_fidelity", "average_gate_infidelity"]) check(name, [d, a, a], [d, [flat(a)], [flat(a)]]);
+    for (const name of [
+      "trace_overlap",
+      "frobenius_distance",
+      "phase_invariant_distance",
+      "process_fidelity",
+      "average_gate_fidelity",
+      "average_gate_infidelity",
+    ])
+      check(name, [d, a, a], [d, [flat(a)], [flat(a)]]);
   }
 });
 await test("Given invalid input per module, Excel reports the mapped error", (): void => {
   for (const [name, args, field] of [
-    ["unitarity_defect", [0, [[1, 0]]], "d"], ["diamond_distance_from_phases", [[[NaN]]], "phases"],
+    ["unitarity_defect", [0, [[1, 0]]], "d"],
+    ["diamond_distance_from_phases", [[[NaN]]], "phases"],
     ["canonical_overlap", [[[NaN, 0, 0]], [[0, 0, 0]]], "c"],
-    ["special_unitary", [range(module.f64.canonicalGate(0, 0, 0)).map((r): number[] => r.map((): number => 0))], "u"],
-    ["symmetric_unitary_eigen", [range(module.f64.canonicalGate(0, 0, 0)).map((r): number[] => r.map((): number => 0))], "m"],
-    ["three_cnot_angles", [[[NaN, 0, 0]]], "c"], ["mirror_from_weyl", [[[2, 0, 0]]], "c"],
+    [
+      "special_unitary",
+      [range(module.f64.canonicalGate(0, 0, 0)).map((r): number[] => r.map((): number => 0))],
+      "u",
+    ],
+    [
+      "symmetric_unitary_eigen",
+      [range(module.f64.canonicalGate(0, 0, 0)).map((r): number[] => r.map((): number => 0))],
+      "m",
+    ],
+    ["three_cnot_angles", [[[NaN, 0, 0]]], "c"],
+    ["mirror_from_weyl", [[[2, 0, 0]]], "c"],
   ] as const) {
-    const fn = bound.get(name); assert.ok(fn, name);
+    const fn = bound.get(name);
+    assert.ok(fn, name);
     assert.throws((): unknown => Reflect.apply(fn, undefined, args), new RegExp(`#NUM!.*${field}`));
   }
 });
