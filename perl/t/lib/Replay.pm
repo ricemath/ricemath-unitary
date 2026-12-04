@@ -102,6 +102,7 @@ sub flatten {
         my $order = $fields{$type} or croak "no field order for $type";
         return map { flatten( $_, $value->{$_} ) } @{$order};
     }
+
     # Preserve floating-point bits, including the sign of zero, for replay comparisons.
     return $value;
 }
