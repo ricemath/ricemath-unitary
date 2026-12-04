@@ -79,7 +79,7 @@ sub arguments {
     my ( $layout, @values ) = @_;
     my @args;
     for my $kind ( @{$layout} ) {
-        if ( $kind eq 'S' ) { push @args, splice @values; }
+        if    ( $kind eq 'S' ) { push @args, splice @values; }
         elsif ( $kind eq 'V' ) { push @args, [ splice @values ]; }
         elsif ( $kind =~ m{\AM([24])\z}x ) {
             my $count = $kind eq 'M2' ? 8 : 32;
@@ -111,7 +111,7 @@ sub replay_row {
     my ( $tag, $precision, $name, $where, $input, $code, $expected, $field ) = @{$row};
     return "bad row $where" if @{$row} != 8 || $tag ne 'R' || $precision !~ m{\Af(?:32|64)\z}x;
     my $entry = $function{$name} or return "$precision $name $where: unknown function";
-    my $sub = Math::RiceMath::Unitary->can( $precision eq 'f32' ? "${name}_f32" : $name )
+    my $sub   = Math::RiceMath::Unitary->can( $precision eq 'f32' ? "${name}_f32" : $name )
         or return "$precision $name $where: no public sub";
     my @args   = arguments( $entry->[0], values_from_hex($input) );
     my $result = eval { $sub->(@args) };
@@ -120,7 +120,10 @@ sub replay_row {
             if !ref $error || !$error->can('status');
         my $actual = $error->field // q{};
         $actual = q{-} if $actual eq q{};
-        return "$precision $name $where: code " . $error->status . " field $actual, want $code $field"
+        return
+              "$precision $name $where: code "
+            . $error->status
+            . " field $actual, want $code $field"
             if $error->status != $code || $actual ne $field;
         return q{};
     }
