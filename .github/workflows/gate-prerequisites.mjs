@@ -1,7 +1,7 @@
 // Regression tests of the gate prerequisite block and the workflow pin check.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -96,3 +96,38 @@ test("folder without workflow passes the pin step", () => {
   const r = runGate({ env: { GATE_WORKFLOW_DIR: dir, GATE_PINS_ONLY: "1" } });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
+
+// Exercise the actual release step in isolation, including its failure exit status.
+function releaseRun(transform = () => {}) {
+  const dir = mkdtempSync(join(tmpdir(), "gate-release-"));
+  for (const name of ["CITATION.cff", ".zenodo.json"]) {
+    writeFileSync(join(dir, name), readFileSync(resolve(name)));
+  }
+  transform(dir);
+  const source = readFileSync(gate, "utf8");
+  const step = source.match(/^step "release files: CITATION.cff and .zenodo.json"\n[\s\S]*?^PYRELEASE$/m);
+  assert.ok(step, "release validation step exists");
+  return spawnSync("/bin/bash", ["-euc", `step() { :; }\n${step[0]}`], {
+    cwd: dir,
+    encoding: "utf8",
+  });
+}
+
+test("real release files pass with empty owner fields", () => {
+  const r = releaseRun();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+for (const name of ["CITATION.cff", ".zenodo.json"]) {
+  test(`filled doi in ${name} fails release validation`, () => {
+    const r = releaseRun((dir) => {
+      const path = join(dir, name);
+      const text = readFileSync(path, "utf8");
+      writeFileSync(path, name.endsWith("json")
+        ? JSON.stringify({ ...JSON.parse(text), doi: "assigned" })
+        : `${text}\ndoi: "assigned"\n`);
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /doi/);
+  });
+}
