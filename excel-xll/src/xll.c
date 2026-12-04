@@ -83,7 +83,11 @@ static int text(XLOPER12 *value, XCHAR *buffer, const char *ascii) {
 static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *argument, const char *help) {
     XCHAR strings[10][256]; XLOPER12 values[10] = {0}; XLOPER12 *args[11] = {module}; XLOPER12 registered = {0};
     const char *const labels[] = {procedure, "QQ$", name, argument, "1", "ricemath unitary", "", "", help, "Finite radians; matrix: 2 rows of re, im pairs."};
-    for (size_t i = 0; i < 10; ++i) { if (text(&values[i], strings[i], labels[i]) == 0) { return 0; } args[i + 1] = &values[i]; }
+    for (size_t i = 0; i < 10; ++i) {
+        if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
+        else if (text(&values[i], strings[i], labels[i]) == 0) { return 0; }
+        args[i + 1] = &values[i];
+    }
     return excel(xlfRegister, &registered, 11, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int xlAutoOpen(void);
@@ -105,6 +109,6 @@ __declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[] = {16, 'r', 'i', 'c', 'e', 'm', 'a', 't', 'h', ' ', 'u', 'n', 'i', 't', 'a', 'r', 'y'};
     result.xltype = xltypeErr; result.val.err = xlerrValue;
-    if (action != NULL && action->xltype == xltypeNum && action->val.num > 0.5 && action->val.num < 1.5) { result.xltype = xltypeStr; result.val.str = name; }
+    if (action != NULL && action->xltype == xltypeNum && action->val.num == 1.0) { result.xltype = xltypeStr; result.val.str = name; }
     return &result;
 }
