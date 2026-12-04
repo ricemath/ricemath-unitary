@@ -75,7 +75,7 @@ function release_pkg(root, prefix, out_dir, list_file, old_prefix, old_arch, old
         delete(list_file);
     end
     addpath(fullfile(root, 'matlab/src'), fullfile(root, 'matlab/generated'), ...
-            fullfile(root, 'target/matlab'));
+            fullfile(root, 'target/matlab'), fullfile(root, 'matlab/tests'));
     pkg_dir = fullfile(root, 'matlab/pkg');
     if ~isempty(strfind(path(), pkg_dir))
         rmpath(pkg_dir);
