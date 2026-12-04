@@ -72,3 +72,12 @@ end
 %!     end
 %!     assert(caught);
 %! end
+
+%!test % Given a C error followed by success, then no detail survives the failed call.
+%! for precision = {'double', 'single'}
+%!     zero = cast(0, precision{1});
+%!     [result, err] = ricemath.unitary.rx(cast(NaN, precision{1}));
+%!     assert(isempty(result) && strcmp(err.kind_name, 'invalid_input'));
+%!     [result, err] = ricemath.unitary.u3(zero, zero, zero);
+%!     assert(isempty(err) && isequal(result.m, eye(2, precision{1})));
+%! end
