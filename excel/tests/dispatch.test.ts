@@ -1,19 +1,19 @@
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
-import { KIND, load, UnitaryError } from '../../wasm/js/unitary.js';
-import { call, engine, setEngine, setErrorFactory } from '../src/engine.ts';
-import { weyl_chamber, zxz_angles, xyx_angles, xzx_angles } from '../src/functions.ts';
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { KIND, load, UnitaryError } from "../../wasm/js/unitary.js";
+import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
+import { weyl_chamber, zxz_angles, xyx_angles, xzx_angles } from "../src/functions.ts";
 
-await test('engine requires initialization', (): void => {
+await test("engine requires initialization", (): void => {
   assert.throws((): unknown => engine(), /engine/i);
 });
 const path = process.env.RICEMATH_UNITARY_WASM;
-assert.ok(path, 'RICEMATH_UNITARY_WASM must name the wasm module');
+assert.ok(path, "RICEMATH_UNITARY_WASM must name the wasm module");
 const module = await load(readFileSync(path));
 setEngine(module);
 
-await test('Excel functions preserve wrapper bits and field order', (): void => {
+await test("Excel functions preserve wrapper bits and field order", (): void => {
   const bits = (values: number[]): BigUint64Array =>
     new BigUint64Array(Float64Array.from(values).buffer);
   for (const theta of [0, 0.3, Math.PI, -0.7]) {
@@ -32,22 +32,53 @@ await test('Excel functions preserve wrapper bits and field order', (): void => 
   const r = module.f64.weylChamber(phases);
   assert.deepEqual(
     bits(weyl_chamber([phases]).flat()),
-    bits([...r.theta, ...r.raw, ...r.c, ...r.moves.flatMap((m): number[] => [m.kind, m.a, m.b]), r.count]),
+    bits([
+      ...r.theta,
+      ...r.raw,
+      ...r.c,
+      ...r.moves.flatMap((m): number[] => [m.kind, m.a, m.b]),
+      r.count,
+    ]),
   );
 });
 
-await test('invalid inputs name the input and error mapping preserves other exceptions', (): void => {
+await test("invalid inputs name the input and error mapping preserves other exceptions", (): void => {
   assert.throws((): unknown => weyl_chamber([[NaN, 0, 0, 0]]), /#NUM!.*phases/);
-  assert.throws((): unknown => zxz_angles([[0, 0, 0, 0], [0, 0, 0, 0]]), /#NUM!.*u/);
+  assert.throws(
+    (): unknown =>
+      zxz_angles([
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ]),
+    /#NUM!.*u/,
+  );
   assert.throws((): unknown => xyx_angles([[1]]), /#VALUE!.*u/);
-  assert.throws((): unknown => call((): never => { throw new UnitaryError(KIND.NO_VALUE, 'no_value', 'u'); }), /#NUM!.*u/);
-  const original = new Error('original');
-  assert.throws((): unknown => call((): never => { throw original; }), (error: unknown): boolean => error === original);
-  const mapped = new Error('factory');
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw new UnitaryError(KIND.NO_VALUE, "no_value", "u");
+      }),
+    /#NUM!.*u/,
+  );
+  const original = new Error("original");
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
+  const mapped = new Error("factory");
   setErrorFactory((code, message): Error => {
-    assert.equal(code, '#VALUE!');
+    assert.equal(code, "#VALUE!");
     assert.match(message, /bad_call/);
     return mapped;
   });
-  assert.throws((): unknown => call((): never => { throw new UnitaryError(KIND.BAD_CALL, 'bad_call'); }), (error: unknown): boolean => error === mapped);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw new UnitaryError(KIND.BAD_CALL, "bad_call");
+      }),
+    (error: unknown): boolean => error === mapped,
+  );
 });
