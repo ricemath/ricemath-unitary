@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 static int failures;
-static unsigned registered[4];
+static unsigned registered[56];
 static unsigned frees;
 static int coerce_failure;
 static const char *const names[] = {
@@ -130,15 +130,17 @@ static void exercise(HMODULE module, size_t row) {
     coerce_failure = 1; result = call(&argument); coerce_failure = 0;
     check(is_error(result, xlerrValue), "coercion failure");
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     WCHAR path[1024]; int (*open_addin)(void) = NULL; FARPROC address;
-    if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    if (argc < 3 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
     check(module != NULL, "load XLL"); if (module == NULL) { return 1; }
     address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin);
     check(open_addin != NULL, "xlAutoOpen export");
     if (open_addin != NULL) { check(open_addin() == 1, "xlAutoOpen"); }
-    for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); exercise(module, i); }
+    for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); if (i < 4) { exercise(module, i); } }
+    coverage(); smoke(module); check(replay(module, argv[2]) == 0, "fixture replay");
     check(frees > 0, "Excel allocations freed");
     check(FreeLibrary(module) != 0, "unload XLL");
     (void)printf("XLL harness: %d failures, %u UDFs\n", failures, (unsigned)(sizeof ids / sizeof *ids));
