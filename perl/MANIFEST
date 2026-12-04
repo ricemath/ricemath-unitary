@@ -3,6 +3,7 @@
 lib/Math/RiceMath/Unitary.pm
 Makefile.PL
 MANIFEST
+examples/example.pl
 t/00-dist.t
 lib/Math/RiceMath/Unitary/FFI.pm
 lib/Math/RiceMath/Unitary/Error.pm
