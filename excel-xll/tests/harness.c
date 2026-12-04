@@ -25,6 +25,64 @@ static const char *const ids[] = {
 #include "udf_list.h"
 #undef UDF
 };
+static const char *const signatures[] = {
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QB$",
+    "QB$",
+    "QB$",
+    "QBBB$",
+    "QBBB$",
+    "QQQ$",
+    "QB$",
+    "QB$",
+    "QB$",
+    "QB$",
+    "QBB$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQQB$",
+    "QQ$",
+    "QQ$",
+    "QBQ$",
+    "QBQQ$",
+    "QBQQ$",
+    "QBQQ$",
+    "QBQQ$",
+    "QBQQ$",
+    "QBQQ$",
+    "QQ$",
+    "QQQ$",
+    "QQQ$",
+    "QQQ$",
+    "QQQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQ$",
+    "QQB$",
+    "QQB$",
+    "QQ$",
+};
 static void check(int condition, const char *message) {
     if (!condition) { (void)fprintf(stderr, "FAIL: %s\n", message); ++failures; }
 }
@@ -52,7 +110,7 @@ int MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
                 char procedure[80];
                 (void)snprintf(procedure, sizeof procedure, "xll_%s", names[i]);
                 ++registered[i]; check(matches(args[1], procedure), "export name");
-                check(matches(args[2], "QQ$"), "thread-safe type text");
+                check(matches(args[2], signatures[i]), "thread-safe type text");
                 check(matches(args[6], "ricemath unitary"), "category");
                 result->xltype = xltypeNum; result->val.num = (double)i + 1.0; return xlretSuccess;
             }
@@ -139,7 +197,7 @@ int main(int argc, char **argv) {
     address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin);
     check(open_addin != NULL, "xlAutoOpen export");
     if (open_addin != NULL) { check(open_addin() == 1, "xlAutoOpen"); }
-    for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); if (i < 4) { if (i < 4) { if (i < 4) { exercise(module, i); } } } }
+    for (size_t i = 0; i < sizeof ids / sizeof *ids; ++i) { check(registered[i] == 1, "registered once"); if (i < 4) { exercise(module, i); } }
     coverage(); smoke(module); check(replay(module, argv[2]) == 0, "fixture replay");
     check(frees > 0, "Excel allocations freed");
     check(FreeLibrary(module) != 0, "unload XLL");

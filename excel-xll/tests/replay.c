@@ -1,7 +1,7 @@
 /* Fixture replay and direct C baselines, included by the harness build. */
 #include <stdlib.h>
 #include <inttypes.h>
-static int dimension(double value, size_t *out) { if (!isfinite(value) || value < 0 || value > RM_UNITARY_MAX_DIM || trunc(value) != value) { return 0; } *out = (size_t)value; return 1; }
+static int dimension(double value, size_t *out) { if (!((value <= 1.7976931348623157e308) && (value >= -1.7976931348623157e308)) || value < 0 || value > RM_UNITARY_MAX_DIM || trunc(value) != value) { return 0; } *out = (size_t)value; return 1; }
 static size_t flatten_chamber(const rm_unitary_chamber_reduction *out, double *values) {
     if (out->count > RM_UNITARY_MAX_MOVES) { return 0; }
     memcpy(values, out->theta, sizeof out->theta); memcpy(values + 4, out->raw, sizeof out->raw); memcpy(values + 7, out->c, sizeof out->c);
