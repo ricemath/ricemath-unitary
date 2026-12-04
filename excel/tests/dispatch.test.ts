@@ -35,7 +35,7 @@ await test("gate rejects malformed lint exceptions with file and line", (): void
   assert.equal(valid.status, 0);
 });
 
-await test("gate skips absent tools and leaves Excel sources unchanged", (): void => {
+await test("gate rejects absent tools and leaves Excel sources unchanged", (): void => {
   const start = gate.indexOf('JS_TOOLS="');
   assert.ok(start > 0);
   const files = [
@@ -63,10 +63,10 @@ await test("gate skips absent tools and leaves Excel sources unchanged", (): voi
     ],
     { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-js-tools" } },
   );
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /SKIPPED: tsc/);
-  assert.match(result.stdout, /SKIPPED: typescript-eslint/);
-  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /gate: ERROR: required tool node is not installed/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED/);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
   assert.deepEqual(contents(), before);
 });
 
