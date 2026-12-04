@@ -228,7 +228,7 @@ for path in pathlib.Path("matlab").rglob("*.m"):
 PYMAT
 for tool in mh_style mh_lint mh_metric; do
   if have "$tool"; then
-    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/; else "$tool" --brief matlab/; fi
+    if "$tool" --help | grep -q -- --ci; then "$tool" --single --ci matlab/; else "$tool" --single --brief matlab/; fi
   fi
 done
 step "MATLAB: MEX gateway C lint"
