@@ -1,5 +1,4 @@
-/* Guide contract checks and fixture replay, included by the harness build. */
-#include "replay.c"
+/* Guide contract checks, included after the fixture replay helpers. */
 static int docs_vector_line(char *line, size_t capacity, const char *label,
                             const XLOPER12 *value, size_t width) {
     if (value == NULL || value->xltype != xltypeMulti ||

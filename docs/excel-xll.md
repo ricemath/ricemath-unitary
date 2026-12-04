@@ -190,7 +190,8 @@ The gcc flags above include `-std=c11`, `-Werror` and `-fanalyzer`. The gate als
 runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck with `--platform=win64`,
 `--enable=warning,style,performance,portability`, `--error-exitcode=1`,
 `--inline-suppr` and `--std=c11`, when those tools are installed. Both inspect the
-XLL and harness; `replay.c` and `docs.c` are included in the harness translation unit.
+XLL and harness; the replay helpers and included `docs.c` share the harness
+translation unit.
 A justified exception uses `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>` on the smallest applicable location.
 
