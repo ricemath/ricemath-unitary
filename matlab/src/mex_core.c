@@ -6,10 +6,7 @@
 typedef mxArray *(*Call)(const mxArray *const *);
 typedef struct { const char *name; size_t nargs; Call wide; Call narrow; } Binding;
 static void require_size(const mxArray *value, size_t count) {
-    if ((!mxIsDouble(value) && !mxIsSingle(value)) || mxIsSparse(value) ||
-        mxGetNumberOfElements(value) != count) {
-        mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Expected a full single/double array of %zu entries", count);
-    }
+    if ((!mxIsDouble(value) && !mxIsSingle(value)) || mxIsSparse(value) || mxGetNumberOfElements(value) != count) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Expected a full single/double array of %zu entries", count); }
 }
 static void require_real(const mxArray *value, size_t count) {
     require_size(value, count);
@@ -29,9 +26,7 @@ static void check_status(int32_t status, const rm_unitary_error_detail *detail) 
 }
 #include "ricemath_unitary_mex_table.h"
 static const Binding *lookup(const char *name) {
-    for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-        if (strcmp(name, bindings[i].name) == 0) { return &bindings[i]; }
-    }
+    for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) { if (strcmp(name, bindings[i].name) == 0) { return &bindings[i]; } }
     mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Unknown function: %s", name);
     return NULL;
 }
@@ -48,8 +43,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[]) {
     }
     mxArray *result = mxCreateCellArray(mxGetNumberOfDimensions(prhs[1]), mxGetDimensions(prhs[1]));
     for (size_t i = 0; i < mxGetNumberOfElements(prhs[1]); ++i) {
-        const mxArray *args[8] = {NULL};
-        int narrow = 0;
+        const mxArray *args[8] = {NULL}; int narrow = 0;
         for (size_t j = 0; j < binding->nargs; ++j) {
             args[j] = mxGetCell(prhs[j + 1], (mwIndex)i);
             if (args[j] == NULL) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Empty argument cell"); }
