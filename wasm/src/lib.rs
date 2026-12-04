@@ -148,6 +148,21 @@ dispatch! { out, v;
     25: euler_zyz::zyz_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
     256: euler_zxz::xyx_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
     257: euler_zxz::xzx_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    258: euler_zxz::yzy_angles("u": mat) [8; "out"] => values(out, [v.theta, v.phi, v.lambda, v.phase]);
+    259: euler_zyz::zsx_angles("u": mat) [8; "out"] => values(out, v);
+    260: euler_zyz::psx_angles("u": mat) [8; "out"] => values(out, v);
+    261: gates::rxx("theta": scalar) [1; "out"] => matrix(out, v);
+    262: gates::ryy("theta": scalar) [1; "out"] => matrix(out, v);
+    263: gates::rzz("theta": scalar) [1; "out"] => matrix(out, v);
+    264: gates::cphase("phi": scalar) [1; "out"] => matrix(out, v);
+    265: gates::fsim("theta": scalar, "phi": scalar) [2; "out"] => matrix(out, v);
+    266: gates::controlled("u": mat) [8; "out"] => matrix(out, v);
+    267: invariants::entangling_power_from_weyl("c": array) [3; "out"] => values(out, [v]);
+    268: invariants::entangling_power("u": mat) [32; "out"] => values(out, [v]);
+    269: invariants::locally_equivalent("u": mat, "v": mat, "tol": scalar) [65; "out"] => out.push(f64::from(v));
+    270: local::operator_schmidt_from_weyl("c": array) [3; "out"] => values(out, v);
+    271: local::operator_entanglement_from_weyl("c": array) [3; "out"] => values(out, [v]);
+    272: local::operator_entanglement("u": mat) [32; "out"] => values(out, [v]);
 }
 fn empty_detail() -> RmUnitaryErrorDetail {
     RmUnitaryErrorDetail {

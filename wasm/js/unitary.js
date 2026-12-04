@@ -53,6 +53,21 @@ const methods = [
   ['averageGateInfidelity', 'average_gate_infidelity', ['n', 's', 's'], 'scalar'],
   ['frobeniusDistance', 'frobenius_distance', ['n', 's', 's'], 'scalar'],
   ['phaseInvariantDistance', 'phase_invariant_distance', ['n', 's', 's'], 'scalar'],
+  ['yzyAngles', 'yzy_angles', ['m2'], 'euler'],
+  ['zsxAngles', 'zsx_angles', ['m2'], 'angles'],
+  ['psxAngles', 'psx_angles', ['m2'], 'angles'],
+  ['rxx', 'rxx', ['n'], 'm4'],
+  ['ryy', 'ryy', ['n'], 'm4'],
+  ['rzz', 'rzz', ['n'], 'm4'],
+  ['cphase', 'cphase', ['n'], 'm4'],
+  ['fsim', 'fsim', ['n', 'n'], 'm4'],
+  ['controlled', 'controlled', ['m2'], 'm4'],
+  ['entanglingPowerFromWeyl', 'entangling_power_from_weyl', ['v3'], 'scalar'],
+  ['entanglingPower', 'entangling_power', ['m4'], 'scalar'],
+  ['locallyEquivalent', 'locally_equivalent', ['m4', 'm4', 'n'], 'boolean'],
+  ['operatorSchmidtFromWeyl', 'operator_schmidt_from_weyl', ['v3'], 'angles'],
+  ['operatorEntanglementFromWeyl', 'operator_entanglement_from_weyl', ['v3'], 'scalar'],
+  ['operatorEntanglement', 'operator_entanglement', ['m4'], 'scalar'],
 ];
 
 /** @param {unknown} value @returns {number} */
@@ -86,6 +101,8 @@ function decode(kind, values) {
     case 'm2': return matrix(2);
     case 'm4': return matrix(4);
     case 'scalar': return scalar();
+    case 'boolean': return scalar() !== 0;
+    case 'angles': return vector(4);
     case 'complex': return z();
     case 'vector': return vector(3);
     case 'euler': return { theta: scalar(), phi: scalar(), lambda: scalar(), phase: scalar() };
@@ -125,7 +142,8 @@ export async function load(source) {
   const functions = f32 => {
     /** @param {string} name @param {number[]} args @returns {Float64Array} */
     const call = (name, args) => {
-      const id = functionNames.indexOf(name);
+      const additional = ['yzy_angles', 'zsx_angles', 'psx_angles', 'rxx', 'ryy', 'rzz', 'cphase', 'fsim', 'controlled', 'entangling_power_from_weyl', 'entangling_power', 'locally_equivalent', 'operator_schmidt_from_weyl', 'operator_entanglement_from_weyl', 'operator_entanglement'];
+      const id = additional.includes(name) ? 258 + additional.indexOf(name) : functionNames.indexOf(name);
       const extra = name === 'xyx_angles' || name === 'xzx_angles';
       if (id < 0 && !extra) return badCall('unknown function name');
       if (!Array.isArray(args)) return badCall('expected flat numeric arguments');
