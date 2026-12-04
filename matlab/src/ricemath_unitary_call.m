@@ -1,4 +1,4 @@
-function result = ricemath_unitary_call(name, cores, varargin)
+function [result, err] = ricemath_unitary_call(name, cores, varargin)
     % Broadcast inputs in radians (matrices dimensionless) through the MEX gateway.
     % Usage: result = ricemath_unitary_call(name, cores, inputs...).
     % Output keeps C fields; errors use ricemath:unitary:<kind> and C details.
@@ -22,13 +22,26 @@ function result = ricemath_unitary_call(name, cores, varargin)
         dims(end + 1:numel(shape)) = 1;
         args{k} = repmat(args{k}, shape ./ dims);
     end
-    output = ricemath_unitary_mex(name, args{:});
+    [output, err] = ricemath_unitary_mex(name, args{:});
+    if ~isempty(err)
+        result = [];
+        if strcmp(err.kind_name, 'invalid_input')
+            err.message = sprintf('invalid input %s: %s', err.field, err.reason);
+        else
+            err.message = ['no value: ' err.reason];
+        end
+        if nargout < 2
+            error(['ricemath:unitary:' err.kind_name], '%s', err.message);
+        end
+        return
+    end
     if numel(output) == 1
-        result = output{1};
+        result = restore_complex(output{1});
     elseif isempty(output) || isstruct(output{1}) || isscalar(output{1})
+        output = cellfun(@restore_complex, output, 'UniformOutput', false);
         result = reshape([output{:}], shape);
     else
-        result = reshape(output, shape);
+        result = reshape(cellfun(@restore_complex, output, 'UniformOutput', false), shape);
     end
 end
 
@@ -48,4 +61,20 @@ function result = core_input(value, core)
         end
     end
     result = {value};
+end
+
+function result = restore_complex(result)
+    % Transport complex planes separately: Octave MEX drops zero imaginary planes.
+    if isstruct(result)
+        fields = fieldnames(result);
+        for k = 1:numel(fields)
+            result.(fields{k}) = restore_complex(result.(fields{k}));
+        end
+    elseif iscell(result)
+        if numel(result) == 2 && isnumeric(result{1}) && isnumeric(result{2})
+            result = complex(result{1}, result{2});
+        else
+            result = cellfun(@restore_complex, result, 'UniformOutput', false);
+        end
+    end
 end
