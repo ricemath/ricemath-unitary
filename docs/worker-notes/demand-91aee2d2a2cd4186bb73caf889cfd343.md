@@ -23,3 +23,7 @@ Testing Wine in a private mount namespace with temporary runtime storage; no hos
 Private namespace permits Wine startup, but LoadLibraryW fails. Diagnosing imported DLL availability; full gate remains running in original sandbox.
 Wine isolated run exposed missing libgcc_s_seh-1.dll in XLL imports. Add -static-libgcc only to XLL shared-link command to keep the add-in self-contained.
 XLL harness now passes all four UDFs under isolated Wine (kept prefix: 0.91 seconds). Existing Excel absent-tools test exposes direct compiler detection; use shared have helper so absence checks remain testable.
+Full tools/gate.sh exits 0 and ends GATE GREEN inside a private runtime namespace with XDG_CACHE_HOME in target/cache. XLL harness reports 0 failures across 4 UDFs; all Excel regressions pass.
+Wine timing: fresh prefix 6.97 seconds, kept prefix 0.05 seconds; both runs report 0 failures and 4 UDFs.
+Successful gate command: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 bwrap --bind / / --proc /proc --dev-bind /dev /dev --tmpfs /run/user/1001 -- tools/gate.sh
+Completed: removed both lint exceptions through direct platform includes, linked GCC runtime statically, reused tool detection for absent-tool regression, and verified the full gate. No protected source, fixtures, or lint baselines changed.
