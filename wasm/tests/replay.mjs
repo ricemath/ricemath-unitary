@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { load, UnitaryError } from '../js/unitary.js';
 try {
@@ -42,6 +43,20 @@ try {
   assert.equal(m.functionNames.length, 26, 'function count');
   for (const name of m.functionNames) assert(names.has(name), `no fixture row: ${name}`);
   if (failures.length) throw new Error(`${failures.length} replay differences:\n${failures.slice(0, 20).join('\n')}`);
+  const extra = spawnSync(new URL('../../target/debug/examples/fixture_results', import.meta.url), ['--excel'], { encoding: 'utf8' });
+  assert.equal(extra.status, 0, extra.stderr);
+  const extraNames = new Set(); let extraCount = 0;
+  for (const line of extra.stdout.trimEnd().split('\n')) {
+    if (line.startsWith('END ')) { assert.equal(extraCount, Number(line.slice(4))); continue; }
+    const [, type, name, row, args, code, expected, field] = line.split('\t');
+    extraNames.add(name); extraCount++;
+    try {
+      if (Number(code) === 0) assert.equal(bits(m[type].call(name, [...values(args)])), expected, row);
+      else assert.throws(() => m[type].call(name, [...values(args)]), error => error instanceof UnitaryError && error.code === Number(code) && (error.field || '-') === field, row);
+    } catch (error) { failures.push(`${type} ${name} ${row}: ${error.message}`); }
+  }
+  assert.equal(extraCount, 726, 'extended fixture count'); assert.equal(extraNames.size, 17, 'extended function coverage');
+  if (failures.length) throw new Error(failures.join('\n'));
   let checks = 0;
   const flat = value => {
     if (typeof value === 'number') return [value];
@@ -68,7 +83,7 @@ try {
   assert.throws(() => m.f64.rx(NaN), error => error instanceof UnitaryError && error.code === 257 && error.field === 'theta'); checks++;
   const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
   assert.equal(m.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)[1]); checks++;
-  console.log(`wasm replay: ${total} fixture rows with equal bits (f64 ${counts.f64}, f32 ${counts.f32}), ${checks} wrapper checks`);
+  console.log(`wasm replay: ${total} fixture rows with equal bits (f64 ${counts.f64}, f32 ${counts.f32}), ${extraCount} extended rows, ${checks} wrapper checks`);
 } catch (error) {
   console.error(`wasm replay: ${error.message}`); process.exitCode = 1;
 }

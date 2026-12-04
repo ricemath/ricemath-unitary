@@ -41,7 +41,7 @@ await test("Given native results, bound Excel functions preserve bits and mapped
     unbound = 0;
   for (const line of results.trimEnd().split("\n")) {
     if (!line.startsWith("R\tf64\t")) continue;
-    const [, , name = "", row, input = "-", code, expected = "-", field] = line.split("\t");
+    const [, , name = "", row = "", input = "-", code, expected = "-", field] = line.split("\t");
     const fn = bound.get(name);
     if (!fn) {
       unbound++;
@@ -73,9 +73,10 @@ await test("Given native results, bound Excel functions preserve bits and mapped
     }
     replayed++;
   }
-  assert.ok(replayed > 0);
+  assert.equal(replayed, 539);
+  assert.equal(unbound, 193);
   console.log(
-    `Excel replay: ${replayed} f64 rows with equal bits or mapped errors; ${unbound} unbound result rows`,
+    `Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors; ${String(unbound)} unbound result rows`,
   );
 });
 
@@ -99,5 +100,5 @@ await test("Given all fixture tables, every bound row has a native result", (): 
       }
     }
   }
-  console.log(`Excel fixtures: ${unbound} rows await later bindings`);
+  console.log(`Excel fixtures: ${String(unbound)} rows await later bindings`);
 });
