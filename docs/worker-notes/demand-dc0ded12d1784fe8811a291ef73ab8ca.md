@@ -10,3 +10,4 @@ Added all 56 total UDF rows and typed scalar/range signatures. The new test fail
 Strict gcc compiles the harness. Static analysis identifies readability fixes in replay parsing; refining those and starting the Windows C static-library build for the focused wine run.
 Removed unsafe struct aliasing from range reads, preserved Excel coercion/free behavior, and replaced macro-expanded branches with registration/replay tables. Resolving the remaining lint complexity warnings before the focused run.
 Windows static library built. Focused wine harness is running; added invalid-number checks for every UDF and split replay parsing to satisfy the unchanged lint limits.
+The initial gate hit a read-only Go cache and wine runtime directory. Rerunning with cache/runtime environment variables pointing inside target; no gate changes. Focused linkage now uses Rust's declared native libraries.
