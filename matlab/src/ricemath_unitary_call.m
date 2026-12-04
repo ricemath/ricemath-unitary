@@ -1,9 +1,9 @@
 function result = ricemath_unitary_call(name, cores, varargin)
-% Broadcast arguments and call the fixed-size MEX dispatcher.
-% Usage: result = ricemath_unitary_call(name, cores, inputs...).
-% Inputs: real scalars/arrays in radians, complex matrices dimensionless.
-% Outputs retain C field names. Errors use ricemath:unitary:<kind>.
-% Copyright (c) 2026 Kevin J. Rice
+    % Broadcast arguments and call the fixed-size MEX dispatcher.
+    % Usage: result = ricemath_unitary_call(name, cores, inputs...).
+    % Inputs: real scalars/arrays in radians, complex matrices dimensionless.
+    % Outputs retain C field names. Errors use ricemath:unitary:<kind>.
+    % Copyright (c) 2026 Kevin J. Rice
     args = cell(size(varargin));
     shape = [1, 1];
     for k = 1:numel(args)
