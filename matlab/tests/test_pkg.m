@@ -91,9 +91,9 @@ end
 
 function text = tree_stamp(root)
     % List file sizes and times outside .git so a tree write is visible.
-    command = sprintf( ...
-                      'find "%s" -path "%s/.git" -prune -o -type f -printf "%%p %%s %%T@\\n" | sort', ...
-                      root, root);
+    format = ['find "%s" -path "%s/.git" -prune -o ' ...
+              '-type f -printf "%%p %%s %%T@\\n" | sort'];
+    command = sprintf(format, root, root);
     [status, text] = system(command);
     if status ~= 0
         error('test:pkg', 'tree stamp failed');
