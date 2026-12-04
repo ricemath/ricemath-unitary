@@ -245,39 +245,39 @@ fn replay<T: Float>(file: &str, text: &str, c: CCall) -> Result<usize> {
     }
     Ok(count)
 }
+const EXTENDED_NAMES: &[&str] = &[
+    "xyx_angles",
+    "xzx_angles",
+    "yzy_angles",
+    "zsx_angles",
+    "psx_angles",
+    "rxx",
+    "ryy",
+    "rzz",
+    "cphase",
+    "fsim",
+    "controlled",
+    "entangling_power_from_weyl",
+    "entangling_power",
+    "locally_equivalent",
+    "operator_schmidt_from_weyl",
+    "operator_entanglement_from_weyl",
+    "operator_entanglement",
+    "diamond_distance_from_phases",
+    "diamond_distance_one_qubit",
+    "canonical_overlap",
+    "canonical_process_fidelity",
+    "canonical_average_gate_infidelity",
+    "three_cnot_angles",
+    "three_cnot_circuit",
+    "synthesize",
+    "mirror_weyl_coordinates",
+    "mirror_from_weyl",
+    "cnot_count_from_weyl",
+    "cnot_count",
+    "is_perfect_entangler",
+];
 fn extended() -> Result<()> {
-    let names = [
-        "xyx_angles",
-        "xzx_angles",
-        "yzy_angles",
-        "zsx_angles",
-        "psx_angles",
-        "rxx",
-        "ryy",
-        "rzz",
-        "cphase",
-        "fsim",
-        "controlled",
-        "entangling_power_from_weyl",
-        "entangling_power",
-        "locally_equivalent",
-        "operator_schmidt_from_weyl",
-        "operator_entanglement_from_weyl",
-        "operator_entanglement",
-        "diamond_distance_from_phases",
-        "diamond_distance_one_qubit",
-        "canonical_overlap",
-        "canonical_process_fidelity",
-        "canonical_average_gate_infidelity",
-        "three_cnot_angles",
-        "three_cnot_circuit",
-        "synthesize",
-        "mirror_weyl_coordinates",
-        "mirror_from_weyl",
-        "cnot_count_from_weyl",
-        "cnot_count",
-        "is_perfect_entangler",
-    ];
     let mut count = 0;
     for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/data"))? {
         let path = entry?.path();
@@ -299,7 +299,7 @@ fn extended() -> Result<()> {
         for (line, row) in lines {
             let row: Vec<_> = row.split('\t').collect();
             let name = row.get(fc).ok_or("name")?;
-            let Some(id) = names.iter().position(|s| s == name) else {
+            let Some(id) = EXTENDED_NAMES.iter().position(|s| s == name) else {
                 continue;
             };
             let mut args = row
@@ -323,7 +323,11 @@ fn extended() -> Result<()> {
                 io::stdout(),
                 "R\t{precision}\t{name}\t{file}:{}\t{}\t{code}\t{}\t{}",
                 line + 1,
-                hex(&args),
+                if args.is_empty() {
+                    "-".into()
+                } else {
+                    hex(&args)
+                },
                 if code == 0 { hex(&out) } else { "-".into() },
                 if field.is_empty() { "-" } else { &field }
             )?;
