@@ -16,8 +16,8 @@ function test_docs()
     compare_lines(evalc(script), fenced_after(document(marker_at(1):end), 'text'));
     names = list_names(root);
     for k = 1:numel(names)
-        pattern = ['(?<![\w])' regexptranslate('escape', names{k}) '(?![\w])'];
-        if isempty(regexp(document, pattern, 'once', 'dotexceptnewline'))
+        pattern = ['(?<![A-Za-z0-9_])' regexptranslate('escape', names{k}) '(?![A-Za-z0-9_])'];
+        if isempty(regexp(document, pattern, 'once'))
             error('test:docs', 'line missing function %s', names{k});
         end
     end
