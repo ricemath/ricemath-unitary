@@ -1,9 +1,7 @@
 /* Native Excel entry points over the checked C library. */
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): Required preamble for MinGW component headers.
-#include <minwindef.h>
-#include <libloaderapi.h>
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_unitary.h"
 #include <string.h>
