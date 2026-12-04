@@ -4,3 +4,4 @@ I will add only the requested README bullet, validate example mismatch detection
 The launcher owns commits; I will keep the requested changes on disk.
 Read the XLL registration and ABI sources: 56 UDFs; the gate includes replay.c directly, so docs.c will use the same inclusion pattern. The Rust Windows target is absent; mingw-w64 and Wine are available.
 Wrote docs.c first and wired it into the harness. The strict cross-compile found mingw printf and C11 array-qualifier issues; corrected both. Preparing a temporary host adapter to exercise the actual UDF source despite the missing Rust Windows target.
+- 2026-12-04T14:51:45Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-e98fe21228dc4332aa3eeb2b06dfa343.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
