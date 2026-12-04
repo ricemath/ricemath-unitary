@@ -9,8 +9,7 @@ static void require_size(const mxArray *value, size_t count) {
     if ((!mxIsDouble(value) && !mxIsSingle(value)) || mxIsSparse(value) || mxGetNumberOfElements(value) != count) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Expected a full single/double array of %zu entries", count); }
 }
 static void require_real(const mxArray *value, size_t count) {
-    require_size(value, count);
-    if (mxIsComplex(value)) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Expected real input"); }
+    require_size(value, count); if (mxIsComplex(value)) { mexErrMsgIdAndTxt("ricemath:unitary:invalid_input", "Expected real input"); }
 }
 static double number(const mxArray *value, size_t index, int imaginary) {
     const void *data = imaginary != 0 ? mxGetImagData(value) : mxGetData(value);

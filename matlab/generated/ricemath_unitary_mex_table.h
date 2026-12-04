@@ -3,13 +3,15 @@ static mxArray *write_rm_unitary_complex(const rm_unitary_complex *v) {
 const char *fields[] = {"re", "im"};
 mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
 mxArray *re = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(re))[r+1*c] = v->re;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(re))[array_row+1*array_col] = v->re;
 }}
 mxSetField(result, 0, "re", re);
 mxArray *im = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(im))[r+1*c] = v->im;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(im))[array_row+1*array_col] = v->im;
 }}
 mxSetField(result, 0, "im", im);
 return result;
@@ -18,13 +20,15 @@ static mxArray *write_rm_unitary_complex_f32(const rm_unitary_complex_f32 *v) {
 const char *fields[] = {"re", "im"};
 mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
 mxArray *re = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(re))[r+1*c] = v->re;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(re))[array_row+1*array_col] = v->re;
 }}
 mxSetField(result, 0, "re", re);
 mxArray *im = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(im))[r+1*c] = v->im;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(im))[array_row+1*array_col] = v->im;
 }}
 mxSetField(result, 0, "im", im);
 return result;
@@ -33,9 +37,10 @@ static mxArray *write_rm_unitary_mat2(const rm_unitary_mat2 *v) {
 const char *fields[] = {"m"};
 mxArray *result = mxCreateStructMatrix(1, 1, 1, fields);
 mxArray *m = mxCreateNumericMatrix(2, 2, mxDOUBLE_CLASS, mxCOMPLEX);
-for (size_t r = 0; r < 2; ++r) { for (size_t c = 0; c < 2; ++c) {
-((double *)mxGetData(m))[r+2*c] = v->m[r][c].re;
-((double *)mxGetImagData(m))[r+2*c] = v->m[r][c].im;
+for (size_t array_row = 0; array_row < 2; ++array_row) {
+for (size_t array_col = 0; array_col < 2; ++array_col) {
+((double *)mxGetData(m))[array_row+2*array_col] = v->m[array_row][array_col].re;
+((double *)mxGetImagData(m))[array_row+2*array_col] = v->m[array_row][array_col].im;
 }}
 mxSetField(result, 0, "m", m);
 return result;
@@ -44,9 +49,10 @@ static mxArray *write_rm_unitary_mat2_f32(const rm_unitary_mat2_f32 *v) {
 const char *fields[] = {"m"};
 mxArray *result = mxCreateStructMatrix(1, 1, 1, fields);
 mxArray *m = mxCreateNumericMatrix(2, 2, mxSINGLE_CLASS, mxCOMPLEX);
-for (size_t r = 0; r < 2; ++r) { for (size_t c = 0; c < 2; ++c) {
-((float *)mxGetData(m))[r+2*c] = v->m[r][c].re;
-((float *)mxGetImagData(m))[r+2*c] = v->m[r][c].im;
+for (size_t array_row = 0; array_row < 2; ++array_row) {
+for (size_t array_col = 0; array_col < 2; ++array_col) {
+((float *)mxGetData(m))[array_row+2*array_col] = v->m[array_row][array_col].re;
+((float *)mxGetImagData(m))[array_row+2*array_col] = v->m[array_row][array_col].im;
 }}
 mxSetField(result, 0, "m", m);
 return result;
@@ -55,9 +61,10 @@ static mxArray *write_rm_unitary_mat4(const rm_unitary_mat4 *v) {
 const char *fields[] = {"m"};
 mxArray *result = mxCreateStructMatrix(1, 1, 1, fields);
 mxArray *m = mxCreateNumericMatrix(4, 4, mxDOUBLE_CLASS, mxCOMPLEX);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 4; ++c) {
-((double *)mxGetData(m))[r+4*c] = v->m[r][c].re;
-((double *)mxGetImagData(m))[r+4*c] = v->m[r][c].im;
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 4; ++array_col) {
+((double *)mxGetData(m))[array_row+4*array_col] = v->m[array_row][array_col].re;
+((double *)mxGetImagData(m))[array_row+4*array_col] = v->m[array_row][array_col].im;
 }}
 mxSetField(result, 0, "m", m);
 return result;
@@ -66,9 +73,10 @@ static mxArray *write_rm_unitary_mat4_f32(const rm_unitary_mat4_f32 *v) {
 const char *fields[] = {"m"};
 mxArray *result = mxCreateStructMatrix(1, 1, 1, fields);
 mxArray *m = mxCreateNumericMatrix(4, 4, mxSINGLE_CLASS, mxCOMPLEX);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 4; ++c) {
-((float *)mxGetData(m))[r+4*c] = v->m[r][c].re;
-((float *)mxGetImagData(m))[r+4*c] = v->m[r][c].im;
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 4; ++array_col) {
+((float *)mxGetData(m))[array_row+4*array_col] = v->m[array_row][array_col].re;
+((float *)mxGetImagData(m))[array_row+4*array_col] = v->m[array_row][array_col].im;
 }}
 mxSetField(result, 0, "m", m);
 return result;
@@ -77,23 +85,27 @@ static mxArray *write_rm_unitary_euler_angles(const rm_unitary_euler_angles *v) 
 const char *fields[] = {"theta", "phi", "lambda", "phase"};
 mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
 mxArray *theta = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(theta))[r+1*c] = v->theta;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(theta))[array_row+1*array_col] = v->theta;
 }}
 mxSetField(result, 0, "theta", theta);
 mxArray *phi = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(phi))[r+1*c] = v->phi;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(phi))[array_row+1*array_col] = v->phi;
 }}
 mxSetField(result, 0, "phi", phi);
 mxArray *lambda = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(lambda))[r+1*c] = v->lambda;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(lambda))[array_row+1*array_col] = v->lambda;
 }}
 mxSetField(result, 0, "lambda", lambda);
 mxArray *phase = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(phase))[r+1*c] = v->phase;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(phase))[array_row+1*array_col] = v->phase;
 }}
 mxSetField(result, 0, "phase", phase);
 return result;
@@ -102,23 +114,27 @@ static mxArray *write_rm_unitary_euler_angles_f32(const rm_unitary_euler_angles_
 const char *fields[] = {"theta", "phi", "lambda", "phase"};
 mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
 mxArray *theta = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(theta))[r+1*c] = v->theta;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(theta))[array_row+1*array_col] = v->theta;
 }}
 mxSetField(result, 0, "theta", theta);
 mxArray *phi = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(phi))[r+1*c] = v->phi;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(phi))[array_row+1*array_col] = v->phi;
 }}
 mxSetField(result, 0, "phi", phi);
 mxArray *lambda = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(lambda))[r+1*c] = v->lambda;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(lambda))[array_row+1*array_col] = v->lambda;
 }}
 mxSetField(result, 0, "lambda", lambda);
 mxArray *phase = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(phase))[r+1*c] = v->phase;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(phase))[array_row+1*array_col] = v->phase;
 }}
 mxSetField(result, 0, "phase", phase);
 return result;
@@ -127,13 +143,15 @@ static mxArray *write_rm_unitary_symmetric_eigen(const rm_unitary_symmetric_eige
 const char *fields[] = {"phases", "o"};
 mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
 mxArray *phases = mxCreateNumericMatrix(4, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(phases))[r+4*c] = v->phases[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(phases))[array_row+4*array_col] = v->phases[array_row];
 }}
 mxSetField(result, 0, "phases", phases);
 mxArray *o = mxCreateNumericMatrix(4, 4, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 4; ++c) {
-((double *)mxGetData(o))[r+4*c] = v->o[r][c];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 4; ++array_col) {
+((double *)mxGetData(o))[array_row+4*array_col] = v->o[array_row][array_col];
 }}
 mxSetField(result, 0, "o", o);
 return result;
@@ -142,13 +160,15 @@ static mxArray *write_rm_unitary_symmetric_eigen_f32(const rm_unitary_symmetric_
 const char *fields[] = {"phases", "o"};
 mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
 mxArray *phases = mxCreateNumericMatrix(4, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(phases))[r+4*c] = v->phases[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(phases))[array_row+4*array_col] = v->phases[array_row];
 }}
 mxSetField(result, 0, "phases", phases);
 mxArray *o = mxCreateNumericMatrix(4, 4, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 4; ++c) {
-((float *)mxGetData(o))[r+4*c] = v->o[r][c];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 4; ++array_col) {
+((float *)mxGetData(o))[array_row+4*array_col] = v->o[array_row][array_col];
 }}
 mxSetField(result, 0, "o", o);
 return result;
@@ -157,18 +177,21 @@ static mxArray *write_rm_unitary_chamber_move(const rm_unitary_chamber_move *v) 
 const char *fields[] = {"kind", "a", "b"};
 mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
 mxArray *kind = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(kind))[r+1*c] = v->kind;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(kind))[array_row+1*array_col] = v->kind;
 }}
 mxSetField(result, 0, "kind", kind);
 mxArray *a = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(a))[r+1*c] = v->a;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(a))[array_row+1*array_col] = v->a;
 }}
 mxSetField(result, 0, "a", a);
 mxArray *b = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(b))[r+1*c] = v->b;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(b))[array_row+1*array_col] = v->b;
 }}
 mxSetField(result, 0, "b", b);
 return result;
@@ -177,26 +200,30 @@ static mxArray *write_rm_unitary_chamber_reduction(const rm_unitary_chamber_redu
 const char *fields[] = {"theta", "raw", "c", "moves", "count"};
 mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
 mxArray *theta = mxCreateNumericMatrix(4, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(theta))[r+4*c] = v->theta[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(theta))[array_row+4*array_col] = v->theta[array_row];
 }}
 mxSetField(result, 0, "theta", theta);
 mxArray *raw = mxCreateNumericMatrix(3, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(raw))[r+3*c] = v->raw[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(raw))[array_row+3*array_col] = v->raw[array_row];
 }}
 mxSetField(result, 0, "raw", raw);
 mxArray *c = mxCreateNumericMatrix(3, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(c))[r+3*c] = v->c[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(c))[array_row+3*array_col] = v->c[array_row];
 }}
 mxSetField(result, 0, "c", c);
 mxArray *moves = mxCreateCellMatrix(10, 1);
 for (mwIndex i = 0; i < 10; ++i) mxSetCell(moves, i, write_rm_unitary_chamber_move(&v->moves[i]));
 mxSetField(result, 0, "moves", moves);
 mxArray *count = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(count))[r+1*c] = v->count;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(count))[array_row+1*array_col] = v->count;
 }}
 mxSetField(result, 0, "count", count);
 return result;
@@ -205,26 +232,30 @@ static mxArray *write_rm_unitary_chamber_reduction_f32(const rm_unitary_chamber_
 const char *fields[] = {"theta", "raw", "c", "moves", "count"};
 mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
 mxArray *theta = mxCreateNumericMatrix(4, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(theta))[r+4*c] = v->theta[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(theta))[array_row+4*array_col] = v->theta[array_row];
 }}
 mxSetField(result, 0, "theta", theta);
 mxArray *raw = mxCreateNumericMatrix(3, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(raw))[r+3*c] = v->raw[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(raw))[array_row+3*array_col] = v->raw[array_row];
 }}
 mxSetField(result, 0, "raw", raw);
 mxArray *c = mxCreateNumericMatrix(3, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(c))[r+3*c] = v->c[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(c))[array_row+3*array_col] = v->c[array_row];
 }}
 mxSetField(result, 0, "c", c);
 mxArray *moves = mxCreateCellMatrix(10, 1);
 for (mwIndex i = 0; i < 10; ++i) mxSetCell(moves, i, write_rm_unitary_chamber_move(&v->moves[i]));
 mxSetField(result, 0, "moves", moves);
 mxArray *count = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(count))[r+1*c] = v->count;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(count))[array_row+1*array_col] = v->count;
 }}
 mxSetField(result, 0, "count", count);
 return result;
@@ -233,8 +264,9 @@ static mxArray *write_rm_unitary_local_factors(const rm_unitary_local_factors *v
 const char *fields[] = {"phase", "a", "b"};
 mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
 mxArray *phase = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(phase))[r+1*c] = v->phase;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(phase))[array_row+1*array_col] = v->phase;
 }}
 mxSetField(result, 0, "phase", phase);
 mxArray *a = write_rm_unitary_mat2(&v->a);
@@ -247,8 +279,9 @@ static mxArray *write_rm_unitary_local_factors_f32(const rm_unitary_local_factor
 const char *fields[] = {"phase", "a", "b"};
 mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
 mxArray *phase = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(phase))[r+1*c] = v->phase;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(phase))[array_row+1*array_col] = v->phase;
 }}
 mxSetField(result, 0, "phase", phase);
 mxArray *a = write_rm_unitary_mat2_f32(&v->a);
@@ -261,8 +294,9 @@ static mxArray *write_rm_unitary_kak_decomposition(const rm_unitary_kak_decompos
 const char *fields[] = {"phase", "a0", "a1", "c", "b0", "b1"};
 mxArray *result = mxCreateStructMatrix(1, 1, 6, fields);
 mxArray *phase = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(phase))[r+1*c] = v->phase;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(phase))[array_row+1*array_col] = v->phase;
 }}
 mxSetField(result, 0, "phase", phase);
 mxArray *a0 = write_rm_unitary_mat2(&v->a0);
@@ -270,8 +304,9 @@ mxSetField(result, 0, "a0", a0);
 mxArray *a1 = write_rm_unitary_mat2(&v->a1);
 mxSetField(result, 0, "a1", a1);
 mxArray *c = mxCreateNumericMatrix(3, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(c))[r+3*c] = v->c[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(c))[array_row+3*array_col] = v->c[array_row];
 }}
 mxSetField(result, 0, "c", c);
 mxArray *b0 = write_rm_unitary_mat2(&v->b0);
@@ -284,8 +319,9 @@ static mxArray *write_rm_unitary_kak_decomposition_f32(const rm_unitary_kak_deco
 const char *fields[] = {"phase", "a0", "a1", "c", "b0", "b1"};
 mxArray *result = mxCreateStructMatrix(1, 1, 6, fields);
 mxArray *phase = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(phase))[r+1*c] = v->phase;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(phase))[array_row+1*array_col] = v->phase;
 }}
 mxSetField(result, 0, "phase", phase);
 mxArray *a0 = write_rm_unitary_mat2_f32(&v->a0);
@@ -293,8 +329,9 @@ mxSetField(result, 0, "a0", a0);
 mxArray *a1 = write_rm_unitary_mat2_f32(&v->a1);
 mxSetField(result, 0, "a1", a1);
 mxArray *c = mxCreateNumericMatrix(3, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(c))[r+3*c] = v->c[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(c))[array_row+3*array_col] = v->c[array_row];
 }}
 mxSetField(result, 0, "c", c);
 mxArray *b0 = write_rm_unitary_mat2_f32(&v->b0);
@@ -307,7 +344,7 @@ static mxArray *call_rx(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double theta = {0};
 require_real(inputs[0], 1);
-theta = (double)number(inputs[0], 0, 0);
+theta = number(inputs[0], 0, 0);
 rm_unitary_mat2 out = {0};
 check_status(rm_unitary_rx(theta, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat2(&out);
@@ -327,7 +364,7 @@ static mxArray *call_ry(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double theta = {0};
 require_real(inputs[0], 1);
-theta = (double)number(inputs[0], 0, 0);
+theta = number(inputs[0], 0, 0);
 rm_unitary_mat2 out = {0};
 check_status(rm_unitary_ry(theta, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat2(&out);
@@ -347,7 +384,7 @@ static mxArray *call_rz(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double theta = {0};
 require_real(inputs[0], 1);
-theta = (double)number(inputs[0], 0, 0);
+theta = number(inputs[0], 0, 0);
 rm_unitary_mat2 out = {0};
 check_status(rm_unitary_rz(theta, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat2(&out);
@@ -367,13 +404,13 @@ static mxArray *call_u3(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double theta = {0};
 require_real(inputs[0], 1);
-theta = (double)number(inputs[0], 0, 0);
+theta = number(inputs[0], 0, 0);
 double phi = {0};
 require_real(inputs[1], 1);
-phi = (double)number(inputs[1], 0, 0);
+phi = number(inputs[1], 0, 0);
 double lambda = {0};
 require_real(inputs[2], 1);
-lambda = (double)number(inputs[2], 0, 0);
+lambda = number(inputs[2], 0, 0);
 rm_unitary_mat2 out = {0};
 check_status(rm_unitary_u3(theta, phi, lambda, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat2(&out);
@@ -399,13 +436,13 @@ static mxArray *call_canonical_gate(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double a = {0};
 require_real(inputs[0], 1);
-a = (double)number(inputs[0], 0, 0);
+a = number(inputs[0], 0, 0);
 double b = {0};
 require_real(inputs[1], 1);
-b = (double)number(inputs[1], 0, 0);
+b = number(inputs[1], 0, 0);
 double c = {0};
 require_real(inputs[2], 1);
-c = (double)number(inputs[2], 0, 0);
+c = number(inputs[2], 0, 0);
 rm_unitary_mat4 out = {0};
 check_status(rm_unitary_canonical_gate(a, b, c, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat4(&out);
@@ -833,10 +870,10 @@ static mxArray *call_weyl_chamber(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double phases[4] = {0};
 require_real(inputs[0], 4);
-phases[0] = (double)number(inputs[0], 0, 0);
-phases[1] = (double)number(inputs[0], 1, 0);
-phases[2] = (double)number(inputs[0], 2, 0);
-phases[3] = (double)number(inputs[0], 3, 0);
+phases[0] = number(inputs[0], 0, 0);
+phases[1] = number(inputs[0], 1, 0);
+phases[2] = number(inputs[0], 2, 0);
+phases[3] = number(inputs[0], 3, 0);
 rm_unitary_chamber_reduction out = {0};
 check_status(rm_unitary_weyl_chamber(phases, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_chamber_reduction(&out);
@@ -894,8 +931,9 @@ u.m[3][3].im = number(inputs[0], 15, 1);
 double out[3] = {0};
 check_status(rm_unitary_weyl_coordinates(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -938,8 +976,9 @@ u.m[3][3].im = (float)number(inputs[0], 15, 1);
 float out[3] = {0};
 check_status(rm_unitary_weyl_coordinates_f32(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -982,8 +1021,9 @@ u.m[3][3].im = number(inputs[0], 15, 1);
 double out[3] = {0};
 check_status(rm_unitary_makhlin_invariants(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1026,8 +1066,9 @@ u.m[3][3].im = (float)number(inputs[0], 15, 1);
 float out[3] = {0};
 check_status(rm_unitary_makhlin_invariants_f32(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1035,14 +1076,15 @@ static mxArray *call_makhlin_from_weyl(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double out[3] = {0};
 check_status(rm_unitary_makhlin_from_weyl(c, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1056,8 +1098,9 @@ c[2] = (float)number(inputs[0], 2, 0);
 float out[3] = {0};
 check_status(rm_unitary_makhlin_from_weyl_f32(c, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1266,8 +1309,9 @@ double out_g = {0};
 check_status(rm_unitary_special_unitary(&u, &out_x, &out_g, &detail), &detail);
 mxArray *result_out_x = write_rm_unitary_mat4(&out_x);
 mxArray *result_out_g = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out_g))[r+1*c] = out_g;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out_g))[array_row+1*array_col] = out_g;
 }}
 const char *fields[] = {"out_x", "out_g"};
 mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
@@ -1316,8 +1360,9 @@ float out_g = {0};
 check_status(rm_unitary_special_unitary_f32(&u, &out_x, &out_g, &detail), &detail);
 mxArray *result_out_x = write_rm_unitary_mat4_f32(&out_x);
 mxArray *result_out_g = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out_g))[r+1*c] = out_g;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out_g))[array_row+1*array_col] = out_g;
 }}
 const char *fields[] = {"out_x", "out_g"};
 mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
@@ -1442,8 +1487,9 @@ u.m[1][1].im = number(inputs[0], 3, 1);
 double out[4] = {0};
 check_status(rm_unitary_zsx_angles(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(4, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+4*c] = out[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+4*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1462,8 +1508,9 @@ u.m[1][1].im = (float)number(inputs[0], 3, 1);
 float out[4] = {0};
 check_status(rm_unitary_zsx_angles_f32(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(4, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+4*c] = out[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+4*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1482,8 +1529,9 @@ u.m[1][1].im = number(inputs[0], 3, 1);
 double out[4] = {0};
 check_status(rm_unitary_psx_angles(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(4, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+4*c] = out[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+4*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1502,8 +1550,9 @@ u.m[1][1].im = (float)number(inputs[0], 3, 1);
 float out[4] = {0};
 check_status(rm_unitary_psx_angles_f32(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(4, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+4*c] = out[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+4*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1511,7 +1560,7 @@ static mxArray *call_rxx(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double theta = {0};
 require_real(inputs[0], 1);
-theta = (double)number(inputs[0], 0, 0);
+theta = number(inputs[0], 0, 0);
 rm_unitary_mat4 out = {0};
 check_status(rm_unitary_rxx(theta, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat4(&out);
@@ -1531,7 +1580,7 @@ static mxArray *call_ryy(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double theta = {0};
 require_real(inputs[0], 1);
-theta = (double)number(inputs[0], 0, 0);
+theta = number(inputs[0], 0, 0);
 rm_unitary_mat4 out = {0};
 check_status(rm_unitary_ryy(theta, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat4(&out);
@@ -1551,7 +1600,7 @@ static mxArray *call_rzz(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double theta = {0};
 require_real(inputs[0], 1);
-theta = (double)number(inputs[0], 0, 0);
+theta = number(inputs[0], 0, 0);
 rm_unitary_mat4 out = {0};
 check_status(rm_unitary_rzz(theta, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat4(&out);
@@ -1571,7 +1620,7 @@ static mxArray *call_cphase(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double phi = {0};
 require_real(inputs[0], 1);
-phi = (double)number(inputs[0], 0, 0);
+phi = number(inputs[0], 0, 0);
 rm_unitary_mat4 out = {0};
 check_status(rm_unitary_cphase(phi, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat4(&out);
@@ -1591,10 +1640,10 @@ static mxArray *call_fsim(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double theta = {0};
 require_real(inputs[0], 1);
-theta = (double)number(inputs[0], 0, 0);
+theta = number(inputs[0], 0, 0);
 double phi = {0};
 require_real(inputs[1], 1);
-phi = (double)number(inputs[1], 0, 0);
+phi = number(inputs[1], 0, 0);
 rm_unitary_mat4 out = {0};
 check_status(rm_unitary_fsim(theta, phi, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat4(&out);
@@ -1651,14 +1700,15 @@ static mxArray *call_entangling_power_from_weyl(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double out = {0};
 check_status(rm_unitary_entangling_power_from_weyl(c, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -1672,8 +1722,9 @@ c[2] = (float)number(inputs[0], 2, 0);
 float out = {0};
 check_status(rm_unitary_entangling_power_from_weyl_f32(c, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -1716,8 +1767,9 @@ u.m[3][3].im = number(inputs[0], 15, 1);
 double out = {0};
 check_status(rm_unitary_entangling_power(&u, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -1760,8 +1812,9 @@ u.m[3][3].im = (float)number(inputs[0], 15, 1);
 float out = {0};
 check_status(rm_unitary_entangling_power_f32(&u, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -1837,12 +1890,13 @@ v.m[3][3].re = number(inputs[1], 15, 0);
 v.m[3][3].im = number(inputs[1], 15, 1);
 double tol = {0};
 require_real(inputs[2], 1);
-tol = (double)number(inputs[2], 0, 0);
+tol = number(inputs[2], 0, 0);
 int32_t out = {0};
 check_status(rm_unitary_locally_equivalent(&u, &v, tol, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -1922,8 +1976,9 @@ tol = (float)number(inputs[2], 0, 0);
 int32_t out = {0};
 check_status(rm_unitary_locally_equivalent_f32(&u, &v, tol, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -1931,14 +1986,15 @@ static mxArray *call_operator_schmidt_from_weyl(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double out[4] = {0};
 check_status(rm_unitary_operator_schmidt_from_weyl(c, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(4, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+4*c] = out[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+4*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1952,8 +2008,9 @@ c[2] = (float)number(inputs[0], 2, 0);
 float out[4] = {0};
 check_status(rm_unitary_operator_schmidt_from_weyl_f32(c, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(4, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 4; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+4*c] = out[r];
+for (size_t array_row = 0; array_row < 4; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+4*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -1961,14 +2018,15 @@ static mxArray *call_operator_entanglement_from_weyl(const mxArray *const *input
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double out = {0};
 check_status(rm_unitary_operator_entanglement_from_weyl(c, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -1982,8 +2040,9 @@ c[2] = (float)number(inputs[0], 2, 0);
 float out = {0};
 check_status(rm_unitary_operator_entanglement_from_weyl_f32(c, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2026,8 +2085,9 @@ u.m[3][3].im = number(inputs[0], 15, 1);
 double out = {0};
 check_status(rm_unitary_operator_entanglement(&u, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2070,8 +2130,9 @@ u.m[3][3].im = (float)number(inputs[0], 15, 1);
 float out = {0};
 check_status(rm_unitary_operator_entanglement_f32(&u, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2100,8 +2161,9 @@ v.m[1][1].im = number(inputs[1], 3, 1);
 double out = {0};
 check_status(rm_unitary_diamond_distance_one_qubit(&u, &v, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2130,8 +2192,9 @@ v.m[1][1].im = (float)number(inputs[1], 3, 1);
 float out = {0};
 check_status(rm_unitary_diamond_distance_one_qubit_f32(&u, &v, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2139,14 +2202,14 @@ static mxArray *call_canonical_overlap(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double e[3] = {0};
 require_real(inputs[1], 3);
-e[0] = (double)number(inputs[1], 0, 0);
-e[1] = (double)number(inputs[1], 1, 0);
-e[2] = (double)number(inputs[1], 2, 0);
+e[0] = number(inputs[1], 0, 0);
+e[1] = number(inputs[1], 1, 0);
+e[2] = number(inputs[1], 2, 0);
 rm_unitary_complex out = {0};
 check_status(rm_unitary_canonical_overlap(c, e, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_complex(&out);
@@ -2173,19 +2236,20 @@ static mxArray *call_canonical_process_fidelity(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double e[3] = {0};
 require_real(inputs[1], 3);
-e[0] = (double)number(inputs[1], 0, 0);
-e[1] = (double)number(inputs[1], 1, 0);
-e[2] = (double)number(inputs[1], 2, 0);
+e[0] = number(inputs[1], 0, 0);
+e[1] = number(inputs[1], 1, 0);
+e[2] = number(inputs[1], 2, 0);
 double out = {0};
 check_status(rm_unitary_canonical_process_fidelity(c, e, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2204,8 +2268,9 @@ e[2] = (float)number(inputs[1], 2, 0);
 float out = {0};
 check_status(rm_unitary_canonical_process_fidelity_f32(c, e, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2213,19 +2278,20 @@ static mxArray *call_canonical_average_gate_infidelity(const mxArray *const *inp
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double e[3] = {0};
 require_real(inputs[1], 3);
-e[0] = (double)number(inputs[1], 0, 0);
-e[1] = (double)number(inputs[1], 1, 0);
-e[2] = (double)number(inputs[1], 2, 0);
+e[0] = number(inputs[1], 0, 0);
+e[1] = number(inputs[1], 1, 0);
+e[2] = number(inputs[1], 2, 0);
 double out = {0};
 check_status(rm_unitary_canonical_average_gate_infidelity(c, e, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2244,8 +2310,9 @@ e[2] = (float)number(inputs[1], 2, 0);
 float out = {0};
 check_status(rm_unitary_canonical_average_gate_infidelity_f32(c, e, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2253,14 +2320,15 @@ static mxArray *call_three_cnot_angles(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double out[3] = {0};
 check_status(rm_unitary_three_cnot_angles(c, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -2274,8 +2342,9 @@ c[2] = (float)number(inputs[0], 2, 0);
 float out[3] = {0};
 check_status(rm_unitary_three_cnot_angles_f32(c, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -2283,9 +2352,9 @@ static mxArray *call_three_cnot_circuit(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double angles[3] = {0};
 require_real(inputs[0], 3);
-angles[0] = (double)number(inputs[0], 0, 0);
-angles[1] = (double)number(inputs[0], 1, 0);
-angles[2] = (double)number(inputs[0], 2, 0);
+angles[0] = number(inputs[0], 0, 0);
+angles[1] = number(inputs[0], 1, 0);
+angles[2] = number(inputs[0], 2, 0);
 rm_unitary_mat4 out = {0};
 check_status(rm_unitary_three_cnot_circuit(angles, &out, &detail), &detail);
 mxArray *result_out = write_rm_unitary_mat4(&out);
@@ -2424,8 +2493,9 @@ u.m[3][3].im = number(inputs[0], 15, 1);
 double out[3] = {0};
 check_status(rm_unitary_mirror_weyl_coordinates(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -2468,8 +2538,9 @@ u.m[3][3].im = (float)number(inputs[0], 15, 1);
 float out[3] = {0};
 check_status(rm_unitary_mirror_weyl_coordinates_f32(&u, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -2477,14 +2548,15 @@ static mxArray *call_mirror_from_weyl(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double out[3] = {0};
 check_status(rm_unitary_mirror_from_weyl(c, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -2498,8 +2570,9 @@ c[2] = (float)number(inputs[0], 2, 0);
 float out[3] = {0};
 check_status(rm_unitary_mirror_from_weyl_f32(c, out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(3, 1, mxSINGLE_CLASS, mxREAL);
-for (size_t r = 0; r < 3; ++r) { for (size_t c = 0; c < 1; ++c) {
-((float *)mxGetData(result_out))[r+3*c] = out[r];
+for (size_t array_row = 0; array_row < 3; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((float *)mxGetData(result_out))[array_row+3*array_col] = out[array_row];
 }}
 return result_out;
 }
@@ -2507,17 +2580,18 @@ static mxArray *call_cnot_count_from_weyl(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 double tol = {0};
 require_real(inputs[1], 1);
-tol = (double)number(inputs[1], 0, 0);
+tol = number(inputs[1], 0, 0);
 uint32_t out = {0};
 check_status(rm_unitary_cnot_count_from_weyl(c, tol, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2534,8 +2608,9 @@ tol = (float)number(inputs[1], 0, 0);
 uint32_t out = {0};
 check_status(rm_unitary_cnot_count_from_weyl_f32(c, tol, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2577,12 +2652,13 @@ u.m[3][3].re = number(inputs[0], 15, 0);
 u.m[3][3].im = number(inputs[0], 15, 1);
 double tol = {0};
 require_real(inputs[1], 1);
-tol = (double)number(inputs[1], 0, 0);
+tol = number(inputs[1], 0, 0);
 uint32_t out = {0};
 check_status(rm_unitary_cnot_count(&u, tol, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2628,8 +2704,9 @@ tol = (float)number(inputs[1], 0, 0);
 uint32_t out = {0};
 check_status(rm_unitary_cnot_count_f32(&u, tol, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2637,14 +2714,15 @@ static mxArray *call_is_perfect_entangler(const mxArray *const *inputs) {
 rm_unitary_error_detail detail = {0};
 double c[3] = {0};
 require_real(inputs[0], 3);
-c[0] = (double)number(inputs[0], 0, 0);
-c[1] = (double)number(inputs[0], 1, 0);
-c[2] = (double)number(inputs[0], 2, 0);
+c[0] = number(inputs[0], 0, 0);
+c[1] = number(inputs[0], 1, 0);
+c[2] = number(inputs[0], 2, 0);
 int32_t out = {0};
 check_status(rm_unitary_is_perfect_entangler(c, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
@@ -2658,8 +2736,9 @@ c[2] = (float)number(inputs[0], 2, 0);
 int32_t out = {0};
 check_status(rm_unitary_is_perfect_entangler_f32(c, &out, &detail), &detail);
 mxArray *result_out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
-for (size_t r = 0; r < 1; ++r) { for (size_t c = 0; c < 1; ++c) {
-((double *)mxGetData(result_out))[r+1*c] = out;
+for (size_t array_row = 0; array_row < 1; ++array_row) {
+for (size_t array_col = 0; array_col < 1; ++array_col) {
+((double *)mxGetData(result_out))[array_row+1*array_col] = out;
 }}
 return result_out;
 }
