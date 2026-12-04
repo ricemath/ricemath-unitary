@@ -1,14 +1,12 @@
 function result = ricemath_unitary_call(name, cores, varargin)
-    % Broadcast arguments and call the fixed-size MEX dispatcher.
+    % Broadcast inputs in radians (matrices dimensionless) through the MEX gateway.
     % Usage: result = ricemath_unitary_call(name, cores, inputs...).
-    % Inputs: real scalars/arrays in radians, complex matrices dimensionless.
-    % Outputs retain C field names. Errors use ricemath:unitary:<kind>.
+    % Output keeps C fields; errors use ricemath:unitary:<kind> and C details.
     % Copyright (c) 2026 Kevin J. Rice
     args = cell(size(varargin));
     shape = [1, 1];
     for k = 1:numel(args)
         value = varargin{k};
-        if isstruct(value) && isfield(value, 'm'), value = value.m; end
         if ~(isa(value, 'single') || isa(value, 'double')) || issparse(value)
             error('ricemath:unitary:invalid_input', 'Expected full single or double input');
         end
@@ -16,19 +14,14 @@ function result = ricemath_unitary_call(name, cores, varargin)
             args{k} = num2cell(value);
         else
             count = abs(cores(k));
-            if cores(k) < 0
-                if size(value, 1) ~= count || size(value, 2) ~= count
-                    error('ricemath:unitary:invalid_input', 'Wrong matrix shape');
-                end
-                count = count * count;
-            end
-            if numel(value) ~= count
-                error('ricemath:unitary:invalid_input', 'Wrong fixed-size input length');
+            bad = cores(k) < 0 && (size(value, 1) ~= count || size(value, 2) ~= count);
+            count = count ^ (1 + (cores(k) < 0));
+            if bad || numel(value) ~= count
+                error('ricemath:unitary:invalid_input', 'Wrong fixed-size input shape');
             end
             args{k} = {value};
         end
-        expanded = bsxfun(@plus, zeros(shape), zeros(size(args{k})));
-        shape = size(expanded);
+        shape = size(bsxfun(@plus, zeros(shape), zeros(size(args{k}))));
     end
     for k = 1:numel(args)
         dims = size(args{k});
@@ -38,8 +31,7 @@ function result = ricemath_unitary_call(name, cores, varargin)
     output = ricemath_unitary_mex(name, args{:});
     if numel(output) == 1
         result = output{1};
-    elseif isempty(output), result = reshape([], shape);
-    elseif isstruct(output{1}) || isscalar(output{1})
+    elseif isempty(output) || isstruct(output{1}) || isscalar(output{1})
         result = reshape([output{:}], shape);
     else
         result = reshape(output, shape);
