@@ -65,12 +65,12 @@ for line in pathlib.Path("CITATION.cff").read_text(encoding="utf-8").splitlines(
     if match:
         indent, key, value = match.groups()
         if key in ("orcid", "doi", "date-released"):
-            require(value == '\"\"', f"CITATION.cff {key} must be absent or an empty string")
+            require(value == '""', f"CITATION.cff {key} must be absent or an empty string")
         if not indent:
             require(key not in fields, f"CITATION.cff duplicate {key}")
             fields[key] = value
 require(fields.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
-require(fields.get("license") == '\"MIT OR Apache-2.0\"', "CITATION.cff license must be MIT OR Apache-2.0")
+require(fields.get("license") == '"MIT OR Apache-2.0"', "CITATION.cff license must be MIT OR Apache-2.0")
 title = fields.get("title", "")
 if title.startswith('"'):
     title = json.loads(title)
@@ -116,7 +116,7 @@ else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
+  for h in $C_HEADERS; do echo "#include "$h"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include "$h"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
   clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
