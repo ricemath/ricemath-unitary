@@ -1,12 +1,7 @@
 /* Registration and UDF contract checks; independent Excel callback host. */
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): Required preamble for MinGW component headers.
-#include <minwindef.h>
-#include <libloaderapi.h>
-#include <winnt.h>
-#include <stringapiset.h>
-#include <winnls.h>
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_unitary.h"
 #include <math.h>
