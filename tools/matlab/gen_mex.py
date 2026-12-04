@@ -14,9 +14,9 @@ def array_code(typ: str, dims: list[int], value: str, target: str) -> str:
     """Emit typed, column-major numeric output from C row-major fields."""
     rows, cols = ([*dims, 1, 1])[:2] if dims else (1, 1)
     complex_type = "complex" in typ
-    cls = "mxSINGLE_CLASS" if typ == "float" or typ.endswith("_f32") else "mxDOUBLE_CLASS"
+    scalar = "float" if typ == "float" or typ.endswith("_f32") else "double"
+    cls = "mxSINGLE_CLASS" if scalar == "float" else "mxDOUBLE_CLASS"
     mode = "mxCOMPLEX" if complex_type else "mxREAL"
-    scalar = "float" if cls == "mxSINGLE_CLASS" else "double"
     code = f"mxArray *{target} = mxCreateNumericMatrix({rows}, {cols}, {cls}, {mode});\n"
     for r in range(rows):
         for c in range(cols):
@@ -146,8 +146,9 @@ def render() -> tuple[dict[str, str], list[str], list[str]]:
         files[f"+ricemath/+unitary/{name}.m"] = (
             f"function result = {name}({params})\n{help_text}{COPYRIGHT}    result = {call};\nend\n"
         )
-    code += "static const Binding bindings[] = {\n" + ",\n".join(entries) + "\n};\n"
-    files["ricemath_unitary_mex_table.h"] = code
+    files["ricemath_unitary_mex_table.h"] = (
+        code + "static const Binding bindings[] = {\n" + ",\n".join(entries) + "\n};\n"
+    )
     files["miss_hit.cfg"] = "# Generated; wrappers are mechanical.\nenable: false\n"
     files["+ricemath/+unitary/version.m"] = (
         "function result = version()\n% VERSION Return the library version.\n"
