@@ -1,7 +1,7 @@
-import { KIND, UnitaryError } from '../../wasm/js/unitary.js';
-import type { Unitary } from '../../wasm/js/unitary.js';
+import { KIND, UnitaryError } from "../../wasm/js/unitary.js";
+import type { Unitary } from "../../wasm/js/unitary.js";
 
-export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
+export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
 let current: Unitary | undefined;
 let errorFactory: ErrorFactory = (code, message): Error => new Error(`${code}: ${message}`);
@@ -11,7 +11,7 @@ export function setEngine(value: Unitary): void {
 }
 
 export function engine(): Unitary {
-  if (!current) throw new Error('Unitary engine has not been initialized');
+  if (!current) throw new Error("Unitary engine has not been initialized");
   return current;
 }
 
@@ -24,7 +24,8 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof UnitaryError)) throw error;
-    const code = error.kind === KIND.INVALID_INPUT || error.kind === KIND.NO_VALUE ? '#NUM!' : '#VALUE!';
+    const code =
+      error.kind === KIND.INVALID_INPUT || error.kind === KIND.NO_VALUE ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, error.message);
   }
 }

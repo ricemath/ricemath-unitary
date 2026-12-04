@@ -1,10 +1,10 @@
-import { KIND, UnitaryError } from '../../wasm/js/unitary.js';
-import type { EulerAngles, Matrix } from '../../wasm/js/unitary.js';
-import { call, engine } from './engine.ts';
+import { KIND, UnitaryError } from "../../wasm/js/unitary.js";
+import type { EulerAngles, Matrix } from "../../wasm/js/unitary.js";
+import { call, engine } from "./engine.ts";
 
 function matrix(u: number[][]): Matrix {
   if (u.length !== 2 || u.some((row): boolean => row.length !== 4)) {
-    throw new UnitaryError(KIND.BAD_CALL, 'bad_call', 'u', 'expected 2 rows of re, im pairs');
+    throw new UnitaryError(KIND.BAD_CALL, "bad_call", "u", "expected 2 rows of re, im pairs");
   }
   return u.map((row): { re: number; im: number }[] => [
     { re: row[0] ?? NaN, im: row[1] ?? NaN },
@@ -25,7 +25,15 @@ function angles(e: EulerAngles): number[][] {
 export function weyl_chamber(phases: number[][]): number[][] {
   return call((): number[][] => {
     const r = engine().f64.weylChamber(phases.flat());
-    return [[...r.theta, ...r.raw, ...r.c, ...r.moves.flatMap((m): number[] => [m.kind, m.a, m.b]), r.count]];
+    return [
+      [
+        ...r.theta,
+        ...r.raw,
+        ...r.c,
+        ...r.moves.flatMap((m): number[] => [m.kind, m.a, m.b]),
+        r.count,
+      ],
+    ];
   });
 }
 
