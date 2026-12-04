@@ -118,7 +118,8 @@ def adapters(name: str, args: list, inputs: list, structs: dict) -> str:
     """Generate both precision entry points for one signature."""
     code = ""
     for suffix in ("", "_f32"):
-        code += f"static mxArray *call_{name}{suffix}(const mxArray *const *inputs, mxArray **error) {{\n"
+        code += f"static mxArray *call_{name}{suffix}("
+        code += "const mxArray *const *inputs, mxArray **error) {\n"
         code += "rm_unitary_error_detail detail = {0};\n"
         segment, params, outputs = argument_code(args, inputs, suffix, structs)
         code += segment
@@ -175,11 +176,13 @@ def render() -> tuple[dict[str, str], list[str], list[str]]:
             for a, core in zip(inputs, cores, strict=True)
         )
         help_text = f"% {name.upper()} Evaluate {name}.\n% Usage: result = {name}({params}).\n"
-        help_text += help_inputs + "\n% Output: numeric or C-field struct; [result, err] returns C errors as data.\n"
+        help_text += help_inputs + "\n% Output: numeric or C-field struct.\n"
+        help_text += "% [result, err] returns C errors as data; batch shape retained.\n"
         help_text += "% Errors: ricemath:unitary:<kind> with C field, reason and status.\n"
         call = f"ricemath_unitary_call('{name}', [{' '.join(map(str, cores))}], {params})"
         files[f"+ricemath/+unitary/{name}.m"] = (
-            f"function varargout = {name}({params})\n{help_text}{COPYRIGHT}    [varargout{{1:nargout}}] = {call};\nend\n"
+            f"function varargout = {name}({params})\n{help_text}{COPYRIGHT}"
+            f"    [varargout{{1:nargout}}] = {call};\nend\n"
         )
     files["ricemath_unitary_mex_table.h"] = (
         code + "static const Binding bindings[] = {\n" + ",\n".join(entries) + "\n};\n"
