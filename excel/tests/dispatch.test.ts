@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { test } from "node:test";
 import { KIND, load, UnitaryError } from "../../wasm/js/unitary.js";
 import type { Matrix, EulerAngles } from "../../wasm/js/unitary.js";
@@ -21,7 +22,7 @@ await test("gate rejects malformed lint exceptions with file and line", (): void
   assert.ok(checker);
   const directive = ["eslint", "disable"].join("-");
   for (const suffix of ["", "-next-line", "-next-line -- reason", "-next-line rule"]) {
-    const result = spawnSync("awk", [checker], {
+    const result: SpawnSyncReturns<string> = spawnSync("awk", [checker], {
       input: `// ${directive}${suffix}\n`,
       encoding: "utf8",
     });
