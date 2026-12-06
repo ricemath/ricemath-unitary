@@ -87,8 +87,9 @@ def main() -> None:
     def emit(fn, ints, args, oracle_fn, scale=None):
         args = [r32(a) for a in args]
         o = [float(v) for v in oracle_fn([mp.mpf(a) for a in args])]
-        sc = scale if scale is not None else max(1.0, max(abs(v) for v in o),
-                                                 max(abs(a) for a in args))
+        sc = max(1.0, max(abs(v) for v in o), max(abs(a) for a in args))
+        if fn == "average_gate_infidelity":
+            sc = max(abs(o[0]), EPS)
         try:
             x = F.x_route(fn, list(ints), args, EPS)
         except Exception:  # noqa: BLE001 - route X is a coarse check only

@@ -1,0 +1,321 @@
+//! SVERIF-2: fresh oracle points (tests/sverif/generated/fresh_points.tsv) and the checks of the
+//! statements of docs/sverif/dod.md that had no test. Tolerance: `k * eps * scale` with the k of
+//! the fixture rows of the function (`common::Table`).
+
+#[cfg(test)]
+mod common;
+
+use ricemath_unitary::euler_zxz::zxz_angles;
+use ricemath_unitary::euler_zyz::{u3_angles, zyz_angles};
+use ricemath_unitary::gates::{canonical_gate, kron, rx, ry, rz, u3};
+use ricemath_unitary::{
+    average_gate_fidelity, average_gate_infidelity, frobenius_distance, kron_factor,
+    makhlin_invariants, phase_invariant_distance, process_fidelity, trace_overlap,
+    unitarity_defect, weyl_coordinates, Complex, Error, Float, Mat2, Mat4,
+};
+use std::collections::HashMap;
+use std::fs;
+
+struct Point {
+    function: String,
+    ints: Vec<usize>,
+    args: Vec<f64>,
+    o: Vec<f64>,
+    scale: f64,
+    upstream: Vec<f64>,
+}
+
+fn points() -> Vec<Point> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let text = fs::read_to_string(path).expect("fresh_points.tsv");
+    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .map(|l| {
+            let f: Vec<&str> = l.split('\t').collect();
+            Point {
+                function: f[0].to_string(),
+                ints: if f[1] == "-" {
+                    vec![]
+                } else {
+                    f[1].split(';').map(|v| v.parse().unwrap()).collect()
+                },
+                args: common::nums(f[2]),
+                o: common::nums(f[3]),
+                scale: common::num(f[4]),
+                upstream: common::nums(f[5]),
+            }
+        })
+        .collect()
+}
+
+fn ks<T: Float>() -> HashMap<String, f64> {
+    let t = common::Table::read::<T>();
+    let (cf, ck) = (t.col("function"), t.col("k"));
+    let mut m = HashMap::new();
+    for r in &t.rows {
+        if r[ck] != "-" {
+            let e = m.entry(r[cf].clone()).or_insert(0.0_f64);
+            *e = e.max(common::num(&r[ck]));
+        }
+    }
+    m
+}
+
+fn eval<T: Float>(p: &Point) -> Result<Vec<T>, Error> {
+    let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+    let d = p.ints.first().copied().unwrap_or(0);
+    let ang = |e: ricemath_unitary::EulerAngles<T>| vec![e.theta, e.phi, e.lambda, e.phase];
+    match p.function.as_str() {
+        "rx" => rx(a[0]).map(|m| common::flat2(&m)),
+        "ry" => ry(a[0]).map(|m| common::flat2(&m)),
+        "rz" => rz(a[0]).map(|m| common::flat2(&m)),
+        "u3" => u3(a[0], a[1], a[2]).map(|m| common::flat2(&m)),
+        "canonical_gate" => canonical_gate(a[0], a[1], a[2]).map(|m| common::flat4(&m)),
+        "kron" => {
+            let (x, y) = common::split(&a, 8);
+            kron(&common::m2(x), &common::m2(y)).map(|m| common::flat4(&m))
+        }
+        "weyl_coordinates" => weyl_coordinates(&common::m4(&a)).map(|c| c.to_vec()),
+        "makhlin_invariants" => makhlin_invariants(&common::m4(&a)).map(|c| c.to_vec()),
+        "zyz_angles" => zyz_angles(&common::m2(&a)).map(ang),
+        "zxz_angles" => zxz_angles(&common::m2(&a)).map(ang),
+        "u3_angles" => u3_angles(&common::m2(&a)).map(ang),
+        "unitarity_defect" => unitarity_defect(d, &common::cm(&a)).map(|x| vec![x]),
+        f => {
+            let (u, v) = common::split(&a, 2 * d * d);
+            let (u, v) = (common::cm(u), common::cm(v));
+            match f {
+                "trace_overlap" => trace_overlap(d, &u, &v).map(|z| vec![z.re, z.im]),
+                "process_fidelity" => process_fidelity(d, &u, &v).map(|x| vec![x]),
+                "average_gate_fidelity" => average_gate_fidelity(d, &u, &v).map(|x| vec![x]),
+                "average_gate_infidelity" => average_gate_infidelity(d, &u, &v).map(|x| vec![x]),
+                "frobenius_distance" => frobenius_distance(d, &u, &v).map(|x| vec![x]),
+                "phase_invariant_distance" => {
+                    phase_invariant_distance(d, &u, &v).map(|x| vec![x])
+                }
+                _ => panic!("unknown function {f}"),
+            }
+        }
+    }
+}
+
+/// Worst error in units of `k * eps * scale`, per function, over the fresh points.
+fn replay_fresh<T: Float>() -> Vec<(String, f64)> {
+    let k = ks::<T>();
+    let eps = common::eps::<T>();
+    let mut worst: HashMap<String, f64> = HashMap::new();
+    for p in points() {
+        let y = eval::<T>(&p).unwrap_or_else(|e| panic!("{} {:?}: {e:?}", p.function, p.args));
+        assert_eq!(y.len(), p.o.len(), "{}", p.function);
+        let bound = k[&p.function] * eps * p.scale;
+        for (i, (g, o)) in y.iter().zip(&p.o).enumerate() {
+            let err = (g.to_f64() - o).abs();
+            let w = worst.entry(p.function.clone()).or_insert(0.0);
+            *w = w.max(err / bound);
+            assert!(
+                common::within(err, bound),
+                "{} {:?} value {i}: got {} want {o}, bound {bound:e}",
+                p.function,
+                p.args,
+                g.to_f64()
+            );
+        }
+    }
+    let mut v: Vec<_> = worst.into_iter().collect();
+    v.sort_by(|a, b| a.0.cmp(&b.0));
+    v
+}
+
+#[test]
+fn fresh_points_f64() {
+    let w = replay_fresh::<f64>();
+    assert!(w.len() >= 20, "{w:?}");
+}
+
+#[test]
+fn fresh_points_f32() {
+    let w = replay_fresh::<f32>();
+    assert!(w.len() >= 20, "{w:?}");
+}
+
+/// Route X (numpy, scipy) agrees with the crate in f64 within the route O bound plus the gap.
+#[test]
+fn fresh_points_upstream_f64() {
+    let k = ks::<f64>();
+    let mut n = 0;
+    for p in points().iter().filter(|p| !p.upstream.is_empty()) {
+        let y = eval::<f64>(p).unwrap();
+        let gap = p.upstream.iter().zip(&p.o).fold(0.0_f64, |m, (x, o)| m.max((x - o).abs()));
+        for (g, x) in y.iter().zip(&p.upstream) {
+            let bound = k[&p.function] * f64::EPSILON * p.scale + gap;
+            assert!(common::within((g - x).abs(), bound), "{} {:?}", p.function, p.args);
+        }
+        n += 1;
+    }
+    assert!(n > 0, "no upstream value in the file");
+}
+
+fn lcg(s: &mut u64) -> f64 {
+    *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+    ((*s >> 11) as f64 / (1u64 << 53) as f64) * 6.0 - 3.0
+}
+
+fn rand_u<T: Float>(s: &mut u64) -> Mat2<T> {
+    let (a, b, c) = (lcg(s), lcg(s), lcg(s));
+    u3(T::from_f64(a), T::from_f64(b), T::from_f64(c)).unwrap()
+}
+
+fn fl<T: Float>(m: &Mat2<T>) -> Vec<Complex<T>> {
+    m.iter().flatten().copied().collect()
+}
+
+/// D4.2, D4.3, D4.4, D4.5 on 100 pseudo-random one-qubit triples.
+#[test]
+fn fidelity_and_distance_properties() {
+    let mut s = 7_u64;
+    for _ in 0..100 {
+        let (u, v, w) = (rand_u::<f64>(&mut s), rand_u::<f64>(&mut s), rand_u::<f64>(&mut s));
+        let (fu, fv, fw) = (fl(&u), fl(&v), fl(&w));
+        let fp = process_fidelity(2, &fu, &fv).unwrap();
+        let fa = average_gate_fidelity(2, &fu, &fv).unwrap();
+        assert!((-1e-14..=1.0 + 1e-14).contains(&fp));
+        assert!((fa - (2.0 * fp + 1.0) / 3.0).abs() < 1e-14);
+        assert!((fp - process_fidelity(2, &fv, &fu).unwrap()).abs() < 1e-14);
+        let d = |a: &[Complex<f64>], b: &[Complex<f64>]| frobenius_distance(2, a, b).unwrap();
+        assert!(d(&fu, &fw) <= d(&fu, &fv) + d(&fv, &fw) + 1e-14);
+        let pd = phase_invariant_distance(2, &fu, &fv).unwrap();
+        assert!((0.0..=d(&fu, &fv) + 1e-14).contains(&pd));
+        let wu = common::mul2(&w, &u);
+        let wv = common::mul2(&w, &v);
+        assert!((d(&fl(&wu), &fl(&wv)) - d(&fu, &fv)).abs() < 1e-13);
+    }
+}
+
+/// D4.13: infidelity of Rx(t) against I is (2/3) sin^2(t/2), with relative accuracy.
+#[test]
+fn infidelity_small_angle_keeps_relative_accuracy() {
+    let id = fl(&[[Complex::<f64>::one(), Complex::zero()], [Complex::zero(), Complex::one()]]);
+    for e in 1..=8 {
+        let t = 10f64.powi(-e);
+        let got = average_gate_infidelity(2, &fl(&rx(t).unwrap()), &id).unwrap();
+        let want = 2.0 / 3.0 * (t / 2.0).sin().powi(2);
+        assert!(((got - want) / want).abs() < 1e-12, "t={t}: {got:e} vs {want:e}");
+    }
+}
+
+/// D3.10: dimension and length errors, d = 1 and d = 16.
+#[test]
+fn slice_dimension_edges() {
+    let eye = |d: usize| -> Vec<Complex<f64>> {
+        (0..d * d)
+            .map(|i| if i % (d + 1) == 0 { Complex::one() } else { Complex::zero() })
+            .collect()
+    };
+    for d in [1, 16] {
+        assert!((process_fidelity(d, &eye(d), &eye(d)).unwrap() - 1.0).abs() < 1e-14);
+    }
+    let bad = |r: Result<f64, Error>| matches!(r, Err(Error::InvalidInput { .. }));
+    assert!(bad(process_fidelity(0, &[], &[])));
+    assert!(bad(process_fidelity(17, &eye(17), &eye(17))));
+    assert!(bad(process_fidelity(2, &eye(2)[..3], &eye(2))));
+    assert!(bad(process_fidelity(2, &eye(2), &eye(3))));
+    assert!(bad(frobenius_distance(2, &eye(2), &eye(1))));
+}
+
+/// D3.7, D3.16: NaN and infinity give InvalidInput with the argument name.
+#[test]
+fn non_finite_inputs_name_the_argument() {
+    let name = |e: Error| match e {
+        Error::InvalidInput { name, .. } => name,
+        _ => "other",
+    };
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_eq!(name(rx(bad).unwrap_err()), "theta");
+        assert_eq!(name(u3(0.1, bad, 0.2).unwrap_err()), "phi");
+        assert_eq!(name(u3(0.1, 0.2, bad).unwrap_err()), "lambda");
+        assert_eq!(name(canonical_gate(0.1, 0.2, bad).unwrap_err()), "c");
+    }
+}
+
+/// D3.8, D3.9, D3.15: edge angles give a finite unitary or InvalidInput.
+#[test]
+fn angle_edges_give_unitaries() {
+    for t in [0.0, -0.0, -1.5, 5e-324, 1e30, f64::MAX] {
+        for m in [rx(t), ry(t), rz(t)] {
+            if let Ok(m) = m {
+                let d = unitarity_defect(2, &fl(&m)).unwrap();
+                assert!(d.is_finite() && d < 64.0 * f64::EPSILON, "t={t:e} defect {d:e}");
+            }
+        }
+    }
+    for t in [1e30_f32, f32::MAX, 1e-40] {
+        if let Ok(m) = rx(t) {
+            assert!(m.iter().flatten().all(|z| z.is_finite()), "f32 t={t:e}");
+        }
+    }
+    for c in [[0.0, 0.0, 0.0], [std::f64::consts::FRAC_PI_4, 0.0, 0.0], [10.0, 0.0, 0.0]] {
+        let m: Mat4<f64> = canonical_gate(c[0], c[1], c[2]).unwrap();
+        let w = weyl_coordinates(&m).unwrap();
+        assert!(w[0] <= std::f64::consts::FRAC_PI_4 + 4096.0 * f64::EPSILON);
+        assert!(w[0] >= w[1] && w[1] >= w[2].abs(), "{c:?} -> {w:?}");
+    }
+}
+
+/// D3.12: NoValue is reachable (non-product input to kron_factor); D3.13: only two variants.
+#[test]
+fn error_variants_are_reachable() {
+    let (z, o) = (Complex::<f64>::zero(), Complex::one());
+    let cnot: Mat4<f64> = [[o, z, z, z], [z, o, z, z], [z, z, z, o], [z, z, o, z]];
+    assert!(matches!(kron_factor(&cnot), Err(Error::NoValue { .. })));
+    assert!(matches!(rx(f64::NAN), Err(Error::InvalidInput { .. })));
+}
+
+/// D3.6: defect just under 2^-10 is accepted and above 2^-10 is InvalidInput.
+#[test]
+fn unitarity_limit() {
+    let scaled = |s: f64| -> Result<f64, Error> {
+        let m = rx(0.3).unwrap();
+        let v: Vec<Complex<f64>> = fl(&m).iter().map(|z| z.scale(s)).collect();
+        process_fidelity(2, &v, &fl(&m))
+    };
+    assert!(scaled(1.0 + 0.4 * 2f64.powi(-10)).is_ok());
+    assert!(matches!(scaled(1.0 + 4.0 * 2f64.powi(-10)), Err(Error::InvalidInput { .. })));
+}
+
+/// D3.2: on the face c0 = pi/4 the snap rule gives c2 >= 0.
+#[test]
+fn weyl_face_snap() {
+    let q = std::f64::consts::FRAC_PI_4;
+    for k in [0.0, 1.0, 4096.0, 4097.0] {
+        let m = canonical_gate(q - k * f64::EPSILON, 0.3, -0.1).unwrap();
+        let w = weyl_coordinates(&m).unwrap();
+        assert!(w[2] >= 0.0 || k > 4096.0, "k={k}: {w:?}");
+    }
+}
+
+/// D4.6: the coordinates do not change under local operators and a global phase.
+#[test]
+fn weyl_local_invariance() {
+    let mut s = 11_u64;
+    for _ in 0..10 {
+        let c = [0.5, 0.3, 0.1];
+        let base = canonical_gate(c[0], c[1], c[2]).unwrap();
+        let l = kron(&rand_u::<f64>(&mut s), &rand_u::<f64>(&mut s)).unwrap();
+        let r = kron(&rand_u::<f64>(&mut s), &rand_u::<f64>(&mut s)).unwrap();
+        let mut m = [[Complex::zero(); 4]; 4];
+        for i in 0..4 {
+            for j in 0..4 {
+                for a in 0..4 {
+                    for b in 0..4 {
+                        m[i][j] = m[i][j] + l[i][a] * base[a][b] * r[b][j];
+                    }
+                }
+            }
+        }
+        let w = weyl_coordinates(&m).unwrap();
+        for i in 0..3 {
+            assert!((w[i] - c[i]).abs() < 1e-13, "{w:?}");
+        }
+    }
+}
