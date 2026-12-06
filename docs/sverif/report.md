@@ -106,7 +106,7 @@ Fresh replay passes in both types except F1. The new freshness test compares inp
 ## Findings
 
 F1 — grade C — D2.14, D2.18. Near-equal f32 inputs miss the relative infidelity bound. Source: generated fresh_points.tsv average_gate_infidelity, d=2, first oracle value below 1e-9; oracle tools/oracle/formulas.py::o_slice at 60 digits on rounded inputs.
-Command: `cargo test --offline --locked -j 2 --test sverif -- --ignored` exits 101. The retained reproduction is `f1_f32_infidelity_nearly_equal_pair`.
+Command: `cargo test --offline --locked -j 2 --test sverif -- --ignored` exits 101. Final output: `running 1 test`; `f1_f32_infidelity_nearly_equal_pair ... FAILED`; `test result: FAILED. 0 passed; 1 failed; 0 ignored; 15 filtered out; finished in 0.00s`. The retained reproduction is `f1_f32_infidelity_nearly_equal_pair`.
 Observed assertion: `got 0.0000000000008823312631738023 want 0.0000000000008955940965863553, bound 5.466272562172579e-17`.
 Its exact input is read from the generated row by the test; no reference value was authored in a fixture.
 
