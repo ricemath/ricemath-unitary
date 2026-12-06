@@ -12,28 +12,18 @@ use ricemath_unitary::{
     weyl_coordinates, zxz_angles, zyz_angles,
 };
 
-#[expect(
-    dead_code,
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
-)]
-#[path = "../tests/common/mod.rs"]
-mod common;
-
 fn arg<T: Copy + Default>(a: &[T], index: usize) -> T {
     a.get(index).copied().unwrap_or_default()
 }
 
-fn reports<T: Float>() -> impl Iterator<Item = (&'static str, common::Report)> {
+fn reports<T: Float>() -> impl Iterator<Item = (&'static str, io::Result<common::Report>)> {
     first::<T>()
         .into_iter()
         .chain(second::<T>())
         .chain(third::<T>())
 }
 
-fn first<T: Float>() -> [(&'static str, common::Report); 9] {
+fn first<T: Float>() -> [(&'static str, io::Result<common::Report>); 9] {
     [
         (
             "average_gate_fidelity",
@@ -78,7 +68,7 @@ fn first<T: Float>() -> [(&'static str, common::Report); 9] {
             "kron",
             common::replay::<T, _>("kron", |_, _, a| {
                 let (x, y) = common::split(a, 8);
-                kron(&common::m2(x), &common::m2(y)).map(|m| common::flat4(&m))
+                kron(&common::m2(x)?, &common::m2(y)?).map(|m| common::flat4(&m))
             }),
         ),
         (
@@ -100,7 +90,7 @@ fn first<T: Float>() -> [(&'static str, common::Report); 9] {
     ]
 }
 
-fn second<T: Float>() -> [(&'static str, common::Report); 9] {
+fn second<T: Float>() -> [(&'static str, io::Result<common::Report>); 9] {
     [
         (
             "makhlin_from_weyl",
@@ -159,7 +149,7 @@ fn second<T: Float>() -> [(&'static str, common::Report); 9] {
     ]
 }
 
-fn third<T: Float>() -> [(&'static str, common::Report); 8] {
+fn third<T: Float>() -> [(&'static str, io::Result<common::Report>); 8] {
     [
         (
             "trace_overlap",
@@ -177,7 +167,7 @@ fn third<T: Float>() -> [(&'static str, common::Report); 8] {
         (
             "u3_angles",
             common::replay::<T, _>("u3_angles", |_, _, a| {
-                u3_angles(&common::m2(a)).map(|e| vec![e.theta, e.phi, e.lambda, e.phase])
+                u3_angles(&common::m2(a)?).map(|e| vec![e.theta, e.phi, e.lambda, e.phase])
             }),
         ),
         (
@@ -201,31 +191,35 @@ fn third<T: Float>() -> [(&'static str, common::Report); 8] {
         (
             "zxz_angles",
             common::replay::<T, _>("zxz_angles", |_, _, a| {
-                zxz_angles(&common::m2(a)).map(|e| vec![e.theta, e.phi, e.lambda, e.phase])
+                zxz_angles(&common::m2(a)?).map(|e| vec![e.theta, e.phi, e.lambda, e.phase])
             }),
         ),
         (
             "zyz_angles",
             common::replay::<T, _>("zyz_angles", |_, _, a| {
-                zyz_angles(&common::m2(a)).map(|e| vec![e.theta, e.phi, e.lambda, e.phase])
+                zyz_angles(&common::m2(a)?).map(|e| vec![e.theta, e.phi, e.lambda, e.phase])
             }),
         ),
     ]
 }
 
 fn write_type<T: Float>(out: &mut impl Write, name: &str) -> io::Result<()> {
-    let table = common::Table::read::<T>();
-    let cf = table.col("function");
-    let ck = table.col("k");
+    let table = common::Table::read::<T>()?;
+    let cf = table.col("function")?;
+    let ck = table.col("k")?;
     writeln!(out, "  \"{name}\": {{")?;
     for (index, (function, report)) in reports::<T>().enumerate() {
+        let report = report?;
         let k = table
             .rows
             .iter()
             .filter(|row| row.get(cf).is_some_and(|f| f == function))
             .filter_map(|row| row.get(ck))
             .filter(|field| field.as_str() != "-")
-            .map(|field| common::num(field))
+            .map(|field| field.parse::<f64>())
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(io::Error::other)?
+            .into_iter()
             .fold(0.0_f64, f64::max);
         let comma = if index < 25 { "," } else { "" };
         writeln!(
@@ -252,5 +246,282 @@ fn main() -> ExitCode {
     match catch_unwind(run) {
         Ok(Ok(())) => ExitCode::SUCCESS,
         _ => ExitCode::FAILURE,
+    }
+}
+
+// The report uses only these replay helpers; the shared test module also contains
+// property-test helpers and test-only diagnostics.
+mod common {
+    use std::io::{self, Write};
+
+    use ricemath_unitary::{Complex, Error, Float, Mat2, Mat4};
+
+    pub(super) struct Table {
+        name: String,
+        columns: Vec<String>,
+        pub(super) rows: Vec<Vec<String>>,
+    }
+
+    impl Table {
+        pub(super) fn read<T: Float>() -> io::Result<Self> {
+            let name = if T::MANTISSA_DIGITS == 53 {
+                "values.tsv"
+            } else {
+                "values_f32.tsv"
+            };
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures")
+                .join(name);
+            let text = std::fs::read_to_string(path)?;
+            let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+            let columns: Vec<String> = lines
+                .next()
+                .ok_or_else(|| io::Error::other(format!("{name}: no column line")))?
+                .split('\t')
+                .map(str::to_string)
+                .collect();
+            let rows = lines
+                .map(|line| {
+                    let fields: Vec<String> = line.split('\t').map(str::to_string).collect();
+                    if fields.len() != columns.len() {
+                        return Err(io::Error::other(format!("{name}: bad row {line:?}")));
+                    }
+                    Ok(fields)
+                })
+                .collect::<io::Result<_>>()?;
+            Ok(Self {
+                name: name.to_string(),
+                columns,
+                rows,
+            })
+        }
+
+        pub(super) fn col(&self, column: &str) -> io::Result<usize> {
+            self.columns
+                .iter()
+                .position(|value| value == column)
+                .ok_or_else(|| io::Error::other(format!("{}: no column {column}", self.name)))
+        }
+    }
+
+    fn field(row: &[String], index: usize) -> io::Result<&str> {
+        row.get(index)
+            .map(String::as_str)
+            .ok_or_else(|| io::Error::other("missing fixture field"))
+    }
+
+    fn num(value: &str) -> io::Result<f64> {
+        value.parse().map_err(io::Error::other)
+    }
+
+    fn numbers<T: core::str::FromStr>(value: &str) -> io::Result<Vec<T>>
+    where
+        T::Err: core::fmt::Display,
+    {
+        if value == "-" {
+            return Ok(Vec::new());
+        }
+        value
+            .split(';')
+            .map(|part| {
+                part.parse()
+                    .map_err(|error: T::Err| io::Error::other(error.to_string()))
+            })
+            .collect()
+    }
+
+    pub(super) fn cm<T: Float>(values: &[T]) -> Vec<Complex<T>> {
+        values
+            .chunks_exact(2)
+            .filter_map(|pair| match pair {
+                [re, im] => Some(Complex::new(*re, *im)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    pub(super) fn split<T>(values: &[T], n: usize) -> (&[T], &[T]) {
+        values.split_at(n.min(values.len()))
+    }
+
+    pub(super) fn m2<T: Float>(values: &[T]) -> Result<Mat2<T>, Error> {
+        match cm(values).as_slice() {
+            [a, b, c, d, ..] => Ok([[*a, *b], [*c, *d]]),
+            _ => Err(Error::InvalidInput {
+                name: "fixture",
+                reason: "expected four complex entries",
+            }),
+        }
+    }
+
+    pub(super) fn m4<T: Float>(values: &[T]) -> Mat4<T> {
+        let mut matrix = [[Complex::zero(); 4]; 4];
+        for (entry, value) in matrix.iter_mut().flatten().zip(cm(values)) {
+            *entry = value;
+        }
+        matrix
+    }
+
+    pub(super) fn flat2<T: Float>(matrix: &Mat2<T>) -> Vec<T> {
+        matrix
+            .iter()
+            .flatten()
+            .flat_map(|value| [value.re, value.im])
+            .collect()
+    }
+
+    pub(super) fn flat4<T: Float>(matrix: &Mat4<T>) -> Vec<T> {
+        matrix
+            .iter()
+            .flatten()
+            .flat_map(|value| [value.re, value.im])
+            .collect()
+    }
+
+    #[derive(Debug, Default)]
+    pub(super) struct Report {
+        pub(super) rows: usize,
+        pub(super) error_rows: usize,
+        pub(super) x_rows: usize,
+        pub(super) worst: f64,
+    }
+
+    fn within(error: f64, bound: f64) -> bool {
+        error <= bound
+    }
+
+    fn max_diff(a: &[f64], b: &[f64]) -> f64 {
+        if a.len() != b.len() {
+            return f64::INFINITY;
+        }
+        a.iter()
+            .zip(b)
+            .fold(0.0, |m: f64, (x, y)| m.max((x - y).abs()))
+    }
+
+    fn check_values<T: Float>(
+        table: &Table,
+        row: &[String],
+        got: Result<Vec<T>, Error>,
+        at: &str,
+        report: &mut Report,
+        failures: &mut Vec<String>,
+    ) -> io::Result<()> {
+        let o = numbers::<f64>(field(row, table.col("o")?)?)?;
+        let y: Vec<f64> = match got {
+            Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
+            Err(err) => {
+                failures.push(format!("{at}: expected a value, got the error {err:?}"));
+                return Ok(());
+            }
+        };
+        let unit = T::EPSILON.to_f64() * num(field(row, table.col("scale")?)?)?;
+        let bound = num(field(row, table.col("k")?)?)? * unit;
+        let err = max_diff(&y, &o);
+        report.worst = report.worst.max(err / unit);
+        if !within(err, bound) {
+            failures.push(format!(
+                "{at}: route O: error {err:e}, bound {bound:e} ({} values, oracle {})",
+                y.len(),
+                o.len()
+            ));
+        }
+        let x = field(row, table.col("x")?)?;
+        if x != "-" {
+            let x = numbers::<f64>(x)?;
+            report.x_rows += 1;
+            if !within(max_diff(&y, &x), bound + max_diff(&x, &o)) {
+                failures.push(format!("{at}: route X: error {:e}", max_diff(&y, &x)));
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn replay<T: Float, F: Fn(&str, &[usize], &[T]) -> Result<Vec<T>, Error>>(
+        function: &str,
+        f: F,
+    ) -> io::Result<Report> {
+        let table = Table::read::<T>()?;
+        let cf = table.col("function")?;
+        let mut report = Report::default();
+        let mut failures = Vec::new();
+        for row in &table.rows {
+            if field(row, cf)? != function {
+                continue;
+            }
+            report.rows += 1;
+            let a: Vec<T> = numbers::<f64>(field(row, table.col("args")?)?)?
+                .into_iter()
+                .map(T::from_f64)
+                .collect();
+            let variant = field(row, table.col("variant")?)?;
+            let ints = field(row, table.col("ints")?)?;
+            let case = field(row, table.col("case")?)?;
+            let at = format!(
+                "{} {function} variant={variant} case={case} ints={ints}",
+                table.name
+            );
+            let got = f(variant, &numbers::<usize>(ints)?, &a);
+            let error = field(row, table.col("error")?)?;
+            if error == "-" {
+                check_values(&table, row, got, &at, &mut report, &mut failures)?;
+            } else {
+                report.error_rows += 1;
+                let ok = match error.strip_prefix("InvalidInput:") {
+                    Some(want) => {
+                        matches!(got, Err(Error::InvalidInput { name, .. }) if name == want)
+                    }
+                    None => matches!(got, Err(Error::NoValue { .. })),
+                };
+                if !ok {
+                    failures.push(format!("{at}: expected {error}, got {got:?}"));
+                }
+            }
+        }
+        if report.rows == 0 {
+            return Err(io::Error::other(format!(
+                "{}: no rows of {function}",
+                table.name
+            )));
+        }
+        if !failures.is_empty() {
+            return Err(io::Error::other(format!(
+                "{}: {} failed rows:\n{}",
+                table.name,
+                failures.len(),
+                failures.join("\n")
+            )));
+        }
+        writeln!(io::stderr().lock(), "{} {function}: {report:?}", table.name)?;
+        Ok(report)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{common, write_type};
+
+    #[test]
+    fn report_matches_checked_in_bytes() -> std::io::Result<()> {
+        let mut out = Vec::new();
+        out.extend_from_slice(b"{\n");
+        write_type::<f32>(&mut out, "f32")?;
+        out.extend_from_slice(b",\n");
+        write_type::<f64>(&mut out, "f64")?;
+        out.extend_from_slice(b"\n}\n");
+        assert_eq!(out, include_bytes!("../docs/validation-report.json"));
+        Ok(())
+    }
+
+    #[test]
+    fn replay_rejects_wrong_values_and_missing_function() {
+        assert!(common::replay::<f64, _>("rx", |_, _, _| Ok(Vec::new())).is_err());
+        assert!(common::replay::<f32, _>("missing_function", |_, _, _| Ok(Vec::new())).is_err());
+    }
+
+    #[test]
+    fn short_matrix_is_an_error() {
+        assert!(common::m2::<f64>(&[]).is_err());
+        assert!(common::m2(&[0.0_f32; 7]).is_err());
     }
 }
