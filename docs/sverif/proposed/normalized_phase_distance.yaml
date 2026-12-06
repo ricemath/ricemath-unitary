@@ -1,0 +1,26 @@
+name: normalized_phase_distance
+module: distance
+status: proposed
+row: PROPOSED-NORMALIZED-PHASE-DISTANCE
+functions: [normalized_phase_distance]
+signatures: |
+  pub fn normalized_phase_distance<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<T, Error>
+summary: Phase-invariant Frobenius distance divided by sqrt(2d)
+fixture: "proposed: generated normalized_phase_distance f64/f32 tables; no values supplied"
+formula: "min_phi ||u-exp(i phi)v||_F / sqrt(2d); squared value = (||u||_F^2+||v||_F^2-2|Tr(u^dagger v)|)/(2d), reducing to 1-|Tr(u^dagger v)|/d for exact unitaries. Use the stable residual method, never subtract nearly equal scalars."
+range_note: "Same d, slice, finite, C4 rules and argument order as phase_invariant_distance. Use supplied entries without polishing, as the existing distance does. Exact unitaries give range [0,1] and d=1 gives zero; C4-accepted rounded inputs can exceed these by their input defect. Proposed near-zero scale=max(|oracle|,eps); k set by mirror, not chosen here. No allocation or dependency."
+citations:
+  - source: "Repository spec/distance.yaml and PLAN.md C9"
+    locator: "formula and accuracy rule"
+    read: direct
+validation:
+  - route: O
+    what: "Given independent unitary pairs and rounded inputs, when replay_f64/replay_f32 run, then mpmath direct optimal-phase residuals on the supplied entries meet generated bounds, including nearly equal pairs."
+    test: tests/normalized_phase_distance.rs
+  - route: X
+    what: "Given pairs away from cancellation, when replay_x runs, then numpy full norm/trace identity on supplied entries agrees within generated bounds; tiny cases are checked by O instead."
+    test: tests/normalized_phase_distance.rs
+  - route: P
+    what: "Given dimensions 1,2,4,16, when normalization_and_invariance runs, then symmetry, global-phase invariance, range and sqrt(2d) scaling hold; invalid_inputs rejects d=0/17, wrong lengths and nonfinite/nonunitary entries in both types."
+    test: tests/normalized_phase_distance.rs
+types: [f32, f64]
