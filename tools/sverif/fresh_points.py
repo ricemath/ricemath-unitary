@@ -29,13 +29,13 @@ def r32(v: float) -> float:
 
 
 def fixture_inputs() -> set:
-    """The (function, rounded args) pairs of both fixture files."""
+    """Return the (function, rounded args) pairs of both fixture files."""
     seen = set()
     for f in ("values.tsv", "values_f32.tsv"):
         lines = [x for x in (FIX / f).read_text().splitlines() if not x.startswith("#")]
         head = lines[0].split("\t")
         for line in lines[1:]:
-            r = dict(zip(head, line.split("\t")))
+            r = dict(zip(head, line.split("\t"), strict=False))
             vals = () if r["args"] == "-" else tuple(r32(float(v)) for v in r["args"].split(";"))
             seen.add((r["function"], r["ints"], vals))
     return seen
@@ -52,7 +52,7 @@ def npc(m):
 
 
 class Gen:
-    """Draws inputs, runs the oracle and collects rows."""
+    """Draw inputs, runs the oracle and collects rows."""
 
     def __init__(self) -> None:
         """Load the oracle and the fixture inputs."""
@@ -75,8 +75,8 @@ class Gen:
     def emit(self, fn, ints, args, oracle_fn):
         """Run the oracle on rounded args and keep the row if it is fresh."""
         args = [r32(a) for a in args]
-        o = [float(v) for v in oracle_fn([mp.mpf(a) for a in args])]
-        sc = max(1.0, max(abs(v) for v in o), max(abs(a) for a in args))
+        o = [float(v) for v in oracle_fn([mpmath.mpf(a) for a in args])]
+        sc = max(1.0, *(abs(v) for v in o), *(abs(a) for a in args))
         if fn == "average_gate_infidelity":
             sc = max(abs(o[0]), EPS)
         try:
@@ -129,23 +129,23 @@ class Gen:
             c[1] = max(c[1], abs(c[2]))
             left = np.kron(self.haar(2), self.haar(2))
             right = np.kron(self.haar(2), self.haar(2))
-            u = left @ npc(F.g_can(*map(mp.mpf, c))) @ right
+            u = left @ npc(F.g_can(*map(mpmath.mpf, c))) @ right
             self.emit("weyl_coordinates", (), flat(u), lambda a: F.weyl_of(F.to_mat(a, 4), EPS))
             self.emit("makhlin_invariants", (), flat(u), lambda a: F.makhlin_of(F.to_mat(a, 4)))
-        u = npc(F.g_can(mp.mpf(PI / 4 - 1e-3), mp.mpf(0.3), mp.mpf(0.1)))
+        u = npc(F.g_can(mpmath.mpf(PI / 4 - 1e-3), mpmath.mpf(0.3), mpmath.mpf(0.1)))
         self.emit("weyl_coordinates", (), flat(u), lambda a: F.weyl_of(F.to_mat(a, 4), EPS))
         for fn in ("zyz_angles", "zxz_angles", "u3_angles"):  # Euler angle functions
             for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01):
                 p, lam = rng.uniform(-3, 3), rng.uniform(-3, 3)
-                u = npc(F.g_u3(mp.mpf(t), mp.mpf(p), mp.mpf(lam)))
+                u = npc(F.g_u3(mpmath.mpf(t), mpmath.mpf(p), mpmath.mpf(lam)))
                 self.emit(fn, (), flat(u), lambda a, fn=fn: F.euler(fn, a, "O"))
 
     def write(self, upstream) -> None:
         """Write the tsv file."""
         ver = "none" if not upstream else upstream.rstrip("/").split("/")[-1]
         up = f"numpy {np.__version__} scipy {__import__('scipy').__version__}"
-        head = (f"# generator: tools/sverif/fresh_points.py {datetime.date.today()} "
-                f"mpmath {mp.__version__} upstream {up if ver == 'none' else ver}\n")
+        head = (f"# generator: tools/sverif/fresh_points.py {datetime.datetime.now(tz=datetime.UTC).date()} "
+                f"mpmath {mpmath.__version__} upstream {up if ver == 'none' else ver}\n")
         lines = [head, "function\tints\targs\to\tscale\tupstream\n"]
         for fn, ints, args, o, sc, x in self.rows:
             cols = [fn, ";".join(map(str, ints)) or "-", ";".join(repr(a) for a in args),
