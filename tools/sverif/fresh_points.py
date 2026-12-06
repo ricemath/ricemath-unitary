@@ -101,11 +101,6 @@ class Gen:
         for _ in range(4):
             a, b = self.haar(2), self.haar(2)
             self.emit("kron", (), flat(a) + flat(b), lambda x: gate("kron", x))
-        for fn in ("zyz_angles", "zxz_angles", "u3_angles"):
-            for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01):
-                p, lam = rng.uniform(-3, 3), rng.uniform(-3, 3)
-                u = npc(self.F.g_u3(mp.mpf(t), mp.mpf(p), mp.mpf(lam)))
-                self.emit(fn, (), flat(u), lambda a, fn=fn: self.F.euler(fn, a, "O"))
 
     def slices(self) -> None:
         """Fidelity and distance functions for d = 2 and 4."""
@@ -139,6 +134,11 @@ class Gen:
             self.emit("makhlin_invariants", (), flat(u), lambda a: F.makhlin_of(F.to_mat(a, 4)))
         u = npc(F.g_can(mp.mpf(PI / 4 - 1e-3), mp.mpf(0.3), mp.mpf(0.1)))
         self.emit("weyl_coordinates", (), flat(u), lambda a: F.weyl_of(F.to_mat(a, 4), EPS))
+        for fn in ("zyz_angles", "zxz_angles", "u3_angles"):  # Euler angle functions
+            for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01):
+                p, lam = rng.uniform(-3, 3), rng.uniform(-3, 3)
+                u = npc(F.g_u3(mp.mpf(t), mp.mpf(p), mp.mpf(lam)))
+                self.emit(fn, (), flat(u), lambda a, fn=fn: F.euler(fn, a, "O"))
 
     def write(self, upstream) -> None:
         """Write the tsv file."""
@@ -163,7 +163,7 @@ def main() -> None:
     if opt.upstream_src:
         sys.path.insert(0, opt.upstream_src)
     g = Gen()
-    for step in (g.gates, g.slices, g.weyl, g.euler):
+    for step in (g.gates, g.slices, g.weyl):
         step()
     g.write(opt.upstream_src)
     print(len(g.rows), "rows")
