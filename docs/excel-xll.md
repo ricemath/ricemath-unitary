@@ -190,7 +190,7 @@ The gcc flags above include `-std=c11`, `-Werror` and `-fanalyzer`. The gate als
 runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck with `--platform=win64`,
 `--enable=warning,style,performance,portability`, `--error-exitcode=1`,
 `--inline-suppr` and `--std=c11`, when those tools are installed. Both inspect the
-XLL and harness; the replay helpers and included `docs.c` share the harness
+XLL and harness; the replay helpers and the guide checks share the harness
 translation unit.
 A justified exception uses `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>` on the smallest applicable location.
@@ -213,7 +213,7 @@ callback protocol and UDFs, while installation in desktop Excel remains an owner
 
 ## Example
 
-[excel-xll/tests/docs.c](../excel-xll/tests/docs.c) calls three exported UDFs
+[excel-xll/tests/harness.c](../excel-xll/tests/harness.c) calls three exported UDFs
 from the gates, invariants and fidelity modules, then demonstrates an invalid
 angle. Numeric values are printed with 12 significant digits (`%.12g`).
 Here `c = [0.3, 0.2, 0.1]` and `d = [0.2, 0.1, 0]`, in radians.
