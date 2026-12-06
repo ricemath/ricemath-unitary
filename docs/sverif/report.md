@@ -1,6 +1,6 @@
 # SVERIF report
 
-Check date: 2026-12-06. Source head: b8c305d3e5b593347ab2f8337727314eadf58e75.
+Check date: 2026-12-06. Source head: 289d8e39ad615b5abfa1e4b05b02479fbb300173.
 This report distinguishes partial test evidence from the full quantified statement. SKIPPED never means yes.
 The retained generator supplies 110 rows for 18 functions, not all 56. Its header records mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1.
 Fresh replay passes in both types except F1. The new freshness test compares input bits after rounding to both types.
@@ -25,82 +25,82 @@ Fresh replay passes in both types except F1. The new freshness test compares inp
 | D1.16 | yes | Cargo.toml package/feature/dependency fields; offline locked gate builds. |
 | D1.17 | yes | src/lib.rs forbids unsafe_code; inspection of src/ shows fixed arrays and slices, no allocating containers. |
 | D1.18 | yes | src/float.rs delegates transcendentals to libm; generic algorithms call Float operations. |
-| D2.1 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.2 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.3 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.4 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.5 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.6 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.7 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.8 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.9 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.10 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.11 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.12 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.13 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D2.1 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.8 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.9 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.10 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.11 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.12 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.13 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.14 | no | F1: ignored f1_f32_infidelity_nearly_equal_pair fails the relative bound. |
-| D2.15 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.16 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D2.17 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D2.15 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.16 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.17 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.18 | no | F1: a fresh f32 infidelity row exceeds its fixture-derived bound. |
-| D2.19 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D3.1 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D2.19 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.1 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D3.2 | yes | tests/sverif.rs::weyl_face_snap tests k = 0, 1, 4096, 4097. |
-| D3.3 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D3.4 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D3.5 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D3.6 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D3.7 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D3.8 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D3.9 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D3.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.8 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.9 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D3.10 | yes | tests/sverif.rs::slice_dimension_edges checks dimensions and slice errors. |
-| D3.11 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D3.11 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D3.12 | SKIPPED | error_variants_are_reachable proves both variants; public nonconverging-polish case not independently established (F2). |
 | D3.13 | yes | src/error.rs has exactly InvalidInput and NoValue; no other variants. |
-| D3.14 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D3.14 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D3.15 | yes | tests/sverif.rs::angle_edges_give_unitaries covers the three canonical inputs. |
-| D3.16 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.1 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.2 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.3 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.4 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.5 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.6 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.7 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.8 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.9 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.10 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.11 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.12 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D3.16 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.1 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.8 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.9 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.10 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.11 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.12 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D4.13 | yes | tests/sverif.rs::infidelity_small_angle_keeps_relative_accuracy tests exponents 1 through 8. |
 | D4.14 | SKIPPED | Statement says column squared norm d; unitary columns have squared norm 1. Requires clarification before a literal test (F2). |
-| D4.15 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D4.16 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D4.15 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.16 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D5.1 | yes | tests/sverif.rs::c_header_and_pure_go_hold_every_spec_function; generated header check in gate. |
-| D5.2 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D5.3 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D5.4 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D5.5 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D5.6 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D5.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D5.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D5.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D5.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D5.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D5.7 | SKIPPED | cgo exposes the 26 original functions; 30 extension names absent, but open-row status cannot be queried under the service-access prohibition (F2). |
 | D5.8 | SKIPPED | ctypes stub exposes original functions; 30 extension names absent, but open-row status is unavailable (F2). |
-| D5.9 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D5.9 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D5.10 | SKIPPED | No independent fresh-point cross-binding replay was implemented; existing binding fixture replay is narrower evidence (F2). |
 | D5.11 | SKIPPED | No pyo3/SIMD comparison performed; absence/open chains are excluded from findings by owner rule (F2). |
-| D5.12 | yes | capi/tests/threads.rs, wasm/tests and tools/gate.sh contain the concurrency checks; no shared error state in C finish path. |
+| D5.12 | SKIPPED | F2: complete wasm concurrency evidence not established; capi/tests/threads.rs, wasm/tests and tools/gate.sh contain the concurrency checks; no shared error state in C finish path. |
 | D6.1 | no | F3: rx docs state radians/range but lack a citation locator and per-function f32 rule. |
 | D6.2 | no | F3: src/gates.rs rx documentation omits caller-type versus f64 computation policy. |
-| D6.3 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D6.4 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D6.5 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D6.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D6.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D6.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D6.6 | no | F3: PLAN.md Later still lists Python and diamond distance, while python/ and src/distance.rs implementations exist. |
 | D7.1 | yes | python3 -I tools/check_fixtures.py: 5 files match MANIFEST; generator hashes included in that count. |
-| D7.2 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
-| D7.3 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D7.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D7.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D7.4 | SKIPPED | SVERIF ignore has a finding reason; exhaustive cfg/ignore audit across every binding not completed (F2). |
 | D7.5 | yes | tests/replay_guard.rs naive-infidelity and naive-distance should_panic checks are included in gate. |
 | D7.6 | yes | No tools/lint/ or Cargo.toml changes in this row; lint standard v1 and self-test pass. |
-| D7.7 | SKIPPED | F2: full quantified check not established; existing gate/fixture coverage does not prove the required fresh-point count, every function, or every path. |
+| D7.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D7.8 | SKIPPED | docs/mutants/1-chamber-euler-zyz.md and 4-kak-complex.md explicitly say mutant reruns were not measured; no rerun in this row (F2). |
 
 ## Findings
@@ -120,6 +120,6 @@ F3 — grade B — D6.1, D6.2, D6.6. Documentation gaps: rx has no citation loca
 
 ## Validation
 
-Focused tests and ignored regression results are recorded below after the final run. No core implementation, binding, spec, oracle, original fixture or shared test helper was changed.
+`cargo test --offline --locked -j 2 --test sverif`: 15 passed, 0 failed, 1 ignored, runtime 0.05 s. Focused Clippy passes with -D warnings. `python3 -I tools/lint/check_lints.py`: lint standard v1: ok, 1 baseline exceptions. All 95 statement IDs are represented exactly once; five follow-up blocks were checked for required fields. No core implementation, binding, spec, oracle, original fixture or shared test helper was changed.
 
-SVERIF: C 2026-12-06 b8c305d3e5b593347ab2f8337727314eadf58e75
+SVERIF: C 2026-12-06 289d8e39ad615b5abfa1e4b05b02479fbb300173
