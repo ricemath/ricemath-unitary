@@ -22,3 +22,4 @@ wrote docs/sverif/dod.md (95 statements); running gate
 - 2026-12-06T20:52:48Z launcher: no commit for 60 s; 1294 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-d3f0e96fb5cd40d3b3f44e7ca042c71d.md.
 - 2026-12-06T20:53:49Z launcher: no commit for 60 s; 1354 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-d3f0e96fb5cd40d3b3f44e7ca042c71d.md.
 - 2026-12-06T20:54:51Z launcher: no commit for 60 s; 1416 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-d3f0e96fb5cd40d3b3f44e7ca042c71d.md.
+gate with run-local TMPDIR exited 1: matlab/tests/test_pkg.m 'out_dir is inside the source tree' (TMPDIR under target/ is inside the tree); not caused by dod.md. Final.
