@@ -192,3 +192,14 @@ fn coincident_phases_with_negative_roundoff_remainder() {
         0.0_f64.to_bits()
     );
 }
+
+/// Given an accepted point just above the chamber face, when classified, then it still entangles.
+#[test]
+fn entangler_within_chamber_rounding_band() {
+    // The spectrum has two pairs near antipodal points, with no gap above pi.
+    let offset = 1024.0 * f64::EPSILON;
+    assert_eq!(
+        is_perfect_entangler([FRAC_PI_4 + offset, FRAC_PI_4, 0.0]),
+        Ok(true)
+    );
+}
