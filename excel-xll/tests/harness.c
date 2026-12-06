@@ -334,7 +334,9 @@ static int docs_example(HMODULE module, char lines[4][256]) {
 }
 static void docs_trim(char *line, size_t size) {
     if (size == 0) { return; }
-    line[strcspn(line, "\r\n")] = '\0';
+    size_t end = strcspn(line, "\r\n");
+    if (end >= size) { end = size - 1; }
+    line[end] = '\0';
 }
 static int docs_difference(size_t number, const char *expected, const char *actual) {
     (void)fprintf(stderr, "docs/excel-xll.md:%llu: first differing line\nexpected: %s\nactual:   %s\n",
