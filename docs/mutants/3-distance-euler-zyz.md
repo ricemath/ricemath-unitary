@@ -120,3 +120,10 @@ largest half-phase, `2^59`, rounds to that same value, so every iteration sees
 the same sum. The negative counterpart stalls the second loop. This is a real
 unbounded-input issue, separate from the two mutants tested at half-sum +/-pi/2.
 Production code is unchanged, as required by the test-only scope.
+
+Final validation: all stages through the XLL build and lint passed, but the gate
+exited one at the Wine harness because Wine tried to create its server directory
+under read-only `/run/user/1000`. Writable cache overrides fixed the earlier Go
+cache failure; a temporary `XDG_RUNTIME_DIR` override did not relocate Wine's
+server directory. `GATE GREEN` was not reached. All 15 regression-target tests
+pass in 0.03 seconds, and final formatting, Clippy and whitespace checks passed.
