@@ -137,3 +137,41 @@ fn complex_root_channels_both_precisions() {
     pauli_distance::<f64>();
     pauli_distance::<f32>();
 }
+
+/// Given half-sums exactly at either adjust limit, when reduced, then the phases are rejected.
+#[test]
+fn chamber_adjust_half_turn_limits_are_invalid() {
+    for sign in [-1.0, 1.0] {
+        assert!(matches!(
+            weyl_chamber([sign * PI, 0.0, 0.0, 0.0]),
+            Err(ricemath_unitary::Error::InvalidInput { name: "phases", .. })
+        ));
+    }
+}
+
+/// Given exact diagonal quarter turns, when compared, then the distance has the sqrt(2) value.
+#[test]
+fn diagonal_quarter_turn_channel() {
+    let z = Complex::zero();
+    let o = Complex::one();
+    let eye = [[o, z], [z, o]];
+    for sign in [-1.0_f64, 1.0] {
+        let v = [[o, z], [z, Complex::new(0.0, sign)]];
+        let distance = diamond_distance_one_qubit(&eye, &v).unwrap();
+        assert!((distance - core::f64::consts::SQRT_2).abs() <= 2.0 * f64::EPSILON);
+    }
+}
+
+/// Given both sides of each entangler face, when classified, then the face inequalities hold.
+#[test]
+fn entangler_faces_and_adjacent_points() {
+    let delta = 128.0 * f64::EPSILON;
+    for c2 in [-FRAC_PI_4 / 4.0, 0.0, FRAC_PI_4 / 4.0] {
+        for offset in [-delta, 0.0, delta] {
+            let c = [FRAC_PI_4 * 0.75, FRAC_PI_4 * 0.25 + offset, c2];
+            assert_eq!(is_perfect_entangler(c), Ok(offset >= 0.0));
+            let c = [FRAC_PI_4, FRAC_PI_4 * 0.75 + offset, FRAC_PI_4 * 0.25];
+            assert_eq!(is_perfect_entangler(c), Ok(offset <= 0.0));
+        }
+    }
+}
