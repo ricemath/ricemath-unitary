@@ -1,4 +1,4 @@
-Mutants not caught before this row: 36; killed by this row: 5; listed as equivalent: 13; remaining original mutations: 18 unresolved.
+Mutants not caught before this row: 36; killed by this row: 9; listed as equivalent: 11; remaining original mutations: 16 unresolved.
 
 Locations use the original line numbers and function names from the work packet.
 Production code is unchanged. Regression tests are in `tests/mutants_3_distance_euler_zyz.rs`.
@@ -26,8 +26,6 @@ these mutated loops can run indefinitely. No loop change is made in this test-on
 
 | Location | Mutation | Code fact giving equivalence |
 |---|---|---|
-| `src/chamber.rs:96`, `adjust` | `>` to `>=` | At half-sum pi/2, subtracting pi leaves -pi/2 and both versions reject the phases by the final 2^-10 check. |
-| `src/chamber.rs:102`, `adjust` | `<` to `<=` | At half-sum -pi/2, adding pi leaves pi/2 and both versions reject the phases by the final 2^-10 check. |
 | `src/chamber.rs:121`, `shift` | `>` to `>=` | At pi/4, subtracting pi/2 and then adding it in the following loop restores both the coordinate and the zero shift count exactly. |
 | `src/distance.rs:177:29` | `<` to `<=` | The extra assignment only replaces a zero remainder with zero, and phase sorting and gap subtraction do not expose its sign. |
 | `src/distance.rs:194` | `<` to `<=` | At arc pi, twice libm's sine of pi/2 is exactly two, the same value as the other branch. |
@@ -55,7 +53,12 @@ is not a proof for every nearly product input accepted by the residual tolerance
 | `src/euler_zyz.rs:173` | `-` to `+` | Verified by U3 phases above pi reconstruction. |
 | `src/euler_zyz.rs:173` | `-` to `/` | Verified by U3 phases above pi reconstruction. |
 
-These five catches were executed by cargo-mutants 27.1.0 against the regression target.
+| `src/weyl.rs:271` | `-` to `+` | `entangler_within_chamber_rounding_band` fails when wrapping introduces a gap of more than pi. |
+| `src/weyl.rs:272` | delete `-` | `entangler_within_chamber_rounding_band` fails when the wrong lower threshold shifts only part of the spectrum. |
+| `src/chamber.rs:96` | `>` to `>=` | `chamber_large_cancelling_boundary_terminates` kills the stalled subprocess when pi cannot change the largest phase. |
+| `src/chamber.rs:102` | `<` to `<=` | The same bounded subprocess test kills the negative-boundary stall when adding pi cannot change the smallest phase. |
+
+These nine catches were executed by cargo-mutants 27.1.0 against the regression target.
 
 ## Original mutations still requiring a verdict
 
@@ -78,8 +81,6 @@ These entries are not claimed equivalent or killed until the replay completes.
 | `src/local.rs:99:27` | `/` to `*` | Check nearly product inputs at the residual boundary, beyond exact-product row symmetry. |
 | `src/local.rs:99:34` | `%` to `/` | Check nearly product inputs at the residual boundary, beyond exact-product row symmetry. |
 | `src/weyl.rs:270` | `>` to `==` | Check wrapped negative-c2 spectra with `entangler_faces_and_adjacent_points`. |
-| `src/weyl.rs:271` | `-` to `+` | Check spectra shifted by four pi against the face tests. |
-| `src/weyl.rs:272` | delete `-` | Check mixed wrapped and unwrapped eigenphases against the face tests. |
 | `src/weyl.rs:286` | `-` to `+` | Check the last circular-gap inequality against the face tests. |
 
 ## Additional survivors from the wider focused sweep
@@ -97,10 +98,25 @@ mutation builds; its 625-mutation sweep is incomplete. A focused cargo-mutants
 27.1.0 run including all 36 original cases completed: 59 mutations, 19 caught,
 34 missed, four unviable, two timeouts. The original-case count above excludes
 extra mutations selected by the location filter. Every missed location from that
-completed run appears in the tables above. The 18 unresolved originals are
+completed run appears in the tables above. The 16 unresolved originals are
 survivors, not equivalents; this row remains incomplete until they are resolved.
 
 The two focused-run timeouts were `sx_angles` at line 248 (`>` to `<`), whose
 unbounded loop is described above, and the extra `is_perfect_entangler` line 272
 (`<=` to `>`). The latter function contains no loop, so its five-second run
 limit does not establish nontermination and needs a longer rerun.
+
+Subsequent targeted runs verified two further Weyl catches using the rounding-band
+test and two chamber catches using the bounded subprocess test. The latter test
+kills and reaps a stalled child before failing, so mutations do not hang its parent.
+The original ordinary-size boundary argument for `adjust` is insufficient:
+subtracting or adding pi to a huge phase can round back to the unchanged value.
+
+## Real-code issue reported without a source change
+
+`src/chamber.rs:96-105`, `adjust`, can fail to terminate for finite phases
+`[2^60, -2^60, tau, 0]`: the half-sum is pi, but subtracting pi from the
+largest half-phase, `2^59`, rounds to that same value, so every iteration sees
+the same sum. The negative counterpart stalls the second loop. This is a real
+unbounded-input issue, separate from the two mutants tested at half-sum +/-pi/2.
+Production code is unchanged, as required by the test-only scope.
