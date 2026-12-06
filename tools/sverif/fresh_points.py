@@ -16,6 +16,7 @@ from collections.abc import Callable
 
 import mpmath
 import numpy as np
+from numpy.linalg import LinAlgError
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests" / "fixtures"
@@ -69,14 +70,20 @@ class Gen:
         self.seen = fixture_inputs()
         self.rows: list = []
 
-    def haar(self, n):
+    def haar(self, n: int) -> np.ndarray:
         """Draw a Haar unitary."""
         re = self.rng.standard_normal((n, n))
         im = self.rng.standard_normal((n, n))
         q, r = np.linalg.qr((re + 1j * im) / math.sqrt(2))
         return q * (np.diag(r) / abs(np.diag(r)))
 
-    def emit(self, fn, ints, args, oracle_fn):
+    def emit(
+        self,
+        fn: str,
+        ints: tuple,
+        args: list,
+        oracle_fn: Callable[[list], list],
+    ) -> None:
         """Run the oracle on rounded args and keep the row if it is fresh."""
         args = [r32(a) for a in args]
         o = [float(v) for v in oracle_fn([mpmath.mpf(a) for a in args])]
@@ -85,8 +92,8 @@ class Gen:
             sc = max(abs(o[0]), EPS)
         try:
             x = self.F.x_route(fn, list(ints), args, EPS)
-        except Exception:  # noqa: BLE001 - route X is a coarse check only
-            x = None
+        except (ValueError, TypeError, ArithmeticError, KeyError, LinAlgError):
+            x = None  # route X is a coarse check only
         if (fn, ";".join(map(str, ints)) or "-", tuple(args)) not in self.seen:
             self.rows.append((fn, ints, args, o, sc, x))
 
@@ -110,14 +117,21 @@ class Gen:
         """Fidelity and distance functions for d = 2 and 4."""
         sl = self.F.o_slice
         for d in (2, 4):
-            for fn in ("process_fidelity", "average_gate_fidelity", "average_gate_infidelity",
-                       "frobenius_distance", "phase_invariant_distance"):
+            for fn in (
+                "process_fidelity",
+                "average_gate_fidelity",
+                "average_gate_infidelity",
+                "frobenius_distance",
+                "phase_invariant_distance",
+            ):
                 for k in range(4):
                     u, v = self.haar(d), self.haar(d)
                     if k == 3:  # nearly phase-equal pair
-                        v = u * np.exp(1j * 0.7) + 1e-6 * self.rng.standard_normal((d, d))
-                        v = np.linalg.qr(v)[0]
-                    self.emit(fn, (d,), flat(u) + flat(v), lambda a, fn=fn, d=d: sl(fn, d, a))
+                        noise = 1e-6 * self.rng.standard_normal((d, d))
+                        v = np.linalg.qr(u * np.exp(1j * 0.7) + noise)[0]
+                    self.emit(
+                        fn, (d,), flat(u) + flat(v), lambda a, fn=fn, d=d: sl(fn, d, a)
+                    )
             for fn in ("trace_overlap", "unitarity_defect"):
                 for _ in range(3):
                     u, v = self.haar(d), self.haar(d)
@@ -134,27 +148,51 @@ class Gen:
             left = np.kron(self.haar(2), self.haar(2))
             right = np.kron(self.haar(2), self.haar(2))
             u = left @ npc(F.g_can(*map(mpmath.mpf, c))) @ right
-            self.emit("weyl_coordinates", (), flat(u), lambda a: F.weyl_of(F.to_mat(a, 4), EPS))
-            self.emit("makhlin_invariants", (), flat(u), lambda a: F.makhlin_of(F.to_mat(a, 4)))
-        u = npc(F.g_can(mpmath.mpf(PI / 4 - 1e-3), mpmath.mpf(0.3), mpmath.mpf(0.1)))
-        self.emit("weyl_coordinates", (), flat(u), lambda a: F.weyl_of(F.to_mat(a, 4), EPS))
+            self.emit(
+                "weyl_coordinates",
+                (),
+                flat(u),
+                lambda a: F.weyl_of(F.to_mat(a, 4), EPS),
+            )
+            self.emit(
+                "makhlin_invariants",
+                (),
+                flat(u),
+                lambda a: F.makhlin_of(F.to_mat(a, 4)),
+            )
+        edge = (mpmath.mpf(PI / 4 - 1e-3), mpmath.mpf(0.3), mpmath.mpf(0.1))
+        u = npc(F.g_can(*edge))
+        self.emit(
+            "weyl_coordinates",
+            (),
+            flat(u),
+            lambda a: F.weyl_of(F.to_mat(a, 4), EPS),
+        )
         for fn in ("zyz_angles", "zxz_angles", "u3_angles"):  # Euler angle functions
             for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01):
                 p, lam = rng.uniform(-3, 3), rng.uniform(-3, 3)
                 u = npc(F.g_u3(mpmath.mpf(t), mpmath.mpf(p), mpmath.mpf(lam)))
                 self.emit(fn, (), flat(u), lambda a, fn=fn: F.euler(fn, a, "O"))
 
-    def write(self, upstream) -> None:
+    def write(self, upstream: str | None) -> None:
         """Write the tsv file."""
         ver = "none" if not upstream else upstream.rstrip("/").split("/")[-1]
         up = f"numpy {np.__version__} scipy {__import__('scipy').__version__}"
-        head = (f"# generator: tools/sverif/fresh_points.py {datetime.datetime.now(tz=datetime.UTC).date()} "
-                f"mpmath {mpmath.__version__} upstream {up if ver == 'none' else ver}\n")
+        today = dt.datetime.now(tz=dt.UTC).date()
+        head = (
+            f"# generator: tools/sverif/fresh_points.py {today} "
+            f"mpmath {mpmath.__version__} upstream {up if ver == 'none' else ver}\n"
+        )
         lines = [head, "function\tints\targs\to\tscale\tupstream\n"]
         for fn, ints, args, o, sc, x in self.rows:
-            cols = [fn, ";".join(map(str, ints)) or "-", ";".join(repr(a) for a in args),
-                    ";".join(f"{v:.17g}" for v in o), repr(sc),
-                    ";".join(f"{v:.17g}" for v in x) if x else "-"]
+            cols = [
+                fn,
+                ";".join(map(str, ints)) or "-",
+                ";".join(repr(a) for a in args),
+                ";".join(f"{v:.17g}" for v in o),
+                repr(sc),
+                ";".join(f"{v:.17g}" for v in x) if x else "-",
+            ]
             lines.append("\t".join(cols) + "\n")
         OUT.write_text("".join(lines))
 
