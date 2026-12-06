@@ -1,4 +1,4 @@
-Mutants not caught before this row: 36; killed by this row: 2 verified so far; listed as equivalent: 13; remaining original mutations: 21 pending verification.
+Mutants not caught before this row: 36; killed by this row: 5; listed as equivalent: 13; remaining original mutations: 18 unresolved.
 
 Locations use the original line numbers and function names from the work packet.
 Production code is unchanged. Regression tests are in `tests/mutants_3_distance_euler_zyz.rs`.
@@ -51,7 +51,11 @@ is not a proof for every nearly product input accepted by the residual tolerance
 | `src/distance.rs:177:24` | `||` to `&&` | `coincident_phases_with_negative_roundoff_remainder` fails because disabling the negative-remainder guard gives nonzero distance for coincident phases. |
 | `src/distance.rs:177:29` | `<` to `==` | The same regression fails because a negative remainder is no longer reset. |
 
-These two catches were executed by cargo-mutants 27.1.0 against the regression target.
+| `src/euler_zyz.rs:172` | `>` to `==` | Verified by `u3_wraps_rebuild` and existing exact-angle endpoint tests. |
+| `src/euler_zyz.rs:173` | `-` to `+` | Verified by U3 phases above pi reconstruction. |
+| `src/euler_zyz.rs:173` | `-` to `/` | Verified by U3 phases above pi reconstruction. |
+
+These five catches were executed by cargo-mutants 27.1.0 against the regression target.
 
 ## Original mutations still requiring a verdict
 
@@ -68,9 +72,6 @@ These entries are not claimed equivalent or killed until the replay completes.
 | `src/distance.rs:259` | `>` to `<` | Check direct second-root subtraction against determinant recovery. |
 | `src/distance.rs:259` | `>` to `==` | Check direct second-root subtraction against determinant recovery. |
 | `src/distance.rs:260:40` | `/` to `*` | Check phase rounding after the altered positive normalization. |
-| `src/euler_zyz.rs:172` | `>` to `==` | Check `u3_wraps_rebuild` and existing exact-angle endpoint tests. |
-| `src/euler_zyz.rs:173` | `-` to `+` | Check U3 phases above pi against reconstruction. |
-| `src/euler_zyz.rs:173` | `-` to `/` | Check U3 phases above pi against reconstruction. |
 | `src/euler_zyz.rs:246` | `+` to `-` | Check observable phase rounding after the final wrap. |
 | `src/euler_zyz.rs:260` | `+` to `-` | Check observable phase rounding after the final wrap. |
 | `src/local.rs:99:27` | `/` to `%` | Check nearly product inputs at the residual boundary, beyond exact-product row symmetry. |
@@ -80,3 +81,26 @@ These entries are not claimed equivalent or killed until the replay completes.
 | `src/weyl.rs:271` | `-` to `+` | Check spectra shifted by four pi against the face tests. |
 | `src/weyl.rs:272` | delete `-` | Check mixed wrapped and unwrapped eigenphases against the face tests. |
 | `src/weyl.rs:286` | `-` to `+` | Check the last circular-gap inequality against the face tests. |
+
+## Additional survivors from the wider focused sweep
+
+| Location | Mutation | Remaining check |
+|---|---|---|
+| `src/euler_zyz.rs:248:17` | `>` to `==` | The regression target does not rebuild general SX circuits, so check the existing `tests/euler_sx.rs` angle-range tests. |
+| `src/euler_zyz.rs:260:25` | `+` to `*` | Check SX phase changes after wrapping on general inputs rather than treating this survivor as equivalent. |
+| `src/weyl.rs:271:15` | `-` to `/` | Check accepted coordinates in the chamber tolerance band against the circular-gap classification. |
+
+## Verification limits
+
+The requested full six-file command was started and interrupted during its early
+mutation builds; its 625-mutation sweep is incomplete. A focused cargo-mutants
+27.1.0 run including all 36 original cases completed: 59 mutations, 19 caught,
+34 missed, four unviable, two timeouts. The original-case count above excludes
+extra mutations selected by the location filter. Every missed location from that
+completed run appears in the tables above. The 18 unresolved originals are
+survivors, not equivalents; this row remains incomplete until they are resolved.
+
+The two focused-run timeouts were `sx_angles` at line 248 (`>` to `<`), whose
+unbounded loop is described above, and the extra `is_perfect_entangler` line 272
+(`<=` to `>`). The latter function contains no loop, so its five-second run
+limit does not establish nontermination and needs a longer rerun.
