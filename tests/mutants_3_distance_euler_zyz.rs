@@ -175,3 +175,14 @@ fn entangler_faces_and_adjacent_points() {
         }
     }
 }
+
+/// Given coincident huge finite phases, when reduced, then the channel distance stays zero.
+#[test]
+fn coincident_phases_with_negative_roundoff_remainder() {
+    // An exact binary input whose rounded quotient leaves a negative remainder.
+    let phase = -f64::from_bits((1383_u64 << 52) | 0x000e_55fd_642b_fa42);
+    assert_eq!(
+        diamond_distance_from_phases(&[phase, phase]).unwrap().to_bits(),
+        0.0_f64.to_bits()
+    );
+}
