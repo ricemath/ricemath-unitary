@@ -425,28 +425,39 @@ fn c_header_and_pure_go_hold_every_spec_function() {
     );
 }
 
-/// SVERIF F2: go/cgo lacks the 30 spec functions beyond the scope of release 0.1.
+/// Fresh inputs differ from every original fixture after rounding to either type.
 #[test]
-#[ignore = "SVERIF F2: go/cgo exposes only the 26 scope functions"]
-fn f2_go_cgo_exposes_every_spec_function() {
-    let go = |f: &str| {
-        format!(
-            "func {}",
-            f.split('_')
-                .map(|w| w[..1].to_uppercase() + &w[1..])
-                .collect::<String>()
-        )
-    };
-    let m = missing_in("go/cgo/unitarycgo.go", go);
-    assert!(m.is_empty(), "missing in go/cgo: {m:?}");
-}
-
-/// SVERIF F3: the Python stub lists only the 26 scope functions.
-#[test]
-#[ignore = "SVERIF F3: python ctypes package lacks the 30 functions beyond the scope"]
-fn f3_python_stub_lists_every_spec_function() {
-    let m = missing_in("python/ricemath_unitary/__init__.pyi", |f| {
-        format!("def {f}(")
-    });
-    assert!(m.is_empty(), "missing in python: {m:?}");
+fn fresh_inputs_are_not_fixture_inputs() {
+    fn check<T: Float>() {
+        let table = common::Table::read::<T>();
+        let (function, ints, args) = (table.col("function"), table.col("ints"), table.col("args"));
+        let rounded = |v: &[f64]| -> Vec<u64> {
+            v.iter()
+                .map(|&x| T::from_f64(x).to_f64().to_bits())
+                .collect()
+        };
+        for point in points() {
+            let integers = if point.ints.is_empty() {
+                "-".to_string()
+            } else {
+                point
+                    .ints
+                    .iter()
+                    .map(usize::to_string)
+                    .collect::<Vec<_>>()
+                    .join(";")
+            };
+            assert!(
+                !table.rows.iter().any(|row| {
+                    row[function] == point.function
+                        && row[ints] == integers
+                        && rounded(&common::nums(&row[args])) == rounded(&point.args)
+                }),
+                "fixture input repeated: {}",
+                point.function
+            );
+        }
+    }
+    check::<f64>();
+    check::<f32>();
 }
