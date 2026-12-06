@@ -147,7 +147,7 @@ fn fresh_points_f32() {
 }
 
 /// SVERIF F1: f32 `average_gate_infidelity` of a nearly equal pair (value about 1e-12) is 1.5 %
-/// off the oracle of the nearest unitaries; the bound of C9 is relative to the value.
+/// off the oracle of the nearest unitaries; the bound of `C9` is relative to the value.
 #[test]
 #[ignore = "SVERIF F1: f32 average_gate_infidelity of a nearly equal pair misses the relative bound"]
 fn f1_f32_infidelity_nearly_equal_pair() {
@@ -224,7 +224,7 @@ fn fidelity_and_distance_properties() {
     }
 }
 
-/// D4.13: infidelity of Rx(t) against I is (2/3) sin^2(t/2), with relative accuracy.
+/// D4.13: infidelity of `Rx(t)` against `I` is (2/3) sin^2(t/2), with relative accuracy.
 #[test]
 fn infidelity_small_angle_keeps_relative_accuracy() {
     let id = fl(&[
@@ -267,7 +267,7 @@ fn slice_dimension_edges() {
     assert!(bad(frobenius_distance(2, &eye(2), &eye(1))));
 }
 
-/// D3.7, D3.16: NaN and infinity give InvalidInput with the argument name.
+/// D3.7, D3.16: `NaN` and infinity give `InvalidInput` with the argument name.
 #[test]
 fn non_finite_inputs_name_the_argument() {
     let name = |e: Error| match e {
@@ -282,7 +282,7 @@ fn non_finite_inputs_name_the_argument() {
     }
 }
 
-/// D3.8, D3.9, D3.15: edge angles give a finite unitary or InvalidInput.
+/// D3.8, D3.9, D3.15: edge angles give a finite unitary or `InvalidInput`.
 #[test]
 fn angle_edges_give_unitaries() {
     for t in [0.0, -0.0, -1.5, 5e-324, 1e30, f64::MAX] {
@@ -301,17 +301,17 @@ fn angle_edges_give_unitaries() {
     }
     for c in [
         [0.0, 0.0, 0.0],
-        [std::f64::consts::FRAC_PI_4, 0.0, 0.0],
+        [core::f64::consts::FRAC_PI_4, 0.0, 0.0],
         [10.0, 0.0, 0.0],
     ] {
         let m: Mat4<f64> = canonical_gate(c[0], c[1], c[2]).unwrap();
         let w = weyl_coordinates(&m).unwrap();
-        assert!(w[0] <= std::f64::consts::FRAC_PI_4 + 4096.0 * f64::EPSILON);
+        assert!(w[0] <= core::f64::consts::FRAC_PI_4 + 4096.0 * f64::EPSILON);
         assert!(w[0] >= w[1] && w[1] >= w[2].abs(), "{c:?} -> {w:?}");
     }
 }
 
-/// D3.12: NoValue is reachable (non-product input to kron_factor); D3.13: only two variants.
+/// D3.12: `NoValue` is reachable (non-product input to `kron_factor`); D3.13: only two variants.
 #[test]
 fn error_variants_are_reachable() {
     let (z, o) = (Complex::<f64>::zero(), Complex::one());
@@ -320,7 +320,7 @@ fn error_variants_are_reachable() {
     assert!(matches!(rx(f64::NAN), Err(Error::InvalidInput { .. })));
 }
 
-/// D3.6: defect just under 2^-10 is accepted and above 2^-10 is InvalidInput.
+/// D3.6: defect just under 2^-10 is accepted and above 2^-10 is `InvalidInput`.
 #[test]
 fn unitarity_limit() {
     let scaled = |s: f64| -> Result<f64, Error> {
@@ -335,10 +335,10 @@ fn unitarity_limit() {
     ));
 }
 
-/// D3.2: on the face c0 = pi/4 the snap rule gives c2 >= 0.
+/// D3.2: on the face `c0 = pi/4` the snap rule gives `c2 >= 0`.
 #[test]
 fn weyl_face_snap() {
-    let q = std::f64::consts::FRAC_PI_4;
+    let q = core::f64::consts::FRAC_PI_4;
     for k in [0.0, 1.0, 4096.0, 4097.0] {
         let m = canonical_gate(q - k * f64::EPSILON, 0.3, -0.1).unwrap();
         let w = weyl_coordinates(&m).unwrap();
@@ -403,12 +403,9 @@ fn missing_in(file: &str, pattern: impl Fn(&str) -> String) -> Vec<String> {
 #[test]
 fn c_header_and_pure_go_hold_every_spec_function() {
     assert_eq!(spec_functions().len(), 56);
-    assert!(
-        missing_in("capi/include/ricemath_unitary.h", |f| format!(
-            "rm_unitary_{f}("
-        ))
-        .is_empty()
-    );
+    let header = |f: &str| format!("rm_unitary_{f}(");
+    let missing_c = missing_in("capi/include/ricemath_unitary.h", header);
+    assert!(missing_c.is_empty(), "missing in header: {missing_c:?}");
     let go = |f: &str| {
         f.split('_')
             .map(|w| w[..1].to_uppercase() + &w[1..])
