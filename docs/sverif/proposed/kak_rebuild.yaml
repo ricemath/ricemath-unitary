@@ -1,0 +1,26 @@
+name: kak_rebuild
+module: kak
+status: proposed
+row: PROPOSED-KAK-REBUILD
+functions: [kak_rebuild]
+signatures: |
+  pub fn kak_rebuild<T: Float>(k: &KakDecomposition<T>) -> Result<Mat4<T>, Error>
+summary: Reconstruct a KAK operator including its global phase
+fixture: "proposed: generated kak_rebuild f64/f32 tables; no values supplied"
+formula: "exp(i k.phase) kron(A0,A1) Can(k.c) kron(B0,B1); capital factors are C6 polar factors of the input local matrices"
+range_note: "Check finite phase, finite c, then a0,a1,b0,b1 under C4, before computation; InvalidInput k on failure. Angles unrestricted radians. Factors need be unitary, not det=1; their phases are retained. Polish each by C6; propagate NoValue. This edited-factor policy needs approval. C9 bounds pending mirror."
+citations:
+  - source: "Vatan, F. and Williams, C., Optimal quantum circuits for general two-qubit gates (2004)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given independent factors and coordinates, when replay_f64/replay_f32 run, then mpmath eighe polar factors and direct products meet generated bounds. Include rounded factors."
+    test: tests/kak_rebuild.rs
+  - route: X
+    what: "Given edited factors, when replay_x runs, then scipy polar/expm and numpy tensor products agree within generated float64 bounds."
+    test: tests/kak_rebuild.rs
+  - route: P
+    what: "Given valid u, when round_trip runs, then rebuild(decompose(u)) agrees with its polar factor including phase; invalid_fields checks every field, outside-C4 factors and error order; faces_and_degeneracies covers chamber boundaries in both types."
+    test: tests/kak_rebuild.rs
+types: [f32, f64]

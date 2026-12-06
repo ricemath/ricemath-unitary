@@ -1,0 +1,26 @@
+name: perfect_entangler_operator
+module: weyl
+status: proposed
+row: PROPOSED-PERFECT-ENTANGLER-OPERATOR
+functions: [is_perfect_entangler_operator]
+signatures: |
+  pub fn is_perfect_entangler_operator<T: Float>(u: &Mat4<T>) -> Result<bool, Error>
+summary: Perfect-entangler classification directly from a two-qubit operator
+fixture: "proposed: generated perfect_entangler_operator f64/f32 tables; no values supplied"
+formula: "is_perfect_entangler(weyl_coordinates(u)); independent definition tests whether zero belongs to the convex hull of the magic-basis symmetric-product eigenvalues"
+range_note: "Original u checked by C4, then C6 and coordinate extraction; preserve InvalidInput u and NoValue. Coordinate predicate boundary behavior is inherited, including chamber snap; mirror must distinguish robust booleans from boundary-ambiguous rows. No new tolerance parameter or solver."
+citations:
+  - source: "Zhang, J., Vala, J., Sastry, S. and Whaley, K. B., Geometric theory of nonlocal two-qubit operations (2003)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given independent operators safely on either side of hull membership, when replay_f64/replay_f32 run, then mpmath eigenspectra and planar convex-hull tests give the same boolean. Generate errors separately."
+    test: tests/perfect_entangler_operator.rs
+  - route: X
+    what: "Given robust cases, when replay_x runs, then numpy eigenvalues after scipy polar and independent hull tests agree; classify numerical boundary ambiguity explicitly rather than widen booleans."
+    test: tests/perfect_entangler_operator.rs
+  - route: P
+    what: "Given local gates, CNOT, iSWAP and SWAP, when named_gates_and_local_invariance runs, then known classifications and local/global-phase invariance hold; coordinate_agreement_and_boundaries tests inherited snaps and adjacent f32/f64 points; invalid_inputs checks nonfinite and C4 failures."
+    test: tests/perfect_entangler_operator.rs
+types: [f32, f64]
