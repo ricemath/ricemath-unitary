@@ -268,7 +268,7 @@ mod tests {
         // diag(1 + 8 eps, 1): the defect is exactly 16 eps, so no step is taken.
         let mut x = identity::<f64, 2>();
         put(&mut x, 0, 0, Complex::real(1.0 + 8.0 * f64::EPSILON));
-        assert!(defect(&x) == 16.0 * f64::EPSILON);
+        assert!(defect(&x).to_bits() == (16.0 * f64::EPSILON).to_bits());
         let y = polish(&x).unwrap();
         assert_eq!(y, x);
     }
