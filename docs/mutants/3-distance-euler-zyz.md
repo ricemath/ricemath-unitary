@@ -52,3 +52,31 @@ is not a proof for every nearly product input accepted by the residual tolerance
 | `src/distance.rs:177:29` | `<` to `==` | The same regression fails because a negative remainder is no longer reset. |
 
 These two catches were executed by cargo-mutants 27.1.0 against the regression target.
+
+## Original mutations still requiring a verdict
+
+These entries are not claimed equivalent or killed until the replay completes.
+
+| Location | Mutation | Remaining check |
+|---|---|---|
+| `src/distance.rs:254:18` | `*` to `+` | Check `diagonal_quarter_turn_channel` against the altered root sign decision. |
+| `src/distance.rs:254:26` | `<` to `<=` | Check whether a zero real inner product can expose root-order rounding. |
+| `src/distance.rs:254:26` | `<` to `==` | Check a nonzero real inner product at the rounding boundary. |
+| `src/distance.rs:254:26` | `<` to `>` | Check a root-order rounding witness. |
+| `src/distance.rs:255` | delete `-` | Check a root-order rounding witness. |
+| `src/distance.rs:257` | `+` to `-` | Check a root-order rounding witness. |
+| `src/distance.rs:259` | `>` to `<` | Check direct second-root subtraction against determinant recovery. |
+| `src/distance.rs:259` | `>` to `==` | Check direct second-root subtraction against determinant recovery. |
+| `src/distance.rs:260:40` | `/` to `*` | Check phase rounding after the altered positive normalization. |
+| `src/euler_zyz.rs:172` | `>` to `==` | Check `u3_wraps_rebuild` and existing exact-angle endpoint tests. |
+| `src/euler_zyz.rs:173` | `-` to `+` | Check U3 phases above pi against reconstruction. |
+| `src/euler_zyz.rs:173` | `-` to `/` | Check U3 phases above pi against reconstruction. |
+| `src/euler_zyz.rs:246` | `+` to `-` | Check observable phase rounding after the final wrap. |
+| `src/euler_zyz.rs:260` | `+` to `-` | Check observable phase rounding after the final wrap. |
+| `src/local.rs:99:27` | `/` to `%` | Check nearly product inputs at the residual boundary, beyond exact-product row symmetry. |
+| `src/local.rs:99:27` | `/` to `*` | Check nearly product inputs at the residual boundary, beyond exact-product row symmetry. |
+| `src/local.rs:99:34` | `%` to `/` | Check nearly product inputs at the residual boundary, beyond exact-product row symmetry. |
+| `src/weyl.rs:270` | `>` to `==` | Check wrapped negative-c2 spectra with `entangler_faces_and_adjacent_points`. |
+| `src/weyl.rs:271` | `-` to `+` | Check spectra shifted by four pi against the face tests. |
+| `src/weyl.rs:272` | delete `-` | Check mixed wrapped and unwrapped eigenphases against the face tests. |
+| `src/weyl.rs:286` | `-` to `+` | Check the last circular-gap inequality against the face tests. |
