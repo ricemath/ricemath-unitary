@@ -253,12 +253,10 @@ exports! {
     rm_unitary_wasm_kind_name(code: i32) -> u32 { address(kind_name(code)) };
     rm_unitary_wasm_version() -> u32 { address(ricemath_unitary_capi::rm_unitary_version()) };
 }
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "The wasm32 ABI addresses are u32; native tests do not dereference exported addresses."
-)]
 fn address<T>(ptr: *const T) -> u32 {
-    ptr as usize as u32
+    // Keep the low 32 bits on native hosts, matching the wasm32 ABI address.
+    let [a, b, c, d, ..] = (ptr as usize).to_le_bytes();
+    u32::from_le_bytes([a, b, c, d])
 }
 #[cfg(test)]
 mod tests {
