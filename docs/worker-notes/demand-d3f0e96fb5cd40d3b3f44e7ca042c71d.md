@@ -1,2 +1,3 @@
 Plan: read AGENTS.md, PLAN.md scope, spec/, PROVENANCE.md, signatures only; write docs/sverif/dod.md; run gate.
 - 2026-12-06T20:32:45Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d3f0e96fb5cd40d3b3f44e7ca042c71d.md.
+wrote docs/sverif/dod.md (95 statements); running gate
