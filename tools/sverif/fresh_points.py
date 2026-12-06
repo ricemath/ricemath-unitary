@@ -13,6 +13,7 @@ import math
 import pathlib
 import sys
 from collections.abc import Callable
+from typing import Any
 
 import mpmath
 import numpy as np
@@ -46,12 +47,12 @@ def fixture_inputs() -> set:
     return seen
 
 
-def flat(m: object) -> list:
+def flat(m: Any) -> list:
     """Flatten a complex matrix to re, im pairs."""
     return [w for row in m for z in row for w in (complex(z).real, complex(z).imag)]
 
 
-def npc(m: object) -> np.ndarray:
+def npc(m: Any) -> np.ndarray:
     """Convert an mpmath matrix to numpy."""
     return np.array([[complex(z) for z in row] for row in m])
 
