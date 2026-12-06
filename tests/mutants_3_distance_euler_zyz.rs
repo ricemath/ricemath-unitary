@@ -203,3 +203,43 @@ fn entangler_within_chamber_rounding_band() {
         Ok(true)
     );
 }
+
+/// Given huge cancelling phases at an adjust boundary, when checked, then rejection terminates.
+#[test]
+fn chamber_large_cancelling_boundary_terminates() {
+    const MARKER: &str = "RICEMATH_CHAMBER_BOUNDARY_CHILD";
+    if let Ok(sign) = std::env::var(MARKER) {
+        let huge = 2.0_f64.powi(60);
+        let sign: f64 = sign.parse().unwrap();
+        assert!(matches!(
+            weyl_chamber([huge, -huge, sign * PI, 0.0]),
+            Err(ricemath_unitary::Error::InvalidInput { name: "phases", .. })
+        ));
+        return;
+    }
+    for sign in ["1", "-1"] {
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "chamber_large_cancelling_boundary_terminates"])
+            .env(MARKER, sign)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        let start = std::time::Instant::now();
+        let success = loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                break status.success();
+            }
+            if start.elapsed() >= core::time::Duration::from_millis(500) {
+                child.kill().unwrap();
+                child.wait().unwrap();
+                break false;
+            }
+            std::thread::sleep(core::time::Duration::from_millis(1));
+        };
+        assert!(
+            success,
+            "adjust did not reject the {sign} boundary promptly"
+        );
+    }
+}
