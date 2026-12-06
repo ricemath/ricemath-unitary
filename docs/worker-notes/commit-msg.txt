@@ -1,3 +1,0 @@
-SVERIF-2: backtick the path in the module doc of tests/sverif.rs (clippy doc_markdown)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
