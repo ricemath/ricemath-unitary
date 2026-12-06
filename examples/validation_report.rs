@@ -68,7 +68,7 @@ fn first<T: Float>() -> [(&'static str, io::Result<common::Report>); 9] {
             "kron",
             common::replay::<T, _>("kron", |_, _, a| {
                 let (x, y) = common::split(a, 8);
-                kron(&common::m2(x), &common::m2(y)).map(|m| common::flat4(&m))
+                kron(&common::m2(x)?, &common::m2(y)?).map(|m| common::flat4(&m))
             }),
         ),
         (
@@ -386,6 +386,10 @@ mod common {
         pub(super) worst: f64,
     }
 
+    fn within(error: f64, bound: f64) -> bool {
+        error <= bound
+    }
+
     fn max_diff(a: &[f64], b: &[f64]) -> f64 {
         if a.len() != b.len() {
             return f64::INFINITY;
@@ -415,7 +419,7 @@ mod common {
         let bound = num(field(row, table.col("k")?)?)? * unit;
         let err = max_diff(&y, &o);
         report.worst = report.worst.max(err / unit);
-        if !(err <= bound) {
+        if !within(err, bound) {
             failures.push(format!(
                 "{at}: route O: error {err:e}, bound {bound:e} ({} values, oracle {})",
                 y.len(),
@@ -426,7 +430,7 @@ mod common {
         if x != "-" {
             let x = numbers::<f64>(x)?;
             report.x_rows += 1;
-            if !(max_diff(&y, &x) <= bound + max_diff(&x, &o)) {
+            if !within(max_diff(&y, &x), bound + max_diff(&x, &o)) {
                 failures.push(format!("{at}: route X: error {:e}", max_diff(&y, &x)));
             }
         }
@@ -490,5 +494,34 @@ mod common {
         }
         writeln!(io::stderr().lock(), "{} {function}: {report:?}", table.name)?;
         Ok(report)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{common, write_type};
+
+    #[test]
+    fn report_matches_checked_in_bytes() -> std::io::Result<()> {
+        let mut out = Vec::new();
+        out.extend_from_slice(b"{\n");
+        write_type::<f32>(&mut out, "f32")?;
+        out.extend_from_slice(b",\n");
+        write_type::<f64>(&mut out, "f64")?;
+        out.extend_from_slice(b"\n}\n");
+        assert_eq!(out, include_bytes!("../docs/validation-report.json"));
+        Ok(())
+    }
+
+    #[test]
+    fn replay_rejects_wrong_values_and_missing_function() {
+        assert!(common::replay::<f64, _>("rx", |_, _, _| Ok(Vec::new())).is_err());
+        assert!(common::replay::<f32, _>("missing_function", |_, _, _| Ok(Vec::new())).is_err());
+    }
+
+    #[test]
+    fn short_matrix_is_an_error() {
+        assert!(common::m2::<f64>(&[]).is_err());
+        assert!(common::m2(&[0.0_f32; 7]).is_err());
     }
 }
