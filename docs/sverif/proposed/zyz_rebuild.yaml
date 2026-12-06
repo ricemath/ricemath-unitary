@@ -1,0 +1,26 @@
+name: zyz_rebuild
+module: euler_zyz
+status: proposed
+row: PROPOSED-ZYZ-REBUILD
+functions: [zyz_rebuild]
+signatures: |
+  pub fn zyz_rebuild<T: Float>(a: &EulerAngles<T>) -> Result<Mat2<T>, Error>
+summary: Reconstruct a ZYZ operator including the stored global phase
+fixture: "proposed: generated zyz_rebuild f64/f32 tables; no values supplied"
+formula: "exp(i a.phase) Rz(a.phi) Ry(a.theta) Rz(a.lambda), rightmost factor acts first"
+range_note: "All four fields finite, checked theta, phi, lambda, phase; otherwise InvalidInput a. Unrestricted radians; no angle wrapping or canonicality required. Float/libm, no allocation. Non-finite result gives NoValue. C9 bounds pending independent mirror."
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given independently generated angles, when replay_f64/replay_f32 run, then closed-form mpmath entries meet generated C9 bounds. Include poles, wraps and large finite angles."
+    test: tests/zyz_rebuild.rs
+  - route: X
+    what: "Given the same inputs, when replay_x runs, then scipy generator exponentials and numpy products agree within generated float64 bounds."
+    test: tests/zyz_rebuild.rs
+  - route: P
+    what: "Given valid operators, when round_trip runs, then zyz_rebuild(zyz_angles(u)) rebuilds the accepted operator within summed bounds; nonfinite_fields rejects each field in both types."
+    test: tests/zyz_rebuild.rs
+types: [f32, f64]
