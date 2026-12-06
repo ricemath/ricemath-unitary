@@ -1,16 +1,18 @@
 """Fresh oracle points for the SVERIF check: inputs that are not in tests/fixtures/.
 
-Imports the oracle of tools/oracle/formulas.py (route O, mpmath at 60 digits) and its route X
-(numpy, scipy). Writes tests/sverif/generated/fresh_points.tsv. Usage:
+Imports the oracle of tools/oracle/formulas.py (route O, mpmath at 60 digits)
+and its route X (numpy, scipy). Writes tests/sverif/generated/fresh_points.tsv.
+Usage:
     python3 tools/sverif/fresh_points.py [--upstream-src PATH]
 """
 
 import argparse
-import datetime
+import datetime as dt
 import importlib.util
 import math
 import pathlib
 import sys
+from collections.abc import Callable
 
 import mpmath
 import numpy as np
@@ -32,21 +34,23 @@ def fixture_inputs() -> set:
     """Return the (function, rounded args) pairs of both fixture files."""
     seen = set()
     for f in ("values.tsv", "values_f32.tsv"):
-        lines = [x for x in (FIX / f).read_text().splitlines() if not x.startswith("#")]
+        text = (FIX / f).read_text().splitlines()
+        lines = [x for x in text if not x.startswith("#")]
         head = lines[0].split("\t")
         for line in lines[1:]:
             r = dict(zip(head, line.split("\t"), strict=False))
-            vals = () if r["args"] == "-" else tuple(r32(float(v)) for v in r["args"].split(";"))
+            raw = r["args"]
+            vals = () if raw == "-" else tuple(r32(float(v)) for v in raw.split(";"))
             seen.add((r["function"], r["ints"], vals))
     return seen
 
 
-def flat(m) -> list:
+def flat(m: object) -> list:
     """Flatten a complex matrix to re, im pairs."""
     return [w for row in m for z in row for w in (complex(z).real, complex(z).imag)]
 
 
-def npc(m):
+def npc(m: object) -> np.ndarray:
     """Convert an mpmath matrix to numpy."""
     return np.array([[complex(z) for z in row] for row in m])
 
