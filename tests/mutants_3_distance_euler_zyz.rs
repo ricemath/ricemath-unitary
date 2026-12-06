@@ -170,7 +170,7 @@ fn entangler_faces_and_adjacent_points() {
         for offset in [-delta, 0.0, delta] {
             let c = [FRAC_PI_4 * 0.75, FRAC_PI_4 * 0.25 + offset, c2];
             assert_eq!(is_perfect_entangler(c), Ok(offset >= 0.0));
-            let c = [FRAC_PI_4, FRAC_PI_4 * 0.75 + offset, FRAC_PI_4 * 0.25];
+            let c = [FRAC_PI_4, FRAC_PI_4 * 0.5 + offset, FRAC_PI_4 * 0.5];
             assert_eq!(is_perfect_entangler(c), Ok(offset <= 0.0));
         }
     }
