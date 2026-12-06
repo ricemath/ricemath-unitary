@@ -12,16 +12,6 @@ use ricemath_unitary::{
     weyl_coordinates, zxz_angles, zyz_angles,
 };
 
-#[expect(
-    dead_code,
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
-)]
-#[path = "../tests/common/mod.rs"]
-mod common;
-
 fn arg<T: Copy + Default>(a: &[T], index: usize) -> T {
     a.get(index).copied().unwrap_or_default()
 }
