@@ -1,4 +1,4 @@
-//! SVERIF-2: fresh oracle points (tests/sverif/generated/fresh_points.tsv) and the checks of the
+//! SVERIF-2: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and the checks of the
 //! statements of docs/sverif/dod.md that had no test. Tolerance: `k * eps * scale` with the k of
 //! the fixture rows of the function (`common::Table`).
 
