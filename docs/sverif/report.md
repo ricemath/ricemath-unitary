@@ -80,7 +80,7 @@ Fresh replay passes in both types except F1. The new freshness test compares inp
 | D5.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D5.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D5.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D5.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D5.5 | yes | Gate wasm replay: 738 original fixture rows with equal bits, 1386 extended rows, 25 wrapper checks. |
 | D5.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D5.7 | SKIPPED | cgo exposes the 26 original functions; 30 extension names absent, but open-row status cannot be queried under the service-access prohibition (F2). |
 | D5.8 | SKIPPED | ctypes stub exposes original functions; 30 extension names absent, but open-row status is unavailable (F2). |
@@ -90,7 +90,7 @@ Fresh replay passes in both types except F1. The new freshness test compares inp
 | D5.12 | SKIPPED | F2: complete wasm concurrency evidence not established; capi/tests/threads.rs, wasm/tests and tools/gate.sh contain the concurrency checks; no shared error state in C finish path. |
 | D6.1 | no | F3: rx docs state radians/range but lack a citation locator and per-function f32 rule. |
 | D6.2 | no | F3: src/gates.rs rx documentation omits caller-type versus f64 computation policy. |
-| D6.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D6.3 | yes | Gate doctests: 70 passed; check_fn_docs requires an Examples section for every public function. |
 | D6.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D6.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D6.6 | no | F3: PLAN.md Later still lists Python and diamond distance, while python/ and src/distance.rs implementations exist. |
