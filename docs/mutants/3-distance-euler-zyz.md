@@ -1,4 +1,4 @@
-Mutants not caught before this row: 36; killed by this row: verification pending; listed as equivalent: verification pending.
+Mutants not caught before this row: 36; killed by this row: 2 verified so far; listed as equivalent: 13; remaining original mutations: 21 pending verification.
 
 Locations use the original line numbers and function names from the work packet.
 Production code is unchanged. Regression tests are in `tests/mutants_3_distance_euler_zyz.rs`.
@@ -43,3 +43,12 @@ these mutated loops can run indefinitely. No loop change is made in this test-on
 The three original local-pivot mutants remain subject to rejection-boundary verification:
 exact products have their first eligible pivot in row zero, but this argument alone
 is not a proof for every nearly product input accepted by the residual tolerance.
+
+## Verified catches
+
+| Location | Mutation | Regression and reason |
+|---|---|---|
+| `src/distance.rs:177:24` | `||` to `&&` | `coincident_phases_with_negative_roundoff_remainder` fails because disabling the negative-remainder guard gives nonzero distance for coincident phases. |
+| `src/distance.rs:177:29` | `<` to `==` | The same regression fails because a negative remainder is no longer reset. |
+
+These two catches were executed by cargo-mutants 27.1.0 against the regression target.
