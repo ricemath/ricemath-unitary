@@ -1,0 +1,29 @@
+name: special_unitary2
+module: special
+status: proposed
+row: PROPOSED-SPECIAL-UNITARY2
+functions: [special_unitary2]
+signatures: |
+  pub fn special_unitary2<T: Float>(u: &Mat2<T>) -> Result<(Mat2<T>, T), Error>
+summary: Separate a one-qubit operator into an SU(2) factor and global phase
+fixture: "proposed: generated special_unitary2 f64/f32 tables; no values supplied"
+formula: "x=polar(u); g=arg(det(x))/2 with arg in (-pi,pi]; s=exp(-i g)x; return (s,g)"
+range_note: "C4 input check names u; C6 2x2 polar iteration, at most eight steps, NoValue on nonconvergence. Proposed phase range (-pi/2,pi/2], negative-real determinant maps to +pi/2 when imaginary part is zero. No continuity promised across the cut. Finite, f32/f64, no allocation; mirror sets C9 bounds. Branch policy needs approval."
+citations:
+  - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    locator: missing
+    read: none
+  - source: "Higham, N. J., Functions of Matrices"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given exact and rounded operators, when replay_f64/replay_f32 run, then independent mpmath eighe polar and determinant phase agree within generated bounds; include both sides of the branch cut."
+    test: tests/special_unitary2.rs
+  - route: X
+    what: "Given inputs away from the branch cut, when replay_x runs, then scipy polar and numpy determinant agree within generated float64 bounds."
+    test: tests/special_unitary2.rs
+  - route: P
+    what: "Given valid u, when reconstruction_and_det runs, then exp(i g)s rebuilds its polar factor and det(s)=1 within bounds; branch_cut_and_signed_zero fixes the tie in both types; invalid_inputs checks nonfinite and C4 endpoints."
+    test: tests/special_unitary2.rs
+types: [f32, f64]
