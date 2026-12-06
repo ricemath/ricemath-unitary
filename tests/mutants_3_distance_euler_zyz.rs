@@ -170,7 +170,11 @@ fn entangler_faces_and_adjacent_points() {
         for offset in [-delta, 0.0, delta] {
             let c = [FRAC_PI_4 * 0.75, FRAC_PI_4 * 0.25 + offset, c2];
             assert_eq!(is_perfect_entangler(c), Ok(offset >= 0.0));
-            let c = [FRAC_PI_4 * 0.875, FRAC_PI_4 * 0.625 + offset, FRAC_PI_4 * 0.375];
+            let c = [
+                FRAC_PI_4 * 0.875,
+                FRAC_PI_4 * 0.625 + offset,
+                FRAC_PI_4 * 0.375,
+            ];
             assert_eq!(is_perfect_entangler(c), Ok(offset <= 0.0));
         }
     }
@@ -182,7 +186,9 @@ fn coincident_phases_with_negative_roundoff_remainder() {
     // An exact binary input whose rounded quotient leaves a negative remainder.
     let phase = -f64::from_bits((1383_u64 << 52) | 0x000e_55fd_642b_fa42);
     assert_eq!(
-        diamond_distance_from_phases(&[phase, phase]).unwrap().to_bits(),
+        diamond_distance_from_phases(&[phase, phase])
+            .unwrap()
+            .to_bits(),
         0.0_f64.to_bits()
     );
 }
