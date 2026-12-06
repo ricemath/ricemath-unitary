@@ -332,7 +332,10 @@ static int docs_example(HMODULE module, char lines[4][256]) {
     for (size_t i = 0; i < 4; ++i) { (void)puts(lines[i]); }
     return 1;
 }
-static void docs_trim(char *line) { line[strcspn(line, "\r\n")] = '\0'; }
+static void docs_trim(char *line, size_t size) {
+    if (size == 0) { return; }
+    line[strcspn(line, "\r\n")] = '\0';
+}
 static int docs_difference(size_t number, const char *expected, const char *actual) {
     (void)fprintf(stderr, "docs/excel-xll.md:%llu: first differing line\nexpected: %s\nactual:   %s\n",
                   (unsigned long long)number, expected, actual);
@@ -346,7 +349,7 @@ static int docs_output(FILE *file, size_t *number, const char *const lines[4]) {
         else if (i < 5) { expected = lines[i - 1]; }
         ++*number;
         if (fgets(line, sizeof line, file) == NULL) { return docs_difference(*number, expected, "<end of file>"); }
-        docs_trim(line);
+        docs_trim(line, sizeof line);
         if (strcmp(line, expected) != 0) { return docs_difference(*number, expected, line); }
     }
     return 1;
@@ -366,7 +369,7 @@ static int docs_read(FILE *file, const char *const lines[4]) {
     char line[1024]; size_t number = 0; unsigned blocks = 0;
     unsigned seen[sizeof ids / sizeof *ids] = {0};
     while (fgets(line, sizeof line, file) != NULL) {
-        ++number; docs_trim(line);
+        ++number; docs_trim(line, sizeof line);
         if (!docs_function(line, seen)) { return docs_difference(number, "one registered Excel id per table row", line); }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++blocks;
