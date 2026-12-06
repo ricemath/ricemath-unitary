@@ -23,18 +23,6 @@ EPS = 2.0**-52
 PI = math.pi
 
 
-def load(name: str):
-    """Load a module of tools/oracle by path."""
-    path = ROOT / "tools" / "oracle" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise ImportError(name)
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def r32(v: float) -> float:
     """Return the nearest f32 value."""
     return float(np.float32(v))
@@ -55,7 +43,7 @@ def fixture_inputs() -> set:
 
 def flat(m) -> list:
     """Flatten a complex matrix to re, im pairs."""
-    return [float(w) for row in m for z in row for w in (complex(z).real, complex(z).imag)]
+    return [w for row in m for z in row for w in (complex(z).real, complex(z).imag)]
 
 
 def npc(m):
@@ -68,7 +56,11 @@ class Gen:
 
     def __init__(self) -> None:
         """Load the oracle and the fixture inputs."""
-        self.F = load("formulas")
+        path = ROOT / "tools" / "oracle" / "formulas.py"
+        spec = importlib.util.spec_from_file_location("formulas", path)
+        self.F = importlib.util.module_from_spec(spec)
+        sys.modules["formulas"] = self.F
+        spec.loader.exec_module(self.F)
         self.rng = np.random.default_rng(SEED)
         self.seen = fixture_inputs()
         self.rows: list = []
@@ -79,10 +71,6 @@ class Gen:
         im = self.rng.standard_normal((n, n))
         q, r = np.linalg.qr((re + 1j * im) / math.sqrt(2))
         return q * (np.diag(r) / abs(np.diag(r)))
-
-    def can(self, a, b, c):
-        """Canonical gate matrix."""
-        return npc(self.F.g_can(mp.mpf(a), mp.mpf(b), mp.mpf(c)))
 
     def emit(self, fn, ints, args, oracle_fn):
         """Run the oracle on rounded args and keep the row if it is fresh."""
@@ -113,14 +101,11 @@ class Gen:
         for _ in range(4):
             a, b = self.haar(2), self.haar(2)
             self.emit("kron", (), flat(a) + flat(b), lambda x: gate("kron", x))
-
-    def pair(self, k, d):
-        """Return a unitary pair; the fourth pair is nearly phase-equal."""
-        u = self.haar(d)
-        if k == 3:
-            v = u * np.exp(1j * 0.7) + 1e-6 * self.rng.standard_normal((d, d))
-            return u, np.linalg.qr(v)[0]
-        return u, self.haar(d)
+        for fn in ("zyz_angles", "zxz_angles", "u3_angles"):
+            for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01):
+                p, lam = rng.uniform(-3, 3), rng.uniform(-3, 3)
+                u = npc(self.F.g_u3(mp.mpf(t), mp.mpf(p), mp.mpf(lam)))
+                self.emit(fn, (), flat(u), lambda a, fn=fn: self.F.euler(fn, a, "O"))
 
     def slices(self) -> None:
         """Fidelity and distance functions for d = 2 and 4."""
@@ -129,7 +114,10 @@ class Gen:
             for fn in ("process_fidelity", "average_gate_fidelity", "average_gate_infidelity",
                        "frobenius_distance", "phase_invariant_distance"):
                 for k in range(4):
-                    u, v = self.pair(k, d)
+                    u, v = self.haar(d), self.haar(d)
+                    if k == 3:  # nearly phase-equal pair
+                        v = u * np.exp(1j * 0.7) + 1e-6 * self.rng.standard_normal((d, d))
+                        v = np.linalg.qr(v)[0]
                     self.emit(fn, (d,), flat(u) + flat(v), lambda a, fn=fn, d=d: sl(fn, d, a))
             for fn in ("trace_overlap", "unitarity_defect"):
                 for _ in range(3):
@@ -146,20 +134,11 @@ class Gen:
             c[1] = max(c[1], abs(c[2]))
             left = np.kron(self.haar(2), self.haar(2))
             right = np.kron(self.haar(2), self.haar(2))
-            u = left @ self.can(*c) @ right
+            u = left @ npc(F.g_can(*map(mp.mpf, c))) @ right
             self.emit("weyl_coordinates", (), flat(u), lambda a: F.weyl_of(F.to_mat(a, 4), EPS))
             self.emit("makhlin_invariants", (), flat(u), lambda a: F.makhlin_of(F.to_mat(a, 4)))
-        u = self.can(PI / 4 - 1e-3, 0.3, 0.1)
+        u = npc(F.g_can(mp.mpf(PI / 4 - 1e-3), mp.mpf(0.3), mp.mpf(0.1)))
         self.emit("weyl_coordinates", (), flat(u), lambda a: F.weyl_of(F.to_mat(a, 4), EPS))
-
-    def euler(self) -> None:
-        """Euler angle functions."""
-        F, rng = self.F, self.rng
-        for fn in ("zyz_angles", "zxz_angles", "u3_angles"):
-            for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01):
-                p, lam = rng.uniform(-3, 3), rng.uniform(-3, 3)
-                u = npc(F.g_u3(mp.mpf(t), mp.mpf(p), mp.mpf(lam)))
-                self.emit(fn, (), flat(u), lambda a, fn=fn: F.euler(fn, a, "O"))
 
     def write(self, upstream) -> None:
         """Write the tsv file."""
