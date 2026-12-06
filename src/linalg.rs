@@ -263,6 +263,16 @@ mod tests {
     use crate::float::Float;
     use crate::types::Mat4;
 
+    #[test]
+    fn polish_stops_when_defect_equals_the_tolerance() {
+        // diag(1 + 8 eps, 1): the defect is exactly 16 eps, so no step is taken.
+        let mut x = identity::<f64, 2>();
+        put(&mut x, 0, 0, Complex::real(1.0 + 8.0 * f64::EPSILON));
+        assert_eq!(defect(&x).to_bits(), (16.0 * f64::EPSILON).to_bits());
+        let y = polish(&x).unwrap();
+        assert_eq!(y, x);
+    }
+
     fn c(re: f64, im: f64) -> Complex<f64> {
         Complex::new(re, im)
     }
