@@ -20,8 +20,9 @@ fn gate(g: f64, a: f64, b: f64, c: f64, d: f64) -> [[Complex<f64>; 4]; 4] {
 
 #[test]
 fn probe() {
-    for (g, a, b, c, d) in [(0.3, 0.1, 0.9, 1.3, -0.4), (-2.0, 3.0, 0.2, 0.0, 1.0), (3.0, 3.0, 3.0, 3.0, 3.0)] {
-        let u = gate(g, a, b, c, d);
+    for n in 0..60 {
+        let x = f64::from(n);
+        let u = gate(0.37 * x - 3.0, 0.11 * x, 0.7 * x, 1.3 - 0.2 * x, 0.05 * x * x);
         let k = kak_decompose(&u).unwrap();
         println!("PROBE {:?}", k.phase);
     }
