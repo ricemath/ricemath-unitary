@@ -152,7 +152,7 @@ fn fresh_points_f32() {
 #[ignore = "SVERIF F1: f32 average_gate_infidelity of a nearly equal pair misses the relative bound"]
 fn f1_f32_infidelity_nearly_equal_pair() {
     let w = replay_fresh::<f32>(true);
-    assert!(!w.is_empty());
+    assert_ne!(w.len(), 0);
 }
 
 /// Route X (numpy, scipy) agrees with the crate in f64 within the route O bound plus the gap.
@@ -183,9 +183,10 @@ fn fresh_points_upstream_f64() {
 
 fn lcg(s: &mut u64) -> f64 {
     *s = s
-        .wrapping_mul(6364136223846793005)
-        .wrapping_add(1442695040888963407);
-    ((*s >> 11) as f64 / (1u64 << 53) as f64) * 6.0 - 3.0
+        .wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1_442_695_040_888_963_407);
+    let hi = u32::try_from(*s >> 32).unwrap();
+    (f64::from(hi) / 4_294_967_296.0) * 6.0 - 3.0
 }
 
 fn rand_u<T: Float>(s: &mut u64) -> Mat2<T> {
@@ -285,14 +286,12 @@ fn non_finite_inputs_name_the_argument() {
 #[test]
 fn angle_edges_give_unitaries() {
     for t in [0.0, -0.0, -1.5, 5e-324, 1e30, f64::MAX] {
-        for m in [rx(t), ry(t), rz(t)] {
-            if let Ok(m) = m {
-                let d = unitarity_defect(2, &fl(&m)).unwrap();
-                assert!(
-                    d.is_finite() && d < 64.0 * f64::EPSILON,
-                    "t={t:e} defect {d:e}"
-                );
-            }
+        for m in [rx(t), ry(t), rz(t)].into_iter().flatten() {
+            let d = unitarity_defect(2, &fl(&m)).unwrap();
+            assert!(
+                d.is_finite() && d < 64.0 * f64::EPSILON,
+                "t={t:e} defect {d:e}"
+            );
         }
     }
     for t in [1e30_f32, f32::MAX, 1e-40] {
