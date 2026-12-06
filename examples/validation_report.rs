@@ -463,7 +463,9 @@ mod common {
             );
             let got = f(variant, &numbers::<usize>(ints)?, &a);
             let error = field(row, table.col("error")?)?;
-            if error != "-" {
+            if error == "-" {
+                check_values(&table, row, got, &at, &mut report, &mut failures)?;
+            } else {
                 report.error_rows += 1;
                 let ok = match error.strip_prefix("InvalidInput:") {
                     Some(want) => {
@@ -474,8 +476,6 @@ mod common {
                 if !ok {
                     failures.push(format!("{at}: expected {error}, got {got:?}"));
                 }
-            } else {
-                check_values(&table, row, got, &at, &mut report, &mut failures)?;
             }
         }
         if report.rows == 0 {
