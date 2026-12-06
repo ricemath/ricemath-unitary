@@ -31,7 +31,10 @@ fn antipodal_and_coincident_phases() {
 fn chamber_face_has_no_spurious_shift() {
     let r = weyl_chamber([FRAC_PI_2, FRAC_PI_2, -FRAC_PI_2, -FRAC_PI_2]).unwrap();
     assert_eq!(r.count, 0);
-    assert_eq!(r.c.map(f64::to_bits), [FRAC_PI_4, 0.0, 0.0].map(f64::to_bits));
+    assert_eq!(
+        r.c.map(f64::to_bits),
+        [FRAC_PI_4, 0.0, 0.0].map(f64::to_bits)
+    );
 }
 
 /// Given a negative identity, when converted to U3, then its global phase stays at positive pi.
