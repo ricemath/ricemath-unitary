@@ -9,9 +9,9 @@ use ricemath_unitary::euler_zxz::zxz_angles;
 use ricemath_unitary::euler_zyz::{u3_angles, zyz_angles};
 use ricemath_unitary::gates::{canonical_gate, kron, rx, ry, rz, u3};
 use ricemath_unitary::{
-    average_gate_fidelity, average_gate_infidelity, frobenius_distance, kron_factor,
-    makhlin_invariants, phase_invariant_distance, process_fidelity, trace_overlap,
-    unitarity_defect, weyl_coordinates, Complex, Error, Float, Mat2, Mat4,
+    Complex, Error, Float, Mat2, Mat4, average_gate_fidelity, average_gate_infidelity,
+    frobenius_distance, kron_factor, makhlin_invariants, phase_invariant_distance,
+    process_fidelity, trace_overlap, unitarity_defect, weyl_coordinates,
 };
 use std::collections::HashMap;
 use std::fs;
@@ -26,7 +26,10 @@ struct Point {
 }
 
 fn points() -> Vec<Point> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = fs::read_to_string(path).expect("fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     text.lines()
@@ -91,9 +94,7 @@ fn eval<T: Float>(p: &Point) -> Result<Vec<T>, Error> {
                 "average_gate_fidelity" => average_gate_fidelity(d, &u, &v).map(|x| vec![x]),
                 "average_gate_infidelity" => average_gate_infidelity(d, &u, &v).map(|x| vec![x]),
                 "frobenius_distance" => frobenius_distance(d, &u, &v).map(|x| vec![x]),
-                "phase_invariant_distance" => {
-                    phase_invariant_distance(d, &u, &v).map(|x| vec![x])
-                }
+                "phase_invariant_distance" => phase_invariant_distance(d, &u, &v).map(|x| vec![x]),
                 _ => panic!("unknown function {f}"),
             }
         }
@@ -107,9 +108,8 @@ fn replay_fresh<T: Float>(hard: bool) -> Vec<(String, f64)> {
     let mut worst: HashMap<String, f64> = HashMap::new();
     for p in points() {
         // A pair whose f32 infidelity is below 1e-9 is the "hard" set (finding F1).
-        let is_hard = T::MANTISSA_DIGITS == 24
-            && p.function == "average_gate_infidelity"
-            && p.o[0] < 1e-9;
+        let is_hard =
+            T::MANTISSA_DIGITS == 24 && p.function == "average_gate_infidelity" && p.o[0] < 1e-9;
         if is_hard != hard {
             continue;
         }
@@ -162,10 +162,19 @@ fn fresh_points_upstream_f64() {
     let mut n = 0;
     for p in points().iter().filter(|p| !p.upstream.is_empty()) {
         let y = eval::<f64>(p).unwrap();
-        let gap = p.upstream.iter().zip(&p.o).fold(0.0_f64, |m, (x, o)| m.max((x - o).abs()));
+        let gap = p
+            .upstream
+            .iter()
+            .zip(&p.o)
+            .fold(0.0_f64, |m, (x, o)| m.max((x - o).abs()));
         for (g, x) in y.iter().zip(&p.upstream) {
             let bound = k[&p.function] * f64::EPSILON * p.scale + gap;
-            assert!(common::within((g - x).abs(), bound), "{} {:?}", p.function, p.args);
+            assert!(
+                common::within((g - x).abs(), bound),
+                "{} {:?}",
+                p.function,
+                p.args
+            );
         }
         n += 1;
     }
@@ -173,7 +182,9 @@ fn fresh_points_upstream_f64() {
 }
 
 fn lcg(s: &mut u64) -> f64 {
-    *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+    *s = s
+        .wrapping_mul(6364136223846793005)
+        .wrapping_add(1442695040888963407);
     ((*s >> 11) as f64 / (1u64 << 53) as f64) * 6.0 - 3.0
 }
 
@@ -191,7 +202,11 @@ fn fl<T: Float>(m: &Mat2<T>) -> Vec<Complex<T>> {
 fn fidelity_and_distance_properties() {
     let mut s = 7_u64;
     for _ in 0..100 {
-        let (u, v, w) = (rand_u::<f64>(&mut s), rand_u::<f64>(&mut s), rand_u::<f64>(&mut s));
+        let (u, v, w) = (
+            rand_u::<f64>(&mut s),
+            rand_u::<f64>(&mut s),
+            rand_u::<f64>(&mut s),
+        );
         let (fu, fv, fw) = (fl(&u), fl(&v), fl(&w));
         let fp = process_fidelity(2, &fu, &fv).unwrap();
         let fa = average_gate_fidelity(2, &fu, &fv).unwrap();
@@ -211,12 +226,18 @@ fn fidelity_and_distance_properties() {
 /// D4.13: infidelity of Rx(t) against I is (2/3) sin^2(t/2), with relative accuracy.
 #[test]
 fn infidelity_small_angle_keeps_relative_accuracy() {
-    let id = fl(&[[Complex::<f64>::one(), Complex::zero()], [Complex::zero(), Complex::one()]]);
+    let id = fl(&[
+        [Complex::<f64>::one(), Complex::zero()],
+        [Complex::zero(), Complex::one()],
+    ]);
     for e in 1..=8 {
         let t = 10f64.powi(-e);
         let got = average_gate_infidelity(2, &fl(&rx(t).unwrap()), &id).unwrap();
         let want = 2.0 / 3.0 * (t / 2.0).sin().powi(2);
-        assert!(((got - want) / want).abs() < 1e-12, "t={t}: {got:e} vs {want:e}");
+        assert!(
+            ((got - want) / want).abs() < 1e-12,
+            "t={t}: {got:e} vs {want:e}"
+        );
     }
 }
 
@@ -225,7 +246,13 @@ fn infidelity_small_angle_keeps_relative_accuracy() {
 fn slice_dimension_edges() {
     let eye = |d: usize| -> Vec<Complex<f64>> {
         (0..d * d)
-            .map(|i| if i % (d + 1) == 0 { Complex::one() } else { Complex::zero() })
+            .map(|i| {
+                if i % (d + 1) == 0 {
+                    Complex::one()
+                } else {
+                    Complex::zero()
+                }
+            })
             .collect()
     };
     for d in [1, 16] {
@@ -261,7 +288,10 @@ fn angle_edges_give_unitaries() {
         for m in [rx(t), ry(t), rz(t)] {
             if let Ok(m) = m {
                 let d = unitarity_defect(2, &fl(&m)).unwrap();
-                assert!(d.is_finite() && d < 64.0 * f64::EPSILON, "t={t:e} defect {d:e}");
+                assert!(
+                    d.is_finite() && d < 64.0 * f64::EPSILON,
+                    "t={t:e} defect {d:e}"
+                );
             }
         }
     }
@@ -270,7 +300,11 @@ fn angle_edges_give_unitaries() {
             assert!(m.iter().flatten().all(|z| z.is_finite()), "f32 t={t:e}");
         }
     }
-    for c in [[0.0, 0.0, 0.0], [std::f64::consts::FRAC_PI_4, 0.0, 0.0], [10.0, 0.0, 0.0]] {
+    for c in [
+        [0.0, 0.0, 0.0],
+        [std::f64::consts::FRAC_PI_4, 0.0, 0.0],
+        [10.0, 0.0, 0.0],
+    ] {
         let m: Mat4<f64> = canonical_gate(c[0], c[1], c[2]).unwrap();
         let w = weyl_coordinates(&m).unwrap();
         assert!(w[0] <= std::f64::consts::FRAC_PI_4 + 4096.0 * f64::EPSILON);
@@ -296,7 +330,10 @@ fn unitarity_limit() {
         process_fidelity(2, &v, &fl(&m))
     };
     assert!(scaled(1.0 + 0.4 * 2f64.powi(-10)).is_ok());
-    assert!(matches!(scaled(1.0 + 4.0 * 2f64.powi(-10)), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        scaled(1.0 + 4.0 * 2f64.powi(-10)),
+        Err(Error::InvalidInput { .. })
+    ));
 }
 
 /// D3.2: on the face c0 = pi/4 the snap rule gives c2 >= 0.
@@ -334,4 +371,86 @@ fn weyl_local_invariance() {
             assert!((w[i] - c[i]).abs() < 1e-13, "{w:?}");
         }
     }
+}
+
+/// The function names of the `functions:` line of every spec file.
+fn spec_functions() -> Vec<String> {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let mut v = Vec::new();
+    for e in fs::read_dir(dir).unwrap() {
+        let text = fs::read_to_string(e.unwrap().path()).unwrap();
+        for l in text.lines().filter(|l| l.starts_with("functions:")) {
+            let inner = l
+                .trim_start_matches("functions:")
+                .trim()
+                .trim_matches(['[', ']']);
+            v.extend(inner.split(',').map(|s| s.trim().to_string()));
+        }
+    }
+    v.sort();
+    v.dedup();
+    v
+}
+
+fn missing_in(file: &str, pattern: impl Fn(&str) -> String) -> Vec<String> {
+    let text = fs::read_to_string(format!("{}/{file}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    spec_functions()
+        .into_iter()
+        .filter(|f| !text.contains(&pattern(f)))
+        .collect()
+}
+
+/// D5.1, D5.6: the C header and the pure Go package hold every spec function.
+#[test]
+fn c_header_and_pure_go_hold_every_spec_function() {
+    assert_eq!(spec_functions().len(), 56);
+    assert!(
+        missing_in("capi/include/ricemath_unitary.h", |f| format!(
+            "rm_unitary_{f}("
+        ))
+        .is_empty()
+    );
+    let go = |f: &str| {
+        f.split('_')
+            .map(|w| w[..1].to_uppercase() + &w[1..])
+            .collect::<String>()
+    };
+    let mut text = String::new();
+    for e in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/go")).unwrap() {
+        let p = e.unwrap().path();
+        if p.extension().is_some_and(|x| x == "go") {
+            text += &fs::read_to_string(p).unwrap();
+        }
+    }
+    assert!(
+        spec_functions()
+            .iter()
+            .all(|f| text.contains(&format!("func {}", go(f))))
+    );
+}
+
+/// SVERIF F2: go/cgo lacks the 30 spec functions beyond the scope of release 0.1.
+#[test]
+#[ignore = "SVERIF F2: go/cgo exposes only the 26 scope functions"]
+fn f2_go_cgo_exposes_every_spec_function() {
+    let go = |f: &str| {
+        format!(
+            "func {}",
+            f.split('_')
+                .map(|w| w[..1].to_uppercase() + &w[1..])
+                .collect::<String>()
+        )
+    };
+    let m = missing_in("go/cgo/unitarycgo.go", go);
+    assert!(m.is_empty(), "missing in go/cgo: {m:?}");
+}
+
+/// SVERIF F3: the Python stub lists only the 26 scope functions.
+#[test]
+#[ignore = "SVERIF F3: python ctypes package lacks the 30 functions beyond the scope"]
+fn f3_python_stub_lists_every_spec_function() {
+    let m = missing_in("python/ricemath_unitary/__init__.pyi", |f| {
+        format!("def {f}(")
+    });
+    assert!(m.is_empty(), "missing in python: {m:?}");
 }
