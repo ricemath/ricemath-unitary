@@ -21,3 +21,25 @@ Production code is unchanged. Regression tests are in `tests/mutants_3_distance_
 
 `chamber::adjust` and `euler_zyz::sx_angles` have no hard iteration bound;
 these mutated loops can run indefinitely. No loop change is made in this test-only row.
+
+## Equivalence facts checked in the code
+
+| Location | Mutation | Code fact giving equivalence |
+|---|---|---|
+| `src/chamber.rs:96`, `adjust` | `>` to `>=` | At half-sum pi/2, subtracting pi leaves -pi/2 and both versions reject the phases by the final 2^-10 check. |
+| `src/chamber.rs:102`, `adjust` | `<` to `<=` | At half-sum -pi/2, adding pi leaves pi/2 and both versions reject the phases by the final 2^-10 check. |
+| `src/chamber.rs:121`, `shift` | `>` to `>=` | At pi/4, subtracting pi/2 and then adding it in the following loop restores both the coordinate and the zero shift count exactly. |
+| `src/distance.rs:177:29` | `<` to `<=` | The extra assignment only replaces a zero remainder with zero, and phase sorting and gap subtraction do not expose its sign. |
+| `src/distance.rs:194` | `<` to `<=` | At arc pi, twice libm's sine of pi/2 is exactly two, the same value as the other branch. |
+| `src/distance.rs:248` | `>` to `>=` | At zero discriminant magnitude, its argument is zero and the constructed square root has the same positive-zero components as Complex::zero. |
+| `src/distance.rs:259` | `>` to `>=` | The selected root adds to h, so an accepted near-unitary matrix has a nonzero first eigenvalue and positive n1. |
+| `src/distance.rs:262` | `-` to `+` | This fallback requires a zero first eigenvalue, which the root sign selection excludes for an accepted near-unitary matrix. |
+| `src/euler_zyz.rs:172` | `>` to `>=` | A phase equal to pi is moved exactly to -pi and restored to pi by the following lower-endpoint check. |
+| `src/euler_zyz.rs:248` | `>` to `>=` | A phase equal to pi is moved exactly to -pi and restored to pi by the following lower-endpoint loop. |
+| `src/gates.rs:293` | `*` to `/` | All callers supply signs plus or minus one, which are their own reciprocals even for signed-zero multiplication and division. |
+| `src/gates.rs:295` | `*` to `/` | The diagonal caller also supplies only signs plus or minus one, so division produces identical bits. |
+| `src/weyl.rs:270` | `>` to `>=` | Moving the circular endpoint pi to -pi preserves the sorted circular gaps and the perfect-entangler classification. |
+
+The three original local-pivot mutants remain subject to rejection-boundary verification:
+exact products have their first eligible pivot in row zero, but this argument alone
+is not a proof for every nearly product input accepted by the residual tolerance.
