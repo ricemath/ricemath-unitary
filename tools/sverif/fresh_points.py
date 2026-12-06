@@ -12,7 +12,7 @@ import math
 import pathlib
 import sys
 
-import mpmath as mp
+import mpmath
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
