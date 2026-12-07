@@ -7,9 +7,11 @@ _PUBLIC = "ChamberMove ChamberReduction EulerAngles KakDecomposition LocalFactor
 _PUBLIC += (
     "MoveKind SymmetricEigen InvalidInputError LibraryNotFoundError NoValueError UnitaryError"
 )
-__all__ = [str(n) for n in _PUBLIC.split()] + ["__version__"]
-__all__ += [entry[0] + suffix for entry in _functions.FUNCTIONS for suffix in _native.TYPES]
-for _name in __all__:
+# Exports come from the function table; the stub __init__.pyi declares them for type checkers.
+_EXPORTS = [*_PUBLIC.split(), "__version__"]
+_EXPORTS += [entry[0] + suffix for entry in _functions.FUNCTIONS for suffix in _native.TYPES]
+globals()["__all__"] = _EXPORTS
+for _name in _EXPORTS:
     if _name != "__version__":
         globals()[_name] = getattr(_functions, _name, None) or getattr(_native, _name)
 __version__ = _native.LIB.rm_unitary_version().decode()

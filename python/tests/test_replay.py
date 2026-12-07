@@ -8,8 +8,8 @@ from collections import Counter
 from dataclasses import fields, is_dataclass
 from pathlib import Path
 
+import pyrmunitary as unitary
 import pytest
-import ricemath_unitary as unitary
 
 ROW_COUNT = 738
 FUNCTION_COUNT = 26

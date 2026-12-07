@@ -13,6 +13,31 @@ Python standard library at runtime. Users need no compiler when supplied with a 
 shared library. Building that library from this checkout requires the Rust toolchain.
 There is no numpy dependency and no Python extension to compile.
 
+## Install
+
+The PyPI package `pyrmunitary` is a platform wheel (`py3-none-<platform>`) with the C
+library inside `pyrmunitary/_lib/`, so an installed package needs no Rust toolchain:
+
+```sh
+pip install pyrmunitary
+```
+
+```python
+import pyrmunitary
+```
+
+The package loads `RICEMATH_UNITARY_LIB` when it is set, else the library in `_lib/` of the
+installed wheel, else `target/release/` of this checkout. To build the wheel from the
+checkout (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+The workflow `.github/workflows/wheels.yml` builds the wheels for Linux (x86_64, aarch64;
+manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64) and replays the fixtures
+with each one. It does not publish.
+
 ## Setup
 
 From the repository root, build the shared library and run the example:

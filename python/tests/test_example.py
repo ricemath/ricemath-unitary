@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_unitary as unitary
+import pyrmunitary as unitary
 from test_replay import equal
 
 ROOT = Path(__file__).resolve().parents[2]
