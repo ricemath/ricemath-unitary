@@ -101,7 +101,9 @@ pub(crate) fn v4<T: Float>(value: &Bound<'_, PyAny>) -> PyResult<[T; 4]> {
 fn buffer_items(value: &Bound<'_, PyAny>) -> Option<Vec<f64>> {
     let py = value.py();
     if let Ok(buffer) = PyBuffer::<f64>::get(value) {
-        return (buffer.dimensions() == 1).then(|| buffer.to_vec(py).ok()).flatten();
+        return (buffer.dimensions() == 1)
+            .then(|| buffer.to_vec(py).ok())
+            .flatten();
     }
     if let Ok(buffer) = PyBuffer::<f32>::get(value) {
         return (buffer.dimensions() == 1)
