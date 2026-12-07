@@ -68,14 +68,26 @@ fn parts_of(error: &Error) -> (&'static str, &'static str) {
 }
 
 /// Make the exception of a status, with the fields of `UnitaryError` of the ctypes layer.
-fn status_error(module: &Bound<'_, PyModule>, code: i32, name: &str, reason: &str) -> PyResult<PyErr> {
+fn status_error(
+    module: &Bound<'_, PyModule>,
+    code: i32,
+    name: &str,
+    reason: &str,
+) -> PyResult<PyErr> {
     let status_name = kind_name(code);
     let class = module.getattr(class_name(code))?;
     let error = class.call1((format!("{status_name}: {name}: {reason}"),))?;
     error.setattr("code", code)?;
     error.setattr("status", kind(code))?;
     error.setattr("status_name", status_name)?;
-    error.setattr("position", if code >> 8 == 0 { None } else { Some((code >> 8) - 1) })?;
+    error.setattr(
+        "position",
+        if code >> 8 == 0 {
+            None
+        } else {
+            Some((code >> 8) - 1)
+        },
+    )?;
     error.setattr("name", name)?;
     error.setattr("reason", reason)?;
     Ok(PyErr::from_value(error))
@@ -88,21 +100,28 @@ fn core_error(module: &Bound<'_, PyModule>, error: &Error, position: Option<i32>
 }
 
 /// Raise the exception of an encoded C status (a test hook for the status mapping).
-#[pyfunction(pass_module)]
-fn _raise_status(module: &Bound<'_, PyModule>, code: i32, name: &str, reason: &str) -> PyResult<()> {
+#[pyfunction(pass_module, name = "_raise_status")]
+fn raise_status(module: &Bound<'_, PyModule>, code: i32, name: &str, reason: &str) -> PyResult<()> {
     Err(status_error(module, code, name, reason)?)
 }
 
 /// Raise the exception of a core error (a test hook): `InvalidInput` of argument `u` at position
 /// 0, or `NoValue` when `no_value` is true.
-#[pyfunction(pass_module)]
-fn _raise_core_error(module: &Bound<'_, PyModule>, no_value: bool) -> PyResult<()> {
+#[pyfunction(pass_module, name = "_raise_core_error")]
+fn raise_core_error(module: &Bound<'_, PyModule>, no_value: bool) -> PyResult<()> {
     let error = if no_value {
         Error::NoValue { reason: "no value" }
     } else {
-        Error::InvalidInput { name: "u", reason: "must be unitary" }
+        Error::InvalidInput {
+            name: "u",
+            reason: "must be unitary",
+        }
     };
-    Err(core_error(module, &error, if no_value { None } else { Some(0) }))
+    Err(core_error(
+        module,
+        &error,
+        if no_value { None } else { Some(0) },
+    ))
 }
 
 /// Make a class with `type(name, bases, namespace)`, so that it can have two bases.
@@ -119,19 +138,37 @@ fn new_class<'py>(
 }
 
 /// Make the module: the exception classes and the test hooks.
-#[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let base_bases = PyTuple::new(py, [py.get_type::<PyException>()])?;
-    let base = new_class(py, "UnitaryError", "A C status with the error details owned by this call.", &base_bases)?;
+    let base = new_class(
+        py,
+        "UnitaryError",
+        "A C status with the error details owned by this call.",
+        &base_bases,
+    )?;
     let invalid_bases = PyTuple::new(py, [base.clone(), py.get_type::<PyValueError>().into_any()])?;
-    let invalid = new_class(py, "InvalidInputError", "An input fails the native validation rules.", &invalid_bases)?;
-    let no_value_bases = PyTuple::new(py, [base.clone(), py.get_type::<PyArithmeticError>().into_any()])?;
-    let no_value = new_class(py, "NoValueError", "The requested decomposition has no value.", &no_value_bases)?;
+    let invalid = new_class(
+        py,
+        "InvalidInputError",
+        "An input fails the native validation rules.",
+        &invalid_bases,
+    )?;
+    let no_value_bases = PyTuple::new(
+        py,
+        [base.clone(), py.get_type::<PyArithmeticError>().into_any()],
+    )?;
+    let no_value = new_class(
+        py,
+        "NoValueError",
+        "The requested decomposition has no value.",
+        &no_value_bases,
+    )?;
     module.add("UnitaryError", base)?;
     module.add("InvalidInputError", invalid)?;
     module.add("NoValueError", no_value)?;
-    module.add_function(wrap_pyfunction!(_raise_status, module)?)?;
-    module.add_function(wrap_pyfunction!(_raise_core_error, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_status, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
     Ok(())
 }
