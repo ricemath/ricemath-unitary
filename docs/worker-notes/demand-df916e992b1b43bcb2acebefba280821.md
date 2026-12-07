@@ -2,3 +2,4 @@
 Plan: fix the ruff error the review found (subprocess check=True / SURVEY at line 64), run tools/gate.sh until GATE GREEN, commit.
 Why: the previous attempt failed only on the gate (ruff Found 1 error).
 - moved SURVEY to python/tests/pyo3_survey.py (S603 fix, no noqa allowed); running gate next
+- 2026-12-07T22:24:12Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-df916e992b1b43bcb2acebefba280821.md, python/tests/pyo3_survey.py, python/tests/test_bdd_pyo3_wheel.py.
