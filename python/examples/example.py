@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_unitary as unitary
+import pyrmunitary as unitary
 
 x = unitary.rx(0.5)
 y = unitary.ry(0.5)

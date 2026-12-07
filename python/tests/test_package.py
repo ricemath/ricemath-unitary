@@ -9,13 +9,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_unitary as unitary
+import pyrmunitary as unitary
 from test_gates import equal
 
 
 def test_exports() -> None:
     """Given public exports, the stub preserves names and callable parameters."""
-    tree = ast.parse(Path("python/ricemath_unitary/__init__.pyi").read_text())
+    tree = ast.parse(Path("python/pyrmunitary/__init__.pyi").read_text())
     names = {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}
     names.update(a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names)
     for node in tree.body:
@@ -29,7 +29,7 @@ def test_exports() -> None:
                 list(inspect.signature(getattr(unitary, node.name)).parameters),
                 [a.arg for a in node.args.args],
             )
-    equal(set(unitary.__all__) <= names, expected=True)
+    equal(set(vars(unitary)["__all__"]) <= names, expected=True)
     equal(f'version = "{unitary.__version__}"' in Path("Cargo.toml").read_text(), expected=True)
 
 
@@ -37,7 +37,7 @@ def test_missing_library() -> None:
     """Given an explicit missing library, import fails with its named error."""
     env = dict(os.environ, RICEMATH_UNITARY_LIB="/missing/ricemath-unitary-library")
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_unitary"],
+        [sys.executable, "-c", "import pyrmunitary"],
         env=env,
         capture_output=True,
         text=True,
