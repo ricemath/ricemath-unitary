@@ -128,7 +128,7 @@ Run as `nice -n 10 tools/gate.sh` with version 0.1.0. Last lines:
 `crates.io package: file list and size` checks the list of `cargo package --list --allow-dirty --offline`
 and the size of its gzip tar archive. Its output line on this repository:
 
-    crates.io package ok: 89 files, archive 384402 bytes
+    crates.io package ok: 84 files, archive 364719 bytes
 
 Extra paths of the `include` list (tuple `EXTRA` of the gate step): **none**. The tests of the crate's
 functions read only files under `tests/` (`tests/data/`, `tests/fixtures/`), and `src/lib.rs` reads
