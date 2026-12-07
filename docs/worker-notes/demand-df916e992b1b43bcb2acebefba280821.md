@@ -11,3 +11,4 @@ Why: the previous attempt failed only on the gate (ruff Found 1 error).
 - 2026-12-07T22:30:21Z launcher: no commit for 60 s; 490 s elapsed. Files changed so far: docs/worker-notes/demand-df916e992b1b43bcb2acebefba280821.md, python/tests/pyo3_survey.py, python/tests/test_bdd_pyo3_wheel.py.
 - fixed test_example section list (docs renamed Why ctypes); rerunning gate
 - 2026-12-07T22:32:26Z launcher: no commit for 62 s; 615 s elapsed. Files changed so far: docs/worker-notes/demand-df916e992b1b43bcb2acebefba280821.md, python/tests/pyo3_survey.py, python/tests/test_bdd_pyo3_wheel.py, python/tests/test_example.py.
+- signature compare without annotations; --release flag excluded from publish check; rerunning gate
