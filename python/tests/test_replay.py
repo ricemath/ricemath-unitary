@@ -9,7 +9,7 @@ from dataclasses import fields, is_dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_unitary as unitary
+import pyrmunitary as unitary
 
 ROW_COUNT = 738
 FUNCTION_COUNT = 26

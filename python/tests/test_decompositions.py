@@ -8,7 +8,7 @@ from dataclasses import fields, is_dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_unitary as unitary
+import pyrmunitary as unitary
 from test_gates import equal
 
 MATRICES = {
