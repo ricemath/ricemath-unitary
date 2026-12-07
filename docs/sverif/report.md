@@ -214,4 +214,21 @@ reserved numeric slots. Synthetic checks prove conversion, not native reachabili
 Node additionally checks four concurrent worker instances, each running 20 result/error pairs; C threads.rs checks concurrent native callers. Shared-instance concurrent wasm calls are not supported by this evidence because dispatch buffers belong to the instance.
 
 No ignored test was enabled. F1 and unrelated F2/F3 findings remain unchanged.
-Validation results are recorded below after the final gate run.
+Validation: focused Rust SVERIF passed 16 tests with the pre-existing F1 test
+ignored; Rust/C fresh replay passed all 520 rows. Python passed 33 tests; Node
+passed original, extended and fresh replay plus worker checks; Go/cgo fresh tests
+passed in 0.046 s and both Go packages passed the race detector. Rust workspace
+clippy, Go lint (0 issues), fixture integrity, no_std builds, C checks, Perl,
+MATLAB/Octave and all 19 Excel tests passed in the final gate run.
+
+Full gate command: `TMPDIR=/tmp/unitary-binding-checks
+XDG_RUNTIME_DIR=/tmp/unitary-binding-runtime
+XDG_CACHE_HOME="$PWD/target/binding-checks-cache" nice -n 10 bash tools/gate.sh`.
+It exited 1 at `XLL: UDF harness under wine`: `wineserver: mkdir
+/run/user/1000/wine/server-802-1640f10: Read-only file system`. Wine ignored the
+writable runtime location for this server path. A process-local runtime mapping
+was unavailable because bubblewrap cannot create a namespace in this sandbox.
+The gate did not print GATE GREEN; the remaining validation needs an environment
+with a writable Wine server runtime directory. No gate check was disabled or
+weakened. This is the same environment class of failure recorded by the previous
+attempt, after all modified replay surfaces passed.
