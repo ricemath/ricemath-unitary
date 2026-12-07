@@ -8,8 +8,8 @@ from collections import Counter
 from dataclasses import fields, is_dataclass
 from pathlib import Path
 
-import pytest
 import pyrmunitary as unitary
+import pytest
 
 ROW_COUNT = 738
 FUNCTION_COUNT = 26

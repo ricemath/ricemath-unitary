@@ -6,8 +6,8 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmunitary as unitary
+import pytest
 
 
 def equal(actual: object, expected: object) -> None:
