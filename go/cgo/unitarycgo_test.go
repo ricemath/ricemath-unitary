@@ -320,11 +320,7 @@ func checkX(t *testing.T, text string, oracle, a, b []float64, bound float64) {
 
 // Given ten analytic points per original function/type, Rust, Go and cgo meet unchanged bounds.
 func TestBindingFreshPoints(t *testing.T) {
-	path := os.Getenv("RICEMATH_UNITARY_FRESH_RESULTS")
-	if path == "" {
-		t.Fatal("RICEMATH_UNITARY_FRESH_RESULTS must name the fresh replay stream")
-	}
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile("../../target/binding-checks/fresh.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -347,24 +343,7 @@ func TestBindingFreshPoints(t *testing.T) {
 				continue
 			}
 			found = true
-			a, b := numbers(f[4]), numbers(f[4])
-			y, ge := invoke(pair.pure, f[3], a)
-			z, ce := invoke(pair.native, f[3], b)
-			if ge != nil || ce != nil {
-				t.Fatalf("%s %s: %v %v", f[1], f[2], ge, ce)
-			}
-			goValue, cValue, oracle := observed(pair.name, y), observed(pair.name, z), numbers(f[5])
-			bound, err := strconv.ParseFloat(f[6], 64)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if difference(goValue, oracle) > bound || difference(cValue, oracle) > bound || difference(goValue, cValue) > 2*bound {
-				t.Errorf("%s %s fresh bounds: Go=%g cgo=%g bound=%g", f[1], f[2], difference(goValue, oracle), difference(cValue, oracle), bound)
-			}
-			rust := bindingObserved(pair.name, numbers(f[7]))
-			if !equalBits(cValue, rust) || difference(goValue, rust) > 2*bound {
-				t.Errorf("%s %s fresh Rust agreement", f[1], f[2])
-			}
+			checkBindingFresh(t, pair, f)
 			counts[f[1]+" "+f[2]]++
 		}
 		if !found {
@@ -428,5 +407,27 @@ func bindingObserved(name string, raw []float64) []float64 {
 		return []float64{math.Hypot(raw[1], raw[2]), math.Hypot(raw[3], raw[4]), math.Hypot(raw[9], raw[10]), math.Hypot(raw[11], raw[12])}
 	default:
 		return raw
+	}
+}
+
+func checkBindingFresh(t *testing.T, pair functionPair, f []string) {
+	t.Helper()
+	a, b := numbers(f[4]), numbers(f[4])
+	y, ge := invoke(pair.pure, f[3], a)
+	z, ce := invoke(pair.native, f[3], b)
+	if ge != nil || ce != nil {
+		t.Fatalf("%s %s: %v %v", f[1], f[2], ge, ce)
+	}
+	goValue, cValue, oracle := observed(pair.name, y), observed(pair.name, z), numbers(f[5])
+	bound, err := strconv.ParseFloat(f[6], 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if difference(goValue, oracle) > bound || difference(cValue, oracle) > bound || difference(goValue, cValue) > 2*bound {
+		t.Errorf("%s %s fresh bounds: Go=%g cgo=%g bound=%g", f[1], f[2], difference(goValue, oracle), difference(cValue, oracle), bound)
+	}
+	rust := bindingObserved(pair.name, numbers(f[7]))
+	if !equalBits(cValue, rust) || difference(goValue, rust) > 2*bound {
+		t.Errorf("%s %s fresh Rust agreement", f[1], f[2])
 	}
 }
