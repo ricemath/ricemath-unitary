@@ -197,7 +197,7 @@ step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv target/wheel-run
   mkdir -p target/wheels target/wheel-run
-  PIP_DISABLE_PIP_VERSION_CHECK=1 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+  PIP_DISABLE_PIP_VERSION_CHECK=1 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
   wheels=(target/wheels/*.whl)
   [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
   wheel_file="${wheels[0]}"

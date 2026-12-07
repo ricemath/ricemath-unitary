@@ -31,7 +31,7 @@ installed wheel, else `target/release/` of this checkout. To build the wheel fro
 checkout (needs cargo, setuptools and wheel):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
 ```
 
 The workflow `.github/workflows/wheels.yml` builds the wheels for Linux (x86_64, aarch64;
