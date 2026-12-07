@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_unitary as unitary
+from ricemath_unitary import _native as native
 
 ROW_COUNT = 738
 FUNCTION_COUNT = 26
@@ -238,8 +239,6 @@ def test_binding_fresh_points() -> None:
 
 def test_binding_error_mapping() -> None:
     """Given reachable failures and synthetic ABI kinds, then exception details survive."""
-    from ricemath_unitary import _native as native
-
     for suffix in ("", "_f32"):
         with pytest.raises(unitary.InvalidInputError) as caught:
             getattr(unitary, "rx" + suffix)(float("nan"))

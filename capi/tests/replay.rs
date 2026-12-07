@@ -390,90 +390,7 @@ mod common {
             for name in names {
                 let mut seen = BTreeSet::new();
                 for i in 1..=10_u32 {
-                    let t = f64::from(i + 20) / 128.0;
-                    let s = 1.0 + f64::from(i) / 65536.0;
-                    let mut dim = 0;
-                    let mut args = Vec::new();
-                    let oracle = match name {
-                        "rx" | "ry" | "rz" | "u3" => args_gate(name, t, &mut args),
-                        "canonical_gate" => {
-                            args = vec![t, 0.0, 0.0];
-                            let mut m = diagonal(4, t.cos());
-                            for j in 0..4 {
-                                m[2 * (4 * j + 3 - j) + 1] = t.sin();
-                            }
-                            m
-                        }
-                        "makhlin_from_weyl" => {
-                            args = vec![t, 0.0, 0.0];
-                            let c = (2.0 * t).cos();
-                            vec![c * c, 0.0, 2.0 * c * c + 1.0]
-                        }
-                        "weyl_chamber" => {
-                            args = vec![t, t, -t, -t];
-                            vec![t / 2.0, 0.0, 0.0]
-                        }
-                        "kron" => {
-                            args = [diagonal(2, s), diagonal(2, 1.0)].concat();
-                            diagonal(4, s)
-                        }
-                        "zyz_angles" | "zxz_angles" | "u3_angles" => {
-                            args = diagonal(2, s);
-                            vec![0.0; 4]
-                        }
-                        "magic_basis" | "from_magic_basis" => {
-                            args = diagonal(4, s);
-                            diagonal(4, s)
-                        }
-                        "special_unitary" => {
-                            args = diagonal(4, s);
-                            [diagonal(4, 1.0), vec![0.0]].concat()
-                        }
-                        "symmetric_unitary_eigen" => {
-                            args = diagonal(4, s);
-                            vec![0.0; 4]
-                        }
-                        "weyl_coordinates" | "kak_decompose" => {
-                            args = diagonal(4, s);
-                            vec![0.0; 3]
-                        }
-                        "makhlin_invariants" => {
-                            args = diagonal(4, s);
-                            vec![1.0, 0.0, 3.0]
-                        }
-                        "kron_factor" => {
-                            args = diagonal(4, s);
-                            vec![1.0, 0.0, 1.0, 0.0]
-                        }
-                        _ => {
-                            dim = usize::try_from(i + 2).expect("dimension");
-                            let d = f64::from(i + 2);
-                            args = diagonal(dim, 1.0);
-                            if name != "unitarity_defect" {
-                                args.extend((0..dim * dim).flat_map(|j| {
-                                    [
-                                        if j % dim == (j / dim + 1) % dim {
-                                            1.0
-                                        } else {
-                                            0.0
-                                        },
-                                        0.0,
-                                    ]
-                                }));
-                            }
-                            match name {
-                                "unitarity_defect" => vec![0.0],
-                                "trace_overlap" => vec![0.0, 0.0],
-                                "process_fidelity" => vec![0.0],
-                                "average_gate_fidelity" => vec![1.0 / (d + 1.0)],
-                                "average_gate_infidelity" => vec![d / (d + 1.0)],
-                                "frobenius_distance" | "phase_invariant_distance" => {
-                                    vec![(2.0 * d).sqrt()]
-                                }
-                                _ => panic!("unknown binding function {name}"),
-                            }
-                        }
-                    };
+                    let (dim, args, oracle) = analytic_point(name, i);
                     // Exact dyadic input values survive rounding to either supported type.
                     let key = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
                     assert!(seen.insert((dim, key(&args))), "duplicate fresh input");
@@ -517,6 +434,96 @@ mod common {
                 assert_eq!(seen.len(), 10);
             }
         }
+    }
+
+    fn analytic_point(name: &str, i: u32) -> (usize, Vec<f64>, Vec<f64>) {
+        let t = f64::from(i + 20) / 128.0;
+        let s = 1.0 + f64::from(i) / 65536.0;
+        let dim = 0;
+        let mut args = Vec::new();
+        let oracle = match name {
+            "rx" | "ry" | "rz" | "u3" => args_gate(name, t, &mut args),
+            "canonical_gate" => {
+                args = vec![t, 0.0, 0.0];
+                let mut m = diagonal(4, t.cos());
+                for j in 0..4 {
+                    m[2 * (4 * j + 3 - j) + 1] = t.sin();
+                }
+                m
+            }
+            "makhlin_from_weyl" => {
+                args = vec![t, 0.0, 0.0];
+                let c = (2.0 * t).cos();
+                vec![c * c, 0.0, 2.0 * c * c + 1.0]
+            }
+            "weyl_chamber" => {
+                args = vec![t, t, -t, -t];
+                vec![t / 2.0, 0.0, 0.0]
+            }
+            "kron" => {
+                args = [diagonal(2, s), diagonal(2, 1.0)].concat();
+                diagonal(4, s)
+            }
+            "zyz_angles" | "zxz_angles" | "u3_angles" => {
+                args = diagonal(2, s);
+                vec![0.0; 4]
+            }
+            "magic_basis" | "from_magic_basis" => {
+                args = diagonal(4, s);
+                diagonal(4, s)
+            }
+            "special_unitary" => {
+                args = diagonal(4, s);
+                [diagonal(4, 1.0), vec![0.0]].concat()
+            }
+            "symmetric_unitary_eigen" => {
+                args = diagonal(4, s);
+                vec![0.0; 4]
+            }
+            "weyl_coordinates" | "kak_decompose" => {
+                args = diagonal(4, s);
+                vec![0.0; 3]
+            }
+            "makhlin_invariants" => {
+                args = diagonal(4, s);
+                vec![1.0, 0.0, 3.0]
+            }
+            "kron_factor" => {
+                args = diagonal(4, s);
+                vec![1.0, 0.0, 1.0, 0.0]
+            }
+            _ => return slice_point(name, i),
+        };
+        (dim, args, oracle)
+    }
+
+    fn slice_point(name: &str, i: u32) -> (usize, Vec<f64>, Vec<f64>) {
+        let dim = usize::try_from(i + 2).expect("dimension");
+        let d = f64::from(i + 2);
+        let mut args = diagonal(dim, 1.0);
+        if name != "unitarity_defect" {
+            args.extend((0..dim * dim).flat_map(|j| {
+                [
+                    if j % dim == (j / dim + 1) % dim {
+                        1.0
+                    } else {
+                        0.0
+                    },
+                    0.0,
+                ]
+            }));
+        }
+        let oracle = match name {
+            "unitarity_defect" | "trace_overlap" => vec![0.0, 0.0],
+
+            "average_gate_fidelity" => vec![1.0 / (d + 1.0)],
+            "average_gate_infidelity" => vec![d / (d + 1.0)],
+            "frobenius_distance" | "phase_invariant_distance" => {
+                vec![(2.0 * d).sqrt()]
+            }
+            _ => panic!("unknown binding function {name}"),
+        };
+        (dim, args, oracle)
     }
 
     fn args_gate(name: &str, t: f64, args: &mut Vec<f64>) -> Vec<f64> {
