@@ -1,0 +1,34 @@
+# Copyright 2026 Kevin J. Rice
+"""Print the backend, the public names with signatures, and the error classes of one import.
+
+test_bdd_pyo3_wheel.py runs this module in a new process; PYRMUNITARY_SURVEY selects the mode.
+"""
+
+import inspect
+import json
+import os
+import sys
+
+mode = os.environ["PYRMUNITARY_SURVEY"]
+if mode == "none":
+    sys.modules["pyrmunitary._native_pyo3"] = None
+elif mode != "installed":
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", mode)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    sys.modules["pyrmunitary._native_pyo3"] = module
+import pyrmunitary as u
+
+names = {}
+for n in u.__all__:
+    value = getattr(u, n)
+    if n.islower() and callable(value):
+        names[n] = str(inspect.signature(value))
+    elif isinstance(value, type) and issubclass(value, BaseException):
+        names[n] = [c.__name__ for c in value.__mro__]
+    else:
+        names[n] = type(value).__name__
+native = sys.modules.get("pyrmunitary._native_pyo3")
+print(json.dumps([u.BACKEND, names, getattr(native, "__file__", None), u.__version__]))

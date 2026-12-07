@@ -18,32 +18,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Print the backend, the public names with signatures, and the error classes of one import.
-SURVEY = """
-import inspect, json, os, sys
-mode = os.environ["PYRMUNITARY_SURVEY"]
-if mode == "none":
-    sys.modules["pyrmunitary._native_pyo3"] = None
-elif mode != "installed":
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", mode)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    sys.modules["pyrmunitary._native_pyo3"] = module
-import pyrmunitary as u
-names = {}
-for n in u.__all__:
-    value = getattr(u, n)
-    if n.islower() and callable(value):
-        names[n] = str(inspect.signature(value))
-    elif isinstance(value, type) and issubclass(value, BaseException):
-        names[n] = [c.__name__ for c in value.__mro__]
-    else:
-        names[n] = type(value).__name__
-native = sys.modules.get("pyrmunitary._native_pyo3")
-print(json.dumps([u.BACKEND, names, getattr(native, "__file__", None), u.__version__]))
-"""
-
 
 def variable(name: str) -> str:
     """Return a variable that tools/gate.sh sets, or fail with its name."""
@@ -58,10 +32,12 @@ def survey(mode: str, *, source: bool) -> list:
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     env.pop("PYRMUNITARY_NO_PYO3", None)
     env["PYRMUNITARY_SURVEY"] = mode
+    paths = [str(Path(__file__).resolve().parent)]
     if source:
-        env["PYTHONPATH"] = str(ROOT / "python")
+        paths.insert(0, str(ROOT / "python"))
+    env["PYTHONPATH"] = os.pathsep.join(paths)
     output = subprocess.run(
-        [sys.executable, "-c", SURVEY],
+        [sys.executable, "-m", "pyo3_survey"],
         check=True,
         capture_output=True,
         text=True,
