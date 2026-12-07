@@ -1,6 +1,0 @@
-sverif: check binding surfaces against the repository
-
-Add binding_surfaces_match_declared_eligibility to tests/sverif.rs and update D5.7 and D5.8
-in docs/sverif/report.md. Eligibility comes from the repository only.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
