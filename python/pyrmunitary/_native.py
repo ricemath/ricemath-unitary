@@ -6,9 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The configured library or repository build cannot be loaded."""
+from ._records import LibraryNotFoundError
 
 
 def load() -> ct.CDLL:
