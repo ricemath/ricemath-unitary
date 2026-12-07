@@ -34,6 +34,12 @@ fn half<T: Float>(t: T) -> (T, T) {
 /// The convention is `exp(-i theta X / 2)`: pass the full rotation angle, not
 /// its half angle or a value in degrees. A pi rotation is `-i X`, not `X`.
 ///
+/// Numeric policy: units are radians; the valid range is every finite angle. The
+/// computation runs in the type `T` of the caller (`f32` or `f64`), with no
+/// widening: an `f32` call has `f32` rounding in `cos` and `sin`.
+/// Citation: the formula is the standard `exp(-i theta X / 2)`; the locator in a
+/// source text is `missing` (the text was not read).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"theta"` for a NaN or infinite angle.
