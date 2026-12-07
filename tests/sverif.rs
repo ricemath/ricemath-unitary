@@ -23,6 +23,8 @@ struct Point {
     o: Vec<f64>,
     scale: f64,
     upstream: Vec<f64>,
+    ty: String,
+    k: f64,
 }
 
 fn points() -> Vec<Point> {
@@ -47,6 +49,8 @@ fn points() -> Vec<Point> {
                 o: common::nums(f[3]),
                 scale: common::num(f[4]),
                 upstream: common::nums(f[5]),
+                ty: f.get(6).copied().unwrap_or("both").to_string(),
+                k: f.get(7).map_or(0.0, |v| common::num(v)),
             }
         })
         .collect()
@@ -66,6 +70,9 @@ fn ks<T: Float>() -> HashMap<String, f64> {
 }
 
 fn eval<T: Float>(p: &Point) -> Result<Vec<T>, Error> {
+    if EXTENSIONS.contains(&p.function.as_str()) {
+        return eval_extension::<T>(p);
+    }
     let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
     let d = p.ints.first().copied().unwrap_or(0);
     let ang = |e: ricemath_unitary::EulerAngles<T>| vec![e.theta, e.phi, e.lambda, e.phase];
@@ -106,7 +113,10 @@ fn replay_fresh<T: Float>(hard: bool) -> Vec<(String, f64)> {
     let k = ks::<T>();
     let eps = common::eps::<T>();
     let mut worst: HashMap<String, f64> = HashMap::new();
-    for p in points() {
+    for p in points()
+        .into_iter()
+        .filter(|p| !EXTENSIONS.contains(&p.function.as_str()))
+    {
         // A pair whose f32 infidelity is below 1e-9 is the "hard" set (finding F1).
         let is_hard =
             T::MANTISSA_DIGITS == 24 && p.function == "average_gate_infidelity" && p.o[0] < 1e-9;
@@ -146,10 +156,9 @@ fn fresh_points_f32() {
     assert!(w.len() >= 17, "{w:?}");
 }
 
-/// SVERIF F1: f32 `average_gate_infidelity` of a nearly equal pair (value about 1e-12) is 1.5 %
-/// off the oracle of the nearest unitaries; the bound of `C9` is relative to the value.
+/// SVERIF F1: the near-equal f32 pair retains the fixture-derived relative bound
+/// against the independent oracle of the supplied rounded inputs.
 #[test]
-#[ignore = "SVERIF F1: f32 average_gate_infidelity of a nearly equal pair misses the relative bound"]
 fn f1_f32_infidelity_nearly_equal_pair() {
     let w = replay_fresh::<f32>(true);
     assert_ne!(w.len(), 0);
@@ -712,6 +721,157 @@ fn euler_regime_changes_rebuild_the_operator() {
     }
 }
 
+const EXTENSIONS: [&str; 30] = [
+    "rxx",
+    "ryy",
+    "rzz",
+    "cphase",
+    "fsim",
+    "controlled",
+    "xyx_angles",
+    "xzx_angles",
+    "yzy_angles",
+    "zsx_angles",
+    "psx_angles",
+    "diamond_distance_from_phases",
+    "diamond_distance_one_qubit",
+    "canonical_overlap",
+    "canonical_process_fidelity",
+    "canonical_average_gate_infidelity",
+    "entangling_power_from_weyl",
+    "entangling_power",
+    "locally_equivalent",
+    "operator_schmidt_from_weyl",
+    "operator_entanglement_from_weyl",
+    "operator_entanglement",
+    "three_cnot_angles",
+    "three_cnot_circuit",
+    "synthesize",
+    "mirror_from_weyl",
+    "mirror_weyl_coordinates",
+    "cnot_count_from_weyl",
+    "cnot_count",
+    "is_perfect_entangler",
+];
+
+/// Given every extension, generation must retain ten fresh values or a source-unavailability reason.
+#[test]
+fn extension_fresh_counts_or_source_unavailable() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    for name in EXTENSIONS {
+        let n = points().iter().filter(|p| p.function == name).count();
+        let skipped = format!("# SKIPPED {name}: source unavailable: ");
+        assert!(
+            n >= 10 || text.lines().any(|l| l.starts_with(&skipped)),
+            "{name}: {n} points"
+        );
+    }
+}
+
+fn eval_extension<T: Float>(p: &Point) -> Result<Vec<T>, Error> {
+    use ricemath_unitary::{
+        distance as d, euler_zxz as e, euler_zyz as z, fidelity as f, gates as g,
+        invariants as inv, kak as k, local as l, weyl as w,
+    };
+    let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+    let c = || [a[0], a[1], a[2]];
+    let other = || [a[3], a[4], a[5]];
+    let scalar = |v| vec![v];
+    let boolean = |v| vec![if v { T::ONE } else { T::ZERO }];
+    let angles = |v: ricemath_unitary::EulerAngles<T>| vec![v.theta, v.phi, v.lambda, v.phase];
+    match p.function.as_str() {
+        "rxx" => g::rxx(a[0]).map(|m| common::flat4(&m)),
+        "ryy" => g::ryy(a[0]).map(|m| common::flat4(&m)),
+        "rzz" => g::rzz(a[0]).map(|m| common::flat4(&m)),
+        "cphase" => g::cphase(a[0]).map(|m| common::flat4(&m)),
+        "fsim" => g::fsim(a[0], a[1]).map(|m| common::flat4(&m)),
+        "controlled" => g::controlled(&common::m2(&a)).map(|m| common::flat4(&m)),
+        "xyx_angles" => e::xyx_angles(&common::m2(&a)).map(angles),
+        "xzx_angles" => e::xzx_angles(&common::m2(&a)).map(angles),
+        "yzy_angles" => e::yzy_angles(&common::m2(&a)).map(angles),
+        "zsx_angles" => z::zsx_angles(&common::m2(&a)).map(|v| v.to_vec()),
+        "psx_angles" => z::psx_angles(&common::m2(&a)).map(|v| v.to_vec()),
+        "diamond_distance_from_phases" => d::diamond_distance_from_phases(&a).map(scalar),
+        "diamond_distance_one_qubit" => {
+            d::diamond_distance_one_qubit(&common::m2(&a[..8]), &common::m2(&a[8..])).map(scalar)
+        }
+        "canonical_overlap" => f::canonical_overlap(c(), other()).map(|v| vec![v.re, v.im]),
+        "canonical_process_fidelity" => f::canonical_process_fidelity(c(), other()).map(scalar),
+        "canonical_average_gate_infidelity" => {
+            f::canonical_average_gate_infidelity(c(), other()).map(scalar)
+        }
+        "entangling_power_from_weyl" => inv::entangling_power_from_weyl(c()).map(scalar),
+        "entangling_power" => inv::entangling_power(&common::m4(&a)).map(scalar),
+        "locally_equivalent" => {
+            inv::locally_equivalent(&common::m4(&a[..32]), &common::m4(&a[32..64]), a[64])
+                .map(boolean)
+        }
+        "operator_schmidt_from_weyl" => l::operator_schmidt_from_weyl(c()).map(|v| v.to_vec()),
+        "operator_entanglement_from_weyl" => l::operator_entanglement_from_weyl(c()).map(scalar),
+        "operator_entanglement" => l::operator_entanglement(&common::m4(&a)).map(scalar),
+        "three_cnot_angles" => k::three_cnot_angles(c()).map(|v| v.to_vec()),
+        "three_cnot_circuit" => k::three_cnot_circuit(c()).map(|v| common::flat4(&v)),
+        "synthesize" => k::synthesize(&common::m4(&a)).map(|v| common::flat4(&v)),
+        "mirror_from_weyl" => w::mirror_from_weyl(c()).map(|v| v.to_vec()),
+        "mirror_weyl_coordinates" => {
+            w::mirror_weyl_coordinates(&common::m4(&a)).map(|v| v.to_vec())
+        }
+        "cnot_count_from_weyl" => {
+            w::cnot_count_from_weyl(c(), a[3]).map(|v| vec![T::from_f64(f64::from(v))])
+        }
+        "cnot_count" => {
+            w::cnot_count(&common::m4(&a[..32]), a[32]).map(|v| vec![T::from_f64(f64::from(v))])
+        }
+        "is_perfect_entangler" => w::is_perfect_entangler(c()).map(boolean),
+        name => panic!("unknown extension {name}"),
+    }
+}
+
+fn replay_extensions<T: Float>() {
+    let ty = if T::MANTISSA_DIGITS == 24 {
+        "f32"
+    } else {
+        "f64"
+    };
+    let mut worst = HashMap::<String, f64>::new();
+    let mut counts = HashMap::<String, usize>::new();
+    for p in points().iter().filter(|p| p.ty == ty) {
+        assert!(p.k >= 32.0 && p.k.is_finite());
+        assert!(p.scale > 0.0 && p.scale.is_finite());
+        let y = eval_extension::<T>(p).unwrap();
+        assert_eq!(y.len(), p.o.len());
+        let bound = p.k * common::eps::<T>() * p.scale;
+        let mut ratio = 0.0_f64;
+        for (v, o) in y.iter().zip(&p.o) {
+            let error = (v.to_f64() - o).abs();
+            ratio = ratio.max(error / bound);
+            assert!(
+                common::within(error, bound),
+                "{} {ty}: {error:e} > {bound:e}",
+                p.function
+            );
+        }
+        worst
+            .entry(p.function.clone())
+            .and_modify(|v| *v = v.max(ratio))
+            .or_insert(ratio);
+        *counts.entry(p.function.clone()).or_default() += 1;
+    }
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    for name in EXTENSIONS {
+        if let Some(ratio) = worst.get(name) {
+            assert!(counts[name] >= 10, "{name} {ty}");
+            println!("extension {name} {ty} worst-bound-ratio {ratio:.9e}");
+        } else {
+            let reason = text
+                .lines()
+                .find(|l| l.starts_with(&format!("# SKIPPED {name}: source unavailable: ")))
+                .expect("missing extension without an explicit source-unavailability reason");
+            println!("{ty} {reason}");
+        }
+    }
+}
+
 /// D2.19: a scaled (non-unitary, defect under 2^-10) two-qubit input gives the Weyl coordinates
 /// of its polar factor. The slice functions (`process_fidelity` and the like) do not polish: see
 /// the report, finding F2a.
@@ -741,4 +901,148 @@ fn float_trait_is_sealed_in_the_source() {
     assert!(text.contains("private::Sealed"));
     assert!(!text.contains("pub mod private"));
     assert!(text.contains("impl Sealed for f32") && text.contains("impl Sealed for f64"));
+}
+
+#[test]
+fn extension_oracle_replay_both_types() {
+    replay_extensions::<f64>();
+    replay_extensions::<f32>();
+}
+
+/// D3 extension endpoints and D4.16, with independent closed forms and rebuild outcomes.
+fn extension_endpoints<T: Float>() {
+    use ricemath_unitary::{invariants as inv, kak as k, local as l, weyl as w};
+    let z = T::ZERO;
+    let tol = T::from_usize(8192) * T::EPSILON;
+    for (c, count, perfect) in [
+        ([z; 3], 0, false),
+        ([T::FRAC_PI_4, z, z], 1, true),
+        ([T::FRAC_PI_4, T::FRAC_PI_4, z], 2, true),
+        ([T::FRAC_PI_4; 3], 3, false),
+    ] {
+        let u = canonical_gate(c[0], c[1], c[2]).unwrap();
+        assert_eq!(w::cnot_count_from_weyl(c, tol).unwrap(), count);
+        assert_eq!(w::cnot_count(&u, tol).unwrap(), count);
+        assert_eq!(w::is_perfect_entangler(c).unwrap(), perfect);
+        let power = inv::entangling_power(&u).unwrap();
+        assert!(power >= -tol && power <= T::from_f64(2.0 / 9.0) + tol);
+        assert!((power - inv::entangling_power_from_weyl(c).unwrap()).abs() <= tol);
+        let entropy = l::operator_entanglement(&u).unwrap();
+        assert!((entropy - l::operator_entanglement_from_weyl(c).unwrap()).abs() <= tol);
+        let schmidt = l::operator_schmidt_from_weyl(c).unwrap();
+        let norm = schmidt.iter().fold(z, |sum, v| sum + *v * *v);
+        assert!((norm - T::ONE).abs() <= tol);
+        assert!(inv::locally_equivalent(&u, &u, tol).unwrap());
+        let rebuilt = k::synthesize(&u).unwrap();
+        let phase = Complex::cis(-T::FRAC_PI_4);
+        for (a, b) in rebuilt.iter().flatten().zip(u.iter().flatten()) {
+            assert!((*a - phase * *b).abs() <= tol);
+        }
+        let mirrored = w::mirror_weyl_coordinates(&u).unwrap();
+        let from_c = w::mirror_from_weyl(c).unwrap();
+        for (a, b) in mirrored.iter().zip(from_c) {
+            assert!((*a - b).abs() <= tol);
+        }
+    }
+    let local = kron(
+        &rx(T::from_f64(0.37)).unwrap(),
+        &rz(T::from_f64(-0.61)).unwrap(),
+    )
+    .unwrap();
+    assert!(inv::entangling_power(&local).unwrap().abs() <= tol);
+    let nonlocal =
+        canonical_gate(T::from_f64(0.53), T::from_f64(0.21), T::from_f64(-0.12)).unwrap();
+    assert_eq!(
+        inv::locally_equivalent(&local, &nonlocal, tol).unwrap(),
+        inv::locally_equivalent(&nonlocal, &local, tol).unwrap()
+    );
+    extension_diamond_edges::<T>();
+}
+
+fn extension_diamond_edges<T: Float>() {
+    use ricemath_unitary::{distance as d, weyl as w};
+    let z = T::ZERO;
+    let tol = T::from_usize(8192) * T::EPSILON;
+    for gap in [T::ZERO, T::EPSILON, T::PI - tol, T::PI, T::PI + tol] {
+        let got = d::diamond_distance_from_phases(&[z, gap]).unwrap();
+        let want = if gap <= T::PI {
+            T::TWO * (gap * T::HALF).sin()
+        } else {
+            T::TWO * ((T::TAU - gap) * T::HALF).sin()
+        };
+        assert!((got - want).abs() <= tol);
+    }
+    assert!(matches!(
+        w::cnot_count_from_weyl([z; 3], -T::ONE),
+        Err(Error::InvalidInput { name: "tol", .. })
+    ));
+    assert!(matches!(
+        w::is_perfect_entangler([z, T::ONE, z]),
+        Err(Error::InvalidInput { name: "c", .. })
+    ));
+    assert!(matches!(
+        d::diamond_distance_from_phases::<T>(&[]),
+        Err(Error::InvalidInput { name: "phases", .. })
+    ));
+}
+
+#[test]
+fn extension_endpoints_and_regime_changes() {
+    extension_endpoints::<f64>();
+    extension_endpoints::<f32>();
+}
+
+/// D3.7/D3.16 extension first-argument errors, including both floating-point types.
+fn extension_nonfinite<T: Float>() {
+    for name in EXTENSIONS {
+        let (len, field) = match name {
+            "rxx" | "ryy" | "rzz" => (1, "theta"),
+            "cphase" => (1, "phi"),
+            "fsim" => (2, "theta"),
+            "diamond_distance_from_phases" => (2, "phases"),
+            "diamond_distance_one_qubit" => (16, "u"),
+            "canonical_overlap"
+            | "canonical_process_fidelity"
+            | "canonical_average_gate_infidelity" => (6, "c"),
+            "locally_equivalent" => (65, "u"),
+            "three_cnot_angles"
+            | "entangling_power_from_weyl"
+            | "operator_schmidt_from_weyl"
+            | "operator_entanglement_from_weyl"
+            | "mirror_from_weyl"
+            | "is_perfect_entangler" => (3, "c"),
+            "three_cnot_circuit" => (3, "angles"),
+            "cnot_count_from_weyl" => (4, "c"),
+            "cnot_count" => (33, "u"),
+            "synthesize"
+            | "mirror_weyl_coordinates"
+            | "operator_entanglement"
+            | "entangling_power" => (32, "u"),
+            _ => (8, "u"),
+        };
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut args = vec![0.0; len];
+            args[0] = bad;
+            let p = Point {
+                function: name.to_string(),
+                ints: vec![],
+                args,
+                o: vec![],
+                scale: 1.0,
+                upstream: vec![],
+                ty: String::new(),
+                k: 32.0,
+            };
+            assert!(
+                matches!(eval_extension::<T>(&p), Err(Error::InvalidInput { name: got, .. }) if got == field),
+                "{name}: expected {field}"
+            );
+        }
+    }
+}
+
+#[test]
+fn extension_nonfinite_first_argument_names() {
+    extension_nonfinite::<f64>();
+    extension_nonfinite::<f32>();
 }
