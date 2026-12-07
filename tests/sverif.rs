@@ -23,6 +23,8 @@ struct Point {
     o: Vec<f64>,
     scale: f64,
     upstream: Vec<f64>,
+    ty: String,
+    k: f64,
 }
 
 fn points() -> Vec<Point> {
@@ -47,6 +49,8 @@ fn points() -> Vec<Point> {
                 o: common::nums(f[3]),
                 scale: common::num(f[4]),
                 upstream: common::nums(f[5]),
+                ty: f.get(6).copied().unwrap_or("both").to_string(),
+                k: f.get(7).map_or(0.0, |v| common::num(v)),
             }
         })
         .collect()
@@ -66,6 +70,9 @@ fn ks<T: Float>() -> HashMap<String, f64> {
 }
 
 fn eval<T: Float>(p: &Point) -> Result<Vec<T>, Error> {
+    if EXTENSIONS.contains(&p.function.as_str()) {
+        return eval_extension::<T>(p);
+    }
     let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
     let d = p.ints.first().copied().unwrap_or(0);
     let ang = |e: ricemath_unitary::EulerAngles<T>| vec![e.theta, e.phi, e.lambda, e.phase];
@@ -106,7 +113,7 @@ fn replay_fresh<T: Float>(hard: bool) -> Vec<(String, f64)> {
     let k = ks::<T>();
     let eps = common::eps::<T>();
     let mut worst: HashMap<String, f64> = HashMap::new();
-    for p in points() {
+    for p in points().into_iter().filter(|p| !EXTENSIONS.contains(&p.function.as_str())) {
         // A pair whose f32 infidelity is below 1e-9 is the "hard" set (finding F1).
         let is_hard =
             T::MANTISSA_DIGITS == 24 && p.function == "average_gate_infidelity" && p.o[0] < 1e-9;
