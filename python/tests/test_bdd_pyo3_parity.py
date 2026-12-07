@@ -31,9 +31,7 @@ def pyo3_module() -> ModuleType:
     """Load pyrmunitary._native_pyo3 from the library that the gate built."""
     path = os.environ.get("RICEMATH_UNITARY_PYO3")
     if not path:
-        pytest.fail(
-            "RICEMATH_UNITARY_PYO3 must name the built pyo3 library (tools/gate.sh)"
-        )
+        pytest.fail("RICEMATH_UNITARY_PYO3 must name the built pyo3 library (tools/gate.sh)")
     spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", path)
     assert spec is not None
     assert spec.loader is not None
@@ -54,10 +52,7 @@ def module() -> ModuleType:
 
 def shape(function: Callable[..., object]) -> list[tuple[str, Any, Any]]:
     """Return the name, kind and default of each parameter."""
-    return [
-        (p.name, p.kind, p.default)
-        for p in inspect.signature(function).parameters.values()
-    ]
+    return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
 
 
 def bits(value: object) -> object:

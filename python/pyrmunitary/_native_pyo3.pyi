@@ -1,10 +1,9 @@
 # Copyright 2026 Kevin J. Rice
-"""Stubs of the pyo3 extension module pyrmunitary._native_pyo3.
-
-Each function has the name and parameters of the ctypes function of the same name. Records come
-back as plain tuples in the field order of the ctypes records (a chamber move is (kind, a, b)).
-A slice argument is a sequence of numbers or a one-dimensional buffer of f64, f32 or u8 items.
-"""
+# Stubs of the pyo3 extension module pyrmunitary._native_pyo3.
+#
+# Each function has the name and parameters of the ctypes function of the same name. Records come
+# back as plain tuples in the field order of the ctypes records (a chamber move is (kind, a, b)).
+# A slice argument is a sequence of numbers or a one-dimensional buffer of f64, f32 or u8 items.
 
 from collections.abc import Buffer, Sequence
 from typing import TypeAlias
