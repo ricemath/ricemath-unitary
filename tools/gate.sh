@@ -243,33 +243,29 @@ cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/met
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_UNITARY_METADATA="$PWD/target/pyo3/metadata.json" RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" RICEMATH_UNITARY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  rm -rf target/wheels target/wheel-venv target/wheel-run
-  mkdir -p target/wheels target/wheel-run
-  PIP_DISABLE_PIP_VERSION_CHECK=1 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  wheels=(target/wheels/*.whl)
-  [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
-  wheel_file="${wheels[0]}"
-  case "$(basename "$wheel_file")" in
-    pyrmunitary-0.1.0-py3-none-any.whl) fail "wheel is not platform specific: $wheel_file" ;;
-    pyrmunitary-0.1.0-py3-none-*.whl) ;;
-    *) fail "unexpected wheel name: $wheel_file" ;;
-  esac
-  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(0 if any(n.startswith("pyrmunitary/_lib/") and "ricemath_unitary_capi" in n for n in names) else 1)' "$wheel_file" || fail "wheel holds no pyrmunitary/_lib/ C library"
-  python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install --quiet --disable-pip-version-check --no-deps --no-index "$wheel_file"
-  (
-    repo="$PWD"; cd target/wheel-run
-    unset RICEMATH_UNITARY_LIB PYTHONPATH
-    venv_python="$repo/target/wheel-venv/bin/python"
-    "$venv_python" -c 'import pathlib, sys, pyrmunitary; p = pathlib.Path(pyrmunitary.__file__).resolve(); sys.exit(0 if "wheel-venv" in p.parts and (p.parent / "_lib").is_dir() else 1)' || fail "pyrmunitary was not imported from the installed wheel"
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_RESULTS="$repo/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_replay.py"
-  )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_UNITARY_METADATA="$PWD/target/pyo3/metadata.json" RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" RICEMATH_UNITARY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/test_bdd_pyo3_wheel.py python/tests
+step "Python: maturin wheel build, install, pyo3 module check and replay"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (pyo3 wheel build)"
+rm -rf target/wheels target/wheel-venv target/wheel-run
+mkdir -p target/wheels target/wheel-run
+(cd python && maturin build --quiet --release --offline --locked -i python3 --target-dir ../target/pyo3-wheel -o ../target/wheels)
+wheels=(target/wheels/*.whl)
+[ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
+wheel_file="$PWD/${wheels[0]}"
+case "$(basename "$wheel_file")" in
+  pyrmunitary-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "wheel is not an abi3 pyo3 wheel: $wheel_file" ;;
+esac
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --disable-pip-version-check --no-deps --no-index "$wheel_file"
+(
+  repo="$PWD"; cd target/wheel-run
+  unset RICEMATH_UNITARY_LIB PYTHONPATH
+  venv_python="$repo/target/wheel-venv/bin/python"
+  "$venv_python" -c 'import pathlib, sys, pyrmunitary; p = pathlib.Path(sys.modules["pyrmunitary._native_pyo3"].__file__).resolve(); sys.exit(0 if pyrmunitary.BACKEND == "pyo3" and "wheel-venv" in p.parts else 1)' || fail "the installed wheel does not use pyrmunitary._native_pyo3"
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_BACKEND=pyo3 RICEMATH_UNITARY_RESULTS="$repo/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_replay.py"
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_WHEEL="$wheel_file" RICEMATH_UNITARY_PYO3="$repo/target/pyo3/release/lib_native_pyo3.so" RICEMATH_UNITARY_LIB="$repo/target/release/libricemath_unitary_capi.so" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_bdd_pyo3_wheel.py"
+)
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

@@ -6,17 +6,20 @@ Parts 1 to 4 are done: package and stubs, every function, fixture replay, thread
 and this checked example. The package `ricemath_unitary` is not published. No wheel is
 provided. `__version__` reports the loaded Rust core version.
 
-## Why ctypes
+## Two layers: pyo3 and ctypes
 
-The package is pure Python over the shared C library through `ctypes`, with only the
-Python standard library at runtime. Users need no compiler when supplied with a matching
-shared library. Building that library from this checkout requires the Rust toolchain.
-There is no numpy dependency and no Python extension to compile.
+The wheel uses the compiled pyo3 module `pyrmunitary._native_pyo3` (one abi3 wheel per
+platform, Python 3.11 or later). `import pyrmunitary` imports `pyrmunitary._native_pyo3` when it
+is present, else the ctypes layer (`_native.py` and `_functions.py`) over the shared C library.
+`pyrmunitary.BACKEND` is `"pyo3"` or `"ctypes"`. The public names, signatures, records, error
+classes, error fields and messages are the same in both layers. The ctypes layer needs only the
+Python standard library and the C library of `capi/`; it is what a checkout uses without a
+wheel. The environment variable `PYRMUNITARY_NO_PYO3=1` selects the ctypes layer.
 
 ## Install
 
-The PyPI package `pyrmunitary` is a platform wheel (`py3-none-<platform>`) with the C
-library inside `pyrmunitary/_lib/`, so an installed package needs no Rust toolchain:
+The PyPI package `pyrmunitary` is an abi3 wheel built with maturin, so an installed package
+needs no Rust toolchain:
 
 ```sh
 pip install pyrmunitary
@@ -26,17 +29,26 @@ pip install pyrmunitary
 import pyrmunitary
 ```
 
-The package loads `RICEMATH_UNITARY_LIB` when it is set, else the library in `_lib/` of the
-installed wheel, else `target/release/` of this checkout. To build the wheel from the
-checkout (needs cargo, setuptools and wheel):
+The ctypes layer loads `RICEMATH_UNITARY_LIB` when it is set, else `pyrmunitary/_lib/` when
+present, else `target/release/` of this checkout. To build the wheel from the checkout (needs
+cargo and maturin):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cd python && maturin build --release --locked -o ../target/wheels
 ```
 
-The workflow `.github/workflows/wheels.yml` builds the wheels for Linux (x86_64, aarch64;
-manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64) and replays the fixtures
-with each one. It does not publish.
+The workflow `.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux
+(x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64) and replays the fixtures with each
+one. It does not publish.
+
+## Call overhead: ctypes and pyo3
+
+A ctypes call copies each argument into a C structure, calls through libffi and decodes the
+result record field by field in Python. A pyo3 call converts the arguments in Rust and calls the
+core crate directly, so the fixed cost per call is much smaller; the gap is largest for small
+gates (`rx`, `u3`) and smallest for `kak_decompose`, where the computation dominates. The
+records are built in Python in both layers. The measured numbers are in the commit message of the
+change that added the pyo3 wheel.
 
 ## Setup
 
