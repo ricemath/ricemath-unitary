@@ -314,3 +314,54 @@ fn f32_matches_f64() {
         }
     }
 }
+
+/// Independent wider evaluation of the residual definition on the supplied f32
+/// entries. This reference does not call any fidelity or distance implementation.
+fn residual_reference(d: usize, u: &[Complex<f32>], v: &[Complex<f32>]) -> f64 {
+    let widen = |z: &Complex<f32>| Complex::new(f64::from(z.re), f64::from(z.im));
+    let u: Vec<_> = u.iter().map(widen).collect();
+    let v: Vec<_> = v.iter().map(widen).collect();
+    let t = u
+        .iter()
+        .zip(&v)
+        .fold(Complex::zero(), |s, (x, y)| s + x.conj() * *y);
+    let a = t.abs();
+    let w = t.conj().scale(1.0 / a);
+    let d2: f64 = u
+        .iter()
+        .zip(&v)
+        .map(|(x, y)| (*x - w * *y).norm_sqr())
+        .sum();
+    let n = f64::from(u32::try_from(d).unwrap());
+    0.5 * d2 * (n + a) / (n * (n + 1.0))
+}
+
+/// Given rounded near-equal gates at several global phases and dimensions, when
+/// infidelity is evaluated in either order, then its relative error remains small.
+#[test]
+fn near_equal_f32_phase_and_dimension_edges() {
+    for d in [1, 2, 4, 16] {
+        for phase in [0.0, 0.7, 1.5, 3.0] {
+            for angle in [1e-6, 1e-4, 1e-3] {
+                let mut u = eye::<f32>(d);
+                let mut v = eye::<f32>(d);
+                for i in 0..d {
+                    // Alternating phases give a nonzero relative displacement;
+                    // the one-dimensional case also exercises a radial residual.
+                    let sign = if i % 2 == 0 { 1.0 } else { -1.0 };
+                    u[i * d + i] = Complex::cis(0.3);
+                    v[i * d + i] = Complex::cis(0.3 + phase + sign * angle);
+                }
+                let want = residual_reference(d, &u, &v);
+                for (x, y) in [(&u, &v), (&v, &u)] {
+                    let got = f64::from(average_gate_infidelity(d, x, y).unwrap());
+                    let bound = 64.0 * f64::from(f32::EPSILON) * want;
+                    assert!(
+                        common::within((got - want).abs(), bound),
+                        "d={d} phase={phase} angle={angle}: {got:e} vs {want:e}, bound {bound:e}"
+                    );
+                }
+            }
+        }
+    }
+}
