@@ -461,3 +461,271 @@ fn fresh_inputs_are_not_fixture_inputs() {
     check::<f64>();
     check::<f32>();
 }
+
+// ---- SVERIF-FIX-2: seed-function checks with independent closed forms (no call to the crate) ----
+
+/// The value of `x` after rounding to the type `T`, as `f64`.
+fn rd<T: Float>(x: f64) -> f64 {
+    T::from_f64(x).to_f64()
+}
+
+/// A draw in `[-pi/3 * 3, pi)` from the test generator.
+fn angle(s: &mut u64) -> f64 {
+    lcg(s) * core::f64::consts::PI / 3.0
+}
+
+fn gate_err<T: Float>(m: &Mat2<T>, want: [[(f64, f64); 2]; 2]) -> f64 {
+    let mut worst = 0.0_f64;
+    for (row, wrow) in m.iter().zip(&want) {
+        for (z, w) in row.iter().zip(wrow) {
+            worst = worst
+                .max((z.re.to_f64() - w.0).abs())
+                .max((z.im.to_f64() - w.1).abs());
+        }
+    }
+    worst
+}
+
+/// D2.1, D2.2: 20 fresh angles per type; closed forms of `Rx`, `Ry`, `Rz`, `U3`.
+#[test]
+fn rotations_and_u3_match_closed_forms_in_both_types() {
+    fn run<T: Float>() {
+        let bound = 64.0 * common::eps::<T>();
+        let mut s = 0x5eed_0001_u64;
+        for _ in 0..20 {
+            let (t, p, l) = (
+                rd::<T>(angle(&mut s)),
+                rd::<T>(angle(&mut s)),
+                rd::<T>(angle(&mut s)),
+            );
+            let (c, sn) = ((t / 2.0).cos(), (t / 2.0).sin());
+            let x = [[(c, 0.0), (0.0, -sn)], [(0.0, -sn), (c, 0.0)]];
+            let y = [[(c, 0.0), (-sn, 0.0)], [(sn, 0.0), (c, 0.0)]];
+            let z = [[(c, -sn), (0.0, 0.0)], [(0.0, 0.0), (c, sn)]];
+            let tt = T::from_f64(t);
+            assert!(gate_err(&rx(tt).unwrap(), x) <= bound, "rx {t}");
+            assert!(gate_err(&ry(tt).unwrap(), y) <= bound, "ry {t}");
+            assert!(gate_err(&rz(tt).unwrap(), z) <= bound, "rz {t}");
+            let (cp, sp) = (p.cos(), p.sin());
+            let (cl, sl) = (l.cos(), l.sin());
+            let (cpl, spl) = ((p + l).cos(), (p + l).sin());
+            let u = [
+                [(c, 0.0), (-sn * cl, -sn * sl)],
+                [(sn * cp, sn * sp), (c * cpl, c * spl)],
+            ];
+            let got = u3(tt, T::from_f64(p), T::from_f64(l)).unwrap();
+            assert!(gate_err(&got, u) <= bound, "u3 {t} {p} {l}");
+        }
+    }
+    run::<f64>();
+    run::<f32>();
+}
+
+/// D2.4: `kron(a, b)[2i+k][2j+l] = a[i][j] b[k][l]` at 10 fresh pairs per type.
+#[test]
+fn kron_matches_the_definition_in_both_types() {
+    fn run<T: Float>() {
+        let mut s = 0x5eed_0004_u64;
+        for _ in 0..10 {
+            let (a, b) = (rand_u::<T>(&mut s), rand_u::<T>(&mut s));
+            let m = kron(&a, &b).unwrap();
+            for n in 0..16 {
+                let (i, j, k, l) = (n / 8, n / 4 % 2, n / 2 % 2, n % 2);
+                let w = a[i][j] * b[k][l];
+                let g = m[2 * i + k][2 * j + l];
+                let e =
+                    (g.re.to_f64() - w.re.to_f64()).abs() + (g.im.to_f64() - w.im.to_f64()).abs();
+                assert!(e <= 8.0 * common::eps::<T>(), "({i},{j},{k},{l}) {e:e}");
+            }
+        }
+    }
+    run::<f64>();
+    run::<f32>();
+}
+
+/// D2.6: the magic basis maps a local operator to a real matrix, and the two maps are inverse.
+#[test]
+fn magic_basis_is_real_for_local_operators_and_invertible() {
+    fn run<T: Float>() {
+        let mut s = 0x5eed_0006_u64;
+        let bound = 256.0 * common::eps::<T>();
+        for _ in 0..10 {
+            let u = kron(&rand_u::<T>(&mut s), &rand_u::<T>(&mut s)).unwrap();
+            let y = ricemath_unitary::magic_basis(&u).unwrap();
+            let im = y
+                .iter()
+                .flatten()
+                .fold(0.0_f64, |m, z| m.max(z.im.to_f64().abs()));
+            assert!(im <= bound, "imaginary part {im:e}");
+            let back = ricemath_unitary::from_magic_basis(&y).unwrap();
+            assert!(common::max_diff4(&back, &u) <= bound);
+        }
+    }
+    run::<f64>();
+    run::<f32>();
+}
+
+/// D2.11, D3.14: `kron_factor` rebuilds a product up to a phase, also with zero blocks and a
+/// small pivot block.
+#[test]
+fn kron_factor_rebuilds_products_and_pivot_edges() {
+    let mut s = 0x5eed_0011_u64;
+    let x: Mat2<f64> = [
+        [Complex::zero(), Complex::one()],
+        [Complex::one(), Complex::zero()],
+    ];
+    let mut pairs = vec![(x, rand_u::<f64>(&mut s)), (rand_u::<f64>(&mut s), x)];
+    for e in [1e-5, 1e-10] {
+        pairs.push((rx(e).unwrap(), rx(0.7).unwrap()));
+        pairs.push((rx(core::f64::consts::PI - e).unwrap(), ry(0.4).unwrap()));
+    }
+    for _ in 0..6 {
+        pairs.push((rand_u::<f64>(&mut s), rand_u::<f64>(&mut s)));
+    }
+    for (a, b) in pairs {
+        let u = kron(&a, &b).unwrap();
+        let f = kron_factor(&u).unwrap();
+        let r = kron(&f.a, &f.b).unwrap();
+        let ph = Complex::cis(f.phase);
+        let mut e = 0.0_f64;
+        for i in 0..4 {
+            for j in 0..4 {
+                e = e.max((ph * r[i][j] - u[i][j]).abs());
+            }
+        }
+        assert!(e < 1e-12, "rebuild error {e:e}");
+    }
+}
+
+/// D3.3: the named gates give the known Weyl coordinates.
+#[test]
+fn named_gates_have_the_known_weyl_coordinates() {
+    let (z, o, i) = (
+        Complex::<f64>::zero(),
+        Complex::<f64>::one(),
+        Complex::<f64>::new(0.0, 1.0),
+    );
+    let (a, b) = (Complex::new(0.5, 0.5), Complex::new(0.5, -0.5));
+    let swap: Mat4<f64> = [[o, z, z, z], [z, z, o, z], [z, o, z, z], [z, z, z, o]];
+    let iswap: Mat4<f64> = [[o, z, z, z], [z, z, i, z], [z, i, z, z], [z, z, z, o]];
+    let cnot: Mat4<f64> = [[o, z, z, z], [z, o, z, z], [z, z, z, o], [z, z, o, z]];
+    let cz: Mat4<f64> = [[o, z, z, z], [z, o, z, z], [z, z, o, z], [z, z, z, -o]];
+    let dcnot: Mat4<f64> = [[o, z, z, z], [z, z, z, o], [z, o, z, z], [z, z, o, z]];
+    let sqswap: Mat4<f64> = [[o, z, z, z], [z, a, b, z], [z, b, a, z], [z, z, z, o]];
+    let ident: Mat4<f64> = [[o, z, z, z], [z, o, z, z], [z, z, o, z], [z, z, z, o]];
+    let q = core::f64::consts::FRAC_PI_4;
+    let cases: [(&str, Mat4<f64>, [f64; 3]); 7] = [
+        ("I", ident, [0.0, 0.0, 0.0]),
+        ("CNOT", cnot, [q, 0.0, 0.0]),
+        ("CZ", cz, [q, 0.0, 0.0]),
+        ("iSWAP", iswap, [q, q, 0.0]),
+        ("DCNOT", dcnot, [q, q, 0.0]),
+        ("SWAP", swap, [q, q, q]),
+        ("sqrtSWAP", sqswap, [q / 2.0, q / 2.0, q / 2.0]),
+    ];
+    for (name, m, want) in cases {
+        let w = weyl_coordinates(&m).unwrap();
+        for k in 0..3 {
+            assert!((w[k].abs() - want[k]).abs() < 1e-12, "{name}: {w:?}");
+        }
+    }
+    let b_gate = canonical_gate(q, q / 2.0, 0.0).unwrap();
+    let w = weyl_coordinates(&b_gate).unwrap();
+    assert!((w[0] - q).abs() < 1e-12 && (w[1] - q / 2.0).abs() < 1e-12 && w[2].abs() < 1e-12);
+}
+
+/// D3.11: `u = v` and `u = e^(it) v` give zero or a small value, never negative or `NaN`.
+#[test]
+fn equal_and_phase_shifted_operators_give_no_negative_distance() {
+    let mut s = 0x5eed_0311_u64;
+    for _ in 0..10 {
+        let u = rand_u::<f64>(&mut s);
+        let t = angle(&mut s);
+        let shifted: Vec<Complex<f64>> = fl(&u).iter().map(|z| *z * Complex::cis(t)).collect();
+        for v in [fl(&u), shifted] {
+            let d = phase_invariant_distance(2, &fl(&u), &v).unwrap();
+            assert!((0.0..1e-7).contains(&d), "distance {d:e}");
+            let i = average_gate_infidelity(2, &fl(&u), &v).unwrap();
+            assert!((0.0..1e-14).contains(&i), "infidelity {i:e}");
+        }
+    }
+}
+
+/// D3.5: repeated and nearly repeated phases converge with ascending phases, or give `NoValue`.
+#[test]
+fn symmetric_eigen_degenerate_phases_converge_or_report_no_value() {
+    for gap in [0.0, 1e-5, 1e-3] {
+        let ph = [0.3, 0.3 + gap, 1.1, 1.1];
+        let mut m: Mat4<f64> = [[Complex::zero(); 4]; 4];
+        for (k, p) in ph.iter().enumerate() {
+            m[k][k] = Complex::cis(*p);
+        }
+        match ricemath_unitary::symmetric_unitary_eigen(&m) {
+            Ok(e) => {
+                assert!(e.phases.windows(2).all(|w| w[0] <= w[1]), "{:?}", e.phases);
+                for (g, w) in e.phases.iter().zip(ph) {
+                    assert!((g - w).abs() < 1e-9, "gap {gap}: {:?}", e.phases);
+                }
+            }
+            Err(Error::NoValue { .. }) => {}
+            Err(e) => panic!("gap {gap}: {e:?}"),
+        }
+    }
+}
+
+/// D3.4: Euler angles at theta near 0 and pi, diagonal operators, X and Y rebuild the input.
+#[test]
+fn euler_regime_changes_rebuild_the_operator() {
+    let pi = core::f64::consts::PI;
+    let mut ops: Vec<Mat2<f64>> = vec![rx(pi).unwrap(), ry(pi).unwrap(), rz(0.8).unwrap()];
+    for t in [1e-7, 1e-4, pi - 1e-6, pi - 1e-3] {
+        ops.push(u3(t, 0.6, -0.9).unwrap());
+    }
+    for u in ops {
+        for (name, a) in [
+            ("zyz", zyz_angles(&u).unwrap()),
+            ("u3", u3_angles(&u).unwrap()),
+        ] {
+            assert!([a.theta, a.phi, a.lambda, a.phase].iter().all(|x| x.is_finite()));
+            let g = if name == "u3" {
+                u3(a.theta, a.phi, a.lambda).unwrap()
+            } else {
+                let zy = common::mul2(&rz(a.phi).unwrap(), &ry(a.theta).unwrap());
+                common::mul2(&zy, &rz(a.lambda).unwrap())
+            };
+            let ph = Complex::cis(a.phase);
+            for i in 0..2 {
+                for j in 0..2 {
+                    assert!((ph * g[i][j] - u[i][j]).abs() < 1e-9, "{name} {u:?}");
+                }
+            }
+        }
+    }
+}
+
+/// D2.19: a scaled (non-unitary, defect under 2^-10) input gives the value of its polar factor,
+/// in either argument position.
+#[test]
+fn near_unitary_inputs_give_the_polar_factor_value() {
+    let mut s = 0x5eed_0219_u64;
+    for _ in 0..10 {
+        let (u, v) = (rand_u::<f32>(&mut s), rand_u::<f32>(&mut s));
+        let sc = 1.0 + 0.3 * 2f32.powi(-10);
+        let big: Vec<Complex<f32>> = fl(&u).iter().map(|z| z.scale(sc)).collect();
+        let tol = 64.0 * f64::from(f32::EPSILON);
+        let want = process_fidelity(2, &fl(&u), &fl(&v)).unwrap();
+        let first = process_fidelity(2, &big, &fl(&v)).unwrap();
+        let second = process_fidelity(2, &fl(&v), &big).unwrap();
+        assert!(f64::from((first - want).abs()) < tol, "{first} {want}");
+        assert!(f64::from((second - want).abs()) < tol, "{second} {want}");
+    }
+}
+
+/// D1.7 (supporting source check): `Float` has the private supertrait, and `private` is not public.
+#[test]
+fn float_trait_is_sealed_in_the_source() {
+    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/float.rs")).unwrap();
+    assert!(text.contains("private::Sealed"));
+    assert!(!text.contains("pub mod private"));
+    assert!(text.contains("impl Sealed for f32") && text.contains("impl Sealed for f64"));
+}
