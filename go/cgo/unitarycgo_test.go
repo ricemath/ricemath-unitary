@@ -361,6 +361,10 @@ func TestBindingFreshPoints(t *testing.T) {
 			if difference(goValue, oracle) > bound || difference(cValue, oracle) > bound || difference(goValue, cValue) > 2*bound {
 				t.Errorf("%s %s fresh bounds: Go=%g cgo=%g bound=%g", f[1], f[2], difference(goValue, oracle), difference(cValue, oracle), bound)
 			}
+			rust := bindingObserved(pair.name, numbers(f[7]))
+			if !equalBits(cValue, rust) || difference(goValue, rust) > 2*bound {
+				t.Errorf("%s %s fresh Rust agreement", f[1], f[2])
+			}
 			counts[f[1]+" "+f[2]]++
 		}
 		if !found {
@@ -379,7 +383,13 @@ func TestBindingFreshPoints(t *testing.T) {
 
 // Given reachable errors, both Go implementations preserve the typed field and reason.
 func TestBindingErrorDetails(t *testing.T) {
-	for _, pair := range functions[float64](false) {
+	bindingErrorDetails[float64](t, false)
+	bindingErrorDetails[float32](t, true)
+}
+
+func bindingErrorDetails[T unitary.Float](t *testing.T, small bool) {
+	t.Helper()
+	for _, pair := range functions[T](small) {
 		if pair.name != "rx" && pair.name != "kron_factor" {
 			continue
 		}
@@ -403,5 +413,20 @@ func TestBindingErrorDetails(t *testing.T) {
 				t.Errorf("no value detail: %v", err)
 			}
 		}
+	}
+}
+
+func bindingObserved(name string, raw []float64) []float64 {
+	switch name {
+	case "symmetric_unitary_eigen":
+		return raw[:4]
+	case "weyl_chamber":
+		return raw[7:10]
+	case "kak_decompose":
+		return raw[17:20]
+	case "kron_factor":
+		return []float64{math.Hypot(raw[1], raw[2]), math.Hypot(raw[3], raw[4]), math.Hypot(raw[9], raw[10]), math.Hypot(raw[11], raw[12])}
+	default:
+		return raw
 	}
 }

@@ -406,6 +406,10 @@ fn c_header_and_pure_go_hold_every_spec_function() {
     let header = |f: &str| format!("rm_unitary_{f}(");
     let missing_c = missing_in("capi/include/ricemath_unitary.h", header);
     assert!(missing_c.is_empty(), "missing in header: {missing_c:?}");
+    let narrow = missing_in("capi/include/ricemath_unitary.h", |f| {
+        format!("rm_unitary_{f}_f32(")
+    });
+    assert!(narrow.is_empty(), "missing f32 C symbols: {narrow:?}");
     let go = |f: &str| {
         f.split('_')
             .map(|w| w[..1].to_uppercase() + &w[1..])
