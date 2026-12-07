@@ -99,6 +99,13 @@ def good(kind: str) -> object:
     return samples[kind]()
 
 
+def good_arguments(name: str) -> list[object]:
+    """Return valid sample arguments of one function; kron_factor needs a product of two gates."""
+    if name == "kron_factor":
+        return [functions.kron(functions.u3(0.3, 0.2, 0.1), functions.u3(0.5, 0.4, 0.2))]
+    return [good(k) for k in KINDS[name]]
+
+
 def bad_cases(name: str) -> list[list[object]]:
     """Return argument lists where each case makes one argument bad."""
     bad: dict[str, list[object]] = {
@@ -123,7 +130,7 @@ def bad_cases(name: str) -> list[list[object]]:
 def test_every_ctypes_name_exists_in_pyo3() -> None:
     """Given both layers, when their public names are compared, then pyo3 has each name."""
     names = set(dir(module()))
-    assert len(NAMES) == 50
+    assert len(NAMES) == 2 * len(functions.FUNCTIONS) >= 50
     assert [n for n in NAMES if n not in names] == []
     assert all(callable(getattr(module(), n)) for n in NAMES)
 
@@ -173,7 +180,7 @@ def test_buffer_protocol_inputs_give_equal_bits() -> None:
     for name in NAMES:
         kinds = KINDS[name.removesuffix("_f32")]
         if "slice" not in kinds:
-            arguments = [good(k) for k in kinds]
+            arguments = good_arguments(name.removesuffix("_f32"))
             expected = outcome(getattr(functions, name), *arguments)
             assert expected[0] == "ok", name
             assert outcome(getattr(module(), name), *arguments) == expected, name
