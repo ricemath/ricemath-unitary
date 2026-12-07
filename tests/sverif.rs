@@ -664,6 +664,18 @@ fn extension_endpoints<T: Float>() {
             assert!((*a - b).abs() <= tol);
         }
     }
+    let local = kron(
+        &rx(T::from_f64(0.37)).unwrap(),
+        &rz(T::from_f64(-0.61)).unwrap(),
+    )
+    .unwrap();
+    assert!(inv::entangling_power(&local).unwrap().abs() <= tol);
+    let nonlocal =
+        canonical_gate(T::from_f64(0.53), T::from_f64(0.21), T::from_f64(-0.12)).unwrap();
+    assert_eq!(
+        inv::locally_equivalent(&local, &nonlocal, tol).unwrap(),
+        inv::locally_equivalent(&nonlocal, &local, tol).unwrap()
+    );
     extension_diamond_edges::<T>();
 }
 
