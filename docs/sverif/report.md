@@ -162,3 +162,16 @@ Owner resolution is required for authorized task-id access and replay-test scope
 before ten-point binding replay and the error-detail audit can be completed.
 No ignored test was enabled, no fixture or bound was changed, and the gate was
 left unchanged.
+
+Follow-up baseline validation: `nice -n 10 cargo test --offline --locked -j 2
+--test sverif` passed 15 tests with the existing F1 test ignored, in 0.07 s.
+The first unchanged gate run stopped at Go staticcheck's read-only default cache.
+Rerun command: `TMPDIR=/tmp/unitary-binding-checks
+XDG_CACHE_HOME="$PWD/target/binding-checks-cache" nice -n 10 bash tools/gate.sh`.
+This rerun passed the preceding checks, including WebAssembly replay, Python's
+31 tests, Go/cgo race tests, MATLAB/Octave checks and Excel's 19 tests, then exited
+1 at `XLL: UDF harness under wine`: `wineserver: mkdir
+/run/user/1000/wine/server-802-15a23bd: Read-only file system`.
+The gate did not print `GATE GREEN`. This baseline does not satisfy the new
+binding-verification criteria; eligibility queries and new replay/error checks
+remain unwritten pending the owner decision in NEEDS_OWNER.json.
