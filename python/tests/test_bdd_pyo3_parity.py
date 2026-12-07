@@ -74,7 +74,9 @@ def outcome(function: Callable[..., object], *arguments: object) -> tuple:
     """Return ('ok', bits) or ('error', class name, status) of one call."""
     try:
         return ("ok", bits(function(*arguments)))
-    except Exception as error:  # noqa: BLE001 - the class is the compared value
+    except (ValueError, TypeError, ArithmeticError, native.UnitaryError) as error:
+        return ("error", type(error).__name__, getattr(error, "status", None))
+    except module().UnitaryError as error:
         return ("error", type(error).__name__, getattr(error, "status", None))
 
 
