@@ -29,7 +29,7 @@ def test_exports() -> None:
                 list(inspect.signature(getattr(unitary, node.name)).parameters),
                 [a.arg for a in node.args.args],
             )
-    equal(set(unitary.__all__) <= names, expected=True)
+    equal(set(vars(unitary)["__all__"]) <= names, expected=True)
     equal(f'version = "{unitary.__version__}"' in Path("Cargo.toml").read_text(), expected=True)
 
 

@@ -43,18 +43,19 @@ for _schema in _RECORDS.splitlines():
         _fields["moves"] = tuple[_record, ...]
 
 
-def matrix(value: Any, kind: type[ct.Structure]) -> ct.Structure:
+def matrix(value: object, kind: type[ct.Structure]) -> ct.Structure:
     """Validate row count and column count before converting numeric entries."""
+    rows: Any = value  # any caller value; the shape check below rejects non-matrices
     size = len(kind().m)
     try:
-        valid = len(value) == size and all(len(row) == size for row in value)
+        valid = len(rows) == size and all(len(row) == size for row in rows)
     except TypeError:
         valid = False
     if not valid:
         message = f"matrix shape must be {size} x {size}"
         raise ValueError(message)
     out = kind()
-    for i, row in enumerate(value):
+    for i, row in enumerate(rows):
         for j, number in enumerate(row):
             z = complex(number)
             out.m[i][j].re, out.m[i][j].im = z.real, z.imag
@@ -88,8 +89,9 @@ for _names, _parameters, _kinds, _output in [
     FUNCTIONS.extend((n, _parameters, _kinds, _output, n) for n in _names.split())
 
 
-def argument(value: Any, kind: str, types: dict) -> list:
+def argument(argument_value: object, kind: str, types: dict) -> list:
     """Copy one argument into live C storage, including slice lengths."""
+    value: Any = argument_value  # a scalar or a sequence, selected by kind
     if kind in {"r", "n"}:
         return [value]
     if kind == "slice":
@@ -107,8 +109,9 @@ def argument(value: Any, kind: str, types: dict) -> list:
     return [ct.byref(matrix(value, types[kind]))]
 
 
-def decode(value: Any) -> Any:
+def decode(native_value: object) -> object:
     """Copy native scalars, arrays, matrices, and records into public values."""
+    value: Any = native_value  # a ctypes scalar, array or structure
     if hasattr(value, "m"):
         return tuple(tuple(decode(z) for z in row) for row in value.m)
     if hasattr(value, "re"):
@@ -117,7 +120,7 @@ def decode(value: Any) -> Any:
         return tuple(decode(v) for v in value)
     if isinstance(value, ct.Structure):
         names = [field[0] for field in value._fields_]
-        members = [decode(getattr(value, name)) for name in names]
+        members: list[Any] = [decode(getattr(value, name)) for name in names]
         if "moves" in names:
             members[names.index("moves")] = members[names.index("moves")][: value.count]
         if "kind" in names:

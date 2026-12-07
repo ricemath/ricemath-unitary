@@ -8,7 +8,7 @@ _PUBLIC += (
     "MoveKind SymmetricEigen InvalidInputError LibraryNotFoundError NoValueError UnitaryError"
 )
 # Exports come from the function table; the stub __init__.pyi declares them for type checkers.
-_EXPORTS = _PUBLIC.split() + ["__version__"]
+_EXPORTS = [*_PUBLIC.split(), "__version__"]
 _EXPORTS += [entry[0] + suffix for entry in _functions.FUNCTIONS for suffix in _native.TYPES]
 globals()["__all__"] = _EXPORTS
 for _name in _EXPORTS:

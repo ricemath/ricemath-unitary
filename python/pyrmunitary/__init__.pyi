@@ -14,7 +14,6 @@ from ._native import UnitaryError as UnitaryError
 
 Matrix: TypeAlias = Sequence[Sequence[complex | float | int]]
 __version__: str
-__all__: list[str]
 
 @dataclass(frozen=True)
 class EulerAngles:
