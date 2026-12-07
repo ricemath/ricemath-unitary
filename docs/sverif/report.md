@@ -118,6 +118,18 @@ The old ignored Go-cgo and ctypes extension-completeness tests were removed: abs
 
 F3 — grade B — D6.1, D6.2, D6.6. Documentation gaps: rx has no citation locator or explicit f32 policy; PLAN.md Later describes implemented Python/diamond work as future. `python3 -I tools/lint/check_fn_docs.py` passes its structural section check, which does not enforce those requirements.
 
+Documentation proof command (standard library, no external source):
+```sh
+python3 - <<'CHECK'
+from pathlib import Path
+s = Path('src/gates.rs').read_text()
+doc = s[s.index('/// # Usage'):s.index('pub fn rx')]
+print('rx per-function f32 policy:', 'present' if 'f32' in doc or 'caller' in doc else 'missing')
+print('rx citation locator:', 'present' if 'locator' in doc or 'citation' in doc else 'missing')
+CHECK
+```
+Output: `rx per-function f32 policy: missing`; `rx citation locator: missing`.
+
 ## Validation
 
 `cargo test --offline --locked -j 2 --test sverif`: 15 passed, 0 failed, 1 ignored, runtime 0.05 s. Focused Clippy passes with -D warnings. `python3 -I tools/lint/check_lints.py`: lint standard v1: ok, 1 baseline exceptions. All 95 statement IDs are represented exactly once; five follow-up blocks were checked for required fields. No core implementation, binding, spec, oracle, original fixture or shared test helper was changed.
