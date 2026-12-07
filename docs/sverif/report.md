@@ -142,4 +142,6 @@ Reproduction of the full-gate rerun: `TMPDIR=<task-local-directory-outside-check
 
 Post-check correction: removed redundant per-element `complex` wrappers in `tools/sverif/fresh_points.py`; `npc` now requests NumPy complex dtype explicitly. `refurb tools/sverif/fresh_points.py` exits 0; the repository lint-standard check passes. Direct helper checks preserve real/imaginary flattening, iterable rows and conversion of oracle-style complex objects. Focused SVERIF replay remains 15 passed, 1 ignored; the ignored F1 test still fails with the reported relative-bound error. Regeneration remains SKIPPED because mpmath and scipy are unavailable.
 
+Post-check gate rerun: the prescribed checkout-local temporary directory again exits 1 because Octave reports `out_dir is inside the source tree`. With temporary output outside the checkout, the unchanged gate passes every preceding step, including Octave, Excel and XLL lint, then exits 1 at the Wine harness with `wineserver: mkdir <runtime>/wine/server-<id>: Read-only file system`. The sandbox still prevents the final harness run; `GATE GREEN` was not observed.
+
 SVERIF: C 2026-12-06 289d8e39ad615b5abfa1e4b05b02479fbb300173
