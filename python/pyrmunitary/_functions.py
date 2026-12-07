@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
-from typing import TypeAlias
+from typing import Any, TypeAlias
 
 from . import _native as native
 
@@ -14,13 +14,8 @@ Mat2: TypeAlias = tuple[tuple[complex, complex], tuple[complex, complex]]
 Mat4: TypeAlias = tuple[tuple[complex, ...], ...]
 
 
-class MoveKind(IntEnum):
-    """Native Weyl chamber reduction operations."""
-
-    NONE = 0
-    SHIFT = 1
-    SWAP = 2
-    FLIP = 3
+# Native Weyl chamber reduction operations, numbered as in the C header.
+MoveKind = IntEnum("MoveKind", "NONE SHIFT SWAP FLIP", start=0, module=__name__)
 
 
 # Record schemas share the same field order as the public stubs.
@@ -48,7 +43,7 @@ for _schema in _RECORDS.splitlines():
         _fields["moves"] = tuple[_record, ...]
 
 
-def matrix(value: object, kind: type[ct.Structure]) -> ct.Structure:
+def matrix(value: Any, kind: type[ct.Structure]) -> ct.Structure:
     """Validate row count and column count before converting numeric entries."""
     size = len(kind().m)
     try:
@@ -93,7 +88,7 @@ for _names, _parameters, _kinds, _output in [
     FUNCTIONS.extend((n, _parameters, _kinds, _output, n) for n in _names.split())
 
 
-def argument(value: object, kind: str, types: dict) -> list:
+def argument(value: Any, kind: str, types: dict) -> list:
     """Copy one argument into live C storage, including slice lengths."""
     if kind in {"r", "n"}:
         return [value]
@@ -112,7 +107,7 @@ def argument(value: object, kind: str, types: dict) -> list:
     return [ct.byref(matrix(value, types[kind]))]
 
 
-def decode(value: object) -> object:
+def decode(value: Any) -> Any:
     """Copy native scalars, arrays, matrices, and records into public values."""
     if hasattr(value, "m"):
         return tuple(tuple(decode(z) for z in row) for row in value.m)
@@ -121,7 +116,7 @@ def decode(value: object) -> object:
     if isinstance(value, ct.Array):
         return tuple(decode(v) for v in value)
     if isinstance(value, ct.Structure):
-        names = [name for name, _ in value._fields_]
+        names = [field[0] for field in value._fields_]
         members = [decode(getattr(value, name)) for name in names]
         if "moves" in names:
             members[names.index("moves")] = members[names.index("moves")][: value.count]

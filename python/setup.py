@@ -8,12 +8,8 @@ from pathlib import Path
 
 from setuptools import setup
 from setuptools.command.build_py import build_py
+from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.dist import Distribution
-
-try:
-    from setuptools.command.bdist_wheel import bdist_wheel
-except ImportError:  # setuptools before 70.1
-    from wheel.bdist_wheel import bdist_wheel
 
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARIES = {"darwin": "libricemath_unitary_capi.dylib", "win32": "ricemath_unitary_capi.dll"}
@@ -67,5 +63,7 @@ class PlatformWheel(bdist_wheel):
 
 setup(
     distclass=PlatformDistribution,
+    # Keep build output in the ignored target/ folder, not in python/.
+    options={"build": {"build_base": str(ROOT / "target" / "python-build")}},
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
 )
