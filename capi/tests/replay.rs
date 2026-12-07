@@ -8,11 +8,13 @@ mod common {
     trait Image: Sized {
         fn marker() -> Self;
         fn bits(&self) -> Vec<u64>;
+        fn values(&self) -> Vec<f64>;
     }
     macro_rules! real {
         ($($t:ty: $marker:expr),+) => { $(impl Image for $t {
             fn marker() -> Self { Self::from_bits($marker) }
             fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] }
+            fn values(&self) -> Vec<f64> { vec![f64::from(*self)] }
         })+ };
     }
     real!(f64: 0x7ff4_dead_beef_0001, f32: 0x7fa0_beef);
@@ -21,6 +23,7 @@ mod common {
         impl<T: Image> Image for $name {
             fn marker() -> Self { Self { $($f: Image::marker(),)+ } }
             fn bits(&self) -> Vec<u64> { [$(self.$f.bits(),)+].concat() }
+            fn values(&self) -> Vec<f64> { [$(self.$f.values(),)+].concat() }
         }
     };
 }
@@ -42,6 +45,7 @@ mod common {
         ($($t:ty),+) => { $(impl Image for $t {
             fn marker() -> Self { Self::MAX }
             fn bits(&self) -> Vec<u64> { self.to_le_bytes().iter().map(|b| u64::from(*b)).collect() }
+            fn values(&self) -> Vec<f64> { vec![f64::from(*self)] }
         })+ };
     }
     integer!(i32, u32);
@@ -78,6 +82,7 @@ mod common {
         let mut a = $r.args.iter().copied().map(<$t>::from_f64);
         $(let $arg = take!($k, a);)*
         let result = math::$m::$f($(borrow!($k, $arg)),*);
+        emit(&result, $r, <$t>::MANTISSA_DIGITS);
         $(let $arg = convert!($k, $arg);)*
         let names = &[$(stringify!($arg),)* "out"];
         let end = names.len();
@@ -94,6 +99,7 @@ mod common {
         let cm = |a: &[f64]| a.chunks_exact(2).map(|p| Complex::new(<$t>::from_f64(p[0]), <$t>::from_f64(p[1]))).collect::<Vec<_>>();
         let (u, v) = (cm(u), cm(v));
         let result = slice_core!($two, $m::$f, dim, u, v);
+        emit(&result, $r, <$t>::MANTISSA_DIGITS);
         let cv = |a: Vec<Complex<$t>>| a.into_iter().map(RmUnitaryComplex::from).collect::<Vec<_>>();
         let (u, v) = (cv(u), cv(v));
         let names = if $two { &["d", "u", "u_len", "v", "v_len", "out"][..] } else { &["d", "u", "u_len", "out"][..] };
@@ -107,6 +113,7 @@ mod common {
     ($t:ty, $r:ident, $nulls:ident, $m:ident::$f:ident, $c:ident, special) => {{
         let u = matrix::<$t, 4>(&mut $r.args.iter().copied().map(<$t>::from_f64));
         let result = math::$m::$f(&u);
+        emit(&result, $r, <$t>::MANTISSA_DIGITS);
         let u = RmUnitaryMat4::from(u);
         verify(&result, $r.error, &["u", "out_x", "out_g"], &[1, 2, 3], $nulls, |out: &mut (RmUnitaryMat4<$t>, $t), n, d| {
             // SAFETY: valid disjoint objects, except the deliberately null argument.
@@ -175,29 +182,36 @@ mod common {
             impl<T: Image, const N: usize> Image for [T; N] {
                 fn marker() -> Self { core::array::from_fn(|_| T::marker()) }
                 fn bits(&self) -> Vec<u64> { self.iter().flat_map(Image::bits).collect() }
+                fn values(&self) -> Vec<f64> { self.iter().flat_map(Image::values).collect() }
             }
             impl Image for usize {
                 fn marker() -> Self { 0 }
                 fn bits(&self) -> Vec<u64> { u32::try_from(*self).expect("count").bits() }
+                fn values(&self) -> Vec<f64> { u32::try_from(*self).expect("count").values() }
             }
             impl Image for RmUnitaryChamberMove {
                 fn marker() -> Self { Self { kind: -1, a: -1, b: -1 } }
                 fn bits(&self) -> Vec<u64> { [self.kind.bits(), self.a.bits(), self.b.bits()].concat() }
+                fn values(&self) -> Vec<f64> { [self.kind.values(), self.a.values(), self.b.values()].concat() }
             }
             impl Image for math::ChamberMove {
                 fn marker() -> Self { Self::None }
                 fn bits(&self) -> Vec<u64> {
+                    let v = RmUnitaryChamberMove::from(*self); v.bits()
+                }
+                fn values(&self) -> Vec<f64> {
                     let idx = |i| i32::try_from(i).expect("coordinate");
                     let (kind, a, b) = match *self {
                         Self::None => (0, 0, 0), Self::Shift { axis, k } => (1, idx(axis), k),
                         Self::Swap { i, j } => (2, idx(i), idx(j)), Self::Flip { i, j } => (3, idx(i), idx(j)),
                     };
-                    [kind.bits(), a.bits(), b.bits()].concat()
+                    [kind.values(), a.values(), b.values()].concat()
                 }
             }
             impl<A: Image, B: Image> Image for (A, B) {
                 fn marker() -> Self { (A::marker(), B::marker()) }
                 fn bits(&self) -> Vec<u64> { [self.0.bits(), self.1.bits()].concat() }
+                fn values(&self) -> Vec<f64> { [self.0.values(), self.1.values()].concat() }
             }
             fn detail(dirty: bool) -> RmUnitaryErrorDetail {
                 let v = u64::from(dirty);
@@ -256,7 +270,7 @@ mod common {
                     Complex::new(a.next().expect("real"), a.next().expect("imaginary"))
                 }))
             }
-            struct Row<'a> { function: &'a str, case: &'a str, error: &'a str, dim: usize, args: Vec<f64> }
+            struct Row<'a> { function: &'a str, case: &'a str, error: &'a str, dim: usize, args: Vec<f64>, oracle: Vec<f64>, bound: f64 }
             fn rows(text: &str) -> Vec<(usize, Row<'_>)> {
                 let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
                 let columns: Vec<_> = lines.next().expect("header").1.split('\t').collect();
@@ -266,7 +280,7 @@ mod common {
                     (i + 1, Row { function: fields[col("function")], case: fields[col("case")],
                         error: fields[col("error")], dim: if ints == "-" { 0 } else { ints.parse().expect("dimension") },
                         args: fields[col("args")].split(';').filter(|s| *s != "-")
-                            .map(|s| s.parse::<f64>().expect("number")).collect() })
+                            .map(|s| s.parse::<f64>().expect("number")).collect(), oracle: Vec::new(), bound: 0.0 })
                 }).collect()
             }
             fn replay(nulls: bool) {
