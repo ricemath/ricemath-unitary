@@ -145,3 +145,48 @@ Post-check correction: removed redundant per-element `complex` wrappers in `tool
 Post-check gate rerun: the prescribed checkout-local temporary directory again exits 1 because Octave reports `out_dir is inside the source tree`. With temporary output outside the checkout, the unchanged gate passes every preceding step, including Octave, Excel and XLL lint, then exits 1 at the Wine harness with `wineserver: mkdir <runtime>/wine/server-<id>: Read-only file system`. The sandbox still prevents the final harness run; `GATE GREEN` was not observed.
 
 SVERIF: C 2026-12-06 289d8e39ad615b5abfa1e4b05b02479fbb300173
+
+## UNITARY-SVERIF-FIX-3 extended checks
+
+Environment measured on 2026-12-06: Python 3.14.4, mpmath 1.3.0, NumPy 2.3.5; `import scipy` raises `ModuleNotFoundError`. No install or network request was made. `python3 tools/sverif/fresh_points.py --extensions-only` preserves the original-scope references and emits explicit missing-source records. The generated header retains SHA-256 hashes for all ten independent extension generators plus `formulas.py` and `mirror.py`. The original fixture directory is unchanged.
+
+D2.17 remains SKIPPED for numerical measurements in this environment. Generation implements ten seeded points per function per type, seed 20261209, at 60 digits on f32-rounded inputs, using the independent module definitions and their float-mirror C9 bounds (mirror-coordinate budget 8192, discrete class budget 32 with exact integer/boolean outputs). Replay prints each measured worst error divided by `k * eps * scale` when references are available. It rejects missing coverage unless a source-unavailability record exists. Source absence is never counted as numerical agreement. No ignored test is enabled.
+
+| Extension function | Independent source | Worst-bound ratio (f64 / f32) |
+|---|---|---|
+| `rxx` | `tools/oracle/gen_gates2.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `ryy` | `tools/oracle/gen_gates2.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `rzz` | `tools/oracle/gen_gates2.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `cphase` | `tools/oracle/gen_gates2.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `fsim` | `tools/oracle/gen_gates2.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `controlled` | `tools/oracle/gen_gates2.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `xyx_angles` | `tools/oracle/gen_euler_other.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `xzx_angles` | `tools/oracle/gen_euler_other.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `yzy_angles` | `tools/oracle/gen_euler_other.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `zsx_angles` | `tools/oracle/gen_euler_sx.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `psx_angles` | `tools/oracle/gen_euler_sx.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `diamond_distance_from_phases` | `tools/oracle/gen_diamond.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `diamond_distance_one_qubit` | `tools/oracle/gen_diamond.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `canonical_overlap` | `tools/oracle/gen_canonical_fidelity.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `canonical_process_fidelity` | `tools/oracle/gen_canonical_fidelity.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `canonical_average_gate_infidelity` | `tools/oracle/gen_canonical_fidelity.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `entangling_power_from_weyl` | `tools/oracle/gen_ent_power.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `entangling_power` | `tools/oracle/gen_ent_power.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `locally_equivalent` | `tools/oracle/gen_ent_power.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `operator_schmidt_from_weyl` | `tools/oracle/gen_operator_schmidt.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `operator_entanglement_from_weyl` | `tools/oracle/gen_operator_schmidt.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `operator_entanglement` | `tools/oracle/gen_operator_schmidt.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `three_cnot_angles` | `tools/oracle/gen_synthesis.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `three_cnot_circuit` | `tools/oracle/gen_synthesis.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `synthesize` | `tools/oracle/gen_synthesis.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `mirror_from_weyl` | `tools/oracle/gen_weyl_mirror.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `mirror_weyl_coordinates` | `tools/oracle/gen_weyl_mirror.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `cnot_count_from_weyl` | `tools/oracle/gen_weyl_class.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `cnot_count` | `tools/oracle/gen_weyl_class.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+| `is_perfect_entangler` | `tools/oracle/gen_weyl_class.py` | SKIPPED / SKIPPED: SciPy dependency unavailable |
+
+`extension_fresh_counts_or_source_unavailable` checks the complete 30-function inventory. `extension_oracle_replay_both_types` dispatches every extension, requires ten values in each type or an explicit unavailable-source reason, and reports worst-bound ratios. `extension_endpoints_and_regime_changes` independently checks identity/CNOT/iSWAP/SWAP class endpoints, entangling power range and coordinate agreement, Schmidt normalization and operator entropy, synthesis up to its specified phase, mirror coordinate agreement, diamond arc transitions at pi, invalid chamber coordinates, negative tolerance and empty phase slices. These endpoints supplement D3 and D4.16; they do not establish exhaustive D3.7/D3.16 input-error coverage. The extension test also checks zero entangling power for a nontrivial local gate and symmetry of local equivalence. `extension_nonfinite_first_argument_names` checks NaN and both infinities for every extension in both types, including the error field. Focused SVERIF: 19 passed, 1 pre-existing F1 ignored; runtime 0.08 s.
+
+Validation follow-up: unavailable-source generation is byte-for-byte deterministic on rerun; `git diff --check`, lint standard v1, Ruff, Refurb and focused Clippy pass. The updated focused suite has 19 passed, one existing ignore, runtime 0.06 s. The first full gate passed Rust/std/no_std, C, wasm and Python binding checks, then stopped because the default staticcheck cache is read-only. An unchanged-gate retry uses workspace-local XDG/staticcheck/golangci caches and `/tmp` temporary files.
+
+Final gate result for this row: exit 1 at `XLL: UDF harness under wine`; no `GATE GREEN` was observed. The retry passed every preceding stage, including Go lint/race/cross builds, Perl, MATLAB/Octave, Excel replay/build, XLL cross-build and XLL static analysis. Wine then failed before running the harness because it cannot create `/run/user/1000/wine/server-*` on the sandbox's read-only filesystem. This is an environment limitation; gate logic was not changed. The XLL harness and full gate still need a writable Wine runtime. Fresh extension numerical generation/replay additionally needs SciPy; the successful source-available generator branch was not executed here and all 30 numerical measurements remain explicitly SKIPPED.

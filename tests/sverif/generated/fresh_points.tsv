@@ -110,3 +110,46 @@ u3_angles	-	0.7316888570785522;0.0;-0.10049628466367722;-0.6741898059844971;0.46
 u3_angles	-	0.07073719799518585;0.0;-0.930454671382904;0.359514057636261;-0.3288131356239319;0.9417420625686646;0.0023193208035081625;0.07069917023181915	3.0000000032326994;1.9067173986279589;-0.36871479401408108;-5.3126891307441522e-09	3.0000000032326994	-
 u3_angles	-	0.9996874928474426;0.0;-0.01666094735264778;-0.018635520711541176;0.002137912204489112;0.02490580454468727;-0.6855493783950806;0.7275968790054321	0.049999999815389183;1.4851663190481621;0.84128241883774557;9.3557379713441621e-12	1.485166319048162	-
 u3_angles	-	0.0049999793991446495;0.0;0.5929511785507202;0.8052229285240173;0.9626263976097107;-0.2707865834236145;-0.003944252151995897;-0.0030728920828551054	3.1315926528995379;-0.27421356319467777;-2.2055243911598805;-8.2387334966802078e-09	3.131592652899538	-
+# extension generator v1; seed 20261209; Python 3.14.4; mpmath 1.3.0; numpy 2.3.5; 60 digits
+# SKIPPED rxx: source unavailable: scipy required by tools/oracle/gen_gates2.py
+# SKIPPED ryy: source unavailable: scipy required by tools/oracle/gen_gates2.py
+# SKIPPED rzz: source unavailable: scipy required by tools/oracle/gen_gates2.py
+# SKIPPED cphase: source unavailable: scipy required by tools/oracle/gen_gates2.py
+# SKIPPED fsim: source unavailable: scipy required by tools/oracle/gen_gates2.py
+# SKIPPED controlled: source unavailable: scipy required by tools/oracle/gen_gates2.py
+# SKIPPED xyx_angles: source unavailable: scipy required by tools/oracle/gen_euler_other.py
+# SKIPPED xzx_angles: source unavailable: scipy required by tools/oracle/gen_euler_other.py
+# SKIPPED yzy_angles: source unavailable: scipy required by tools/oracle/gen_euler_other.py
+# SKIPPED zsx_angles: source unavailable: scipy required by tools/oracle/gen_euler_sx.py
+# SKIPPED psx_angles: source unavailable: scipy required by tools/oracle/gen_euler_sx.py
+# SKIPPED diamond_distance_from_phases: source unavailable: scipy required by tools/oracle/gen_diamond.py
+# SKIPPED diamond_distance_one_qubit: source unavailable: scipy required by tools/oracle/gen_diamond.py
+# SKIPPED canonical_overlap: source unavailable: scipy required by tools/oracle/gen_canonical_fidelity.py
+# SKIPPED canonical_process_fidelity: source unavailable: scipy required by tools/oracle/gen_canonical_fidelity.py
+# SKIPPED canonical_average_gate_infidelity: source unavailable: scipy required by tools/oracle/gen_canonical_fidelity.py
+# SKIPPED entangling_power_from_weyl: source unavailable: scipy required by tools/oracle/gen_ent_power.py
+# SKIPPED entangling_power: source unavailable: scipy required by tools/oracle/gen_ent_power.py
+# SKIPPED locally_equivalent: source unavailable: scipy required by tools/oracle/gen_ent_power.py
+# SKIPPED operator_schmidt_from_weyl: source unavailable: scipy required by tools/oracle/gen_operator_schmidt.py
+# SKIPPED operator_entanglement_from_weyl: source unavailable: scipy required by tools/oracle/gen_operator_schmidt.py
+# SKIPPED operator_entanglement: source unavailable: scipy required by tools/oracle/gen_operator_schmidt.py
+# SKIPPED three_cnot_angles: source unavailable: scipy required by tools/oracle/gen_synthesis.py
+# SKIPPED three_cnot_circuit: source unavailable: scipy required by tools/oracle/gen_synthesis.py
+# SKIPPED synthesize: source unavailable: scipy required by tools/oracle/gen_synthesis.py
+# SKIPPED mirror_from_weyl: source unavailable: scipy required by tools/oracle/gen_weyl_mirror.py
+# SKIPPED mirror_weyl_coordinates: source unavailable: scipy required by tools/oracle/gen_weyl_mirror.py
+# SKIPPED cnot_count_from_weyl: source unavailable: scipy required by tools/oracle/gen_weyl_class.py
+# SKIPPED cnot_count: source unavailable: scipy required by tools/oracle/gen_weyl_class.py
+# SKIPPED is_perfect_entangler: source unavailable: scipy required by tools/oracle/gen_weyl_class.py
+# extension source tools/oracle/gen_gates2.py sha256 35c7f003e68fc616c5b412f5ceefead1079c8c415a39f552f87cc0185734ef93
+# extension source tools/oracle/gen_euler_other.py sha256 759ed76a50b6ec69969c7d5221276e41dda0009cfe94e7d32150da30705edbc4
+# extension source tools/oracle/gen_euler_sx.py sha256 b30bdbc6e6ef23f98190cf93743f362c1b6a58a2ebf88b250ee3ec19543135d5
+# extension source tools/oracle/gen_diamond.py sha256 44fbccdb7540af18f2a93a01c933398440cefefe4aa6f37ca0b4f4b6af3346e3
+# extension source tools/oracle/gen_canonical_fidelity.py sha256 7b40728688d94847b12d956b3e549fc467e56080584c27b60f1290bb311cb084
+# extension source tools/oracle/gen_ent_power.py sha256 dad4a6b1910701064e5f5c42e9db510407a093b7eb90ad6a342251d3293057f7
+# extension source tools/oracle/gen_operator_schmidt.py sha256 351d34f461cecd9f453ba1a113c2968d1b30c715da8ad416af599415b2b0ffc2
+# extension source tools/oracle/gen_synthesis.py sha256 ddb383673295b59663e9e44aba0b8ffa5e40da1eba0f0d2647ae2db8d0abeecd
+# extension source tools/oracle/gen_weyl_mirror.py sha256 ea3aded6cefa53153f9ca7975fe64b1ad3552677dd88fae9788ce64048207e08
+# extension source tools/oracle/gen_weyl_class.py sha256 18d87c278d372ff2e0ef676de0e8e9b8eafef6c659bbc0ba1306a5468e54f1ff
+# extension source tools/oracle/formulas.py sha256 876a2d460a0f5705c9bac7927f9da1d0d9d0fa6ff20e85930f4f21a49f43e424
+# extension source tools/oracle/mirror.py sha256 c932f7a9f846fbd8ace4385f62f7c2aa20ced68135a56eb4cbf8275a85a3d859
