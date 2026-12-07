@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Prove the scenarios of features/pyo3_package.feature: one test per scenario.
 
@@ -19,7 +18,6 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-
 from pyrmunitary import _native as native
 
 ROOT = Path(__file__).resolve().parents[2]
