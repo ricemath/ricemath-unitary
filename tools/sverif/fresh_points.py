@@ -22,6 +22,7 @@ import pathlib
 import platform
 import sys
 from collections.abc import Callable, Iterable
+from itertools import chain
 
 import mpmath
 import numpy as np
@@ -408,8 +409,7 @@ def extensions() -> None:
         if not line.startswith(("# extension", "# SKIPPED"))
         and (
             line.startswith("#")
-            or line.split("\t")[0]
-            not in {fn for names in EXTENSIONS.values() for fn in names}
+            or line.split("\t")[0] not in set(chain.from_iterable(EXTENSIONS.values()))
         )
     ]
     sys.path.insert(0, str(ROOT / "tools" / "oracle"))

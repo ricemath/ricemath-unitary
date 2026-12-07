@@ -699,3 +699,58 @@ fn extension_endpoints_and_regime_changes() {
     extension_endpoints::<f64>();
     extension_endpoints::<f32>();
 }
+
+/// D3.7/D3.16 extension first-argument errors, including both floating-point types.
+fn extension_nonfinite<T: Float>() {
+    for name in EXTENSIONS {
+        let (len, field) = match name {
+            "rxx" | "ryy" | "rzz" => (1, "theta"),
+            "cphase" => (1, "phi"),
+            "fsim" => (2, "theta"),
+            "diamond_distance_from_phases" => (2, "phases"),
+            "diamond_distance_one_qubit" => (16, "u"),
+            "canonical_overlap"
+            | "canonical_process_fidelity"
+            | "canonical_average_gate_infidelity" => (6, "c"),
+            "locally_equivalent" => (65, "u"),
+            "three_cnot_angles"
+            | "entangling_power_from_weyl"
+            | "operator_schmidt_from_weyl"
+            | "operator_entanglement_from_weyl"
+            | "mirror_from_weyl"
+            | "is_perfect_entangler" => (3, "c"),
+            "three_cnot_circuit" => (3, "angles"),
+            "cnot_count_from_weyl" => (4, "c"),
+            "cnot_count" => (33, "u"),
+            "synthesize"
+            | "mirror_weyl_coordinates"
+            | "operator_entanglement"
+            | "entangling_power" => (32, "u"),
+            _ => (8, "u"),
+        };
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut args = vec![0.0; len];
+            args[0] = bad;
+            let p = Point {
+                function: name.to_string(),
+                ints: vec![],
+                args,
+                o: vec![],
+                scale: 1.0,
+                upstream: vec![],
+                ty: String::new(),
+                k: 32.0,
+            };
+            assert!(
+                matches!(eval_extension::<T>(&p), Err(Error::InvalidInput { name: got, .. }) if got == field),
+                "{name}: expected {field}"
+            );
+        }
+    }
+}
+
+#[test]
+fn extension_nonfinite_first_argument_names() {
+    extension_nonfinite::<f64>();
+    extension_nonfinite::<f32>();
+}
