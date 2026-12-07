@@ -4,3 +4,4 @@ Plan: add include list to Cargo.toml (plus extra paths tests read), target/ in .
 node tests, release.yml, checklist section; then prove with cargo package + cargo test in a copy.
 - edited Cargo.toml include + .gitignore; next: packaged-test experiment
 - 2026-12-07T18:31:03Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: .gitignore, Cargo.toml, docs/worker-notes/demand-366d0e27ec6a4dd3b41ebacf56ef8da9.md.
+- gate step added and run; packed-copy cargo test cannot pass (normalized Cargo.toml, lint self-test); next node tests, release.yml
