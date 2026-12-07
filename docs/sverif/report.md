@@ -136,4 +136,8 @@ Output: `rx per-function f32 policy: missing`; `rx citation locator: missing`.
 
 Gate environment: the requested target/sverif-tmp setting causes the unchanged Octave package test to fail with `out_dir is inside the source tree`. Its builder explicitly requires an output directory outside the checkout. A task-specific temporary directory under the system temporary root fixes this environment conflict; XDG_CACHE_HOME remains target/sverif-cache. No gate step or protected source was changed. The package test also requires no concurrent progress-note edits because it stamps every checkout file.
 
+Final full-gate result: exit 1 at `XLL: UDF harness under wine`, after all preceding checks passed, including Octave with the external temporary directory. Directly rerunning the unchanged Wine command fails before loading the harness: `wineserver: mkdir <runtime>/wine/server-<id>: Read-only file system` (runtime path identifiers redacted). The installed Wine cannot create its server directory in this sandbox; task-local TMPDIR and XDG_RUNTIME_DIR do not redirect it. This is an environment limitation included in F2, not an XLL correctness finding. No `GATE GREEN` result was observed in this session; the final harness/full gate require a writable Wine runtime in the review environment.
+
+Reproduction of the full-gate rerun: `TMPDIR=<task-local-directory-outside-checkout> XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`. No step was bypassed. The original prescribed target/ TMPDIR run and the corrected rerun both exposed their respective environment failures rather than passing the gate.
+
 SVERIF: C 2026-12-06 289d8e39ad615b5abfa1e4b05b02479fbb300173
