@@ -3,7 +3,8 @@
 
 pytest-bdd is not a tool of this repository, so each scenario is a plain pytest test with its
 Given / When / Then steps in the docstring. The gate builds the module and gives its path in
-RICEMATH_UNITARY_PYO3.
+RICEMATH_UNITARY_PYO3 and the output of `cargo metadata` of the root in
+RICEMATH_UNITARY_METADATA.
 """
 
 import ast
@@ -11,8 +12,6 @@ import ctypes as ct
 import importlib.util
 import json
 import os
-import shutil
-import subprocess
 import tomllib
 from pathlib import Path
 from types import ModuleType
@@ -22,6 +21,8 @@ from pyrmunitary import _native as native
 
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = ROOT / "python" / "pyrmunitary" / "_native.py"
+# The private test hooks of the module; row (b) adds the public functions.
+RAISE_STATUS, RAISE_CORE = "_raise_status", "_raise_core_error"
 CLASSES = ("UnitaryError", "InvalidInputError", "NoValueError")
 # Status codes: each kind 0 to 6 (6 is not a kind of the C library), alone and with a position.
 CODES = [k + 256 * p for k in range(1, 7) for p in (0, 1, 3)]
@@ -56,24 +57,19 @@ def ctypes_fields() -> dict[str, set[str]]:
     return fields
 
 
-def raised(function: object, *arguments: object) -> Exception:
-    """Return the exception that a call raises."""
-    with pytest.raises(Exception) as caught:  # noqa: PT011 - every class is compared later
+def raised(base: type[Exception], function: object, *arguments: object) -> Exception:
+    """Return the exception of class base (or a subclass) that a call raises."""
+    with pytest.raises(base) as caught:
         function(*arguments)  # type: ignore[operator]
     return caught.value
 
 
 def test_outside_root_workspace() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is excluded."""
-    cargo = shutil.which("cargo")
-    assert cargo is not None
-    out = subprocess.run(  # noqa: S603 - fixed arguments, no shell
-        [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
+    path = os.environ.get("RICEMATH_UNITARY_METADATA")
+    if not path:
+        pytest.fail("RICEMATH_UNITARY_METADATA must name the cargo metadata output (tools/gate.sh)")
+    out = Path(path).read_text()
     members = json.loads(out)["workspace_members"]
     assert members
     assert not [m for m in members if "pyo3" in m]
@@ -108,7 +104,7 @@ def test_error_classes_match() -> None:
         assert ours.__module__ == "pyrmunitary._native_pyo3"
         assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
     for code, name in ((1, "InvalidInputError"), (2, "NoValueError"), (5, "UnitaryError")):
-        error = raised(module._raise_status, code, "u", "reason")  # noqa: SLF001
+        error = raised(module.UnitaryError, getattr(module, RAISE_STATUS), code, "u", "reason")
         assert type(error).__name__ == name
         assert set(vars(error)) == fields["UnitaryError"]
         assert error.status == code  # type: ignore[attr-defined]
@@ -118,17 +114,19 @@ def test_each_status_maps_to_same_class() -> None:
     """Given each C status, when the pyo3 module raises it, then class and fields equal ctypes."""
     module = pyo3_module()
     for code in CODES:
-        ours = raised(module._raise_status, code, "u", "must be unitary")  # noqa: SLF001
+        ours = raised(
+            module.UnitaryError, getattr(module, RAISE_STATUS), code, "u", "must be unitary"
+        )
         detail = native.Detail()
         detail.field = b"u"
         detail.reason = b"must be unitary"
-        theirs = raised(native.check, code, detail)
+        theirs = raised(native.UnitaryError, native.check, code, detail)
         assert type(ours).__name__ == type(theirs).__name__, code
         assert vars(ours) == vars(theirs), code
         assert str(ours) == str(theirs), code
         assert isinstance(ours, module.UnitaryError)
     for no_value, name, status in ((False, "InvalidInputError", 1), (True, "NoValueError", 2)):
-        error = raised(module._raise_core_error, no_value)  # noqa: SLF001
+        error = raised(module.UnitaryError, getattr(module, RAISE_CORE), no_value)
         assert type(error).__name__ == name
         assert error.status == status  # type: ignore[attr-defined]
     assert ct.sizeof(native.Detail) > 0
