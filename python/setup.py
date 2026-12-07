@@ -61,9 +61,12 @@ class PlatformWheel(bdist_wheel):
         return "py3", "none", platform
 
 
+BUILD = ROOT / "target" / "python-build"
+BUILD.mkdir(parents=True, exist_ok=True)
+
 setup(
     distclass=PlatformDistribution,
-    # Keep build output in the ignored target/ folder, not in python/.
-    options={"build": {"build_base": str(ROOT / "target" / "python-build")}},
+    # Keep build output and egg-info in the ignored target/ folder, not in python/.
+    options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
 )
