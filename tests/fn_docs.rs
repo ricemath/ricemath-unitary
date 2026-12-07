@@ -78,7 +78,8 @@ fn unrelated_docs_comments_and_strings_do_not_count() {
 fn rx_states_numeric_policy_and_missing_locator() {
     // Given the rx docs, when read, then the f32 policy is stated and the locator stays missing.
     let s = include_str!("../src/gates.rs");
-    let doc = &s[s.find("/// The rotation `Rx(theta)").expect("rx doc")..s.find("pub fn rx<").expect("rx")];
+    let doc = &s
+        [s.find("/// The rotation `Rx(theta)").expect("rx doc")..s.find("pub fn rx<").expect("rx")];
     assert!(doc.contains("Numeric policy") && doc.contains("`f32`") && doc.contains("radians"));
     assert!(doc.contains("locator in a\n/// source text is `missing`"));
 }
