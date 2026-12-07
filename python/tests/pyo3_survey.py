@@ -18,7 +18,8 @@ if mode == "none":
 elif mode != "installed":
     spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", mode)
     if spec is None or spec.loader is None:
-        raise SystemExit(f"cannot load pyrmunitary._native_pyo3 from {mode}")
+        print("cannot load pyrmunitary._native_pyo3 from", mode, file=sys.stderr)
+        sys.exit(2)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     sys.modules["pyrmunitary._native_pyo3"] = module
