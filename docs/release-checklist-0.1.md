@@ -121,3 +121,46 @@ Run as `nice -n 10 tools/gate.sh` with version 0.1.0. Last lines:
     GATE GREEN
 
 (The local path after the crate version is left out.)
+
+## crates.io package
+
+`Cargo.toml` has an `include` list: the Rust crate and its release files only. The gate step
+`crates.io package: file list and size` checks the list of `cargo package --list --allow-dirty --offline`
+and the size of its gzip tar archive. Its output line on this repository:
+
+    crates.io package ok: 84 files, archive 364719 bytes
+
+Extra paths of the `include` list (tuple `EXTRA` of the gate step): **none**. The tests of the crate's
+functions read only files under `tests/` (`tests/data/`, `tests/fixtures/`), and `src/lib.rs` reads
+`CITATION.cff` and `Cargo.lock`; all of these are in the package.
+
+Files left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its
+functions, not the tests of the repository), each by one `"!/..."` entry at the end of `include`:
+
+- `tests/doc_examples.rs`: reads `docs/metadata.toml`, `docs/guide/` and the `docs/*.md` pages linked from
+  `README.md`, and checks the `Cargo.toml` that cargo rewrites in the package.
+- `tests/fn_docs.rs`: reads `tools/gate.sh` and runs `tools/lint/check_fn_docs.py`.
+- `tests/lint_standard.rs`: runs the lint self-test of `tools/lint/` on the whole repository.
+- `tests/sverif.rs`: reads `spec/`, `go/*.go` and `capi/include/ricemath_unitary.h`.
+- `examples/validation_report.rs`: reads `docs/validation-report.json`.
+
+### Trusted publishing (owner steps, after the first publish by hand)
+
+1. crates.io, crate `ricemath-unitary`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-unitary-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: make the environment `crates-io` with required reviewers.
+3. A pushed tag `v<version>` then runs `.github/workflows/release.yml`; it publishes nothing for a
+   version that is on crates.io.
+
+### Proof (run once, not a gate step)
+
+`cargo package --allow-dirty --offline`, last line:
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+
+`cargo test --offline` in a copy of `package/ricemath-unitary-0.1.0/` in a temporary folder outside the
+repository (exit 0, every test passed), last line:
+
+    all doctests ran in 0.48s; merged doctests compilation took 0.44s
+
+The tests left out above still run in the repository through `tools/gate.sh`.

@@ -88,6 +88,51 @@ for creator in creators:
             ".zenodo.json creator orcid must be an empty string")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+# Paths outside the fixed allow list that a test or build of the packed crate reads (none so far).
+EXTRA = ()
+ALLOWED = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+           "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff"}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"crates.io package: {message}")
+
+
+run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                     capture_output=True, text=True, check=False)
+require(run.returncode == 0, f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = (path in ALLOWED or path in EXTRA or path.startswith(("src/", "tests/", "examples/"))
+               or any(path.startswith(extra.rstrip("/") + "/") for extra in EXTRA))
+    require(allowed, f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    require(path in paths, f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package ok: {len(paths)} files, archive {size} bytes")
+PYPACKAGE
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
