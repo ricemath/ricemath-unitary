@@ -80,14 +80,14 @@ def outcome(function: Callable[..., object], *arguments: object) -> tuple:
         return ("error", type(error).__name__, getattr(error, "status", None))
 
 
-def call(name: str, *arguments: object) -> Any:
-    """Call a ctypes function by name; the names are made at import time, so static checkers do not see them."""
-    return getattr(functions, name)(*arguments)
+def ctypes_function(name: str) -> Callable[..., Any]:
+    """Return a ctypes function by name; pyright cannot see names made at import time."""
+    return getattr(functions, name)
 
 
 def mat4() -> object:
     """Return a sample two-qubit unitary from the ctypes layer."""
-    return call("canonical_gate", 0.4, 0.3, 0.1)
+    return ctypes_function("canonical_gate")(0.4, 0.3, 0.1)
 
 
 def good(kind: str) -> object:
@@ -95,11 +95,11 @@ def good(kind: str) -> object:
     samples: dict[str, Callable[[], object]] = {
         "r": lambda: 0.3,
         "n": lambda: 2,
-        "mat2": lambda: call("u3", 0.3, 0.2, 0.1),
+        "mat2": lambda: ctypes_function("u3")(0.3, 0.2, 0.1),
         "mat4": mat4,
         "v3": lambda: (0.3, 0.2, 0.1),
         "v4": lambda: (0.1, 0.2, 0.3, -0.6),
-        "slice": lambda: [z for row in call("rx", 0.3) for z in row],
+        "slice": lambda: [z for row in ctypes_function("rx")(0.3) for z in row],
     }
     return samples[kind]()
 
@@ -107,7 +107,8 @@ def good(kind: str) -> object:
 def good_arguments(name: str) -> list[object]:
     """Return valid sample arguments of one function; kron_factor needs a product of two gates."""
     if name == "kron_factor":
-        return [call("kron", call("u3", 0.3, 0.2, 0.1), call("u3", 0.5, 0.4, 0.2))]
+        u3 = ctypes_function("u3")
+        return [ctypes_function("kron")(u3(0.3, 0.2, 0.1), u3(0.5, 0.4, 0.2))]
     return [good(k) for k in KINDS[name]]
 
 
