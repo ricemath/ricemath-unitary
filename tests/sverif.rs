@@ -691,7 +691,11 @@ fn euler_regime_changes_rebuild_the_operator() {
             ("zyz", zyz_angles(&u).unwrap()),
             ("u3", u3_angles(&u).unwrap()),
         ] {
-            assert!([a.theta, a.phi, a.lambda, a.phase].iter().all(|x| x.is_finite()));
+            assert!(
+                [a.theta, a.phi, a.lambda, a.phase]
+                    .iter()
+                    .all(|x| x.is_finite())
+            );
             let g = if name == "u3" {
                 u3(a.theta, a.phi, a.lambda).unwrap()
             } else {
@@ -710,7 +714,7 @@ fn euler_regime_changes_rebuild_the_operator() {
 
 /// D2.19: a scaled (non-unitary, defect under 2^-10) two-qubit input gives the Weyl coordinates
 /// of its polar factor. The slice functions (`process_fidelity` and the like) do not polish: see
-/// the report, finding F3.
+/// the report, finding F2a.
 #[test]
 fn near_unitary_inputs_give_the_polar_factor_value() {
     let q = core::f64::consts::FRAC_PI_4;
