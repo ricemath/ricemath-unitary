@@ -251,6 +251,6 @@ test("release workflow publishes on tags only, with trusted publishing", () => {
   assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n        if: steps\.exists\.outputs\.found == 'false'\n        id: auth/);
   assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
   const actions = [...workflow.matchAll(/uses: (.*)/g)].map((match) => match[1]);
-  assert.equal(actions.length, 6);
+  assert.equal(actions.length, 5);
   for (const action of actions) assert.match(action, /^[a-z-]+\/[a-z-]+@[0-9a-f]{40} # v[0-9.]+$/);
 });
