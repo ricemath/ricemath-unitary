@@ -397,7 +397,7 @@ def extension_input(formulas: object, rng: object, group: str, fn: str, i: int) 
 
 
 def extensions() -> None:
-    """Append extension rows atomically, preserving the original-scope fresh references.
+    """Assemble extension rows before writing, preserving original-scope references.
 
     Missing source dependencies produce explicit SKIPPED records, never substitute values.
     Numerical failures propagate without replacing the existing reference file.
