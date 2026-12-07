@@ -121,3 +121,40 @@ Run as `nice -n 10 tools/gate.sh` with version 0.1.0. Last lines:
     GATE GREEN
 
 (The local path after the crate version is left out.)
+
+## crates.io package
+
+`Cargo.toml` has an `include` list: the Rust crate and its release files only. The gate step
+`crates.io package: file list and size` checks the list of `cargo package --list --allow-dirty --offline`
+and the size of its gzip tar archive. Its output line on this repository:
+
+    crates.io package ok: 89 files, archive 384402 bytes
+
+Extra paths of the `include` list (tuple `EXTRA` of the gate step): **none**. Tests read files that are
+not in the list (see "Proof" below); that is an open point for the owner, so no extra path was added.
+
+### Trusted publishing (owner steps, after the first publish by hand)
+
+1. crates.io, crate `ricemath-unitary`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-unitary-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: make the environment `crates-io` with required reviewers.
+3. A pushed tag `v<version>` then runs `.github/workflows/release.yml`; it publishes nothing for a
+   version that is on crates.io.
+
+### Proof (run once, not a gate step)
+
+`cargo package --allow-dirty --offline`, last line:
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.50s
+
+`cargo test --offline` in a copy of `package/ricemath-unitary-0.1.0/` outside the repository, last line:
+
+    error: could not compile `ricemath-unitary` (test "doc_examples") due to 1 previous error
+
+**It does not pass.** Tests under `tests/` read repository files outside the package: `docs/metadata.toml`,
+`docs/validation-report.json`, `docs/guide/`, seven `docs/*.md` pages linked from `README.md`, `spec/`,
+`go/*.go`, `capi/include/ricemath_unitary.h`, `tools/gate.sh` and `tools/lint/` (`doc_examples`,
+`fn_docs`, `lint_standard`, `sverif`). With all of these copied in, two tests still fail:
+`package_metadata_is_within_limits` (cargo rewrites `Cargo.toml` in the package, so `keywords` spans
+several lines) and `lint_standard_self_test` (it checks a copy of the whole repository). This row may not
+change tests, so the open point goes to the owner.
