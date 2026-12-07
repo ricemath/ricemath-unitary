@@ -20,12 +20,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # Print the backend, the public names with signatures, and the error classes of one import.
 SURVEY = """
-import inspect, json, sys
-if sys.argv[1] == "none":
+import inspect, json, os, sys
+mode = os.environ["PYRMUNITARY_SURVEY"]
+if mode == "none":
     sys.modules["pyrmunitary._native_pyo3"] = None
-elif sys.argv[1] != "installed":
+elif mode != "installed":
     import importlib.util
-    spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", sys.argv[1])
+    spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", mode)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     sys.modules["pyrmunitary._native_pyo3"] = module
@@ -56,10 +57,11 @@ def survey(mode: str, *, source: bool) -> list:
     """Import pyrmunitary in a new process; source=True puts the repository package first."""
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     env.pop("PYRMUNITARY_NO_PYO3", None)
+    env["PYRMUNITARY_SURVEY"] = mode
     if source:
         env["PYTHONPATH"] = str(ROOT / "python")
     output = subprocess.run(
-        [sys.executable, "-c", SURVEY, mode],
+        [sys.executable, "-c", SURVEY],
         check=True,
         capture_output=True,
         text=True,
