@@ -373,7 +373,7 @@ mod common {
                         }
                         "makhlin_from_weyl" => {
                             args = vec![t, 0.0, 0.0]; let c = (2.0 * t).cos();
-                            vec![c * c, 0.0, 4.0 * c * c - 1.0]
+                            vec![c * c, 0.0, 2.0 * c * c + 1.0]
                         }
                         "weyl_chamber" => {
                             args = vec![t, t, -t, -t]; vec![t / 2.0, 0.0, 0.0]
@@ -418,7 +418,8 @@ mod common {
                         else { args.iter().chain(&oracle).fold(1.0_f64, |a, b| a.max(b.abs())) };
                     let eps = if wide { f64::EPSILON } else { f64::from(f32::EPSILON) };
                     let r = Row { function: name, case: "binding_fresh", error: "-", dim, args, oracle, bound: bounds[name] * eps * scale };
-                    assert!(if wide { table!(f64, r, false, wide) } else { table!(f32, r, false, narrow) }, "{name} C/Rust agreement");
+                    let nulls = false;
+                    assert!(if wide { table!(f64, r, nulls, wide) } else { table!(f32, r, nulls, narrow) }, "{name} C/Rust agreement");
                 }
                 assert_eq!(seen.len(), 10);
             }
