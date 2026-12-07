@@ -110,6 +110,8 @@ def test_wheels_workflow_builds_with_maturin_and_does_not_publish() -> None:
     ]
     assert "secrets." not in text
     commands = [line for line in text.lower().splitlines() if not line.lstrip().startswith("#")]
+    # The cargo flag --release is a build profile, not a release step.
+    commands = [re.sub(r"--release\b", "", c) for c in commands]
     assert not [c for c in commands if re.search(r"publish|twine|pypi|release", c)], commands
 
 

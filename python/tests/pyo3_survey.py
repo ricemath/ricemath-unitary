@@ -25,7 +25,11 @@ names = {}
 for n in u.__all__:
     value = getattr(u, n)
     if n.islower() and callable(value):
-        names[n] = str(inspect.signature(value))
+        # Compare names, kinds and defaults; the pyo3 module carries its types in the .pyi stub.
+        signature = inspect.signature(value)
+        empty = inspect.Signature.empty
+        bare = [p.replace(annotation=empty) for p in signature.parameters.values()]
+        names[n] = str(signature.replace(parameters=bare, return_annotation=empty))
     elif isinstance(value, type) and issubclass(value, BaseException):
         names[n] = [c.__name__ for c in value.__mro__]
     else:
