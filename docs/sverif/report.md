@@ -84,7 +84,7 @@ Fresh replay passes in both types except F1. The new freshness test compares inp
 | D5.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D5.7 | SKIPPED | cgo exposes the 26 original functions; 30 extension names absent, but open-row status cannot be queried under the service-access prohibition (F2). |
 | D5.8 | SKIPPED | ctypes stub exposes original functions; 30 extension names absent, but open-row status is unavailable (F2). |
-| D5.9 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D5.9 | yes | Gate wasm replay has equal bits; Python has 31 passing tests; Go and cgo race/replay tests pass. These prove existing fixtures, not D5.10 fresh-point coverage. |
 | D5.10 | SKIPPED | No independent fresh-point cross-binding replay was implemented; existing binding fixture replay is narrower evidence (F2). |
 | D5.11 | SKIPPED | No pyo3/SIMD comparison performed; absence/open chains are excluded from findings by owner rule (F2). |
 | D5.12 | SKIPPED | F2: complete wasm concurrency evidence not established; capi/tests/threads.rs, wasm/tests and tools/gate.sh contain the concurrency checks; no shared error state in C finish path. |
@@ -133,5 +133,7 @@ Output: `rx per-function f32 policy: missing`; `rx citation locator: missing`.
 ## Validation
 
 `cargo test --offline --locked -j 2 --test sverif`: 15 passed, 0 failed, 1 ignored, runtime 0.05 s. Focused Clippy passes with -D warnings. `python3 -I tools/lint/check_lints.py`: lint standard v1: ok, 1 baseline exceptions. All 95 statement IDs are represented exactly once; five follow-up blocks were checked for required fields. No core implementation, binding, spec, oracle, original fixture or shared test helper was changed.
+
+Gate environment: the requested target/sverif-tmp setting causes the unchanged Octave package test to fail with `out_dir is inside the source tree`. Its builder explicitly requires an output directory outside the checkout. A task-specific temporary directory under the system temporary root fixes this environment conflict; XDG_CACHE_HOME remains target/sverif-cache. No gate step or protected source was changed. The package test also requires no concurrent progress-note edits because it stamps every checkout file.
 
 SVERIF: C 2026-12-06 289d8e39ad615b5abfa1e4b05b02479fbb300173
