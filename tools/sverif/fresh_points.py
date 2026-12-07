@@ -4,6 +4,12 @@ Imports the oracle of tools/oracle/formulas.py (route O, mpmath at 60 digits)
 and its route X (numpy, scipy). Writes tests/sverif/generated/fresh_points.tsv.
 Usage:
     python3 tools/sverif/fresh_points.py [--upstream-src PATH]
+    python3 tools/sverif/fresh_points.py --extensions-only
+
+Extension rows add type, k and case after the original six columns. The k is
+measured by the independent float mirror, as in the extension spec generators.
+--extensions-only preserves the original-scope rows and records missing oracle
+dependencies explicitly; it never calls the library under test.
 """
 
 import argparse
@@ -241,7 +247,6 @@ def extension_values(modules: dict, fn: str, a: list, dtype: type) -> tuple:
     """Evaluate independent definition modules; return O, scale and mirror-derived k."""
     f = modules["gates2"]
     formulas = modules["canonical_fidelity"].f
-    mp = formulas.mp
     eps = float(np.finfo(dtype).eps)
     if fn in EXTENSIONS["gates2"]:
         o = f.oracle(fn, a, "O")
@@ -265,6 +270,14 @@ def extension_values(modules: dict, fn: str, a: list, dtype: type) -> tuple:
                 float(fields[5]),
                 float(fields[6]),
             )
+    return extension_special(modules, fn, a, dtype)
+
+
+def extension_special(modules: dict, fn: str, a: list, dtype: type) -> tuple:
+    """Evaluate Euler, canonical, mirror and classification definitions."""
+    formulas = modules["canonical_fidelity"].f
+    mp = formulas.mp
+    eps = float(np.finfo(dtype).eps)
     if fn in EXTENSIONS["euler_other"]:
         module = modules["euler_other"]
         w = module.CLIFFORDS[fn[:3]]
@@ -334,6 +347,55 @@ def extension_values(modules: dict, fn: str, a: list, dtype: type) -> tuple:
     return o, scale, max(32, 2 ** math.ceil(math.log2(max(1, 8 * units))))
 
 
+def extension_input(formulas: object, rng: object, group: str, fn: str, i: int) -> list:
+    """Draw seeded inputs independently of the crate and the original fixtures."""
+    c = sorted(rng.uniform(0.09, 0.70, 3), reverse=True)
+    c[2] *= (-1) ** i
+    unitary = flat(npc(formulas.g_can(*map(mpmath.mpf, c))))
+    qubit = flat(npc(formulas.g_u3(*map(mpmath.mpf, rng.uniform(0.2, 2.7, 3)))))
+    a = c
+    if group == "gates2":
+        a = (
+            qubit
+            if fn == "controlled"
+            else list(rng.uniform(-3, 3, 2 if fn == "fsim" else 1))
+        )
+    elif group in ("euler_other", "euler_sx"):
+        a = qubit
+    elif group == "diamond":
+        a = (
+            list(rng.uniform(-2, 2, 5))
+            if fn.endswith("phases")
+            else qubit + flat(npc(formulas.g_rx(mpmath.mpf(rng.uniform(0.2, 2)))))
+        )
+    elif group == "canonical_fidelity":
+        a = c + list(rng.uniform(-0.6, 0.6, 3))
+    elif fn == "locally_equivalent":
+        a = (
+            unitary
+            + (
+                unitary
+                if i % 2
+                else flat(npc(formulas.g_can(*map(mpmath.mpf, [0.71, 0.31, 0.11]))))
+            )
+            + [0.001]
+        )
+    elif fn in (
+        "entangling_power",
+        "operator_entanglement",
+        "synthesize",
+        "mirror_weyl_coordinates",
+    ):
+        a = unitary
+    elif fn == "cnot_count":
+        a = [*unitary, 0.001]
+    elif fn == "cnot_count_from_weyl":
+        a = [*c, 0.001]
+    elif fn == "three_cnot_circuit":
+        a = [PI / 2 - 2 * c[2], 2 * c[0] - PI / 2, PI / 2 - 2 * c[1]]
+    return a
+
+
 def extensions() -> None:
     """Append extension rows atomically, preserving the original-scope fresh references.
 
@@ -384,59 +446,7 @@ def extensions() -> None:
         for group, names in EXTENSIONS.items():
             for fn in names:
                 for i in range(10):
-                    c = sorted(rng.uniform(0.09, 0.70, 3), reverse=True)
-                    c[2] *= (-1) ** i
-                    unitary = flat(npc(formulas.g_can(*map(mpmath.mpf, c))))
-                    qubit = flat(
-                        npc(formulas.g_u3(*map(mpmath.mpf, rng.uniform(0.2, 2.7, 3))))
-                    )
-                    a = c
-                    if group == "gates2":
-                        a = (
-                            qubit
-                            if fn == "controlled"
-                            else list(rng.uniform(-3, 3, 2 if fn == "fsim" else 1))
-                        )
-                    elif group in ("euler_other", "euler_sx"):
-                        a = qubit
-                    elif group == "diamond":
-                        a = (
-                            list(rng.uniform(-2, 2, 5))
-                            if fn.endswith("phases")
-                            else qubit
-                            + flat(npc(formulas.g_rx(mpmath.mpf(rng.uniform(0.2, 2)))))
-                        )
-                    elif group == "canonical_fidelity":
-                        a = c + list(rng.uniform(-0.6, 0.6, 3))
-                    elif fn == "locally_equivalent":
-                        a = (
-                            unitary
-                            + (
-                                unitary
-                                if i % 2
-                                else flat(
-                                    npc(
-                                        formulas.g_can(
-                                            *map(mpmath.mpf, [0.71, 0.31, 0.11])
-                                        )
-                                    )
-                                )
-                            )
-                            + [0.001]
-                        )
-                    elif fn in (
-                        "entangling_power",
-                        "operator_entanglement",
-                        "synthesize",
-                        "mirror_weyl_coordinates",
-                    ):
-                        a = unitary
-                    elif fn == "cnot_count":
-                        a = unitary + [0.001]
-                    elif fn == "cnot_count_from_weyl":
-                        a = c + [0.001]
-                    elif fn == "three_cnot_circuit":
-                        a = [PI / 2 - 2 * c[2], 2 * c[0] - PI / 2, PI / 2 - 2 * c[1]]
+                    a = extension_input(formulas, rng, group, fn, i)
                     a = [r32(v) for v in a]
                     for dtype, ty in ((np.float64, "f64"), (np.float32, "f32")):
                         o, scale, k = extension_values(modules, fn, a, dtype)

@@ -631,7 +631,7 @@ fn extension_oracle_replay_both_types() {
 
 /// D3 extension endpoints and D4.16, with independent closed forms and rebuild outcomes.
 fn extension_endpoints<T: Float>() {
-    use ricemath_unitary::{distance as d, invariants as inv, kak as k, local as l, weyl as w};
+    use ricemath_unitary::{invariants as inv, kak as k, local as l, weyl as w};
     let z = T::ZERO;
     let tol = T::from_usize(8192) * T::EPSILON;
     for (c, count, perfect) in [
@@ -664,6 +664,13 @@ fn extension_endpoints<T: Float>() {
             assert!((*a - b).abs() <= tol);
         }
     }
+    extension_diamond_edges::<T>();
+}
+
+fn extension_diamond_edges<T: Float>() {
+    use ricemath_unitary::{distance as d, weyl as w};
+    let z = T::ZERO;
+    let tol = T::from_usize(8192) * T::EPSILON;
     for gap in [T::ZERO, T::EPSILON, T::PI - tol, T::PI, T::PI + tol] {
         let got = d::diamond_distance_from_phases(&[z, gap]).unwrap();
         let want = if gap <= T::PI {
