@@ -141,3 +141,15 @@ u3_angles	-	0.0049999793991446495;0.0;0.5929511785507202;0.8052229285240173;0.96
 # SKIPPED cnot_count_from_weyl: source unavailable: scipy required by tools/oracle/gen_weyl_class.py
 # SKIPPED cnot_count: source unavailable: scipy required by tools/oracle/gen_weyl_class.py
 # SKIPPED is_perfect_entangler: source unavailable: scipy required by tools/oracle/gen_weyl_class.py
+# extension source tools/oracle/gen_gates2.py sha256 35c7f003e68fc616c5b412f5ceefead1079c8c415a39f552f87cc0185734ef93
+# extension source tools/oracle/gen_euler_other.py sha256 759ed76a50b6ec69969c7d5221276e41dda0009cfe94e7d32150da30705edbc4
+# extension source tools/oracle/gen_euler_sx.py sha256 b30bdbc6e6ef23f98190cf93743f362c1b6a58a2ebf88b250ee3ec19543135d5
+# extension source tools/oracle/gen_diamond.py sha256 44fbccdb7540af18f2a93a01c933398440cefefe4aa6f37ca0b4f4b6af3346e3
+# extension source tools/oracle/gen_canonical_fidelity.py sha256 7b40728688d94847b12d956b3e549fc467e56080584c27b60f1290bb311cb084
+# extension source tools/oracle/gen_ent_power.py sha256 dad4a6b1910701064e5f5c42e9db510407a093b7eb90ad6a342251d3293057f7
+# extension source tools/oracle/gen_operator_schmidt.py sha256 351d34f461cecd9f453ba1a113c2968d1b30c715da8ad416af599415b2b0ffc2
+# extension source tools/oracle/gen_synthesis.py sha256 ddb383673295b59663e9e44aba0b8ffa5e40da1eba0f0d2647ae2db8d0abeecd
+# extension source tools/oracle/gen_weyl_mirror.py sha256 ea3aded6cefa53153f9ca7975fe64b1ad3552677dd88fae9788ce64048207e08
+# extension source tools/oracle/gen_weyl_class.py sha256 18d87c278d372ff2e0ef676de0e8e9b8eafef6c659bbc0ba1306a5468e54f1ff
+# extension source tools/oracle/formulas.py sha256 876a2d460a0f5705c9bac7927f9da1d0d9d0fa6ff20e85930f4f21a49f43e424
+# extension source tools/oracle/mirror.py sha256 c932f7a9f846fbd8ace4385f62f7c2aa20ced68135a56eb4cbf8275a85a3d859
