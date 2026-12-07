@@ -118,6 +118,8 @@ The old ignored Go-cgo and ctypes extension-completeness tests were removed: abs
 
 F3 — grade B — D6.1, D6.2, D6.6. Documentation gaps: rx has no citation locator or explicit f32 policy; PLAN.md Later describes implemented Python/diamond work as future. `python3 -I tools/lint/check_fn_docs.py` passes its structural section check, which does not enforce those requirements.
 
+F3 follow-up (UNITARY-SVERIF-FIX-5-DOCS): `rx` now states its radian unit, finite range, caller-type (`f32` or `f64`) computation and `missing` citation locator; tests/fn_docs.rs checks this. The other public functions are not yet reconciled. OWNER EDIT NEEDED in PLAN.md (not edited here): in "Later, not in 0.1", remove "the diamond-norm distance (plan row QUANTUM-5)" and "the Python package (its own repository)" as future work, because the diamond work and the Python binding (docs/python.md) are implemented.
+
 Documentation proof command (standard library, no external source):
 ```sh
 python3 - <<'CHECK'
