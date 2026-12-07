@@ -514,7 +514,8 @@ mod common {
             }));
         }
         let oracle = match name {
-            "unitarity_defect" | "trace_overlap" => vec![0.0, 0.0],
+            "unitarity_defect" | "process_fidelity" => vec![0.0],
+            "trace_overlap" => vec![0.0, 0.0],
 
             "average_gate_fidelity" => vec![1.0 / (d + 1.0)],
             "average_gate_infidelity" => vec![d / (d + 1.0)],
