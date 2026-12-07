@@ -40,7 +40,8 @@
 use crate::complex::Complex;
 use crate::error::Error;
 use crate::float::Float;
-use crate::linalg::sat;
+use crate::linalg::{at, put, sat};
+use crate::types::MAX_DIM;
 
 /// Validate both arguments before subtracting, then form sine and cosine pairs.
 fn canonical_trig<T: Float>(c: [T; 3], e: [T; 3]) -> Result<[(T, T); 3], Error> {
@@ -133,6 +134,85 @@ pub fn canonical_average_gate_infidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Resu
 fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<(T, T), Error> {
     let t = crate::overlap::trace_overlap(d, u, v)?;
     Ok((t.abs(), T::from_usize(d)))
+}
+
+/// Product and its rounding error, using only the caller's floating-point type.
+/// Inputs are bounded unitary entries or a unit-modulus phase, so splitting cannot overflow.
+fn product_parts<T: Float>(a: T, b: T) -> (T, T) {
+    let splitter = T::from_u32((1 << T::MANTISSA_DIGITS.div_ceil(2)) + 1);
+    let ca = splitter * a;
+    let cb = splitter * b;
+    let ah = ca - (ca - a);
+    let bh = cb - (cb - b);
+    let al = a - ah;
+    let bl = b - bh;
+    let p = a * b;
+    (p, ((ah * bh - p) + ah * bl + al * bh) + al * bl)
+}
+
+/// Sum and its rounding error without assuming an ordering of the operands.
+fn sum_parts<T: Float>(a: T, b: T) -> (T, T) {
+    let s = a + b;
+    let b_used = s - a;
+    (s, (a - (s - b_used)) + (b - b_used))
+}
+
+/// Evaluate `a - b*c - e*f` retaining small residuals after cancellation.
+fn residual_part<T: Float>(a: T, b: T, c: T, e: T, f: T) -> T {
+    let (p, pe) = product_parts(b, c);
+    let (q, qe) = product_parts(e, f);
+    let (s, se) = sum_parts(a, -p);
+    let (r, re) = sum_parts(s, -q);
+    r + (((se - pe) - qe) + re)
+}
+
+/// Near equality, the traceless anti-Hermitian part of `U^dagger (U - w V)`
+/// is the relative polar displacement with its global phase removed. Its squared
+/// norm divided by `d + 1` gives infidelity to second order. Compensated residuals
+/// keep the error proportional to the displacement rather than to unit entries.
+fn near_infidelity<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>], w: Complex<T>) -> T {
+    let mut residual = [[Complex::zero(); MAX_DIM]; MAX_DIM];
+    for i in 0..d {
+        for j in 0..d {
+            let a = sat(u, i * d + j);
+            let b = sat(v, i * d + j);
+            put(
+                &mut residual,
+                i,
+                j,
+                Complex::new(
+                    residual_part(a.re, w.re, b.re, -w.im, b.im),
+                    residual_part(a.im, w.re, b.im, w.im, b.re),
+                ),
+            );
+        }
+    }
+    let mut relative = [[Complex::zero(); MAX_DIM]; MAX_DIM];
+    let mut trace = T::ZERO;
+    for i in 0..d {
+        for j in 0..d {
+            let mut b = Complex::zero();
+            for k in 0..d {
+                b = b + sat(u, k * d + i).conj() * at(&residual, k, j);
+            }
+            put(&mut relative, i, j, b);
+            if i == j {
+                trace = trace + b.im;
+            }
+        }
+    }
+    let mean = trace / T::from_usize(d);
+    let mut sum = T::ZERO;
+    for i in 0..d {
+        for j in 0..d {
+            let mut b = (at(&relative, i, j) - at(&relative, j, i).conj()).scale(T::HALF);
+            if i == j {
+                b.im = b.im - mean;
+            }
+            sum = sum + b.norm_sqr();
+        }
+    }
+    sum / T::from_usize(d + 1)
 }
 
 /// The process fidelity `F_pro = |t|^2 / d^2` of two unitary `d x d` operators, with
@@ -277,6 +357,14 @@ pub fn average_gate_infidelity<T: Float>(
     let mut sum = T::ZERO;
     for k in 0..d * d {
         sum = sum + (sat(u, k) - w * sat(v, k)).norm_sqr();
+    }
+    // The tangent approximation has relative truncation error O(D2). Restrict
+    // it to rounding-sized defects and D2 so that error stays at caller precision.
+    if sum <= n * T::EPSILON
+        && crate::linalg::defect_slice(d, u) <= T::from_usize(16) * T::EPSILON
+        && crate::linalg::defect_slice(d, v) <= T::from_usize(16) * T::EPSILON
+    {
+        return Ok(near_infidelity(d, u, v, w));
     }
     Ok(((sum * T::HALF) * (n + a)) / (n * (n + T::ONE)))
 }
