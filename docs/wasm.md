@@ -107,6 +107,20 @@ const g = m.f64.canonicalGate(0.1, 0.2, 0.3);
 console.log(m.f64.weylCoordinates(g));
 ```
 
+## npm package
+
+`wasm/js/` is the npm package `@ricemath/unitary` (`npm install @ricemath/unitary`, Node 22 or later).
+The package ships `ricemath_unitary_wasm.wasm` next to `unitary.js`; `load()` with no argument loads
+that file (Node: `node:fs/promises` with `new URL(file, import.meta.url)`; browser: `fetch`).
+`load(bytes)` keeps working as above.
+
+- `wasm/build-npm.sh` builds the module and copies it, `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`
+  into `wasm/js/`. These copies are git-ignored; a built `.wasm` is never committed.
+- `node --test wasm/tests/package.mjs` runs the script, packs the package with `npm pack`, installs the
+  tarball offline in a temporary folder, and compares `load()` and `load(bytes)` with a recorded result.
+- `.github/workflows/npm.yml` publishes on a tag `npm-v*` (or a manual run) with npm trusted publishing
+  (OIDC, `id-token: write`); it uses no token secret.
+
 ## Rules
 
 - One instance is for one thread. Use a separate instance per worker; calls reuse instance storage.
