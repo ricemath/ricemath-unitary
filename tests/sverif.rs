@@ -461,3 +461,26 @@ fn fresh_inputs_are_not_fixture_inputs() {
     check::<f64>();
     check::<f32>();
 }
+
+const EXTENSIONS: [&str; 30] = [
+    "rxx", "ryy", "rzz", "cphase", "fsim", "controlled",
+    "xyx_angles", "xzx_angles", "yzy_angles", "zsx_angles", "psx_angles",
+    "diamond_distance_from_phases", "diamond_distance_one_qubit",
+    "canonical_overlap", "canonical_process_fidelity", "canonical_average_gate_infidelity",
+    "entangling_power_from_weyl", "entangling_power", "locally_equivalent",
+    "operator_schmidt_from_weyl", "operator_entanglement_from_weyl", "operator_entanglement",
+    "three_cnot_angles", "three_cnot_circuit", "synthesize",
+    "mirror_from_weyl", "mirror_weyl_coordinates", "cnot_count_from_weyl", "cnot_count",
+    "is_perfect_entangler",
+];
+
+/// Given every extension, generation must retain ten fresh values or a source-unavailability reason.
+#[test]
+fn extension_fresh_counts_or_source_unavailable() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    for name in EXTENSIONS {
+        let n = points().iter().filter(|p| p.function == name).count();
+        let skipped = format!("# SKIPPED {name}: source unavailable: ");
+        assert!(n >= 10 || text.lines().any(|l| l.starts_with(&skipped)), "{name}: {n} points");
+    }
+}
