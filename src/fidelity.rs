@@ -30,6 +30,7 @@
 //! average_gate_infidelity:
 //!   w = conj(t) scaled by 1/a, or 1 when a = 0
 //!   D2 = sum_k |u_k - w v_k|^2   (norm_sqr, row-major order k = 0 .. d*d)
+//!   near equality: compensate the residual products and correct the rounding of w
 //!   result = ((D2 * 1/2) * (n + a)) / (n * (n + 1))
 //! ```
 //!
@@ -307,6 +308,8 @@ pub fn average_gate_fidelity<T: Float>(
 /// and `V^dagger V - I` must have magnitude at most `2^-10`.
 /// Pass the matrix dimension, not the qubit count. This uses phase-aligned residuals;
 /// subtracting the average fidelity from one loses accuracy for nearly equal gates.
+/// Near equality, compensated products and corrections to the rounded phase retain
+/// small residuals. All arithmetic uses the caller's number type.
 ///
 /// # Errors
 ///
