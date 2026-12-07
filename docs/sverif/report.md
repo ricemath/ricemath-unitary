@@ -145,3 +145,20 @@ Post-check correction: removed redundant per-element `complex` wrappers in `tool
 Post-check gate rerun: the prescribed checkout-local temporary directory again exits 1 because Octave reports `out_dir is inside the source tree`. With temporary output outside the checkout, the unchanged gate passes every preceding step, including Octave, Excel and XLL lint, then exits 1 at the Wine harness with `wineserver: mkdir <runtime>/wine/server-<id>: Read-only file system`. The sandbox still prevents the final harness run; `GATE GREEN` was not observed.
 
 SVERIF: C 2026-12-06 289d8e39ad615b5abfa1e4b05b02479fbb300173
+
+## Binding verification follow-up: UNITARY-SVERIF-FIX-4-BINDING-CHECKS
+
+The follow-up cannot establish binding eligibility in this session. No task-service
+connector is exposed, and the project instructions prohibit network access and
+access to the REST API. No task-id query was made. The repository's PLAN.md and
+symbol presence or absence are not substituted for task-service completion evidence.
+D5 statements remain SKIPPED; no binding function is newly classified as missing,
+complete, or assigned to an open row.
+
+The packet scope permits changes to tests/sverif.rs, this report and tools/gate.sh.
+It does not permit changes to the existing language replay tests named in the
+intent under capi/tests/, wasm/tests/, go/, go/cgo/ and python/tests/.
+Owner resolution is required for authorized task-id access and replay-test scope
+before ten-point binding replay and the error-detail audit can be completed.
+No ignored test was enabled, no fixture or bound was changed, and the gate was
+left unchanged.
