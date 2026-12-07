@@ -11,6 +11,7 @@ signatures: |
 summary: "the process fidelity, the average gate fidelity and the average gate infidelity of two unitary operators"
 fixture: values.tsv process_fidelity
 formula: "F_pro = |t|^2 / d^2, t = Tr(U^dagger V); F_avg = (d F_pro + 1) / (d + 1); 1 - F_avg = (D2 / 2)(d + |t|) / (d (d + 1)), D2 = min_g ||U - e^(i g) V||_F^2"
+method: "caller-type arithmetic; near equality uses compensated residual products, corrects the rounded phase modulus, and removes its remaining phase error through the imaginary residual overlap"
 range_note: "d in 1..=MAX_DIM (else InvalidInput d); u, v d*d finite entries inside the unitarity rule (else InvalidInput u or v)"
 citations:
   - source: "Nielsen, M. A., A simple formula for the average gate fidelity of a quantum dynamical operation (2002; not read in the seed session)"
