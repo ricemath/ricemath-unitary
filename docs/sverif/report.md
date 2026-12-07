@@ -3,7 +3,7 @@
 Check date: 2026-12-06. Source head: 289d8e39ad615b5abfa1e4b05b02479fbb300173.
 This report distinguishes partial test evidence from the full quantified statement. SKIPPED never means yes.
 The retained generator supplies 110 rows for 18 functions, not all 56. Its header records mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1.
-Fresh replay passes in both types except F1. The new freshness test compares input bits after rounding to both types.
+The original fresh replay passes in both types except F1. The binding follow-up below adds 520 independent analytic rows over the eligible original 26 functions; no ignored test is enabled.
 
 | Statement | Result | Evidence |
 |---|---|---|
@@ -86,8 +86,8 @@ Fresh replay passes in both types except F1. The new freshness test compares inp
 | D5.8 | yes (eligible scope) | Original 26-function Python replay and test_binding_error_mapping cover native and synthetic mappings; unresolved extension scope documented below. |
 | D5.9 | yes | Original language fixture replays plus new shared 520-point analytic replay; Python/wasm equal Rust bits, Go meets unchanged bounds. |
 | D5.10 | yes (eligible scope) | Ten fresh independent analytic points per original function in both precisions through Rust, C, wasm, Python, pure Go and cgo; see follow-up tests and limits below. |
-| D5.11 | SKIPPED | No pyo3/SIMD comparison performed; absence/open chains are excluded from findings by owner rule (F2). |
-| D5.12 | SKIPPED | F2: complete wasm concurrency evidence not established; capi/tests/threads.rs, wasm/tests and tools/gate.sh contain the concurrency checks; no shared error state in C finish path. |
+| D5.11 | excluded | No pyo3/SIMD binding chain is present on this base; excluded under the owner rule, with no completion claim. |
+| D5.12 | yes (independent instances) | Existing C thread tests and new Node worker checks run in the gate. Each wasm instance owns mutable dispatch buffers; concurrent workers use separate instances, not a shared instance. |
 | D6.1 | no | F3: rx docs state radians/range but lack a citation locator and per-function f32 rule. |
 | D6.2 | no | F3: src/gates.rs rx documentation omits caller-type versus f64 computation policy. |
 | D6.3 | yes | Gate doctests: 70 passed; check_fn_docs requires an Examples section for every public function. |
@@ -113,7 +113,7 @@ Its exact input is read from the generated row by the test; no reference value w
 F2 — grade B — all SKIPPED statements in the table. Required fresh-point counts, additional functions, exhaustive edges/errors, and cross-binding comparisons are not established by the retained implementation. The 18-function replay must not be represented as a 56-function audit.
 Tools/sources: cargo-public-api is absent (src/lib.rs exports and tools/check_specs.py used instead). System python3 cannot import mpmath; the local target/ and /opt/ venv search found no oracle environment. No network allowed in this session, so no download attempted. Existing generated values were reused; generator regeneration is SKIPPED.
 cargo-llvm-cov is installed: focused summary reports 95.43% lines, 93.93% regions; it ran before removing two excluded binding diagnostics and is not correctness evidence.
-Binding audit: capi/tests/replay.rs has typed replay and null/error checks, smoke.c validates the C interface, threads.rs concurrency; Go cgo TestAgreement and Python test_fixture_rows_replay cover original fixtures, not independent fresh extension inputs. Panic/unknown-code reachability and every extension error path remain SKIPPED. Open binding status was not read from the service.
+Original binding audit (superseded for the eligible original functions by the follow-up below): capi/tests/replay.rs has typed replay and null/error checks, smoke.c validates the C interface, threads.rs concurrency; Go cgo TestAgreement and Python test_fixture_rows_replay cover original fixtures, not independent fresh extension inputs. Panic/unknown-code reachability and every extension error path remain SKIPPED. Open binding status was not read from the service.
 The old ignored Go-cgo and ctypes extension-completeness tests were removed: absent extension names alone cannot be findings under the owner exclusion for open binding rows. No passing test was removed.
 
 F3 — grade B — D6.1, D6.2, D6.6. Documentation gaps: rx has no citation locator or explicit f32 policy; PLAN.md Later describes implemented Python/diamond work as future. `python3 -I tools/lint/check_fn_docs.py` passes its structural section check, which does not enforce those requirements.
@@ -210,6 +210,8 @@ made nonzero by an eligible function; the C replay verifies their zero values.
 Go exposes typed field/reason errors, Python exposes its documented exception
 attributes, and JS exposes code/kind/position/field/reason; none promises the C
 reserved numeric slots. Synthetic checks prove conversion, not native reachability.
+
+Node additionally checks four concurrent worker instances, each running 20 result/error pairs; C threads.rs checks concurrent native callers. Shared-instance concurrent wasm calls are not supported by this evidence because dispatch buffers belong to the instance.
 
 No ignored test was enabled. F1 and unrelated F2/F3 findings remain unchanged.
 Validation results are recorded below after the final gate run.

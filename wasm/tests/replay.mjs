@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { Worker } from 'node:worker_threads';
 import { load, UnitaryError, KIND } from '../js/unitary.js';
 try {
   const module = new WebAssembly.Module(readFileSync(process.argv[2]));
@@ -88,6 +89,27 @@ try {
     assert.throws(() => m[type].rx(NaN), error => error instanceof UnitaryError && error.kind === 1 && error.position === 0 && error.field === 'theta' && error.reason === 'must be finite');
     assert.throws(() => m[type].kronFactor(m[type].canonicalGate(0.5, 0.25, 0.125)), error => error instanceof UnitaryError && error.kind === 2 && error.reason.length > 0);
   }
+  // Separate worker instances own their wasm buffers and error details.
+  await Promise.all(Array.from({ length: 4 }, (_, worker) => new Promise((resolve, reject) => {
+    const task = new Worker(`
+      const { parentPort, workerData } = require('node:worker_threads');
+      (async () => {
+        const { load } = await import(workerData.wrapper);
+        const m = await load(workerData.module);
+        for (let i = 0; i < 20; i++) {
+          const angle = (workerData.worker + i + 1) / 128;
+          const result = m.f64.rx(angle);
+          if (Math.abs(result[0][0].re - Math.cos(angle / 2)) > 1e-14) throw Error('worker result');
+          try { m.f64.rx(NaN); throw Error('missing failure'); }
+          catch (error) { if (error.code !== 257 || error.field !== 'theta') throw error; }
+        }
+        parentPort.postMessage('ok');
+      })().catch(error => { throw error; });
+    `, { eval: true, workerData: { worker, module, wrapper: new URL('../js/unitary.js', import.meta.url).href } });
+    task.on('error', reject);
+    task.on('message', result => { try { assert.equal(result, 'ok'); } catch (error) { reject(error); } });
+    task.on('exit', code => code === 0 ? resolve(undefined) : reject(new Error(`worker exit ${code}`)));
+  })));
   console.log('fresh binding replay: 520 points, Rust bits and independent analytic bounds');
   let checks = 0;
   const flat = value => {
