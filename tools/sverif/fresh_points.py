@@ -246,7 +246,6 @@ EXTENSIONS = {
 def extension_values(modules: dict, fn: str, a: list, dtype: type) -> tuple:
     """Evaluate independent definition modules; return O, scale and mirror-derived k."""
     f = modules["gates2"]
-    formulas = modules["canonical_fidelity"].f
     eps = float(np.finfo(dtype).eps)
     if fn in EXTENSIONS["gates2"]:
         o = f.oracle(fn, a, "O")
@@ -462,6 +461,14 @@ def extensions() -> None:
                             f"fresh{i}",
                         ]
                         lines.append("\t".join(fields))
+    source_paths = [ROOT / "tools" / "oracle" / f"gen_{name}.py" for name in EXTENSIONS]
+    source_paths += [
+        ROOT / "tools" / "oracle" / name for name in ("formulas.py", "mirror.py")
+    ]
+    for path in source_paths:
+        marker = f"# extension source {path.relative_to(ROOT)} sha256 "
+        if not any(line.startswith(marker) for line in lines):
+            lines.append(marker + hashlib.sha256(path.read_bytes()).hexdigest())
     # No partial generated table is written if an oracle fails.
     OUT.write_text("\n".join(base + lines) + "\n")
 
