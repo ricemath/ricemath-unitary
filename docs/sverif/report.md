@@ -140,4 +140,6 @@ Final full-gate result: exit 1 at `XLL: UDF harness under wine`, after all prece
 
 Reproduction of the full-gate rerun: `TMPDIR=<task-local-directory-outside-checkout> XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`. No step was bypassed. The original prescribed target/ TMPDIR run and the corrected rerun both exposed their respective environment failures rather than passing the gate.
 
+Post-check correction: removed redundant per-element `complex` wrappers in `tools/sverif/fresh_points.py`; `npc` now requests NumPy complex dtype explicitly. `refurb tools/sverif/fresh_points.py` exits 0; the repository lint-standard check passes. Direct helper checks preserve real/imaginary flattening, iterable rows and conversion of oracle-style complex objects. Focused SVERIF replay remains 15 passed, 1 ignored; the ignored F1 test still fails with the reported relative-bound error. Regeneration remains SKIPPED because mpmath and scipy are unavailable.
+
 SVERIF: C 2026-12-06 289d8e39ad615b5abfa1e4b05b02479fbb300173
