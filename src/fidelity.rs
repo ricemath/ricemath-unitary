@@ -30,6 +30,7 @@
 //! average_gate_infidelity:
 //!   w = conj(t) scaled by 1/a, or 1 when a = 0
 //!   D2 = sum_k |u_k - w v_k|^2   (norm_sqr, row-major order k = 0 .. d*d)
+//!   near equality: compensate the residual products and correct the rounding of w
 //!   result = ((D2 * 1/2) * (n + a)) / (n * (n + 1))
 //! ```
 //!
@@ -40,7 +41,8 @@
 use crate::complex::Complex;
 use crate::error::Error;
 use crate::float::Float;
-use crate::linalg::sat;
+use crate::linalg::{at, put, sat};
+use crate::types::MAX_DIM;
 
 /// Validate both arguments before subtracting, then form sine and cosine pairs.
 fn canonical_trig<T: Float>(c: [T; 3], e: [T; 3]) -> Result<[(T, T); 3], Error> {
@@ -133,6 +135,75 @@ pub fn canonical_average_gate_infidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Resu
 fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<(T, T), Error> {
     let t = crate::overlap::trace_overlap(d, u, v)?;
     Ok((t.abs(), T::from_usize(d)))
+}
+
+/// Product and its rounding error, using only the caller's floating-point type.
+/// Inputs are bounded unitary entries or a unit-modulus phase, so splitting cannot overflow.
+fn product_parts<T: Float>(a: T, b: T) -> (T, T) {
+    let splitter = T::from_u32((1 << T::MANTISSA_DIGITS.div_ceil(2)) + 1);
+    let ca = splitter * a;
+    let cb = splitter * b;
+    let ah = ca - (ca - a);
+    let bh = cb - (cb - b);
+    let al = a - ah;
+    let bl = b - bh;
+    let p = a * b;
+    (p, ((ah * bh - p) + ah * bl + al * bh) + al * bl)
+}
+
+/// Sum and its rounding error without assuming an ordering of the operands.
+fn sum_parts<T: Float>(a: T, b: T) -> (T, T) {
+    let s = a + b;
+    let b_used = s - a;
+    (s, (a - (s - b_used)) + (b - b_used))
+}
+
+/// Evaluate `a - b*c - e*f` retaining small residuals after cancellation.
+fn residual_part<T: Float>(a: T, b: T, c: T, e: T, f: T) -> T {
+    let (p, pe) = product_parts(b, c);
+    let (q, qe) = product_parts(e, f);
+    let (s, se) = sum_parts(a, -p);
+    let (r, re) = sum_parts(s, -q);
+    r + (((se - pe) - qe) + re)
+}
+
+/// Compensated phase-aligned residuals for near equality. Correct the radial
+/// rounding error in `w`, then remove its remaining phase error using the small
+/// imaginary residual overlap. All products and corrections use the caller type.
+fn near_infidelity<T: Float>(
+    d: usize,
+    u: &[Complex<T>],
+    v: &[Complex<T>],
+    w: Complex<T>,
+    a: T,
+) -> T {
+    let radial = residual_part(T::ONE, w.re, w.re, w.im, w.im) * T::HALF;
+    let mut residual = [[Complex::zero(); MAX_DIM]; MAX_DIM];
+    let mut phase = T::ZERO;
+    for i in 0..d {
+        for j in 0..d {
+            let x = sat(u, i * d + j);
+            let y = sat(v, i * d + j);
+            let aligned = w * y;
+            let r = Complex::new(
+                residual_part(x.re, w.re, y.re, -w.im, y.im),
+                residual_part(x.im, w.re, y.im, w.im, y.re),
+            ) - aligned.scale(radial);
+            phase = phase + (aligned.conj() * r).im;
+            put(&mut residual, i, j, r);
+        }
+    }
+    phase = phase / a;
+    let mut sum = T::ZERO;
+    for i in 0..d {
+        for j in 0..d {
+            let aligned = w * sat(v, i * d + j);
+            let r = at(&residual, i, j) - aligned.mul_i().scale(phase);
+            sum = sum + r.norm_sqr();
+        }
+    }
+    let n = T::from_usize(d);
+    ((sum * T::HALF) * (n + a)) / (n * (n + T::ONE))
 }
 
 /// The process fidelity `F_pro = |t|^2 / d^2` of two unitary `d x d` operators, with
@@ -237,6 +308,8 @@ pub fn average_gate_fidelity<T: Float>(
 /// and `V^dagger V - I` must have magnitude at most `2^-10`.
 /// Pass the matrix dimension, not the qubit count. This uses phase-aligned residuals;
 /// subtracting the average fidelity from one loses accuracy for nearly equal gates.
+/// Near equality, compensated products and corrections to the rounded phase retain
+/// small residuals. All arithmetic uses the caller's number type.
 ///
 /// # Errors
 ///
@@ -277,6 +350,11 @@ pub fn average_gate_infidelity<T: Float>(
     let mut sum = T::ZERO;
     for k in 0..d * d {
         sum = sum + (sat(u, k) - w * sat(v, k)).norm_sqr();
+    }
+    // Only near equality needs compensated residuals. The phase corrections
+    // omit terms quadratic in their rounding-sized errors.
+    if sum <= n * T::EPSILON.sqrt() && a > T::ZERO {
+        return Ok(near_infidelity(d, u, v, w, a));
     }
     Ok(((sum * T::HALF) * (n + a)) / (n * (n + T::ONE)))
 }
