@@ -4,6 +4,8 @@
 test_bdd_pyo3_wheel.py runs this module in a new process; PYRMUNITARY_SURVEY selects the mode.
 """
 
+import importlib
+import importlib.util
 import inspect
 import json
 import os
@@ -13,13 +15,11 @@ mode = os.environ["PYRMUNITARY_SURVEY"]
 if mode == "none":
     sys.modules["pyrmunitary._native_pyo3"] = None
 elif mode != "installed":
-    import importlib.util
-
     spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", mode)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     sys.modules["pyrmunitary._native_pyo3"] = module
-import pyrmunitary as u
+u = importlib.import_module("pyrmunitary")
 
 names = {}
 for n in u.__all__:
