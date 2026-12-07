@@ -48,12 +48,12 @@ def fixture_inputs() -> set:
 
 def flat(m: Iterable[Iterable[complex]]) -> list:
     """Flatten a complex matrix to re, im pairs."""
-    return [w for row in m for z in row for w in (complex(z).real, complex(z).imag)]
+    return [w for row in m for z in row for w in (z.real, z.imag)]
 
 
 def npc(m: Iterable[Iterable[complex]]) -> np.ndarray:
     """Convert an mpmath matrix to numpy."""
-    return np.array([[complex(z) for z in row] for row in m])
+    return np.array(list(m), dtype=complex)
 
 
 class Gen:
