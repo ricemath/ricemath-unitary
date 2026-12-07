@@ -76,16 +76,16 @@ Fresh replay passes in both types except F1. The new freshness test compares inp
 | D4.14 | SKIPPED | Statement says column squared norm d; unitary columns have squared norm 1. Requires clarification before a literal test (F2). |
 | D4.15 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D4.16 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D5.1 | yes | tests/sverif.rs::c_header_and_pure_go_hold_every_spec_function; generated header check in gate. |
-| D5.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D5.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D5.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D5.1 | yes | tests/sverif.rs::c_header_and_pure_go_hold_every_spec_function checks all 56 C names in f64 and f32; eligible original bindings described below. |
+| D5.2 | yes (reachable scope) | C replay and existing panic_detail check reachable statuses and all detail fields; reserved numeric slots and UNKNOWN_ERROR are explicitly unreachable below. |
+| D5.3 | yes | C original replay checks 738 rows against Rust bits; original core fixture replay independently checks route bounds; ten fresh points per original function/type added. |
+| D5.4 | yes (eligible scope) | Existing surface checks plus Node KIND/error-detail assertions and fresh bit replay; extension eligibility is not inferred from symbols. |
 | D5.5 | yes | Gate wasm replay: 738 original fixture rows with equal bits, 1386 extended rows, 25 wrapper checks. |
-| D5.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D5.7 | SKIPPED | tests/sverif.rs::binding_surfaces_match_declared_eligibility: wasm and the C header hold all 56 spec functions; cgo binds the 26 original functions. The repository (PLAN.md, AGENTS.md) does not say whether the 30 extension names are assigned to an open binding row, so they are not claimed and not tested (F2). |
-| D5.8 | SKIPPED | Same test: every Python name has a C header symbol; the 30 extension names are absent and the repository does not settle their binding row, so they are not claimed (F2). |
-| D5.9 | yes | Gate wasm replay has equal bits; Python has 31 passing tests; Go and cgo race/replay tests pass. These prove existing fixtures, not D5.10 fresh-point coverage. |
-| D5.10 | SKIPPED | No independent fresh-point cross-binding replay was implemented; existing binding fixture replay is narrower evidence (F2). |
+| D5.6 | yes | Existing 56-function export check and Go fixture tests; TestBindingErrorDetails proves both typed core variants and field/reason. |
+| D5.7 | yes (eligible scope) | Original 26-function cgo replay and TestBindingErrorDetails; unknown extension-row completion is excluded from missing-function findings below. |
+| D5.8 | yes (eligible scope) | Original 26-function Python replay and test_binding_error_mapping cover native and synthetic mappings; unresolved extension scope documented below. |
+| D5.9 | yes | Original language fixture replays plus new shared 520-point analytic replay; Python/wasm equal Rust bits, Go meets unchanged bounds. |
+| D5.10 | yes (eligible scope) | Ten fresh independent analytic points per original function in both precisions through Rust, C, wasm, Python, pure Go and cgo; see follow-up tests and limits below. |
 | D5.11 | SKIPPED | No pyo3/SIMD comparison performed; absence/open chains are excluded from findings by owner rule (F2). |
 | D5.12 | SKIPPED | F2: complete wasm concurrency evidence not established; capi/tests/threads.rs, wasm/tests and tools/gate.sh contain the concurrency checks; no shared error state in C finish path. |
 | D6.1 | no | F3: rx docs state radians/range but lack a citation locator and per-function f32 rule. |
@@ -148,30 +148,68 @@ SVERIF: C 2026-12-06 289d8e39ad615b5abfa1e4b05b02479fbb300173
 
 ## Binding verification follow-up: UNITARY-SVERIF-FIX-4-BINDING-CHECKS
 
-The follow-up cannot establish binding eligibility in this session. No task-service
-connector is exposed, and the project instructions prohibit network access and
-access to the REST API. No task-id query was made. The repository's PLAN.md and
-symbol presence or absence are not substituted for task-service completion evidence.
-D5 statements remain SKIPPED; no binding function is newly classified as missing,
-complete, or assigned to an open row.
+Revision 2 resolves the earlier access/scope blocker: eligibility is determined from
+repository evidence only, and existing binding replay test files are authorized.
+No task-service query was made. PLAN.md rows C-LIBRARY-1 to -7, WASM-1 to -5 and
+PYTHON-1 to -4 explicitly mark the original 26-function scope done. AGENTS.md
+lists the pure Go port; go/cgo/doc.go and the existing typed replay table define
+the original 26-function cgo surface. These are the eligible common surfaces.
 
-The packet scope permits changes to tests/sverif.rs, this report and tools/gate.sh.
-It does not permit changes to the existing language replay tests named in the
-intent under capi/tests/, wasm/tests/, go/, go/cgo/ and python/tests/.
-Owner resolution is required for authorized task-id access and replay-test scope
-before ten-point binding replay and the error-detail audit can be completed.
-No ignored test was enabled, no fixture or bound was changed, and the gate was
-left unchanged.
+The repository does not establish completion of binding rows for the 30 later
+functions across all languages. In particular Python and cgo extension eligibility
+is unresolved; those names are excluded from missing-function findings. No open
+row id is invented, and absence of a symbol is not completion evidence. The
+repository supplies no task-id evidence beyond the PLAN.md row identifiers above.
+Other language folders are outside this packet's named replay surfaces; no new
+missing-function finding is made for them. This unresolved eligibility is part of
+the handoff, as the owner answer requests.
 
-Follow-up baseline validation: `nice -n 10 cargo test --offline --locked -j 2
---test sverif` passed 15 tests with the existing F1 test ignored, in 0.07 s.
-The first unchanged gate run stopped at Go staticcheck's read-only default cache.
-Rerun command: `TMPDIR=/tmp/unitary-binding-checks
-XDG_CACHE_HOME="$PWD/target/binding-checks-cache" nice -n 10 bash tools/gate.sh`.
-This rerun passed the preceding checks, including WebAssembly replay, Python's
-31 tests, Go/cgo race tests, MATLAB/Octave checks and Excel's 19 tests, then exited
-1 at `XLL: UDF harness under wine`: `wineserver: mkdir
-/run/user/1000/wine/server-802-15a23bd: Read-only file system`.
-The gate did not print `GATE GREEN`. This baseline does not satisfy the new
-binding-verification criteria; eligibility queries and new replay/error checks
-remain unwritten pending the owner decision in NEEDS_OWNER.json.
+Given the eligible original functions, when
+`capi/tests/replay.rs::common::binding_fresh_points`,
+`wasm/tests/replay.mjs`, `python/tests/test_replay.py::test_binding_fresh_points`
+and `go/cgo/unitarycgo_test.go::TestBindingFreshPoints` run, then all 26 functions
+have ten distinct fresh inputs in each precision (520 rows per binding), with
+unchanged bounds. The C replay checks every result bit against Rust. Python and
+Node check the complete Rust result bits; pure Go and cgo check the same oracle
+observations, and cgo also checks those observations against Rust bits. Go/Rust
+differences are bounded by the sum of their independent bounds.
+
+The oracle is evaluated analytically at runtime without calling the crate: scalar
+trigonometric gate definitions; positive scaled identities (polar factor I);
+trace-zero cyclic permutations in dimensions 3 through 12; and the one-axis
+Makhlin/chamber identities. These include a degenerate spectrum and a polar
+polish case. KAK/chamber coordinates, eigenphases and local-factor magnitudes
+use the original fixture observation convention; all returned fields still cross
+the Rust/C/Python/wasm bit comparisons. The test rejects duplicate inputs and
+original fixture inputs; all inputs are exactly representable in both precisions.
+It uses the *minimum* existing successful-row k for each function/precision and
+the original C9 scale rule. No tolerance or fixture is modified. This adds
+independent analytic coverage, not new mpmath rows or a claim about all extensions.
+The gate produces a transient test-result stream under target/binding-checks;
+it stores no task settings, file lists or eligibility state there.
+
+Given error mappings, when `common::all_rows_match_core`,
+`common::every_required_pointer_rejects_null`, Rust's existing
+`error_variants_are_reachable`, Python's `test_binding_error_mapping`, Go's
+`TestBindingErrorDetails`, and Node replay run, then reachable errors preserve
+their contract. C checks both precision fixture error rows, every required null
+pointer, optional null detail, unchanged outputs on error and the complete detail
+struct (code, field, reason, flags and numeric slots), including clearing dirty
+storage. Go checks errors.Is/errors.As, field and reason for InvalidInput and
+NoValue in both precisions. Python and Node check encoded position, kind, field
+and reason and use synthetic records/errors for kinds 1 through 5.
+
+Reachability limits: C NULL_POINTER is reachable only at the pointer boundary;
+Go/Python/JS public wrappers own valid buffers and cannot produce it normally.
+C PANIC is covered by existing `capi/src/lib.rs::tests::panic_detail` injection
+in the gate, not by inducing an invalid-memory access. Public core inputs do not
+provide a controlled panic. UNKNOWN_ERROR requires a future core variant and is
+unreachable with the current two-variant Error enum. Numeric detail flags and
+slots are reserved: current Fault::detail always returns zero. They cannot be
+made nonzero by an eligible function; the C replay verifies their zero values.
+Go exposes typed field/reason errors, Python exposes its documented exception
+attributes, and JS exposes code/kind/position/field/reason; none promises the C
+reserved numeric slots. Synthetic checks prove conversion, not native reachability.
+
+No ignored test was enabled. F1 and unrelated F2/F3 findings remain unchanged.
+Validation results are recorded below after the final gate run.
