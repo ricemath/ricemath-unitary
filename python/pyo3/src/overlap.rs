@@ -4,7 +4,7 @@
 use pyo3::prelude::*;
 
 export!(
-    "Compute unitarity_defect of a row-major operator.",
+    "The operator is row-major.",
     unitarity_defect,
     unitarity_defect_f32,
     ricemath_unitary::unitarity_defect,
@@ -12,11 +12,11 @@ export!(
     (d: dim, u: slice)
 );
 
-/// Export a slice function with the two operator arguments `u` and `v`.
+/// Export a slice function with the two row-major operator arguments `u` and `v`.
 macro_rules! export_uv {
-    ($doc:literal, $f64:ident, $f32:ident, $core:path) => {
+    ($f64:ident, $f32:ident, $core:path) => {
         export!(
-            $doc,
+            "The operators are row-major.",
             $f64,
             $f32,
             $core,
@@ -27,37 +27,31 @@ macro_rules! export_uv {
 }
 
 export_uv!(
-    "Compute trace_overlap of row-major operators.",
     trace_overlap,
     trace_overlap_f32,
     ricemath_unitary::trace_overlap
 );
 export_uv!(
-    "Compute process_fidelity.",
     process_fidelity,
     process_fidelity_f32,
     ricemath_unitary::process_fidelity
 );
 export_uv!(
-    "Compute average_gate_fidelity.",
     average_gate_fidelity,
     average_gate_fidelity_f32,
     ricemath_unitary::average_gate_fidelity
 );
 export_uv!(
-    "Compute average_gate_infidelity.",
     average_gate_infidelity,
     average_gate_infidelity_f32,
     ricemath_unitary::average_gate_infidelity
 );
 export_uv!(
-    "Compute frobenius_distance.",
     frobenius_distance,
     frobenius_distance_f32,
     ricemath_unitary::frobenius_distance
 );
 export_uv!(
-    "Compute phase_invariant_distance.",
     phase_invariant_distance,
     phase_invariant_distance_f32,
     ricemath_unitary::phase_invariant_distance

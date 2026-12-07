@@ -3,18 +3,11 @@
 
 use pyo3::prelude::*;
 
-/// The unit note of the gate functions.
-macro_rules! radians {
-    () => {
-        "Angles are in radians."
-    };
-}
-
-export!(radians!(), rx, rx_f32, ricemath_unitary::rx, ["theta", "out"], (theta: real));
-export!(radians!(), ry, ry_f32, ricemath_unitary::ry, ["theta", "out"], (theta: real));
-export!(radians!(), rz, rz_f32, ricemath_unitary::rz, ["theta", "out"], (theta: real));
+export!("Angles are in radians.", rx, rx_f32, ricemath_unitary::rx, ["theta", "out"], (theta: real));
+export!("Angles are in radians.", ry, ry_f32, ricemath_unitary::ry, ["theta", "out"], (theta: real));
+export!("Angles are in radians.", rz, rz_f32, ricemath_unitary::rz, ["theta", "out"], (theta: real));
 export!(
-    radians!(),
+    "Angles are in radians.",
     u3,
     u3_f32,
     ricemath_unitary::u3,
@@ -22,7 +15,7 @@ export!(
     (theta: real, phi: real, lambda_: real)
 );
 export!(
-    radians!(),
+    "Angles are in radians.",
     canonical_gate,
     canonical_gate_f32,
     ricemath_unitary::canonical_gate,
