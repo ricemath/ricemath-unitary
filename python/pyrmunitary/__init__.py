@@ -6,6 +6,7 @@ import importlib.metadata
 import inspect
 import os
 from collections.abc import Callable
+from types import ModuleType
 from typing import Any
 
 from . import _records
@@ -27,7 +28,7 @@ _RESULTS = {
 }
 
 
-def _load_pyo3() -> Any:
+def _load_pyo3() -> ModuleType | None:
     """Return the compiled module, or None when it is absent or disabled for a test."""
     if os.environ.get("PYRMUNITARY_NO_PYO3"):
         return None
@@ -37,7 +38,7 @@ def _load_pyo3() -> Any:
         return None
 
 
-def _record(name: str, value: Any) -> Any:
+def _record(name: str, value: tuple) -> object:
     """Build the public record of a pyo3 result tuple; other results pass unchanged."""
     if name == "ChamberReduction":
         theta, raw, c, moves, count = value
