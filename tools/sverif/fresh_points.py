@@ -53,7 +53,7 @@ def flat(m: Iterable[Iterable[complex]]) -> list:
 
 def npc(m: Iterable[Iterable[complex]]) -> np.ndarray:
     """Convert an mpmath matrix to numpy."""
-    return np.array(list(m), dtype=complex)
+    return np.array([list(row) for row in m], dtype=complex)
 
 
 class Gen:
