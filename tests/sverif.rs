@@ -435,10 +435,7 @@ fn tree_text(dir: &str, exts: &[&str]) -> String {
     while let Some(p) = stack.pop() {
         if p.is_dir() {
             stack.extend(fs::read_dir(&p).unwrap().map(|e| e.unwrap().path()));
-        } else if p
-            .extension()
-            .is_some_and(|x| exts.iter().any(|e| x == *e))
-        {
+        } else if p.extension().is_some_and(|x| exts.iter().any(|e| x == *e)) {
             text += &fs::read_to_string(&p).unwrap();
         }
     }
@@ -479,7 +476,10 @@ fn binding_surfaces_match_declared_eligibility() {
     ))
     .unwrap();
     for f in cgo_bound.iter().chain(&py_bound) {
-        assert!(header.contains(&format!("rm_unitary_{f}(")), "{f} not in header");
+        assert!(
+            header.contains(&format!("rm_unitary_{f}(")),
+            "{f} not in header"
+        );
     }
 }
 

@@ -149,6 +149,10 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-unitary-capi
 mkdir -p target/capi
+step "Bindings: ten fresh analytic points per completed original function and precision"
+mkdir -p target/binding-checks
+export RICEMATH_UNITARY_FRESH_RESULTS="$PWD/target/binding-checks/fresh.tsv"
+cargo test --offline --locked $J -p ricemath-unitary-capi --test replay binding_fresh_points -- --nocapture > "$RICEMATH_UNITARY_FRESH_RESULTS"
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_unitary_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
