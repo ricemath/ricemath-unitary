@@ -82,8 +82,8 @@ Fresh replay passes in both types except F1. The new freshness test compares inp
 | D5.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D5.5 | yes | Gate wasm replay: 738 original fixture rows with equal bits, 1386 extended rows, 25 wrapper checks. |
 | D5.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D5.7 | SKIPPED | cgo exposes the 26 original functions; 30 extension names absent, but open-row status cannot be queried under the service-access prohibition (F2). |
-| D5.8 | SKIPPED | ctypes stub exposes original functions; 30 extension names absent, but open-row status is unavailable (F2). |
+| D5.7 | SKIPPED | tests/sverif.rs::binding_surfaces_match_declared_eligibility: wasm and the C header hold all 56 spec functions; cgo binds the 26 original functions. The repository (PLAN.md, AGENTS.md) does not say whether the 30 extension names are assigned to an open binding row, so they are not claimed and not tested (F2). |
+| D5.8 | SKIPPED | Same test: every Python name has a C header symbol; the 30 extension names are absent and the repository does not settle their binding row, so they are not claimed (F2). |
 | D5.9 | yes | Gate wasm replay has equal bits; Python has 31 passing tests; Go and cgo race/replay tests pass. These prove existing fixtures, not D5.10 fresh-point coverage. |
 | D5.10 | SKIPPED | No independent fresh-point cross-binding replay was implemented; existing binding fixture replay is narrower evidence (F2). |
 | D5.11 | SKIPPED | No pyo3/SIMD comparison performed; absence/open chains are excluded from findings by owner rule (F2). |
