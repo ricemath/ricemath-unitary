@@ -130,8 +130,19 @@ and the size of its gzip tar archive. Its output line on this repository:
 
     crates.io package ok: 89 files, archive 384402 bytes
 
-Extra paths of the `include` list (tuple `EXTRA` of the gate step): **none**. Tests read files that are
-not in the list (see "Proof" below); that is an open point for the owner, so no extra path was added.
+Extra paths of the `include` list (tuple `EXTRA` of the gate step): **none**. The tests of the crate's
+functions read only files under `tests/` (`tests/data/`, `tests/fixtures/`), and `src/lib.rs` reads
+`CITATION.cff` and `Cargo.lock`; all of these are in the package.
+
+Files left out of the package (owner answer 2026-12-07: the package holds the crate and the tests of its
+functions, not the tests of the repository), each by one `"!/..."` entry at the end of `include`:
+
+- `tests/doc_examples.rs`: reads `docs/metadata.toml`, `docs/guide/` and the `docs/*.md` pages linked from
+  `README.md`, and checks the `Cargo.toml` that cargo rewrites in the package.
+- `tests/fn_docs.rs`: reads `tools/gate.sh` and runs `tools/lint/check_fn_docs.py`.
+- `tests/lint_standard.rs`: runs the lint self-test of `tools/lint/` on the whole repository.
+- `tests/sverif.rs`: reads `spec/`, `go/*.go` and `capi/include/ricemath_unitary.h`.
+- `examples/validation_report.rs`: reads `docs/validation-report.json`.
 
 ### Trusted publishing (owner steps, after the first publish by hand)
 
@@ -145,16 +156,11 @@ not in the list (see "Proof" below); that is an open point for the owner, so no 
 
 `cargo package --allow-dirty --offline`, last line:
 
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.50s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
 
-`cargo test --offline` in a copy of `package/ricemath-unitary-0.1.0/` outside the repository, last line:
+`cargo test --offline` in a copy of `package/ricemath-unitary-0.1.0/` in a temporary folder outside the
+repository (exit 0, every test passed), last line:
 
-    error: could not compile `ricemath-unitary` (test "doc_examples") due to 1 previous error
+    all doctests ran in 0.48s; merged doctests compilation took 0.44s
 
-**It does not pass.** Tests under `tests/` read repository files outside the package: `docs/metadata.toml`,
-`docs/validation-report.json`, `docs/guide/`, seven `docs/*.md` pages linked from `README.md`, `spec/`,
-`go/*.go`, `capi/include/ricemath_unitary.h`, `tools/gate.sh` and `tools/lint/` (`doc_examples`,
-`fn_docs`, `lint_standard`, `sverif`). With all of these copied in, two tests still fail:
-`package_metadata_is_within_limits` (cargo rewrites `Cargo.toml` in the package, so `keywords` spans
-several lines) and `lint_standard_self_test` (it checks a copy of the whole repository). This row may not
-change tests, so the open point goes to the owner.
+The tests left out above still run in the repository through `tools/gate.sh`.
