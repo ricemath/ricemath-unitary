@@ -149,7 +149,6 @@ fn fresh_points_f32() {
 /// SVERIF F1: f32 `average_gate_infidelity` of a nearly equal pair (value about 1e-12) is 1.5 %
 /// off the oracle of the nearest unitaries; the bound of `C9` is relative to the value.
 #[test]
-#[ignore = "SVERIF F1: f32 average_gate_infidelity of a nearly equal pair misses the relative bound"]
 fn f1_f32_infidelity_nearly_equal_pair() {
     let w = replay_fresh::<f32>(true);
     assert_ne!(w.len(), 0);
