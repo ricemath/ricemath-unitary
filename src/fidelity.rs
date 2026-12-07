@@ -166,53 +166,43 @@ fn residual_part<T: Float>(a: T, b: T, c: T, e: T, f: T) -> T {
     r + (((se - pe) - qe) + re)
 }
 
-/// Near equality, the traceless anti-Hermitian part of `U^dagger (U - w V)`
-/// is the relative polar displacement with its global phase removed. Its squared
-/// norm divided by `d + 1` gives infidelity to second order. Compensated residuals
-/// keep the error proportional to the displacement rather than to unit entries.
-fn near_infidelity<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>], w: Complex<T>) -> T {
+/// Compensated phase-aligned residuals for near equality. Correct the radial
+/// rounding error in `w`, then remove its remaining phase error using the small
+/// imaginary residual overlap. All products and corrections use the caller type.
+fn near_infidelity<T: Float>(
+    d: usize,
+    u: &[Complex<T>],
+    v: &[Complex<T>],
+    w: Complex<T>,
+    a: T,
+) -> T {
+    let radial = residual_part(T::ONE, w.re, w.re, w.im, w.im) * T::HALF;
     let mut residual = [[Complex::zero(); MAX_DIM]; MAX_DIM];
+    let mut phase = T::ZERO;
     for i in 0..d {
         for j in 0..d {
-            let a = sat(u, i * d + j);
-            let b = sat(v, i * d + j);
-            put(
-                &mut residual,
-                i,
-                j,
-                Complex::new(
-                    residual_part(a.re, w.re, b.re, -w.im, b.im),
-                    residual_part(a.im, w.re, b.im, w.im, b.re),
-                ),
-            );
+            let x = sat(u, i * d + j);
+            let y = sat(v, i * d + j);
+            let aligned = w * y;
+            let r = Complex::new(
+                residual_part(x.re, w.re, y.re, -w.im, y.im),
+                residual_part(x.im, w.re, y.im, w.im, y.re),
+            ) - aligned.scale(radial);
+            phase = phase + (aligned.conj() * r).im;
+            put(&mut residual, i, j, r);
         }
     }
-    let mut relative = [[Complex::zero(); MAX_DIM]; MAX_DIM];
-    let mut trace = T::ZERO;
-    for i in 0..d {
-        for j in 0..d {
-            let mut b = Complex::zero();
-            for k in 0..d {
-                b = b + sat(u, k * d + i).conj() * at(&residual, k, j);
-            }
-            put(&mut relative, i, j, b);
-            if i == j {
-                trace = trace + b.im;
-            }
-        }
-    }
-    let mean = trace / T::from_usize(d);
+    phase = phase / a;
     let mut sum = T::ZERO;
     for i in 0..d {
         for j in 0..d {
-            let mut b = (at(&relative, i, j) - at(&relative, j, i).conj()).scale(T::HALF);
-            if i == j {
-                b.im = b.im - mean;
-            }
-            sum = sum + b.norm_sqr();
+            let aligned = w * sat(v, i * d + j);
+            let r = at(&residual, i, j) - aligned.mul_i().scale(phase);
+            sum = sum + r.norm_sqr();
         }
     }
-    sum / T::from_usize(d + 1)
+    let n = T::from_usize(d);
+    ((sum * T::HALF) * (n + a)) / (n * (n + T::ONE))
 }
 
 /// The process fidelity `F_pro = |t|^2 / d^2` of two unitary `d x d` operators, with
@@ -358,13 +348,10 @@ pub fn average_gate_infidelity<T: Float>(
     for k in 0..d * d {
         sum = sum + (sat(u, k) - w * sat(v, k)).norm_sqr();
     }
-    // The tangent approximation has relative truncation error O(D2). Restrict
-    // it to rounding-sized defects and D2 so that error stays at caller precision.
-    if sum <= n * T::EPSILON
-        && crate::linalg::defect_slice(d, u) <= T::from_usize(16) * T::EPSILON
-        && crate::linalg::defect_slice(d, v) <= T::from_usize(16) * T::EPSILON
-    {
-        return Ok(near_infidelity(d, u, v, w));
+    // Only near equality needs compensated residuals. The phase corrections
+    // omit terms quadratic in their rounding-sized errors.
+    if sum <= n * T::EPSILON && a > T::ZERO {
+        return Ok(near_infidelity(d, u, v, w, a));
     }
     Ok(((sum * T::HALF) * (n + a)) / (n * (n + T::ONE)))
 }
