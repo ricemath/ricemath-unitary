@@ -17,7 +17,11 @@ Vector: TypeAlias = Sequence[float]
 EulerAngles: TypeAlias = tuple[float, float, float, float]
 SymmetricEigen: TypeAlias = tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]
 ChamberReduction: TypeAlias = tuple[
-    tuple[float, ...], tuple[float, ...], tuple[float, ...], tuple[tuple[int, int, int], ...], int
+    tuple[float, ...],
+    tuple[float, ...],
+    tuple[float, ...],
+    tuple[tuple[int, int, int], ...],
+    int,
 ]
 LocalFactors: TypeAlias = tuple[float, Mat2, Mat2]
 KakDecomposition: TypeAlias = tuple[float, Mat2, Mat2, tuple[float, ...], Mat2, Mat2]

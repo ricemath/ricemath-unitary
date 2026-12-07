@@ -31,7 +31,9 @@ def pyo3_module() -> ModuleType:
     """Load pyrmunitary._native_pyo3 from the library that the gate built."""
     path = os.environ.get("RICEMATH_UNITARY_PYO3")
     if not path:
-        pytest.fail("RICEMATH_UNITARY_PYO3 must name the built pyo3 library (tools/gate.sh)")
+        pytest.fail(
+            "RICEMATH_UNITARY_PYO3 must name the built pyo3 library (tools/gate.sh)"
+        )
     spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", path)
     assert spec is not None
     assert spec.loader is not None
@@ -52,7 +54,10 @@ def module() -> ModuleType:
 
 def shape(function: Callable[..., object]) -> list[tuple[str, Any, Any]]:
     """Return the name, kind and default of each parameter."""
-    return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
+    return [
+        (p.name, p.kind, p.default)
+        for p in inspect.signature(function).parameters.values()
+    ]
 
 
 def bits(value: object) -> object:
@@ -149,7 +154,10 @@ def test_same_bad_input_raises_the_same_error_class() -> None:
     for name in NAMES:
         for arguments in bad_cases(name.removesuffix("_f32")):
             expected = outcome(getattr(functions, name), *arguments)
-            assert outcome(getattr(module(), name), *arguments) == expected, (name, arguments)
+            assert outcome(getattr(module(), name), *arguments) == expected, (
+                name,
+                arguments,
+            )
             rejected += expected[0] == "error"
     assert rejected > 100
     assert issubclass(module().InvalidInputError, ValueError)
@@ -179,7 +187,10 @@ def test_buffer_protocol_inputs_give_equal_bits() -> None:
             arguments = [2, *([sample] * (len(kinds) - 1))]
             expected = outcome(getattr(functions, name), *arguments)
             assert expected[0] == "ok", (name, sample)
-            assert outcome(getattr(module(), name), *arguments) == expected, (name, sample)
+            assert outcome(getattr(module(), name), *arguments) == expected, (
+                name,
+                sample,
+            )
 
 
 def test_stubs_match_the_pyo3_module() -> None:
