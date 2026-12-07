@@ -174,7 +174,7 @@ def test_buffer_protocol_inputs_give_equal_bits() -> None:
         array.array("f", [0.6, 0.8, -0.8, 0.6]),
         memoryview(bytes([1, 0, 0, 1])),
         memoryview(array.array("d", [0.0, 1.0, 1.0, 0.0])),
-        memoryview(array.array("f", [0.1, 0.2, 0.3, 0.4])),
+        memoryview(array.array("f", [0.8, -0.6, 0.6, 0.8])),
         array.array("i", [1, 0, 0, 1]),
     ]
     for name in NAMES:
