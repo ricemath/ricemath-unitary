@@ -148,7 +148,6 @@ Post-check gate rerun: the prescribed checkout-local temporary directory again e
 
 SVERIF: C 2026-12-06 289d8e39ad615b5abfa1e4b05b02479fbb300173
 
-<<<<<<< HEAD
 ## Binding verification follow-up: UNITARY-SVERIF-FIX-4-BINDING-CHECKS
 
 Revision 2 resolves the earlier access/scope blocker: eligibility is determined from
@@ -235,7 +234,7 @@ The gate did not print GATE GREEN; the remaining validation needs an environment
 with a writable Wine server runtime directory. No gate check was disabled or
 weakened. This is the same environment class of failure recorded by the previous
 attempt, after all modified replay surfaces passed.
-=======
+
 ## UNITARY-SVERIF-FIX-3 extended checks
 
 Environment measured on 2026-12-06: Python 3.14.4, mpmath 1.3.0, NumPy 2.3.5; `import scipy` raises `ModuleNotFoundError`. No install or network request was made. `python3 tools/sverif/fresh_points.py --extensions-only` preserves the original-scope references and emits explicit missing-source records. The generated header retains SHA-256 hashes for all ten independent extension generators plus `formulas.py` and `mirror.py`. The original fixture directory is unchanged.
@@ -280,4 +279,3 @@ D2.17 remains SKIPPED for numerical measurements in this environment. Generation
 Validation follow-up: unavailable-source generation is byte-for-byte deterministic on rerun; `git diff --check`, lint standard v1, Ruff, Refurb and focused Clippy pass. The updated focused suite has 19 passed, one existing ignore, runtime 0.06 s. The first full gate passed Rust/std/no_std, C, wasm and Python binding checks, then stopped because the default staticcheck cache is read-only. An unchanged-gate retry uses workspace-local XDG/staticcheck/golangci caches and `/tmp` temporary files.
 
 Final gate result for this row: exit 1 at `XLL: UDF harness under wine`; no `GATE GREEN` was observed. The retry passed every preceding stage, including Go lint/race/cross builds, Perl, MATLAB/Octave, Excel replay/build, XLL cross-build and XLL static analysis. Wine then failed before running the harness because it cannot create `/run/user/1000/wine/server-*` on the sandbox's read-only filesystem. This is an environment limitation; gate logic was not changed. The XLL harness and full gate still need a writable Wine runtime. Fresh extension numerical generation/replay additionally needs SciPy; the successful source-available generator branch was not executed here and all 30 numerical measurements remain explicitly SKIPPED.
->>>>>>> origin/dev-001
