@@ -193,6 +193,32 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" RICEMATH_UNITARY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  mkdir -p target/wheels target/wheel-run
+  PIP_DISABLE_PIP_VERSION_CHECK=1 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+  wheels=(target/wheels/*.whl)
+  [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
+  wheel_file="${wheels[0]}"
+  case "$(basename "$wheel_file")" in
+    pyrmunitary-0.1.0-py3-none-any.whl) fail "wheel is not platform specific: $wheel_file" ;;
+    pyrmunitary-0.1.0-py3-none-*.whl) ;;
+    *) fail "unexpected wheel name: $wheel_file" ;;
+  esac
+  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(0 if any(n.startswith("pyrmunitary/_lib/") and "ricemath_unitary_capi" in n for n in names) else 1)' "$wheel_file" || fail "wheel holds no pyrmunitary/_lib/ C library"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --disable-pip-version-check --no-deps --no-index "$wheel_file"
+  (
+    repo="$PWD"; cd target/wheel-run
+    unset RICEMATH_UNITARY_LIB PYTHONPATH
+    venv_python="$repo/target/wheel-venv/bin/python"
+    "$venv_python" -c 'import pathlib, sys, pyrmunitary; p = pathlib.Path(pyrmunitary.__file__).resolve(); sys.exit(0 if "wheel-venv" in p.parts and (p.parent / "_lib").is_dir() else 1)' || fail "pyrmunitary was not imported from the installed wheel"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_RESULTS="$repo/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
