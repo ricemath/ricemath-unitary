@@ -2,8 +2,19 @@
 //!
 //! This first part holds the exception classes. They have the names, bases and fields of the
 //! classes of the ctypes layer (`python/pyrmunitary/_native.py`), and a status raises the same
-//! class in both layers. The functions come in a later row.
+//! class in both layers.
+//!
+//! The functions are every public function of the ctypes layer, in f64 and `_f32` forms with the
+//! same names and parameters. They are grouped in files by the source module of the core crate.
 #![forbid(unsafe_code)]
+
+#[macro_use]
+mod convert;
+mod euler;
+mod gates;
+mod overlap;
+mod special;
+mod weyl;
 
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
@@ -170,5 +181,10 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("NoValueError", no_value)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
+    gates::register(module)?;
+    euler::register(module)?;
+    special::register(module)?;
+    weyl::register(module)?;
+    overlap::register(module)?;
     Ok(())
 }
