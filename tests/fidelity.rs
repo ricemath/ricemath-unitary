@@ -351,6 +351,9 @@ fn near_equal_f32_phase_and_dimension_edges() {
                     let sign = if i % 2 == 0 { 1.0 } else { -1.0 };
                     u[i * d + i] = Complex::cis(0.3);
                     v[i * d + i] = Complex::cis(0.3 + phase + sign * angle);
+                    if d == 1 {
+                        v[i * d + i] = v[i * d + i].scale(1.0 + 4.0 * f32::EPSILON);
+                    }
                 }
                 let want = residual_reference(d, &u, &v);
                 for (x, y) in [(&u, &v), (&v, &u)] {
