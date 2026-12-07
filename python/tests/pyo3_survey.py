@@ -13,9 +13,12 @@ import sys
 
 mode = os.environ["PYRMUNITARY_SURVEY"]
 if mode == "none":
-    sys.modules["pyrmunitary._native_pyo3"] = None
+    # A None entry makes the import raise ImportError, as Python documents for sys.modules.
+    sys.modules["pyrmunitary._native_pyo3"] = None  # type: ignore[assignment]
 elif mode != "installed":
     spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", mode)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"cannot load pyrmunitary._native_pyo3 from {mode}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     sys.modules["pyrmunitary._native_pyo3"] = module
