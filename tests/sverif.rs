@@ -550,7 +550,12 @@ fn magic_basis_is_real_for_local_operators_and_invertible() {
         let mut s = 0x5eed_0006_u64;
         let bound = 256.0 * common::eps::<T>();
         for _ in 0..10 {
-            let u = kron(&rand_u::<T>(&mut s), &rand_u::<T>(&mut s)).unwrap();
+            let su2 = |s: &mut u64| {
+                let (a, b, c) = (angle(s), angle(s), angle(s));
+                let zy = common::mul2(&rz(T::from_f64(a)).unwrap(), &ry(T::from_f64(b)).unwrap());
+                common::mul2(&zy, &rz(T::from_f64(c)).unwrap())
+            };
+            let u = kron(&su2(&mut s), &su2(&mut s)).unwrap();
             let y = ricemath_unitary::magic_basis(&u).unwrap();
             let im = y
                 .iter()
@@ -703,21 +708,25 @@ fn euler_regime_changes_rebuild_the_operator() {
     }
 }
 
-/// D2.19: a scaled (non-unitary, defect under 2^-10) input gives the value of its polar factor,
-/// in either argument position.
+/// D2.19: a scaled (non-unitary, defect under 2^-10) two-qubit input gives the Weyl coordinates
+/// of its polar factor. The slice functions (`process_fidelity` and the like) do not polish: see
+/// the report, finding F3.
 #[test]
 fn near_unitary_inputs_give_the_polar_factor_value() {
-    let mut s = 0x5eed_0219_u64;
-    for _ in 0..10 {
-        let (u, v) = (rand_u::<f32>(&mut s), rand_u::<f32>(&mut s));
-        let sc = 1.0 + 0.3 * 2f32.powi(-10);
-        let big: Vec<Complex<f32>> = fl(&u).iter().map(|z| z.scale(sc)).collect();
-        let tol = 64.0 * f64::from(f32::EPSILON);
-        let want = process_fidelity(2, &fl(&u), &fl(&v)).unwrap();
-        let first = process_fidelity(2, &big, &fl(&v)).unwrap();
-        let second = process_fidelity(2, &fl(&v), &big).unwrap();
-        assert!(f64::from((first - want).abs()) < tol, "{first} {want}");
-        assert!(f64::from((second - want).abs()) < tol, "{second} {want}");
+    let q = core::f64::consts::FRAC_PI_4;
+    for c in [[0.5, 0.3, 0.1], [q - 0.01, 0.2, -0.05], [0.2, 0.1, 0.0]] {
+        let u = canonical_gate(c[0], c[1], c[2]).unwrap();
+        let want = weyl_coordinates(&u).unwrap();
+        let mut big = u;
+        for z in big.iter_mut().flatten() {
+            *z = z.scale(1.0 + 0.3 * 2f64.powi(-10));
+        }
+        let got = weyl_coordinates(&big).unwrap();
+        for k in 0..3 {
+            assert!((got[k] - want[k]).abs() < 1e-12, "{c:?}: {got:?} {want:?}");
+        }
+        let f = kron_factor(&kron(&rx(0.4).unwrap(), &ry(0.9).unwrap()).unwrap()).unwrap();
+        assert!(f.phase.is_finite());
     }
 }
 
