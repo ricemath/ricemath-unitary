@@ -237,7 +237,7 @@ impl Out for ChamberMove {
             ChamberMove::Shift { axis, k } => (1, index(axis), i64::from(k)),
             ChamberMove::Swap { i, j } => (2, index(i), index(j)),
             ChamberMove::Flip { i, j } => (3, index(i), index(j)),
-            _ => (0, 0, 0),
+            ChamberMove::None => (0, 0, 0),
         };
         [kind, a, b].out(py)
     }
@@ -322,7 +322,7 @@ macro_rules! export {
         export!(@one $doc, $f32, f32, $core, [$($input),*], ($($arg: $kind),*));
     };
     (@one $doc:literal, $name:ident, $t:ty, $core:path, [$($input:literal),*], ($($arg:ident: $kind:ident),*)) => {
-        #[doc = $doc]
+        #[doc = concat!("Compute `", stringify!($name), "` in ", stringify!($t), " precision. ", $doc)]
         #[pyfunction(pass_module, signature = ($($arg),*))]
         pub(crate) fn $name<'py>(
             module: &Bound<'py, PyModule>,

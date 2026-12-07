@@ -3,11 +3,18 @@
 
 use pyo3::prelude::*;
 
-export!("Compute rx; theta is in radians.", rx, rx_f32, ricemath_unitary::rx, ["theta", "out"], (theta: real));
-export!("Compute ry; theta is in radians.", ry, ry_f32, ricemath_unitary::ry, ["theta", "out"], (theta: real));
-export!("Compute rz; theta is in radians.", rz, rz_f32, ricemath_unitary::rz, ["theta", "out"], (theta: real));
+/// The unit note of the gate functions.
+macro_rules! radians {
+    () => {
+        "Angles are in radians."
+    };
+}
+
+export!(radians!(), rx, rx_f32, ricemath_unitary::rx, ["theta", "out"], (theta: real));
+export!(radians!(), ry, ry_f32, ricemath_unitary::ry, ["theta", "out"], (theta: real));
+export!(radians!(), rz, rz_f32, ricemath_unitary::rz, ["theta", "out"], (theta: real));
 export!(
-    "Compute u3; angles are in radians.",
+    radians!(),
     u3,
     u3_f32,
     ricemath_unitary::u3,
@@ -15,14 +22,14 @@ export!(
     (theta: real, phi: real, lambda_: real)
 );
 export!(
-    "Compute canonical_gate; coordinates are in radians.",
+    radians!(),
     canonical_gate,
     canonical_gate_f32,
     ricemath_unitary::canonical_gate,
     ["a", "b", "c", "out"],
     (a: real, b: real, c: real)
 );
-export!("Compute kron of two 2 x 2 matrices.", kron, kron_f32, ricemath_unitary::kron, ["a", "b", "out"], (a: mat2, b: mat2));
+export!("The inputs are 2 x 2 matrices.", kron, kron_f32, ricemath_unitary::kron, ["a", "b", "out"], (a: mat2, b: mat2));
 
 /// Add the functions of this file to the module.
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
