@@ -1,32 +1,40 @@
-# ricemath-unitary: quantum gate decomposition and gate fidelity in Rust
+# ricemath-unitary
 
-Compute Euler angles (ZYZ, ZXZ, U3) of a qubit gate, the KAK (Cartan) decomposition, Weyl chamber
-coordinates and Makhlin invariants of a two-qubit gate, and average gate fidelity, for engineers and
-scientists who work with quantum computing control and compilation.
+This Rust crate calculates decompositions and fidelities of one-qubit and two-qubit quantum gates.
+It is for engineers and scientists who work with quantum computing control and compilation.
+It calculates Euler angles (ZYZ, ZXZ, U3) and the KAK (Cartan) decomposition.
+It also calculates Weyl chamber coordinates, Makhlin invariants and average gate fidelity.
 
-The crate is `no_std`, allocates nothing, has no unsafe code and works with `f32` and `f64`. All
-transcendental math goes through `libm`, so results are the same bits on every platform.
+- The crate is `no_std`.
+- It does not allocate memory.
+- It has no unsafe code.
+- It works with `f32` and `f64`.
+- All transcendental math goes through `libm`, the only dependency.
+- Results are the same bits on every platform.
 
-## What you can compute
+## Install
 
-[Guide index: Which function do I need?](docs/guide/index.md)
+Run this command in your project:
 
-- [Euler angles of a single-qubit gate](docs/guide/euler-angles-of-a-single-qubit-gate.md): ZYZ, ZXZ and `U3` angles with the global phase.
-- [Build quantum gate matrices](docs/guide/build-quantum-gate-matrices.md): `Rx`, `Ry`, `Rz`, `U3`, the canonical gate and the Kronecker (tensor) product.
-- [KAK decomposition of a two-qubit gate](docs/guide/kak-decomposition-of-a-two-qubit-gate.md): Cartan decomposition into local gates and a canonical gate.
-- [Weyl chamber coordinates and Makhlin invariants](docs/guide/weyl-chamber-coordinates-and-makhlin-invariants.md): local equivalence class of a two-qubit gate.
-- [Average gate fidelity and unitary distance](docs/guide/average-gate-fidelity-and-unitary-distance.md): process fidelity, infidelity, Frobenius and phase-invariant distance.
-
-## Install the crate and compute ZYZ Euler angles
-
-The crate is not yet on crates.io (`publish = false`). Use a local copy as a path dependency:
-
-```toml
-[dependencies]
-ricemath-unitary = { version = "0.1.0", path = "../ricemath-unitary" }
+```sh
+cargo add ricemath-unitary
 ```
 
-Quick start: the ZYZ Euler angles of a one-qubit gate. Angles are in radians.
+As an alternative, add this line below `[dependencies]` in `Cargo.toml`:
+
+```toml
+ricemath-unitary = "0.1"
+```
+
+For `no_std`, turn off the default feature `std` with `default-features = false`:
+
+```toml
+ricemath-unitary = { version = "0.1", default-features = false }
+```
+
+## Example
+
+This example calculates the ZYZ Euler angles of a one-qubit gate. Angles are in radians.
 
 ```rust
 use ricemath_unitary::{ry, zyz_angles};
@@ -40,13 +48,27 @@ println!("lambda {} phase {}", e.lambda, e.phase);
 assert!((e.theta - 0.3).abs() < 1e-14);
 ```
 
+## What you can calculate
+
+[Guide index: Which function do I need?](docs/guide/index.md)
+
+- [Euler angles of a single-qubit gate](docs/guide/euler-angles-of-a-single-qubit-gate.md): ZYZ, ZXZ and `U3` angles with the global phase.
+- [Build quantum gate matrices](docs/guide/build-quantum-gate-matrices.md): `Rx`, `Ry`, `Rz`, `U3`, the canonical gate and the Kronecker (tensor) product.
+- [KAK decomposition of a two-qubit gate](docs/guide/kak-decomposition-of-a-two-qubit-gate.md): Cartan decomposition into local gates and a canonical gate.
+- [Weyl chamber coordinates and Makhlin invariants](docs/guide/weyl-chamber-coordinates-and-makhlin-invariants.md): local equivalence class of a two-qubit gate.
+- [Average gate fidelity and unitary distance](docs/guide/average-gate-fidelity-and-unitary-distance.md): process fidelity, infidelity, Frobenius and phase-invariant distance.
+
 ## Function index
 
-All public functions at the crate root. Matrices are row-major arrays of `Complex<T>`: `Mat2` is a
-one-qubit operator, `Mat4` a two-qubit operator (basis index `2 q0 + q1`). Angles, phases and Weyl
-coordinates are in radians; fidelities, distances, invariants and matrix entries are dimensionless.
-`d` is a dimension from 1 to `MAX_DIM = 16`, and `u`, `v` are then slices of `d * d` entries. Each
-function returns `Result<_, Error>`.
+The table shows all public functions at the crate root.
+Matrices are row-major arrays of `Complex<T>`.
+`Mat2` is a one-qubit operator.
+`Mat4` is a two-qubit operator with basis index `2 q0 + q1`.
+Angles, phases and Weyl coordinates are in radians.
+Fidelities, distances, invariants and matrix entries are dimensionless.
+`d` is a dimension from 1 to `MAX_DIM = 16`.
+With `d`, the inputs `u` and `v` are slices of `d * d` entries.
+Each function returns `Result<_, Error>`.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -77,23 +99,28 @@ function returns `Result<_, Error>`.
 | `trace_overlap` | `Complex<T>`, dimensionless | `d`, unitary `u`, `v` | `Tr(U^dagger V)` |
 | `unitarity_defect` | `T`, dimensionless | `d`, `u` (any finite entries) | largest part of `U^dagger U - I` |
 
-The module `ricemath_unitary::euler_zxz` also has `xyx_angles`, `xzx_angles` and `yzy_angles` (XYX,
-XZX and YZY Euler angles in radians of a unitary `Mat2`). The crate root does not re-export them.
+The module `ricemath_unitary::euler_zxz` also has `xyx_angles`, `xzx_angles` and `yzy_angles`.
+They calculate XYX, XZX and YZY Euler angles in radians of a unitary `Mat2`.
+The crate root does not re-export them.
 
 ## Handle errors and input rules
 
-Every function returns `ricemath_unitary::Error` when it has no value:
+A function returns `ricemath_unitary::Error` when it has no value.
 
-- `Error::InvalidInput { name, reason }`: a NaN or infinite angle or entry, a matrix that is not
-  unitary, a matrix that is not symmetric (`symmetric_unitary_eigen`), `d` outside 1 to 16, a slice
-  of the wrong length, or phases that do not belong to a determinant-1 matrix (`weyl_chamber`).
-  `name` is the name of the first argument that fails.
-- `Error::NoValue { reason }`: `kron_factor` for a gate that is not a product of one-qubit gates;
-  `kak_decompose`, `weyl_coordinates`, `special_unitary`, `symmetric_unitary_eigen` and `kron_factor`
-  when an iteration does not converge.
+- `Error::InvalidInput { name, reason }` reports a bad input. `name` is the first argument that fails.
+  - An angle or entry is NaN or infinite.
+  - A matrix is not unitary.
+  - A matrix is not symmetric (`symmetric_unitary_eigen`).
+  - `d` is outside 1 to 16.
+  - A slice has the wrong length.
+  - Phases do not belong to a determinant-1 matrix (`weyl_chamber`).
+- `Error::NoValue { reason }` reports that there is no result.
+  - `kron_factor` returns it for a gate that is not a product of one-qubit gates.
+  - `kak_decompose`, `weyl_coordinates` and `special_unitary` return it when an iteration does not converge.
+  - `symmetric_unitary_eigen` and `kron_factor` also return it in that case.
 
-A matrix counts as unitary when every entry of `U^dagger U - I` has real and imaginary parts of at
-most `2^-10`.
+A matrix is unitary when each entry of `U^dagger U - I` is small.
+Its real and imaginary parts must be at most `2^-10`.
 
 ```rust
 use ricemath_unitary::{Error, canonical_gate, kron_factor, rx};
@@ -112,8 +139,9 @@ assert!(matches!(
 
 ## Use f32 or f64
 
-The functions are generic over the sealed trait `Float`, implemented for `f32` and `f64` only. The
-type of the inputs selects the precision.
+The functions are generic over the sealed trait `Float`.
+Only `f32` and `f64` implement it.
+The type of the inputs selects the precision.
 
 ```rust
 use ricemath_unitary::{canonical_gate, weyl_coordinates};
@@ -124,47 +152,71 @@ assert!((c[0] - 0.5).abs() < 1e-5 && (c[1] - 0.25).abs() < 1e-5);
 assert!((c[2] - 0.125).abs() < 1e-5);
 ```
 
-## Use without std (no_std, embedded)
-
-Turn off the default feature `std`. The crate then builds as `no_std`. The only dependency is `libm`.
-
-```toml
-[dependencies]
-ricemath-unitary = { version = "0.1.0", path = "../ricemath-unitary", default-features = false }
-```
-
 ## Accuracy and validation
 
-`docs/validation-report.json` covers the 26 root functions, in `f32` and in `f64`: 369 fixture rows
-per type, of which 70 must give an error and 137 also have a numpy or scipy value (route X, 12
-functions). Route O is mpmath at 60 digits, cross-checked by an independent calculation (route S);
-route P tests properties. The largest bound per function is 32 `eps * scale`, except
-`special_unitary` in `f64` (64) and `average_gate_infidelity` (512 in `f32`, 268435456 in `f64`).
-The XYX, XZX and YZY functions are tested in `tests/euler_other.rs` and are not in the report.
+`docs/validation-report.json` covers the 26 root functions in `f32` and in `f64`.
+It has 369 fixture rows for each type.
+Of these rows, 70 must give an error.
+Also, 137 rows have a numpy or scipy value (route X, 12 functions).
+Route O is mpmath at 60 digits.
+An independent calculation (route S) checks route O.
+Route P tests properties.
+The largest bound for each function is 32 `eps * scale`, with these exceptions:
 
-## C library
+- `special_unitary` in `f64`: 64.
+- `average_gate_infidelity`: 512 in `f32` and 268435456 in `f64`.
 
-The C library `capi/` exposes every function in f64 and f32 with the bits of the Rust result,
-also without `std` for microcontrollers. It uses `unsafe` only at the C boundary; the Rust
-crate has no unsafe code. It is not published; see [docs/c-api.md](docs/c-api.md).
+The file `tests/euler_other.rs` tests the XYX, XZX and YZY functions. The report does not include them.
 
-A pure Go port of every function is in `go/` (package `unitary`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+## Other languages
 
-## JavaScript and WebAssembly
+### Python
 
-The WebAssembly module `wasm/` exposes the C library functions in f64 and f32 through the
-JavaScript wrapper `wasm/js/`, with TypeScript declarations. The wrapper is private and not
-published; see [docs/wasm.md](docs/wasm.md) for build steps and a runnable Node example.
+The repository of this crate also contains a binding over the C library for Python.
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
 
-## Python
+### C
 
-The package `ricemath_unitary` in `python/` binds the C library with ctypes (standard
-library only), with every function in f64 and f32, replayed bit for bit against the
-fixtures. It is not published; see [docs/python.md](docs/python.md).
+The repository of this crate also contains the C library for C, in `f64` and `f32`, with the bits of the Rust result.
+It also builds without `std` for microcontrollers, and it uses `unsafe` only at the C boundary.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-- [Excel add-in](docs/excel.md)
-- MATLAB and Octave functions `ricemath.unitary` call the C library through one MEX file; see [docs/matlab.md](docs/matlab.md).
-- [Excel XLL](docs/excel-xll.md)
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript.
+Status: partial.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go, in `float32` and `float64`.
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl.
+Status: complete, not yet published.
+See [perl/lib/Math/RiceMath/Unitary.pm](perl/lib/Math/RiceMath/Unitary.pm).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an Office add-in.
+Status: complete, not yet published.
+See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows.
+Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: complete, not yet published.
+See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 

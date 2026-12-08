@@ -3,8 +3,35 @@
 ## Status
 
 Parts 1 to 4 are done: package and stubs, every function, fixture replay, thread tests,
-and this checked example. The package `ricemath_unitary` is not published. No wheel is
-provided. `__version__` reports the loaded Rust core version.
+and this checked example. `__version__` reports the loaded Rust core version.
+
+## Install
+
+Install the PyPI package `pyrmathunitary` with pip:
+
+```sh
+pip install pyrmathunitary
+```
+
+```python
+import pyrmathunitary
+```
+
+The package supports Python 3.11 and later. Each wheel is one abi3 wheel per platform, built
+with maturin. The workflow `.github/workflows/wheels.yml` builds the wheels with
+maturin-action for Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64). It
+replays the fixtures with each wheel. An installed wheel needs no Rust toolchain and has no
+runtime dependency.
+
+To build the wheel from source, you need cargo and maturin. Run this command from the
+repository root:
+
+```sh
+cd python && maturin build --release --locked -o ../target/wheels
+```
+
+The ctypes layer loads `RICEMATH_UNITARY_LIB` when it is set, else `pyrmathunitary/_lib/` when
+present, else `target/release/` of this checkout.
 
 ## Two layers: pyo3 and ctypes
 
@@ -15,31 +42,6 @@ is present, else the ctypes layer (`_native.py` and `_functions.py`) over the sh
 classes, error fields and messages are the same in both layers. The ctypes layer needs only the
 Python standard library and the C library of `capi/`; it is what a checkout uses without a
 wheel. The environment variable `PYRMATHUNITARY_NO_PYO3=1` selects the ctypes layer.
-
-## Install
-
-The PyPI package `pyrmathunitary` is an abi3 wheel built with maturin, so an installed package
-needs no Rust toolchain:
-
-```sh
-pip install pyrmathunitary
-```
-
-```python
-import pyrmathunitary
-```
-
-The ctypes layer loads `RICEMATH_UNITARY_LIB` when it is set, else `pyrmathunitary/_lib/` when
-present, else `target/release/` of this checkout. To build the wheel from the checkout (needs
-cargo and maturin):
-
-```sh
-cd python && maturin build --release --locked -o ../target/wheels
-```
-
-The workflow `.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux
-(x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64) and replays the fixtures with each
-one. It does not publish.
 
 ## Call overhead: ctypes and pyo3
 
