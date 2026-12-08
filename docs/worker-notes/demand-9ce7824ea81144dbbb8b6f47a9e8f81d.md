@@ -4,3 +4,4 @@ Plan: read the test at line 240, find whether it is a wall-clock timeout (qemu s
 - cause: test re-execs itself via current_exe (no qemu runner/-L sysroot) with 500 ms wall budget; plan: in-process thread + recv_timeout
 - fix applied; focused test passes on host, s390x, aarch64, riscv64gc under qemu; running gate
 - 2026-12-08T04:53:32Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-9ce7824ea81144dbbb8b6f47a9e8f81d.md, tests/mutants_3_distance_euler_zyz.rs.
+- 2026-12-08T04:54:32Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-9ce7824ea81144dbbb8b6f47a9e8f81d.md, tests/mutants_3_distance_euler_zyz.rs.
