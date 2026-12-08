@@ -16,7 +16,13 @@ const TOOLS = [
 const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 const BASIC = ["dirname", "grep", "cat", "sed", "env"];
 
+// The real python3 runs the standard-library checks; the stub answers only the pytest module probe.
+const REAL_PYTHON = spawnSync("/bin/sh", ["-c", "command -v python3"], { encoding: "utf8" }).stdout.trim();
+
 function script(name, installed) {
+  if (name === "python3") {
+    return `#!/bin/sh\nif [ "$1" = -c ]; then exit 0; fi\nexec ${REAL_PYTHON} "$@"\n`;
+  }
   if (name === "cargo") {
     return '#!/bin/sh\ncase "$1" in fmt|clippy) [ "$2" = --version ] && exit 0;; esac\necho unexpected cargo invocation >&2\nexit 73\n';
   }
@@ -95,6 +101,38 @@ test("folder without workflow passes the pin step", () => {
   const dir = mkdtempSync(join(tmpdir(), "gate-wf-"));
   const r = runGate({ env: { GATE_WORKFLOW_DIR: dir, GATE_PINS_ONLY: "1" } });
   assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+// The wheels.yml publish check: the real file passes; a file without the publish job, or with an
+// unpinned action, fails the gate.
+function wheelsCopy(transform) {
+  const dir = mkdtempSync(join(tmpdir(), "gate-wheels-"));
+  const file = join(dir, "wheels.yml");
+  writeFileSync(file, transform(readFileSync(resolve(".github/workflows/wheels.yml"), "utf8")));
+  return file;
+}
+
+test("wheels.yml publish check passes on the real file", () => {
+  const r = runGate({ env: { GATE_PINS_ONLY: "1" } });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(r.stdout.includes("wheels.yml publish job ok"));
+});
+
+test("wheels.yml without the publish job fails the check", () => {
+  const file = wheelsCopy((text) => text.split(/^  publish:$/m)[0]);
+  const r = runGate({ env: { GATE_WHEELS_YML: file, GATE_PINS_ONLY: "1" } });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.ok(r.stderr.includes("job publish is missing"), r.stdout + r.stderr);
+});
+
+test("wheels.yml with an unpinned action fails the pin step", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gate-wf-"));
+  const text = readFileSync(resolve(".github/workflows/wheels.yml"), "utf8")
+    .replace("actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2", "actions/upload-artifact@v7");
+  writeFileSync(join(dir, "wheels.yml"), text);
+  const r = runGate({ env: { GATE_WORKFLOW_DIR: dir, GATE_PINS_ONLY: "1" } });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.ok(r.stdout.includes("not pinned"), r.stdout + r.stderr);
 });
 
 // Exercise the actual release step in isolation, including its failure exit status.

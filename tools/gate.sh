@@ -47,6 +47,7 @@ done
 
 step "wheels.yml: PyPI publish job (tag trigger, needs, environment, id-token, version check)"
 python3 -I - <<'PYPUBLISH'
+import os
 import pathlib
 import re
 
@@ -56,7 +57,8 @@ def require(condition, message):
         raise SystemExit(f"wheels.yml: {message}")
 
 
-text = pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+# GATE_WHEELS_YML lets the regression tests point the check at a changed copy.
+text = pathlib.Path(os.environ.get("GATE_WHEELS_YML", ".github/workflows/wheels.yml")).read_text(encoding="utf-8")
 lines = text.splitlines()
 top = [line for line in lines if line and not line[0].isspace() and not line.startswith("#")]
 require(top[0] == "name: wheels", "name must be wheels")
