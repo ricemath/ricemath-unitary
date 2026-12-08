@@ -83,4 +83,7 @@ export interface Unitary {
   f64: Functions;
   f32: Functions;
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Unitary>;
+/** File name of the module packaged next to unitary.js. */
+export declare const WASM_FILE: 'ricemath_unitary_wasm.wasm';
+/** Instantiate bytes or a compiled module; with no argument, load the packaged ricemath_unitary_wasm.wasm. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Unitary>;
