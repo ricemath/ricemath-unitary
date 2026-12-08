@@ -8,7 +8,10 @@ fn readme_starts_with_the_crate_name_and_a_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-unitary"));
     let paragraph = README.split("\n\n").nth(1).unwrap();
-    assert!(paragraph.starts_with("This Rust crate calculates"), "{paragraph}");
+    assert!(
+        paragraph.starts_with("This Rust crate calculates"),
+        "{paragraph}"
+    );
 }
 
 #[test]
