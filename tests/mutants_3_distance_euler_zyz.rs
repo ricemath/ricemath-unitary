@@ -207,38 +207,25 @@ fn entangler_within_chamber_rounding_band() {
 /// Given huge cancelling phases at an adjust boundary, when checked, then rejection terminates.
 #[test]
 fn chamber_large_cancelling_boundary_terminates() {
-    const MARKER: &str = "RICEMATH_CHAMBER_BOUNDARY_CHILD";
-    if let Ok(sign) = std::env::var(MARKER) {
-        let huge = 2.0_f64.powi(60);
-        let sign: f64 = sign.parse().unwrap();
-        assert!(matches!(
-            weyl_chamber([huge, -huge, sign * PI, 0.0]),
-            Err(ricemath_unitary::Error::InvalidInput { name: "phases", .. })
-        ));
-        return;
-    }
-    for sign in ["1", "-1"] {
-        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "chamber_large_cancelling_boundary_terminates"])
-            .env(MARKER, sign)
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .unwrap();
-        let start = std::time::Instant::now();
-        let success = loop {
-            if let Some(status) = child.try_wait().unwrap() {
-                break status.success();
-            }
-            if start.elapsed() >= core::time::Duration::from_millis(500) {
-                child.kill().unwrap();
-                child.wait().unwrap();
-                break false;
-            }
-            std::thread::sleep(core::time::Duration::from_millis(1));
-        };
-        assert!(
-            success,
+    // The check runs on a worker thread of this process, not in a re-executed child: a
+    // child started from `current_exe` does not get the target runner (an emulator and its
+    // sysroot) under cross testing, and an emulated start-up does not fit a tight budget.
+    // A non-terminating adjust leaves the worker spinning; the receive times out and fails.
+    for sign in [1.0_f64, -1.0] {
+        let (sender, receiver) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let huge = 2.0_f64.powi(60);
+            let rejected = matches!(
+                weyl_chamber([huge, -huge, sign * PI, 0.0]),
+                Err(ricemath_unitary::Error::InvalidInput { name: "phases", .. })
+            );
+            // The receiver can be gone after a timeout; that result is not needed then.
+            let _ = sender.send(rejected);
+        });
+        let result = receiver.recv_timeout(core::time::Duration::from_secs(4));
+        assert_eq!(
+            result,
+            Ok(true),
             "adjust did not reject the {sign} boundary promptly"
         );
     }

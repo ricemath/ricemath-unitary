@@ -358,3 +358,37 @@ pub fn average_gate_infidelity<T: Float>(
     }
     Ok(((sum * T::HALF) * (n + a)) / (n * (n + T::ONE)))
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{product_parts, residual_part};
+
+    // a = b = 2 - 2^-52 uses every bit of the f64 mantissa: a * b = 4 - 2^-50 + 2^-104 exactly.
+    #[test]
+    fn product_parts_keeps_the_exact_error_f64() {
+        let a = 2.0_f64 - 2.0_f64.powi(-52);
+        let want = (4.0 - 2.0_f64.powi(-50), 2.0_f64.powi(-104));
+        assert_eq!(product_parts(a, a), want);
+        let b = 1.0_f64 + 2.0_f64.powi(-30);
+        let want = (1.0 + 2.0_f64.powi(-29), 2.0_f64.powi(-60));
+        assert_eq!(product_parts(b, b), want);
+    }
+
+    // a = b = 2 - 2^-23 uses every bit of the f32 mantissa: a * b = 4 - 2^-21 + 2^-46 exactly.
+    #[test]
+    fn product_parts_keeps_the_exact_error_f32() {
+        let a = 2.0_f32 - 2.0_f32.powi(-23);
+        let want = (4.0 - 2.0_f32.powi(-21), 2.0_f32.powi(-46));
+        assert_eq!(product_parts(a, a), want);
+    }
+
+    // With b = 1 + 2^-30: 1 - b^2 = -(2^-29 + 2^-60) and 2 - 2 b^2 = -(2^-28 + 2^-59), both exact.
+    #[test]
+    fn residual_part_adds_the_correction() {
+        let b = 1.0_f64 + 2.0_f64.powi(-30);
+        let one = residual_part(1.0, b, b, 0.0, 0.0);
+        assert_eq!(one, -(2.0_f64.powi(-29) + 2.0_f64.powi(-60)));
+        let two = residual_part(2.0, b, b, b, b);
+        assert_eq!(two, -(2.0_f64.powi(-28) + 2.0_f64.powi(-59)));
+    }
+}

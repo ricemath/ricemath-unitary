@@ -1,5 +1,5 @@
 name: wheels
-# Build the pyrmunitary abi3 wheels with maturin (the pyo3 module pyrmunitary._native_pyo3 and the
+# Build the pyrmathunitary abi3 wheels with maturin (the pyo3 module pyrmathunitary._native_pyo3 and the
 # Python files of the ctypes layer) and keep them as an artifact. No step sends a wheel to an
 # index, and the workflow uses no secret.
 on:
@@ -45,7 +45,7 @@ jobs:
         run: |
           cargo run --locked --release --quiet -p ricemath-unitary-wasm --example fixture_results > fixture_results.tsv
           python -m pip install pytest
-          python -m pip install --no-index --find-links wheelhouse pyrmunitary
+          python -m pip install --no-index --find-links wheelhouse pyrmathunitary
           mkdir -p wheel-run && cd wheel-run
           RICEMATH_UNITARY_BACKEND=pyo3 RICEMATH_UNITARY_RESULTS="$PWD/../fixture_results.tsv" \
             python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py

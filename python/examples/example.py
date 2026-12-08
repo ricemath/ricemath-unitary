@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmunitary as unitary
+import pyrmathunitary as unitary
 
 x = unitary.rx(0.5)
 y = unitary.ry(0.5)

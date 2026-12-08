@@ -30,7 +30,7 @@ _RESULTS = {
 
 def _load_pyo3() -> ModuleType | None:
     """Return the compiled module, or None when it is absent or disabled for a test."""
-    if os.environ.get("PYRMUNITARY_NO_PYO3"):
+    if os.environ.get("PYRMATHUNITARY_NO_PYO3"):
         return None
     try:
         return importlib.import_module(__name__ + "._native_pyo3")
