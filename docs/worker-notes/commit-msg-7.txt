@@ -1,8 +1,0 @@
-UNITARY-MUTANTS-7-KAK-CHAMBER-COMPLEX-SYMUNITARY: boundary tests and mutant notes
-
-The 5 missed mutants in kak.rs, chamber.rs, complex.rs and symunitary.rs are
-equivalent; docs/mutants/7-kak-chamber.md gives the reason for each one and
-the loop-limit status of the 11 timeout mutants. tests/mutants_7_kak_chamber.rs
-pins the observable result at each boundary.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
