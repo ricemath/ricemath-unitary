@@ -8,3 +8,4 @@ Reference values come from exact mathematics (Pauli/identity gates) or repo fixt
 - Start: reading src/distance.rs, fidelity.rs, euler_zyz.rs, local.rs, weyl.rs, gates.rs.
 - 2026-12-08T08:51:47Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-66cee9de96514790a353d7eeaa9d3faa.md.
 - 2026-12-08T08:52:47Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-66cee9de96514790a353d7eeaa9d3faa.md.
+- 2026-12-08T08:54:18Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-66cee9de96514790a353d7eeaa9d3faa.md, src/fidelity.rs, tests/mutants_6_distance_fidelity.rs.
