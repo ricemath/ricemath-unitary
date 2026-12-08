@@ -3,20 +3,22 @@
 
 use core::f64::consts::{FRAC_PI_4, FRAC_PI_8};
 use ricemath_unitary::weyl::is_perfect_entangler;
-use ricemath_unitary::{average_gate_infidelity, Complex};
+use ricemath_unitary::{Complex, average_gate_infidelity};
 
 /// Exact classes in the chamber `c0 <= pi/4, c1 <= c0, |c2| <= c1`.
 #[test]
 fn perfect_entangler_named_classes() {
+    // In order: identity, CNOT, iSWAP, SWAP, SWAP on the mirror face, sqrt(SWAP), B gate,
+    // sqrt(CNOT).
     let cases = [
-        ([0.0, 0.0, 0.0], false),                 // identity
-        ([FRAC_PI_4, 0.0, 0.0], true),            // CNOT
-        ([FRAC_PI_4, FRAC_PI_4, 0.0], true),      // iSWAP
-        ([FRAC_PI_4, FRAC_PI_4, FRAC_PI_4], false), // SWAP
-        ([FRAC_PI_4, FRAC_PI_4, -FRAC_PI_4], false), // SWAP, mirror face
-        ([FRAC_PI_8, FRAC_PI_8, FRAC_PI_8], true), // sqrt(SWAP)
-        ([FRAC_PI_4, FRAC_PI_8, 0.0], true),      // B gate
-        ([FRAC_PI_8, 0.0, 0.0], false),           // sqrt(CNOT) class
+        ([0.0, 0.0, 0.0], false),
+        ([FRAC_PI_4, 0.0, 0.0], true),
+        ([FRAC_PI_4, FRAC_PI_4, 0.0], true),
+        ([FRAC_PI_4, FRAC_PI_4, FRAC_PI_4], false),
+        ([FRAC_PI_4, FRAC_PI_4, -FRAC_PI_4], false),
+        ([FRAC_PI_8, FRAC_PI_8, FRAC_PI_8], true),
+        ([FRAC_PI_4, FRAC_PI_8, 0.0], true),
+        ([FRAC_PI_8, 0.0, 0.0], false),
     ];
     for (c, want) in cases {
         assert_eq!(is_perfect_entangler(c), Ok(want), "{c:?}");
@@ -32,7 +34,11 @@ fn perfect_entangler_grid_matches_polytope() {
     for i in 0..=n {
         for j in 0..=i {
             for k in -j..=j {
-                let c = [f64::from(i) * step, f64::from(j) * step, f64::from(k) * step + step / 3.0];
+                let c = [
+                    f64::from(i) * step,
+                    f64::from(j) * step,
+                    f64::from(k) * step + step / 3.0,
+                ];
                 if c[2].abs() > c[1] {
                     continue;
                 }

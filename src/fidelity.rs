@@ -367,9 +367,11 @@ mod mutation_tests {
     #[test]
     fn product_parts_keeps_the_exact_error_f64() {
         let a = 2.0_f64 - 2.0_f64.powi(-52);
-        assert_eq!(product_parts(a, a), (4.0 - 2.0_f64.powi(-50), 2.0_f64.powi(-104)));
+        let want = (4.0 - 2.0_f64.powi(-50), 2.0_f64.powi(-104));
+        assert_eq!(product_parts(a, a), want);
         let b = 1.0_f64 + 2.0_f64.powi(-30);
-        assert_eq!(product_parts(b, b), (1.0 + 2.0_f64.powi(-29), 2.0_f64.powi(-60)));
+        let want = (1.0 + 2.0_f64.powi(-29), 2.0_f64.powi(-60));
+        assert_eq!(product_parts(b, b), want);
     }
 
     // a = b = 2 - 2^-23 uses every bit of the f32 mantissa: a * b = 4 - 2^-21 + 2^-46 exactly.
