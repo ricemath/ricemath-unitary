@@ -353,7 +353,7 @@ pub fn average_gate_infidelity<T: Float>(
     }
     // Only near equality needs compensated residuals. The phase corrections
     // omit terms quadratic in their rounding-sized errors.
-    if sum <= n / T::EPSILON.sqrt() && a > T::ZERO {
+    if sum <= n * T::EPSILON.sqrt() && a > T::ZERO {
         return Ok(near_infidelity(d, u, v, w, a));
     }
     Ok(((sum * T::HALF) * (n + a)) / (n * (n + T::ONE)))

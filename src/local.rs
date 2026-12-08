@@ -96,7 +96,7 @@ pub fn kron_factor<T: Float>(u: &Mat4<T>) -> Result<LocalFactors<T>, Error> {
         .flat_map(|i| (0..4).map(move |j| (i, j)))
         .find(|&(i, j)| at(&x, i, j).abs() >= threshold)
         .ok_or_else(|| no_value("no product pivot"))?;
-    let (p, r, q, s) = (i / 2, i % 2, j / 2, j % 2);
+    let (p, r, q, s) = (i * 2, i % 2, j / 2, j % 2);
     let mut a = [[Complex::zero(); 2]; 2];
     let mut b = a;
     for ii in 0..2 {
