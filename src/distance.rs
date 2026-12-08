@@ -259,7 +259,7 @@ pub fn diamond_distance_one_qubit<T: Float>(u: &Mat2<T>, v: &Mat2<T>) -> Result<
     let l2 = if n1 > T::ZERO {
         (det * l1.conj()).scale(T::ONE / n1)
     } else {
-        h + s
+        h - s
     };
     diamond_distance_from_phases(&[l1.arg(), l2.arg()])
 }
