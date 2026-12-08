@@ -7,8 +7,8 @@ import struct
 from dataclasses import fields, is_dataclass
 from pathlib import Path
 
+import pyrmunitary as unitary
 import pytest
-import ricemath_unitary as unitary
 from test_gates import equal
 
 MATRICES = {

@@ -6,8 +6,8 @@ import os
 import struct
 from pathlib import Path
 
+import pyrmunitary as unitary
 import pytest
-import ricemath_unitary as unitary
 
 
 def equal(actual: object, expected: object) -> None:

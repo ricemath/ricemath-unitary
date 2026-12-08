@@ -1,11 +1,26 @@
 {
   "name": "@ricemath/unitary",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-unitary WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-unitary WebAssembly module: unitary gates and decompositions.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./unitary.js",
   "types": "./unitary.d.ts",
-  "exports": { ".": { "types": "./unitary.d.ts", "default": "./unitary.js" } }
+  "exports": { ".": { "types": "./unitary.d.ts", "default": "./unitary.js" } },
+  "files": [
+    "unitary.js",
+    "unitary.d.ts",
+    "ricemath_unitary_wasm.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-unitary-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" }
 }

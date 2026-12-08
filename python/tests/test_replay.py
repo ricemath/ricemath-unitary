@@ -8,8 +8,8 @@ from collections import Counter
 from dataclasses import fields, is_dataclass
 from pathlib import Path
 
+import pyrmunitary as unitary
 import pytest
-import ricemath_unitary as unitary
 
 ROW_COUNT = 738
 FUNCTION_COUNT = 26
@@ -189,6 +189,16 @@ def test_every_function_covered() -> None:
         {(row[1], row[2]) for row in rows},
         {(precision, name) for precision in ("f64", "f32") for name in public},
     )
+
+
+def test_replay_runs_through_the_expected_layer() -> None:
+    """Given the installed wheel, when replayed, then the pyo3 module is the layer in use."""
+    expected = os.environ.get("RICEMATH_UNITARY_BACKEND", "ctypes")
+    equal(vars(unitary)["BACKEND"], expected)
+    if expected == "pyo3":
+        module = __import__("sys").modules["pyrmunitary._native_pyo3"]
+        equal(Path(module.__file__).name.split(".")[0], "_native_pyo3")
+        equal(unitary.rx.__module__ in {"pyrmunitary", "pyrmunitary._native_pyo3"}, expected=True)
 
 
 def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -88,6 +88,51 @@ for creator in creators:
             ".zenodo.json creator orcid must be an empty string")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+# Paths outside the fixed allow list that a test or build of the packed crate reads (none so far).
+EXTRA = ()
+ALLOWED = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+           "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff"}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"crates.io package: {message}")
+
+
+run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                     capture_output=True, text=True, check=False)
+require(run.returncode == 0, f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = (path in ALLOWED or path in EXTRA or path.startswith(("src/", "tests/", "examples/"))
+               or any(path.startswith(extra.rstrip("/") + "/") for extra in EXTRA))
+    require(allowed, f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    require(path in paths, f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+require(size <= LIMIT, f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package ok: {len(paths)} files, archive {size} bytes")
+PYPACKAGE
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -189,10 +234,38 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 package python/pyo3 (outside the root workspace): fmt, clippy, build"
+(cd python/pyo3 && cargo fmt --check)
+(cd python/pyo3 && cargo clippy --offline --locked $J --target-dir ../../target/pyo3 --all-targets -- -D warnings)
+(cd python/pyo3 && cargo build --offline --locked $J --release --target-dir ../../target/pyo3)
+test -s target/pyo3/release/lib_native_pyo3.so
+cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/metadata.json
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" RICEMATH_UNITARY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_UNITARY_METADATA="$PWD/target/pyo3/metadata.json" RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" RICEMATH_UNITARY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/test_bdd_pyo3_wheel.py python/tests
+step "Python: maturin wheel build, install, pyo3 module check and replay"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (pyo3 wheel build)"
+rm -rf target/wheels target/wheel-venv target/wheel-run
+mkdir -p target/wheels target/wheel-run
+(cd python && maturin build --quiet --release --offline --locked -i python3 --target-dir ../target/pyo3-wheel -o ../target/wheels)
+wheels=(target/wheels/*.whl)
+[ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
+wheel_file="$PWD/${wheels[0]}"
+case "$(basename "$wheel_file")" in
+  pyrmunitary-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "wheel is not an abi3 pyo3 wheel: $wheel_file" ;;
+esac
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --disable-pip-version-check --no-deps --no-index "$wheel_file"
+(
+  repo="$PWD"; cd target/wheel-run
+  unset RICEMATH_UNITARY_LIB PYTHONPATH
+  venv_python="$repo/target/wheel-venv/bin/python"
+  "$venv_python" -c 'import pathlib, sys, pyrmunitary; p = pathlib.Path(sys.modules["pyrmunitary._native_pyo3"].__file__).resolve(); sys.exit(0 if pyrmunitary.BACKEND == "pyo3" and "wheel-venv" in p.parts else 1)' || fail "the installed wheel does not use pyrmunitary._native_pyo3"
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_BACKEND=pyo3 RICEMATH_UNITARY_RESULTS="$repo/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_replay.py"
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_WHEEL="$wheel_file" RICEMATH_UNITARY_PYO3="$repo/target/pyo3/release/lib_native_pyo3.so" RICEMATH_UNITARY_LIB="$repo/target/release/libricemath_unitary_capi.so" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_bdd_pyo3_wheel.py"
+)
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

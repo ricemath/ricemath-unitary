@@ -134,11 +134,31 @@ function decode(kind, values) {
   }
 }
 
-/** Instantiate bytes or a compiled module with no imports.
- * @param {BufferSource | WebAssembly.Module} source
+/** File name of the module that the npm package ships next to this file. */
+export const WASM_FILE = 'ricemath_unitary_wasm.wasm';
+
+/** Read the packaged module: node:fs for a file: URL (Node), fetch otherwise (browser).
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Module names in variables: the wrapper is type-checked without Node type declarations.
+    const fsName = 'node:fs/promises', urlName = 'node:url';
+    const [{ readFile }, { fileURLToPath }] = /** @type {[{ readFile: (path: string) => Promise<Uint8Array> }, { fileURLToPath: (url: URL) => string }]} */ (await Promise.all([import(fsName), import(urlName)]));
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate bytes or a compiled module with no imports. With no argument, load the packaged module.
+ * @param {BufferSource | WebAssembly.Module} [source]
  * @returns {Promise<import('./unitary.d.ts').Unitary>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const instantiated = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (await WebAssembly.instantiate(source, {}));
   const instance = instantiated instanceof WebAssembly.Instance ? instantiated : instantiated.instance;
   const exports = instance.exports;

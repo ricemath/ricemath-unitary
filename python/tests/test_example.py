@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_unitary as unitary
+import pyrmunitary as unitary
 from test_replay import equal
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -53,7 +53,18 @@ def test_example_matches_documents() -> None:
 def test_document_covers_api() -> None:
     """Given the Python guide, when checked, then every API and section is named."""
     text = (ROOT / "docs/python.md").read_text()
-    for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
+    sections = (
+        "Status",
+        "Two layers: pyo3 and ctypes",
+        "Install",
+        "Call overhead: ctypes and pyo3",
+        "Setup",
+        "API",
+        "Threads",
+        "Equal bits",
+        "Example",
+    )
+    for section in sections:
         equal(f"## {section}\n" in text, expected=True)
     api = text.split("## API\n", 1)[1].split("\nEntries use", 1)[0]
     for name in vars(unitary)["__all__"]:

@@ -3,63 +3,29 @@
 
 import ctypes as ct
 from collections.abc import Sequence
-from dataclasses import make_dataclass
-from enum import IntEnum
 from inspect import Parameter, Signature
-from typing import TypeAlias
+from typing import Any
 
 from . import _native as native
+from ._records import RECORDS, Mat2, Mat4, MoveKind
 
-Mat2: TypeAlias = tuple[tuple[complex, complex], tuple[complex, complex]]
-Mat4: TypeAlias = tuple[tuple[complex, ...], ...]
-
-
-class MoveKind(IntEnum):
-    """Native Weyl chamber reduction operations."""
-
-    NONE = 0
-    SHIFT = 1
-    SWAP = 2
-    FLIP = 3
-
-
-# Record schemas share the same field order as the public stubs.
-_RECORDS = """EulerAngles theta:real phi:real lambda_:real phase:real
-SymmetricEigen phases:vector o:rows
-ChamberMove kind:move a:integer b:integer
-ChamberReduction theta:vector raw:vector c:vector moves:moves count:integer
-LocalFactors phase:real a:matrix b:matrix
-KakDecomposition phase:real a0:matrix a1:matrix c:vector b0:matrix b1:matrix"""
-_fields = {
-    "real": float,
-    "integer": int,
-    "move": MoveKind,
-    "vector": tuple[float, ...],
-    "rows": tuple[tuple[float, ...], ...],
-    "matrix": Mat2,
-}
-for _schema in _RECORDS.splitlines():
-    _name, *_members = _schema.split()
-    _items = [(n, _fields[t]) for n, t in (m.split(":") for m in _members)]
-    _record = make_dataclass(_name, _items, frozen=True)
-    _record.__module__ = __name__
-    globals()[_name] = _record
-    if _name == "ChamberMove":
-        _fields["moves"] = tuple[_record, ...]
+# The record types live in _records, so that the pyo3 path needs no C library.
+globals().update(RECORDS)
 
 
 def matrix(value: object, kind: type[ct.Structure]) -> ct.Structure:
     """Validate row count and column count before converting numeric entries."""
+    rows: Any = value  # any caller value; the shape check below rejects non-matrices
     size = len(kind().m)
     try:
-        valid = len(value) == size and all(len(row) == size for row in value)
+        valid = len(rows) == size and all(len(row) == size for row in rows)
     except TypeError:
         valid = False
     if not valid:
         message = f"matrix shape must be {size} x {size}"
         raise ValueError(message)
     out = kind()
-    for i, row in enumerate(value):
+    for i, row in enumerate(rows):
         for j, number in enumerate(row):
             z = complex(number)
             out.m[i][j].re, out.m[i][j].im = z.real, z.imag
@@ -93,8 +59,9 @@ for _names, _parameters, _kinds, _output in [
     FUNCTIONS.extend((n, _parameters, _kinds, _output, n) for n in _names.split())
 
 
-def argument(value: object, kind: str, types: dict) -> list:
+def argument(argument_value: object, kind: str, types: dict) -> list:
     """Copy one argument into live C storage, including slice lengths."""
+    value: Any = argument_value  # a scalar or a sequence, selected by kind
     if kind in {"r", "n"}:
         return [value]
     if kind == "slice":
@@ -112,8 +79,9 @@ def argument(value: object, kind: str, types: dict) -> list:
     return [ct.byref(matrix(value, types[kind]))]
 
 
-def decode(value: object) -> object:
+def decode(native_value: object) -> object:
     """Copy native scalars, arrays, matrices, and records into public values."""
+    value: Any = native_value  # a ctypes scalar, array or structure
     if hasattr(value, "m"):
         return tuple(tuple(decode(z) for z in row) for row in value.m)
     if hasattr(value, "re"):
@@ -121,8 +89,8 @@ def decode(value: object) -> object:
     if isinstance(value, ct.Array):
         return tuple(decode(v) for v in value)
     if isinstance(value, ct.Structure):
-        names = [name for name, _ in value._fields_]
-        members = [decode(getattr(value, name)) for name in names]
+        names = [field[0] for field in value._fields_]
+        members: list[Any] = [decode(getattr(value, name)) for name in names]
         if "moves" in names:
             members[names.index("moves")] = members[names.index("moves")][: value.count]
         if "kind" in names:

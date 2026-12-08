@@ -6,21 +6,30 @@ import os
 import sys
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The configured library or repository build cannot be loaded."""
+from ._records import LibraryNotFoundError
 
 
 def load() -> ct.CDLL:
-    """Load an explicit library path, otherwise the repository release build."""
+    """Load an explicit library path, the wheel's _lib/ copy, or the repository release build."""
     libraries = {"darwin": "libricemath_unitary_capi.dylib", "win32": "ricemath_unitary_capi.dll"}
     filename = libraries.get(sys.platform, "libricemath_unitary_capi.so")
-    default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target" / "release" / filename
     configured = os.environ.get("RICEMATH_UNITARY_LIB")
+    if configured is not None:
+        candidate = configured
+    elif bundled.is_file():
+        candidate = str(bundled)
+    else:
+        candidate = str(default)
     try:
-        return ct.CDLL(configured if configured is not None else str(default))
+        return ct.CDLL(candidate)
     except OSError as error:
-        message = f"RICEMATH_UNITARY_LIB={configured!r}; repository library: {default}: {error}"
+        message = (
+            f"RICEMATH_UNITARY_LIB={configured!r}; wheel library: {bundled}; "
+            f"repository library: {default}: {error}"
+        )
         raise LibraryNotFoundError(message) from error
 
 
