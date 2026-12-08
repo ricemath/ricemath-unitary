@@ -65,13 +65,13 @@ fn every_readme_rust_block_is_a_test() {
 #[test]
 fn readme_sections_are_in_order() {
     let marks = [
-        "# ricemath-unitary\n",
-        "## Install",
-        "## Example",
-        "## What you can calculate",
+        "# ricemath-unitary:",
+        "## What you can compute",
+        "## Install the crate",
         "## Function index",
         "## Handle errors and input rules",
         "## Use f32 or f64",
+        "## Use without std",
         "## Accuracy and validation",
         "## Citations and licence",
     ];
@@ -292,9 +292,7 @@ fn readme_and_guide_links_resolve_to_repository_files() {
     for path in pages {
         let text = std::fs::read_to_string(&path).unwrap();
         for link in links(&text) {
-            // Perl has no document yet, so the README links its folder.
-            let ok = link == "perl/" || repository_file(&path, link);
-            assert!(ok, "{}: {link}", path.display());
+            assert!(repository_file(&path, link), "{}: {link}", path.display());
         }
     }
 }
@@ -323,7 +321,7 @@ fn guide_index_covers_readme_tasks_and_maps_questions() {
     // Given README task groups, when the index is read, then every group and guide is reachable.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
-    let tasks = README.split("## What you can calculate").nth(1).unwrap();
+    let tasks = README.split("## What you can compute").nth(1).unwrap();
     let tasks = tasks.split("\n## ").next().unwrap();
     let tasks = tasks
         .lines()
