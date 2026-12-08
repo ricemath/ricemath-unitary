@@ -65,14 +65,15 @@ fn every_readme_rust_block_is_a_test() {
 #[test]
 fn readme_sections_are_in_order() {
     let marks = [
-        "# ricemath-unitary:",
-        "## What you can compute",
-        "## Install the crate",
+        "# ricemath-unitary\n",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Function index",
         "## Handle errors and input rules",
         "## Use f32 or f64",
-        "## Use without std",
         "## Accuracy and validation",
+        "## Other languages",
         "## Citations and licence",
     ];
     let at: Vec<usize> = marks.iter().map(|m| README.find(m).unwrap()).collect();
@@ -321,7 +322,7 @@ fn guide_index_covers_readme_tasks_and_maps_questions() {
     // Given README task groups, when the index is read, then every group and guide is reachable.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
-    let tasks = README.split("## What you can compute").nth(1).unwrap();
+    let tasks = README.split("## What you can calculate").nth(1).unwrap();
     let tasks = tasks.split("\n## ").next().unwrap();
     let tasks = tasks
         .lines()
