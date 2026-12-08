@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmunitary as unitary
+import pyrmathunitary as unitary
 from test_replay import equal
 
 ROOT = Path(__file__).resolve().parents[2]

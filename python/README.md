@@ -1,4 +1,4 @@
-# pyrmunitary
+# pyrmathunitary
 
 Quantum gate decomposition for Python: Euler angles (ZYZ, ZXZ, U3), the two-qubit KAK
 decomposition, Weyl chamber coordinates, Makhlin invariants, gate fidelities and unitary
@@ -7,13 +7,13 @@ distances, in f64 and f32. The package calls the C library of the Rust crate
 package has no runtime dependency.
 
 ```sh
-pip install pyrmunitary
+pip install pyrmathunitary
 ```
 
 ```python
-import pyrmunitary
+import pyrmathunitary
 
-print(pyrmunitary.zyz_angles(pyrmunitary.ry(0.5)))
+print(pyrmathunitary.zyz_angles(pyrmathunitary.ry(0.5)))
 ```
 
 Licence: MIT OR Apache-2.0. Source and documentation:

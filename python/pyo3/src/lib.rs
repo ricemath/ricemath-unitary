@@ -1,7 +1,7 @@
-//! The Python extension module `pyrmunitary._native_pyo3`: the core crate through pyo3.
+//! The Python extension module `pyrmathunitary._native_pyo3`: the core crate through pyo3.
 //!
 //! This first part holds the exception classes. They have the names, bases and fields of the
-//! classes of the ctypes layer (`python/pyrmunitary/_native.py`), and a status raises the same
+//! classes of the ctypes layer (`python/pyrmathunitary/_native.py`), and a status raises the same
 //! class in both layers.
 //!
 //! The functions are every public function of the ctypes layer, in f64 and `_f32` forms with the
@@ -22,7 +22,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_unitary::Error;
 
 /// The full name of the module, also the `__module__` of its classes.
-const MODULE: &str = "pyrmunitary._native_pyo3";
+const MODULE: &str = "pyrmathunitary._native_pyo3";
 
 /// Status kind of an input that fails the validation rules (C `RM_UNITARY_INVALID_INPUT`).
 const INVALID_INPUT: i32 = 1;

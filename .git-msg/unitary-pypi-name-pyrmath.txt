@@ -1,0 +1,8 @@
+UNITARY-PYPI-NAME-PYRMATH: rename Python package pyrmunitary to pyrmathunitary
+
+"rm" reads as the Linux remove command, so the Python package prefix
+changes from pyrm to pyrmath everywhere: folder, import package, pyo3
+module, wheel names, gate names, environment variables and docs.
+Adds gate step "Python: package name prefix is pyrmath".
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

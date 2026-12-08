@@ -28,10 +28,10 @@ def variable(name: str) -> str:
 
 
 def survey(mode: str, *, source: bool) -> list:
-    """Import pyrmunitary in a new process; source=True puts the repository package first."""
+    """Import pyrmathunitary in a new process; source=True puts the repository package first."""
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-    env.pop("PYRMUNITARY_NO_PYO3", None)
-    env["PYRMUNITARY_SURVEY"] = mode
+    env.pop("PYRMATHUNITARY_NO_PYO3", None)
+    env["PYRMATHUNITARY_SURVEY"] = mode
     paths = [str(Path(__file__).resolve().parent)]
     if source:
         paths.insert(0, str(ROOT / "python"))
@@ -49,7 +49,7 @@ def survey(mode: str, *, source: bool) -> list:
 
 
 def test_installed_wheel_uses_the_pyo3_module() -> None:
-    """Given the installed wheel, when pyrmunitary is imported, then _native_pyo3 is in use."""
+    """Given the installed wheel, when pyrmathunitary is imported, then _native_pyo3 is in use."""
     backend, names, native, _ = survey("installed", source=False)
     assert backend == "pyo3"
     assert native is not None
@@ -59,7 +59,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 
 def test_import_falls_back_to_the_ctypes_layer() -> None:
-    """Given no importable _native_pyo3, when pyrmunitary is imported, then ctypes is in use."""
+    """Given no importable _native_pyo3, when pyrmathunitary is imported, then ctypes is in use."""
     backend, names, native, _ = survey("none", source=True)
     assert backend == "ctypes"
     assert native is None
@@ -87,11 +87,11 @@ def test_public_names_are_the_same_in_both_layers() -> None:
 def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     wheel = Path(variable("RICEMATH_UNITARY_WHEEL"))
-    assert re.fullmatch(r"pyrmunitary-0\.1\.0-cp311-abi3-.+\.whl", wheel.name), wheel.name
+    assert re.fullmatch(r"pyrmathunitary-0\.1\.0-cp311-abi3-.+\.whl", wheel.name), wheel.name
     names = set(zipfile.ZipFile(wheel).namelist())
-    assert [n for n in names if re.fullmatch(r"pyrmunitary/_native_pyo3\.(abi3\.so|pyd)", n)]
+    assert [n for n in names if re.fullmatch(r"pyrmathunitary/_native_pyo3\.(abi3\.so|pyd)", n)]
     for part in ("__init__.py", "_functions.py", "_native.py", "_records.py", "py.typed"):
-        assert f"pyrmunitary/{part}" in names, part
+        assert f"pyrmathunitary/{part}" in names, part
 
 
 def test_wheels_workflow_builds_with_maturin_and_does_not_publish() -> None:
@@ -118,6 +118,6 @@ def test_wheels_workflow_builds_with_maturin_and_does_not_publish() -> None:
 def test_docs_describe_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it names the compiled module and the overhead."""
     text = (ROOT / "docs" / "python.md").read_text()
-    assert "pyrmunitary._native_pyo3" in text
+    assert "pyrmathunitary._native_pyo3" in text
     assert "The wheel uses the compiled pyo3 module" in text
     assert "## Call overhead: ctypes and pyo3" in text

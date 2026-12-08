@@ -231,6 +231,12 @@ awk '
 ' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
@@ -253,7 +259,7 @@ wheels=(target/wheels/*.whl)
 [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
 wheel_file="$PWD/${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmunitary-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathunitary-0.1.0-cp311-abi3-*.whl) ;;
   *) fail "wheel is not an abi3 pyo3 wheel: $wheel_file" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
@@ -262,7 +268,7 @@ target/wheel-venv/bin/python -m pip install --quiet --disable-pip-version-check 
   repo="$PWD"; cd target/wheel-run
   unset RICEMATH_UNITARY_LIB PYTHONPATH
   venv_python="$repo/target/wheel-venv/bin/python"
-  "$venv_python" -c 'import pathlib, sys, pyrmunitary; p = pathlib.Path(sys.modules["pyrmunitary._native_pyo3"].__file__).resolve(); sys.exit(0 if pyrmunitary.BACKEND == "pyo3" and "wheel-venv" in p.parts else 1)' || fail "the installed wheel does not use pyrmunitary._native_pyo3"
+  "$venv_python" -c 'import pathlib, sys, pyrmathunitary; p = pathlib.Path(sys.modules["pyrmathunitary._native_pyo3"].__file__).resolve(); sys.exit(0 if pyrmathunitary.BACKEND == "pyo3" and "wheel-venv" in p.parts else 1)' || fail "the installed wheel does not use pyrmathunitary._native_pyo3"
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_BACKEND=pyo3 RICEMATH_UNITARY_RESULTS="$repo/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_replay.py"
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_WHEEL="$wheel_file" RICEMATH_UNITARY_PYO3="$repo/target/pyo3/release/lib_native_pyo3.so" RICEMATH_UNITARY_LIB="$repo/target/release/libricemath_unitary_capi.so" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_bdd_pyo3_wheel.py"
 )

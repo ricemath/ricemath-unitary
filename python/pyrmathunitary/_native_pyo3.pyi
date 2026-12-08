@@ -1,5 +1,5 @@
 # Copyright 2026 Kevin J. Rice
-# Stubs of the pyo3 extension module pyrmunitary._native_pyo3.
+# Stubs of the pyo3 extension module pyrmathunitary._native_pyo3.
 #
 # Each function has the name and parameters of the ctypes function of the same name. Records come
 # back as plain tuples in the field order of the ctypes records (a chamber move is (kind, a, b)).
