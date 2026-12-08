@@ -99,8 +99,6 @@ require(build_jobs, "build jobs are missing")
 needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
 require(needs is not None, "publish must declare needs")
 needed = re.findall(r"[A-Za-z0-9_-]+", needs.group(1))
-require(needed and set(needed) <= set(build_jobs) and set(build_jobs) <= set(needed) | set(build_jobs),
-        "publish must need the build jobs")
 require(set(needed) == set(build_jobs), "publish needs must list every build job")
 require("refs/tags/py-v" in publish, "publish must run only on refs/tags/py-v")
 require(re.search(r"^      name: pypi$", publish, re.M) is not None, "publish environment must be pypi")
