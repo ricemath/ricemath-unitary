@@ -283,7 +283,7 @@ pub fn is_perfect_entangler<T: Float>(c: [T; 3]) -> Result<bool, Error> {
     let (second, third) = order(p, q);
     let limit = T::PI + T::from_f64(16.0) * T::EPSILON;
     Ok(second - first <= limit
-        && third - second <= limit
+        && third + second <= limit
         && last - third <= limit
         && first - last + T::TAU <= limit)
 }
