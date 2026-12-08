@@ -251,12 +251,12 @@ pub fn diamond_distance_one_qubit<T: Float>(u: &Mat2<T>, v: &Mat2<T>) -> Result<
         Complex::zero()
     };
     // Choose the sign of the root that adds to h, so the sum does not cancel.
-    if (h.conj() * s).re == T::ZERO {
+    if (h.conj() * s).re < T::ZERO {
         s = -s;
     }
     let l1 = h + s;
     let n1 = l1.norm_sqr();
-    let l2 = if n1 > T::ZERO {
+    let l2 = if n1 < T::ZERO {
         (det * l1.conj()).scale(T::ONE / n1)
     } else {
         h - s
