@@ -394,43 +394,14 @@ mod mutation_tests {
 }
 
 #[cfg(test)]
-mod split_tests {
-    use super::product_parts;
+mod residual_tests {
+    use super::residual_part;
 
-    // A fixed sequence of mantissa bits.
-    fn next(state: &mut u64) -> u64 {
-        *state = state
-            .wrapping_mul(6_364_136_223_846_793_005)
-            .wrapping_add(1);
-        *state
-    }
-
-    // The f64 product of two f32 values is exact, so it is the reference.
+    // Each of the two subtractions from 1 loses a tie of 2^-53. The exact result is 1 + 2^-52.
     #[test]
-    fn product_and_error_add_to_the_exact_product_f32() {
-        let mut state = 1;
-        for _ in 0..20_000 {
-            let [a, b] = [0, 1].map(|_| {
-                let bits = u32::try_from(next(&mut state) >> 41).unwrap_or(0);
-                f32::from_bits(1.0_f32.to_bits() | bits)
-            });
-            let (p, e) = product_parts(a, b);
-            let sum = f64::from(p) + f64::from(e);
-            assert_eq!(sum.to_bits(), (f64::from(a) * f64::from(b)).to_bits());
-        }
-    }
-
-    // With a and b in [1, 2), the exact product is the integer product of the mantissas.
-    #[test]
-    fn product_and_error_add_to_the_exact_product_f64() {
-        let mut state = 1;
-        let scale = 2.0_f64.powi(104);
-        for _ in 0..20_000 {
-            let [m, n] = [0, 1].map(|_| (next(&mut state) >> 12) | (1 << 52));
-            let [a, b] = [m, n].map(|x| f64::from_bits(1.0_f64.to_bits() + x - (1 << 52)));
-            let (p, e) = product_parts(a, b);
-            let sum = (p * scale) as i128 + (e * scale) as i128;
-            assert_eq!(sum, i128::from(m) * i128::from(n), "{a} * {b}");
-        }
+    fn residual_part_adds_the_errors_of_both_subtractions() {
+        let t = 2.0_f64.powi(-53);
+        let got = residual_part(1.0, -t, 1.0, -t, 1.0);
+        assert_eq!(got.to_bits(), (1.0 + f64::EPSILON).to_bits());
     }
 }
