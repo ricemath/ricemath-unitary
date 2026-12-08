@@ -198,7 +198,7 @@ See [docs/go.md](docs/go.md).
 
 The repository of this crate also contains a binding over the C library for Perl.
 Status: complete, not yet published.
-See [perl/](perl/).
+See [perl/lib/Math/RiceMath/Unitary.pm](perl/lib/Math/RiceMath/Unitary.pm).
 
 ### Excel (Office add-in)
 

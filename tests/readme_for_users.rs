@@ -55,7 +55,7 @@ fn every_language_has_a_header_a_status_and_a_link() {
         ("C", "docs/c-api.md"),
         ("WebAssembly and JavaScript", "docs/wasm.md"),
         ("Go", "docs/go.md"),
-        ("Perl", "perl/"),
+        ("Perl", "perl/lib/Math/RiceMath/Unitary.pm"),
         ("Excel (Office add-in)", "docs/excel.md"),
         ("Excel (XLL add-in)", "docs/excel-xll.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
