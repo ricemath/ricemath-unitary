@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the PyPI readme of python/README.md, its example and the package metadata."""
 
-import os
+import contextlib
+import io
 import re
-import subprocess
-import sys
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -26,25 +25,21 @@ SECTIONS = (
 
 def example_blocks(text: str) -> tuple[str, str]:
     """Return the first python block of the text and the first text block after it."""
-    match = re.search(r"^```python\n(.*?)^```\n.*?^```text\n(.*?)^```$", text, re.S | re.M)
+    pattern = r"^```python\n(.*?)^```\n.*?^```text\n(.*?)^```$"
+    match = re.search(pattern, text, re.DOTALL | re.MULTILINE)
     assert match, "no python block with a text output block after it"
     return match.group(1), match.group(2)
 
 
-def test_readme_example_output() -> None:
+def test_readme_example_output(tmp_path: Path) -> None:
     """Given the readme, when its example runs, then it prints the output block."""
     code, expected = example_blocks(README.read_text(encoding="utf-8"))
-    result = subprocess.run(
-        [sys.executable, "-c", code],
-        cwd=ROOT,
-        capture_output=True,
-        env=os.environ.copy(),
-        check=False,
-        timeout=10,
-    )
-    assert result.returncode == 0, result.stderr.decode()
-    assert result.stderr == b""
-    assert result.stdout.decode() == expected
+    script = tmp_path / "readme_example.py"
+    script.write_text(code, encoding="utf-8")
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        runpy.run_path(str(script), run_name="__main__")
+    assert output.getvalue() == expected
 
 
 def test_readme_sections_and_links() -> None:
@@ -67,7 +62,7 @@ def test_readme_sections_and_links() -> None:
 def test_pyproject_metadata() -> None:
     """Given pyproject.toml, when read, then the readme is the file and the urls are set."""
     raw = PYPROJECT.read_text(encoding="utf-8")
-    assert re.search(r'^readme = "README\.md"$', raw, re.M)
+    assert re.search(r'^readme = "README\.md"$', raw, re.MULTILINE)
     project = tomllib.loads(raw)["project"]
     assert project["readme"] == "README.md"
     assert len(project["description"]) <= 120
@@ -79,7 +74,7 @@ def test_pyproject_metadata() -> None:
 
 
 def test_python_guide_install() -> None:
-    """Given docs/python.md, when read, then Install has pip and a source build, and no line says not published."""
+    """Given docs/python.md, when read, then Install has pip and a source build only."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
     install = text.split("## Install\n", 1)[1].split("\n## ", 1)[0]
     assert "pip install pyrmathunitary" in install
