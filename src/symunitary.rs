@@ -183,7 +183,7 @@ fn joint<T: Float>(m: &Mat4<T>) -> Result<SymmetricEigen<T>, Error> {
             j -= 1;
         }
     }
-    if rdet4(&o) <= T::ZERO {
+    if rdet4(&o) < T::ZERO {
         for row in &mut o {
             if let Some(x) = row.first_mut() {
                 *x = -*x;

@@ -118,7 +118,7 @@ fn adjust<T: Float>(phases: &[T; 4]) -> Result<[T; 4], Error> {
 fn shift<T: Float>(c: &mut [T; 3], axis: usize, moves: &mut Moves) {
     let mut x = get(c, axis);
     let mut k = 0;
-    while x >= T::FRAC_PI_4 {
+    while x > T::FRAC_PI_4 {
         x = x - T::FRAC_PI_2;
         k += 1;
     }
