@@ -191,7 +191,7 @@ pub fn diamond_distance_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> 
         gap = gap.max(hi - lo);
     }
     let arc = T::TAU - gap;
-    if arc <= T::PI {
+    if arc < T::PI {
         Ok(T::TWO * (arc * T::HALF).sin())
     } else {
         Ok(T::TWO)
@@ -251,7 +251,7 @@ pub fn diamond_distance_one_qubit<T: Float>(u: &Mat2<T>, v: &Mat2<T>) -> Result<
         Complex::zero()
     };
     // Choose the sign of the root that adds to h, so the sum does not cancel.
-    if (h.conj() * s).re < T::ZERO {
+    if (h.conj() * s).re == T::ZERO {
         s = -s;
     }
     let l1 = h + s;
