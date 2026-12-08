@@ -21,7 +21,8 @@ try {
   same(functions, Object.keys(m.f64), 'Functions f64 members');
   same(functions, Object.keys(m.f32), 'Functions f32 members');
   same(unitary, Object.keys(m), 'Unitary members');
-  assert.equal(pkg.private, true, 'package private'); assert.equal(pkg.name, '@ricemath/unitary', 'package name');
+  assert(!Object.hasOwn(pkg, 'private'), 'package is publishable (no "private" key)');
+  assert(pkg.files.includes('ricemath_unitary_wasm.wasm'), 'package files list the .wasm'); assert.equal(pkg.name, '@ricemath/unitary', 'package name');
   assert.equal(pkg.type, 'module', 'package type');
   assert(!Object.hasOwn(pkg, 'dependencies'), 'package must have no dependencies');
   console.log(`types check: ${names.length} exports, ${declarations.length} declarations, ${functions.length * 2 + unitary.length} members match`);
