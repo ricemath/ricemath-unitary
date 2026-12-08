@@ -191,7 +191,7 @@ pub fn diamond_distance_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> 
         gap = gap.max(hi - lo);
     }
     let arc = T::TAU - gap;
-    if arc < T::PI {
+    if arc <= T::PI {
         Ok(T::TWO * (arc * T::HALF).sin())
     } else {
         Ok(T::TWO)
