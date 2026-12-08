@@ -1,5 +1,5 @@
 # Copyright 2026 Kevin J. Rice
-"""Build the platform wheel: compile the Rust C library and place it in pyrmunitary/_lib/."""
+"""Build the platform wheel: compile the Rust C library and place it in pyrmathunitary/_lib/."""
 
 import os
 import shutil
@@ -24,11 +24,11 @@ class BuildWithLibrary(build_py):
     """Run the cargo release build and copy the shared library into the build package."""
 
     def run(self) -> None:
-        """Build the Python files, then add the C library to pyrmunitary/_lib/."""
+        """Build the Python files, then add the C library to pyrmathunitary/_lib/."""
         super().run()
         cargo = shutil.which("cargo")
         if cargo is None:
-            message = "cargo is required to build the pyrmunitary wheel"
+            message = "cargo is required to build the pyrmathunitary wheel"
             raise RuntimeError(message)
         manifest = str(ROOT / "Cargo.toml")
         build = ["build", "--release", "--locked", "-p", "ricemath-unitary-capi"]
@@ -39,7 +39,7 @@ class BuildWithLibrary(build_py):
         if not source.is_file():
             message = f"cargo did not produce {source}"
             raise FileNotFoundError(message)
-        destination = Path(self.build_lib) / "pyrmunitary" / "_lib"
+        destination = Path(self.build_lib) / "pyrmathunitary" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination / library_name())
 

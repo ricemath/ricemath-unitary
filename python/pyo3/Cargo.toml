@@ -1,11 +1,11 @@
 [package]
-name = "pyrmunitary-pyo3"
+name = "pyrmathunitary-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "Python extension module pyrmunitary._native_pyo3 over the unitary crate."
+description = "Python extension module pyrmathunitary._native_pyo3 over the unitary crate."
 
 [lib]
 name = "_native_pyo3"

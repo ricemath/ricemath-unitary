@@ -6,7 +6,7 @@ import os
 import struct
 from pathlib import Path
 
-import pyrmunitary as unitary
+import pyrmathunitary as unitary
 import pytest
 
 

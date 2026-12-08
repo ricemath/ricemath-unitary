@@ -8,28 +8,28 @@ provided. `__version__` reports the loaded Rust core version.
 
 ## Two layers: pyo3 and ctypes
 
-The wheel uses the compiled pyo3 module `pyrmunitary._native_pyo3` (one abi3 wheel per
-platform, Python 3.11 or later). `import pyrmunitary` imports `pyrmunitary._native_pyo3` when it
+The wheel uses the compiled pyo3 module `pyrmathunitary._native_pyo3` (one abi3 wheel per
+platform, Python 3.11 or later). `import pyrmathunitary` imports `pyrmathunitary._native_pyo3` when it
 is present, else the ctypes layer (`_native.py` and `_functions.py`) over the shared C library.
-`pyrmunitary.BACKEND` is `"pyo3"` or `"ctypes"`. The public names, signatures, records, error
+`pyrmathunitary.BACKEND` is `"pyo3"` or `"ctypes"`. The public names, signatures, records, error
 classes, error fields and messages are the same in both layers. The ctypes layer needs only the
 Python standard library and the C library of `capi/`; it is what a checkout uses without a
-wheel. The environment variable `PYRMUNITARY_NO_PYO3=1` selects the ctypes layer.
+wheel. The environment variable `PYRMATHUNITARY_NO_PYO3=1` selects the ctypes layer.
 
 ## Install
 
-The PyPI package `pyrmunitary` is an abi3 wheel built with maturin, so an installed package
+The PyPI package `pyrmathunitary` is an abi3 wheel built with maturin, so an installed package
 needs no Rust toolchain:
 
 ```sh
-pip install pyrmunitary
+pip install pyrmathunitary
 ```
 
 ```python
-import pyrmunitary
+import pyrmathunitary
 ```
 
-The ctypes layer loads `RICEMATH_UNITARY_LIB` when it is set, else `pyrmunitary/_lib/` when
+The ctypes layer loads `RICEMATH_UNITARY_LIB` when it is set, else `pyrmathunitary/_lib/` when
 present, else `target/release/` of this checkout. To build the wheel from the checkout (needs
 cargo and maturin):
 
