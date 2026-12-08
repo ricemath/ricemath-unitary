@@ -44,81 +44,11 @@ for wf in "$PIN_DIR"/*.yml; do
   done < <(grep -E '^[[:space:]]*(-[[:space:]]+)?uses:' "$wf" || true)
 done
 [ "$pin_bad" = 0 ] || exit 1
-
-step "wheels.yml: PyPI publish job (tag trigger, needs, environment, id-token, version check)"
-python3 -I - <<'PYPUBLISH'
-import os
-import pathlib
-import re
-
-
-def require(condition, message):
-    if not condition:
-        raise SystemExit(f"wheels.yml: {message}")
-
-
-# GATE_WHEELS_YML lets the regression tests point the check at a changed copy.
-text = pathlib.Path(os.environ.get("GATE_WHEELS_YML", ".github/workflows/wheels.yml")).read_text(encoding="utf-8")
-lines = text.splitlines()
-top = [line for line in lines if line and not line[0].isspace() and not line.startswith("#")]
-require(top[0] == "name: wheels", "name must be wheels")
-# Triggers: py-v* tags and workflow_dispatch only; no v* tag trigger.
-on_block = []
-inside = False
-for line in lines:
-    if line == "on:":
-        inside = True
-        continue
-    if inside and line and not line[0].isspace():
-        break
-    if inside:
-        on_block.append(line)
-on_text = "\n".join(on_block)
-require(re.search(r'tags:\s*\["py-v\*"\]', on_text) is not None, "trigger must be tags py-v*")
-require('"v*"' not in on_text and "'v*'" not in on_text and "- v*" not in on_text, "no v* tag trigger may remain")
-require(re.search(r"^\s*workflow_dispatch:", on_text, re.M) is not None, "workflow_dispatch trigger is required")
-# Split the jobs by their two-space keys.
-jobs = {}
-current = None
-in_jobs = False
-for line in lines:
-    if line == "jobs:":
-        in_jobs = True
-        continue
-    if not in_jobs:
-        continue
-    match = re.fullmatch(r"  ([a-z][a-z0-9_-]*):", line)
-    if match:
-        current = match.group(1)
-        jobs[current] = []
-        continue
-    if current is not None:
-        jobs[current].append(line)
-require("publish" in jobs, "job publish is missing")
-publish = "\n".join(jobs["publish"])
-build_jobs = [name for name in jobs if name != "publish"]
-require(build_jobs, "build jobs are missing")
-needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
-require(needs is not None, "publish must declare needs")
-needed = re.findall(r"[A-Za-z0-9_-]+", needs.group(1))
-require(set(needed) == set(build_jobs), "publish needs must list every build job")
-require("refs/tags/py-v" in publish, "publish must run only on refs/tags/py-v")
-require(re.search(r"^      name: pypi$", publish, re.M) is not None, "publish environment must be pypi")
-require("url: https://pypi.org/p/pyrmathunitary" in publish, "publish environment url must name pyrmathunitary")
-require(re.search(r"^      id-token: write$", publish, re.M) is not None, "publish must have id-token: write")
-for name in build_jobs:
-    require("id-token" not in "\n".join(jobs[name]), f"job {name} must not have id-token")
-require("id-token" not in text.split("jobs:")[0], "id-token must not be set at the top level")
-require("pattern: wheels-*" in publish and "merge-multiple: true" in publish,
-        "publish must download the wheels-* artifacts into one folder")
-require("python/pyproject.toml" in publish and "tag" in publish, "publish must check the version against the tag")
-require("packages-dir: dist" in publish, "publish must upload dist")
-require("pypa/gh-action-pypi-publish@" in publish, "publish must use pypa/gh-action-pypi-publish")
-require("pyrmathunitary-" in publish, "publish must check the file names")
-print("wheels.yml publish job ok")
-PYPUBLISH
-
 if [ -n "${GATE_PINS_ONLY:-}" ]; then echo "pins ok"; exit 0; fi
+
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
