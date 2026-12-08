@@ -88,7 +88,12 @@ def test_python_notes_cover_the_topics() -> None:
     """Given the Python notes, when read, then the required topics have headings."""
     text = DOCS["Python notes"].read_text(encoding="utf-8")
     headings = [line[3:] for line in text.splitlines() if line.startswith("## ")]
-    for heading in ("Number types", "Errors", "Threads and the GIL", "Differences from the Rust API"):
+    for heading in (
+        "Number types",
+        "Errors",
+        "Threads and the GIL",
+        "Differences from the Rust API",
+    ):
         assert heading in headings, heading
     assert "BACKEND" in text
 
