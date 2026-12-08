@@ -378,7 +378,8 @@ mod mutation_tests {
     #[test]
     fn product_parts_keeps_the_exact_error_f32() {
         let a = 2.0_f32 - 2.0_f32.powi(-23);
-        assert_eq!(product_parts(a, a), (4.0 - 2.0_f32.powi(-21), 2.0_f32.powi(-46)));
+        let want = (4.0 - 2.0_f32.powi(-21), 2.0_f32.powi(-46));
+        assert_eq!(product_parts(a, a), want);
     }
 
     // With b = 1 + 2^-30: 1 - b^2 = -(2^-29 + 2^-60) and 2 - 2 b^2 = -(2^-28 + 2^-59), both exact.
