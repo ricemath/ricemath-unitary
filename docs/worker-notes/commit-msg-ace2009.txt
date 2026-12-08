@@ -1,8 +1,0 @@
-UNITARY-PYPI-MACOS-RUNNERS-THAT-EXIST: use macOS runners that exist
-
-Replace the retired runners macos-13 and macos-14 with macos-15-intel (x86_64 wheel)
-and macos-15 (arm64 wheel) in the wheels workflow, the platform list test and the
-wheels document. The workflow check now fails when a file under .github/workflows/
-names macos-13 or macos-14, and its self-test covers that rule.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
