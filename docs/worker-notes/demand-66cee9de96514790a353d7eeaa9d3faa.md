@@ -11,3 +11,4 @@ Reference values come from exact mathematics (Pauli/identity gates) or repo fixt
 - 2026-12-08T08:54:18Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-66cee9de96514790a353d7eeaa9d3faa.md, src/fidelity.rs, tests/mutants_6_distance_fidelity.rs.
 - cargo mutants not permitted; used hand mutants. residual_part killed; product_parts splitter, weyl third+second survive (equivalent). Doc written. Next: gate.
 - 2026-12-08T08:56:19Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/mutants/6-distance-fidelity.md, docs/worker-notes/demand-66cee9de96514790a353d7eeaa9d3faa.md, src/fidelity.rs, tests/mutants_6_distance_fidelity.rs.
+- 2026-12-08T08:57:20Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/mutants/6-distance-fidelity.md, docs/worker-notes/demand-66cee9de96514790a353d7eeaa9d3faa.md, src/fidelity.rs, tests/mutants_6_distance_fidelity.rs.
