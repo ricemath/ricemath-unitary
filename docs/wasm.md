@@ -9,6 +9,16 @@ One instance serves one thread, allocates argument/result lists, and traps on a 
 | 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 5 | Document, Node example, README | done |
+## Install from npm
+
+```sh
+npm install @ricemath/unitary
+```
+
+Use Node 22 or later.
+The npm page is https://www.npmjs.com/package/@ricemath/unitary.
+The source is at https://github.com/ricemath/ricemath-unitary.
+
 ## Build
 
 From the repository root, the owner installs the Rust target once:
