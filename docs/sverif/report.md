@@ -97,11 +97,11 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D7.1 | yes | python3 -I tools/check_fixtures.py: 5 files match MANIFEST; generator hashes included in that count. |
 | D7.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D7.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D7.4 | SKIPPED | SVERIF ignore has a finding reason; exhaustive cfg/ignore audit across every binding not completed (F2). |
+| D7.4 | yes | tests/sverif.rs::every_ignore_in_binding_crates_names_an_open_finding and every_cfg_feature_is_declared scan src, tests, capi, wasm, go, python, excel-xll, perl, matlab: no Rust ignore exists; each ignore or skip mark must name a finding; each cfg feature is declared in a Cargo.toml. |
 | D7.5 | yes | tests/replay_guard.rs naive-infidelity and naive-distance should_panic checks are included in gate. |
 | D7.6 | yes | No tools/lint/ or Cargo.toml changes in this row; lint standard v1 and self-test pass. |
 | D7.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D7.8 | SKIPPED | docs/mutants/1-chamber-euler-zyz.md and 4-kak-complex.md explicitly say mutant reruns were not measured; no rerun in this row (F2). |
+| D7.8 | SKIPPED | tests/sverif.rs::mutant_documents_state_measured_result_or_reason checks that each docs/mutants file gives a killed count and a stated reason where it is not measured (docs 1, 4, 5) or unresolved (doc 3). Mutant reruns are still not measured: cargo mutants was not run here (F2). |
 
 ## Findings
 
