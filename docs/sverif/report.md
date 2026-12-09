@@ -2,7 +2,7 @@
 
 Check date: 2026-12-06. Source head: 289d8e39ad615b5abfa1e4b05b02479fbb300173.
 This report distinguishes partial test evidence from the full quantified statement. SKIPPED never means yes.
-The retained generator supplies 110 rows for 18 functions, not all 56. Its header records mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1.
+The retained generator supplies fresh rows (at least ten per function and dimension) for the original functions it covers. Statements that still need d = 8, property checks or other paths stay SKIPPED.
 The original fresh replay passes in both types except F1. The binding follow-up below adds 520 independent analytic rows over the eligible original 26 functions; no ignored test is enabled.
 
 | Statement | Result | Evidence |
@@ -13,7 +13,7 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D1.4 | yes | src/lib.rs exports kron_factor and kak_decompose; gate builds both types. |
 | D1.5 | yes | src/fidelity.rs and src/distance.rs signatures; slice_dimension_edges. |
 | D1.6 | yes | src/lib.rs type re-exports and src/types.rs constants. |
-| D1.7 | SKIPPED | Sealed trait inspection supports this; independent downstream compile-fail check not run (F2). |
+| D1.7 | yes | `Float` has the private supertrait `Sealed`; tests/sverif.rs `downstream_crate_cannot_implement_float` builds a downstream crate that implements `Float` (compilation fails) and a control crate that only uses it (compiles). |
 | D1.8 | yes | src/complex.rs method and operator implementations; gate tests. |
 | D1.9 | yes | src/error.rs:17 enum, Display and core::error::Error implementations. |
 | D1.10 | yes | src/lib.rs pub mod declarations. |
@@ -21,14 +21,14 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D1.12 | yes | tools/check_specs.py validates all public names; upstream comparison explicitly excluded by this statement. |
 | D1.13 | yes | rg todo!/unimplemented!/panic! src capi/src wasm/src: only capi/src/lib.rs test_panic unit-test injection, no production stub. |
 | D1.14 | yes | 23 specs pass tools/check_specs.py, all 56 functions implemented. |
-| D1.15 | SKIPPED | No complete module-by-module documentation checklist was retained (F2). |
+| D1.15 | yes (sections); f32 policy and locator for rx only | The module-by-module checklist below is marked checked for the rustdoc sections. |
 | D1.16 | yes | Cargo.toml package/feature/dependency fields; offline locked gate builds. |
 | D1.17 | yes | src/lib.rs forbids unsafe_code; inspection of src/ shows fixed arrays and slices, no allocating containers. |
 | D1.18 | yes | src/float.rs delegates transcendentals to libm; generic algorithms call Float operations. |
-| D2.1 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.1 | yes | rx, ry, rz: 20 fresh angles per function, replayed in f64 and f32 by fresh_points_f64/f32 against route O (tools/sverif/fresh_points.py). |
+| D2.2 | yes | u3: 20 fresh points in tests/sverif/generated/fresh_points.tsv, replayed in both types by fresh_points_f64/f32. |
+| D2.3 | yes | canonical_gate: 15 fresh points with route O and route X columns, replayed in both types. |
+| D2.4 | yes | kron: 10 fresh pairs, replayed in both types. |
 | D2.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
@@ -38,11 +38,11 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D2.11 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.12 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.13 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.14 | no | F1: ignored f1_f32_infidelity_nearly_equal_pair fails the relative bound. |
+| D2.14 | yes | f1_f32_infidelity_nearly_equal_pair passes: regenerated near-equal pairs (infidelity 6e-14 to 2e-12, nearest unitary by SVD) stay within the relative bound. |
 | D2.15 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.16 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.16 | yes | trace_overlap and unitarity_defect: 10 fresh inputs for each of d = 2, 4, replayed in both types. |
 | D2.17 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.18 | no | F1: a fresh f32 infidelity row exceeds its fixture-derived bound. |
+| D2.18 | yes | fresh_points_f64 and fresh_points_f32 pass: every original-scope fresh row is within its bound in both types (cargo test --offline --test sverif). |
 | D2.19 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D3.1 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D3.2 | yes | tests/sverif.rs::weyl_face_snap tests k = 0, 1, 4096, 4097. |
@@ -88,8 +88,8 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D5.10 | yes (eligible scope) | Ten fresh independent analytic points per original function in both precisions through Rust, C, wasm, Python, pure Go and cgo; see follow-up tests and limits below. |
 | D5.11 | excluded | No pyo3/SIMD binding chain is present on this base; excluded under the owner rule, with no completion claim. |
 | D5.12 | yes (independent instances) | Existing C thread tests and new Node worker checks run in the gate. Each wasm instance owns mutable dispatch buffers; concurrent workers use separate instances, not a shared instance. |
-| D6.1 | no | F3: rx docs state radians/range but lack a citation locator and per-function f32 rule. |
-| D6.2 | no | F3: src/gates.rs rx documentation omits caller-type versus f64 computation policy. |
+| D6.1 | rx only | rx documents radians, range, the f32 policy and the locator `missing`; tests/fn_docs.rs `rx_states_numeric_policy_and_missing_locator` checks it. Other functions: not reconciled in this row. |
+| D6.2 | rx only | src/gates.rs rx doc has a Numeric policy paragraph (caller type versus f64 computation); same test. Other functions: not reconciled. |
 | D6.3 | yes | Gate doctests: 70 passed; check_fn_docs requires an Examples section for every public function. |
 | D6.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D6.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
@@ -297,3 +297,30 @@ F3 — still open, grade B: only rx is reconciled; PLAN.md needs an owner edit.
 Not run in this row: the full gate (see earlier sections for the Wine limit).
 
 SVERIF: B 2026-12-09 0d1fe363
+
+
+## Module-by-module documentation checklist (D1.15)
+
+Checked with `python3 -I tools/lint/check_fn_docs.py` (passes): every `pub fn` has Usage, Examples and See also, plus Errors for `Result` returns. Scope: rustdoc sections only. The f32 policy and citation locator are checked for rx only; other functions are not reconciled here.
+
+| Module | Public functions | Status |
+|---|---|---|
+| src/chamber.rs | 1 | checked |
+| src/complex.rs | 12 | checked |
+| src/distance.rs | 6 | checked |
+| src/error.rs | 0 | checked |
+| src/euler_zxz.rs | 4 | checked |
+| src/euler_zyz.rs | 6 | checked |
+| src/fidelity.rs | 9 | checked |
+| src/float.rs | 0 | checked |
+| src/gates.rs | 12 | checked |
+| src/invariants.rs | 7 | checked |
+| src/kak.rs | 5 | checked |
+| src/lib.rs | 0 | checked |
+| src/linalg.rs | 0 | checked |
+| src/local.rs | 5 | checked |
+| src/overlap.rs | 2 | checked |
+| src/special.rs | 3 | checked |
+| src/symunitary.rs | 1 | checked |
+| src/types.rs | 0 | checked |
+| src/weyl.rs | 7 | checked |
