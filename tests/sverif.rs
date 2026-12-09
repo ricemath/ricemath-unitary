@@ -1118,14 +1118,17 @@ fn tree_files(dir: &str) -> Vec<(String, String)> {
     let mut stack = vec![root];
     while let Some(p) = stack.pop() {
         if p.is_dir() {
-            if p.file_name().is_some_and(|n| n == "target" || n == "node_modules") {
+            if p.file_name()
+                .is_some_and(|n| n == "target" || n == "node_modules")
+            {
                 continue;
             }
             stack.extend(fs::read_dir(&p).unwrap().map(|e| e.unwrap().path()));
-        } else if p
-            .extension()
-            .is_some_and(|x| ["rs", "go", "py", "js", "mjs", "ts"].iter().any(|e| x == *e))
-        {
+        } else if p.extension().is_some_and(|x| {
+            ["rs", "go", "py", "js", "mjs", "ts"]
+                .iter()
+                .any(|e| x == *e)
+        }) {
             if let Ok(t) = fs::read_to_string(&p) {
                 out.push((p.display().to_string(), t));
             }
@@ -1138,19 +1141,38 @@ fn tree_files(dir: &str) -> Vec<(String, String)> {
 /// or `SVERIF`) on its line or the line before.
 #[test]
 fn every_ignore_in_binding_crates_names_an_open_finding() {
-    let marks = ["#[ignore", "ignore)]", "t.Skip(", "pytest.mark.skip", "pytest.skip(", "xfail"];
+    let marks = [
+        "#[ignore",
+        "ignore)]",
+        "t.Skip(",
+        "pytest.mark.skip",
+        "pytest.skip(",
+        "xfail",
+    ];
     let named = |s: &str| {
         s.contains("SVERIF")
-            || s.split(|c: char| !c.is_ascii_alphanumeric() && c != '.').any(|w| {
-                let b = w.as_bytes();
-                b.len() >= 2 && (b[0] == b'F' || b[0] == b'D') && b[1].is_ascii_digit()
-            })
+            || s.split(|c: char| !c.is_ascii_alphanumeric() && c != '.')
+                .any(|w| {
+                    let b = w.as_bytes();
+                    b.len() >= 2 && (b[0] == b'F' || b[0] == b'D') && b[1].is_ascii_digit()
+                })
     };
     let mut bad = Vec::new();
-    for dir in ["src", "tests", "capi", "wasm", "go", "python", "excel-xll", "perl", "matlab"] {
+    for dir in [
+        "src",
+        "tests",
+        "capi",
+        "wasm",
+        "go",
+        "python",
+        "excel-xll",
+        "perl",
+        "matlab",
+    ] {
         for (path, text) in tree_files(dir) {
             // The doc-block skip marks a README block that says "# not run"; it is not a test ignore.
-            if path.ends_with("tests/sverif.rs") || path.ends_with("python/tests/test_pypi_docs.py") {
+            if path.ends_with("tests/sverif.rs") || path.ends_with("python/tests/test_pypi_docs.py")
+            {
                 continue;
             }
             let lines: Vec<&str> = text.lines().collect();
@@ -1172,7 +1194,8 @@ fn every_ignore_in_binding_crates_names_an_open_finding() {
 fn every_cfg_feature_is_declared() {
     let mut manifests = String::new();
     for d in [".", "capi", "wasm", "excel-xll", "python"] {
-        if let Ok(t) = fs::read_to_string(format!("{}/{d}/Cargo.toml", env!("CARGO_MANIFEST_DIR"))) {
+        if let Ok(t) = fs::read_to_string(format!("{}/{d}/Cargo.toml", env!("CARGO_MANIFEST_DIR")))
+        {
             manifests += &t;
         }
     }
@@ -1209,10 +1232,16 @@ fn mutant_documents_state_measured_result_or_reason() {
             "{name}: first line has no killed count"
         );
         if first.contains("not measured") {
-            assert!(text.contains("could not run `cargo mutants`"), "{name}: no reason");
+            assert!(
+                text.contains("could not run `cargo mutants`"),
+                "{name}: no reason"
+            );
         }
         if first.contains("unresolved") {
-            assert!(text.contains("not claimed equivalent or killed"), "{name}: no reason");
+            assert!(
+                text.contains("not claimed equivalent or killed"),
+                "{name}: no reason"
+            );
         }
         if first.contains("was not run") {
             assert!(text.contains("by hand"), "{name}: no reason");
