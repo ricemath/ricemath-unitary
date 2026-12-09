@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pyrmathunitary as unitary
 import pytest
+from pyrmathunitary import _native as native
 
 ROW_COUNT = 738
 FUNCTION_COUNT = 26
