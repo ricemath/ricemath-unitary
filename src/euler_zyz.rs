@@ -282,3 +282,17 @@ mod mutation_tests {
         assert_eq!(phase.to_bits(), pi.to_bits());
     }
 }
+
+#[cfg(test)]
+mod shift_tests {
+    use super::sx_shift;
+
+    #[test]
+    fn a_positive_angle_adds_pi_to_the_phase() {
+        let pi = core::f64::consts::PI;
+        let mut phase = 0.0;
+        let angle = sx_shift(pi, &mut phase);
+        assert_eq!(angle.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(phase.to_bits(), pi.to_bits());
+    }
+}

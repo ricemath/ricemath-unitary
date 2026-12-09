@@ -87,7 +87,7 @@ def test_public_names_are_the_same_in_both_layers() -> None:
 def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     wheel = Path(variable("RICEMATH_UNITARY_WHEEL"))
-    assert re.fullmatch(r"pyrmathunitary-0\.1\.0-cp311-abi3-.+\.whl", wheel.name), wheel.name
+    assert re.fullmatch(r"pyrmathunitary-0\.1\.1-cp311-abi3-.+\.whl", wheel.name), wheel.name
     names = set(zipfile.ZipFile(wheel).namelist())
     assert [n for n in names if re.fullmatch(r"pyrmathunitary/_native_pyo3\.(abi3\.so|pyd)", n)]
     for part in ("__init__.py", "_functions.py", "_native.py", "_records.py", "py.typed"):
@@ -104,12 +104,14 @@ def test_wheels_workflow_builds_with_maturin_and_does_not_publish() -> None:
     assert platforms == [
         ("ubuntu-24.04", "x86_64"),
         ("ubuntu-24.04-arm", "aarch64"),
-        ("macos-13", "x86_64"),
-        ("macos-14", "arm64"),
+        ("macos-15-intel", "x86_64"),
+        ("macos-15", "arm64"),
         ("windows-2022", "AMD64"),
     ]
     assert "secrets." not in text
-    commands = [line for line in text.lower().splitlines() if not line.lstrip().startswith("#")]
+    # The publish job (tag py-v*, PyPI trusted publishing) is the only job that may publish.
+    build_lines = text.split("\n  publish:\n")[0].lower().splitlines()
+    commands = [line for line in build_lines if not line.lstrip().startswith("#")]
     # The cargo flag --release is a build profile, not a release step.
     commands = [re.sub(r"--release\b", "", c) for c in commands]
     assert not [c for c in commands if re.search(r"publish|twine|pypi|release", c)], commands

@@ -392,3 +392,16 @@ mod mutation_tests {
         assert_eq!(two, -(2.0_f64.powi(-28) + 2.0_f64.powi(-59)));
     }
 }
+
+#[cfg(test)]
+mod residual_tests {
+    use super::residual_part;
+
+    // Each of the two subtractions from 1 loses a tie of 2^-53. The exact result is 1 + 2^-52.
+    #[test]
+    fn residual_part_adds_the_errors_of_both_subtractions() {
+        let t = 2.0_f64.powi(-53);
+        let got = residual_part(1.0, -t, 1.0, -t, 1.0);
+        assert_eq!(got.to_bits(), (1.0 + f64::EPSILON).to_bits());
+    }
+}

@@ -46,6 +46,14 @@ done
 [ "$pin_bad" = 0 ] || exit 1
 if [ -n "${GATE_PINS_ONLY:-}" ]; then echo "pins ok"; exit 0; fi
 
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
+
+step "Python package version equals the crate version"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
@@ -259,7 +267,7 @@ wheels=(target/wheels/*.whl)
 [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
 wheel_file="$PWD/${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmathunitary-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathunitary-0.1.1-cp311-abi3-*.whl) ;;
   *) fail "wheel is not an abi3 pyo3 wheel: $wheel_file" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
