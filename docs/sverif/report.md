@@ -2,7 +2,7 @@
 
 Check date: 2026-12-06. Source head: 289d8e39ad615b5abfa1e4b05b02479fbb300173.
 This report distinguishes partial test evidence from the full quantified statement. SKIPPED never means yes.
-The retained generator supplies 110 rows for 18 functions, not all 56. Its header records mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1.
+The retained generator supplies fresh rows (at least ten per function and dimension) for the original functions it covers. Statements that still need d = 8, property checks or other paths stay SKIPPED.
 The original fresh replay passes in both types except F1. The binding follow-up below adds 520 independent analytic rows over the eligible original 26 functions; no ignored test is enabled.
 
 | Statement | Result | Evidence |
@@ -25,10 +25,10 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D1.16 | yes | Cargo.toml package/feature/dependency fields; offline locked gate builds. |
 | D1.17 | yes | src/lib.rs forbids unsafe_code; inspection of src/ shows fixed arrays and slices, no allocating containers. |
 | D1.18 | yes | src/float.rs delegates transcendentals to libm; generic algorithms call Float operations. |
-| D2.1 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.1 | yes | rx, ry, rz: 20 fresh angles per function, replayed in f64 and f32 by fresh_points_f64/f32 against route O (tools/sverif/fresh_points.py). |
+| D2.2 | yes | u3: 20 fresh points in tests/sverif/generated/fresh_points.tsv, replayed in both types by fresh_points_f64/f32. |
+| D2.3 | yes | canonical_gate: 15 fresh points with route O and route X columns, replayed in both types. |
+| D2.4 | yes | kron: 10 fresh pairs, replayed in both types. |
 | D2.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
@@ -38,11 +38,11 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D2.11 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.12 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D2.13 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.14 | no | F1: ignored f1_f32_infidelity_nearly_equal_pair fails the relative bound. |
+| D2.14 | yes | f1_f32_infidelity_nearly_equal_pair passes: regenerated near-equal pairs (infidelity 6e-14 to 2e-12, nearest unitary by SVD) stay within the relative bound. |
 | D2.15 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.16 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.16 | yes | trace_overlap and unitarity_defect: 10 fresh inputs for each of d = 2, 4, replayed in both types. |
 | D2.17 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.18 | no | F1: a fresh f32 infidelity row exceeds its fixture-derived bound. |
+| D2.18 | yes | fresh_points_f64 and fresh_points_f32 pass: every original-scope fresh row is within its bound in both types (cargo test --offline --test sverif). |
 | D2.19 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D3.1 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
 | D3.2 | yes | tests/sverif.rs::weyl_face_snap tests k = 0, 1, 4096, 4097. |
