@@ -82,7 +82,7 @@ def job_if(lines: list[str], start: int, end: int) -> str:
 
 
 def check_tags(lines: list[str]) -> list[Error]:
-    """The push trigger must name exactly the tag pattern npm-v*."""
+    """Find the push trigger and require exactly the tag pattern npm-v*."""
     tags = [
         (number, [v.strip().strip("\"'") for v in m.group(1).split(",") if v.strip()])
         for number, line in enumerate(lines, 1)
@@ -95,7 +95,9 @@ def check_tags(lines: list[str]) -> list[Error]:
     return [(number, f"on.push.tags must be exactly npm-v*, found {found}")]
 
 
-def publish_errors(lines: list[str], blocks: dict[str, tuple[int, int]], number: int):
+def publish_errors(
+    lines: list[str], blocks: dict[str, tuple[int, int]], number: int
+) -> list[Error]:
     """Return the errors of one npm publish line that has no --dry-run."""
     index = number - 1
     job = job_at(blocks, index)
@@ -104,16 +106,13 @@ def publish_errors(lines: list[str], blocks: dict[str, tuple[int, int]], number:
     start, end = blocks[job]
     s_start, s_end = step_at(lines, index, end)
     step_ifs = [x for x in lines[s_start:s_end] if x.lstrip().startswith("if:")]
-    cond = " ".join([job_if(lines, start, end)] + step_ifs)
+    cond = " ".join([job_if(lines, start, end), *step_ifs])
     errors: list[Error] = []
     if DISPATCH in cond or not (TAG_RUN in cond and "npm-v" in cond):
-        errors.append(
-            (
-                number,
-                "npm publish without --dry-run can run on workflow_dispatch"
-                " or outside an npm-v tag",
-            )
+        message = (
+            "npm publish without --dry-run can run on workflow_dispatch or outside an npm-v tag"
         )
+        errors.append((number, message))
     job_text = "\n".join(lines[start:end])
     if not (ENVIRONMENT.search(job_text) or ENVIRONMENT_NAME.search(job_text)):
         errors.append((number, f"the publish in job {job} has no environment: npm"))
@@ -121,7 +120,7 @@ def publish_errors(lines: list[str], blocks: dict[str, tuple[int, int]], number:
 
 
 def check_publish(lines: list[str], blocks: dict[str, tuple[int, int]]) -> list[Error]:
-    """Every npm publish without --dry-run needs an npm-v tag, environment npm, no dispatch."""
+    """Report each real publish line that lacks a tag, environment npm, or no dispatch."""
     errors: list[Error] = []
     for number, line in enumerate(lines, 1):
         if line.lstrip().startswith("#") or not PUBLISH.search(line) or DRY_RUN in line:
@@ -131,7 +130,7 @@ def check_publish(lines: list[str], blocks: dict[str, tuple[int, int]]) -> list[
 
 
 def check_manual_dry_run(lines: list[str], blocks: dict[str, tuple[int, int]]) -> list[Error]:
-    """A manual run must run npm publish --dry-run in a step that runs on workflow_dispatch."""
+    """Require a dry-run publish step that runs on workflow_dispatch."""
     for number, line in enumerate(lines, 1):
         if not (PUBLISH.search(line) and DRY_RUN in line):
             continue
@@ -145,7 +144,7 @@ def check_manual_dry_run(lines: list[str], blocks: dict[str, tuple[int, int]]) -
 
 
 def check_version(lines: list[str]) -> list[Error]:
-    """A step must compare the tag with npm-v plus the version of wasm/js/package.json."""
+    """Require a step that compares the tag with npm-v plus the package.json version."""
     for i, line in enumerate(lines):
         if "package.json" not in line:
             continue
@@ -157,7 +156,7 @@ def check_version(lines: list[str]) -> list[Error]:
 
 
 def check_pins(lines: list[str]) -> list[Error]:
-    """Every uses: line must pin a 40-hex commit with a version comment."""
+    """Report each uses: line that does not pin a 40-hex commit with a version comment."""
     return [
         (number, "uses: must pin a 40-hex commit with a version comment")
         for number, line in enumerate(lines, 1)
@@ -178,6 +177,23 @@ def check(text: str) -> list[Error]:
     )
 
 
+DISPATCH_DRY = (
+    "        if: github.event_name == 'workflow_dispatch'\n"
+    "        run: npm publish --dry-run --access public"
+)
+DISPATCH_LIVE = (
+    "        if: github.event_name == 'workflow_dispatch'\n        run: npm publish --access public"
+)
+TAG_CHECK_FAIL = (
+    'if [ "$GITHUB_REF_NAME" != "$want" ]; then echo "tag $GITHUB_REF_NAME does not '
+    'match $want" >&2; exit 1; fi'
+)
+TAG_CHECK_NOFAIL = (
+    'if [ "$GITHUB_REF_NAME" != "$want" ]; then echo "tag $GITHUB_REF_NAME does not '
+    'match $want" >&2; fi'
+)
+CHECKOUT_PIN = "uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2"
+
 MUTATIONS = (
     ("tags: ['npm-v*']", "tags: ['v*']"),
     (
@@ -186,19 +202,15 @@ MUTATIONS = (
     ),
     ("    environment: npm\n", ""),
     (
-        "        if: github.event_name == 'workflow_dispatch'\n"
-        "        run: npm publish --dry-run --access public",
-        "        if: github.event_name == 'workflow_dispatch'\n"
-        "        run: npm publish --access public",
+        DISPATCH_DRY,
+        DISPATCH_LIVE,
     ),
     (
-        'if [ "$GITHUB_REF_NAME" != "$want" ]; then echo "tag $GITHUB_REF_NAME does not '
-        'match $want" >&2; exit 1; fi',
-        'if [ "$GITHUB_REF_NAME" != "$want" ]; then echo "tag $GITHUB_REF_NAME does not '
-        'match $want" >&2; fi',
+        TAG_CHECK_FAIL,
+        TAG_CHECK_NOFAIL,
     ),
     (
-        "uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+        CHECKOUT_PIN,
         "uses: actions/checkout@v4",
     ),
 )
@@ -207,8 +219,9 @@ MUTATIONS = (
 def self_test(text: str) -> list[str]:
     """Return the failures: the real file must pass and each mutation must be rejected."""
     failures = []
-    if check(text):
-        failures.append(f"the real workflow does not pass: {check(text)}")
+    real = check(text)
+    if real:
+        failures.append(f"the real workflow does not pass: {real}")
     for old, new in MUTATIONS:
         if old not in text:
             failures.append(f"mutation source not found: {old!r}")
