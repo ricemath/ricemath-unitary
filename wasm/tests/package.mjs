@@ -37,6 +37,21 @@ const args = [...values(row[4])];
 console.log(JSON.stringify({ name: row[2], row: row[3], expected: row[6], noArg: bits(noArg.f64.call(row[2], args)), withBytes: bits(withBytes.f64.call(row[2], args)), wasmPath }));
 `;
 
+const cargoToml = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+const rootRepository = (cargoToml.match(/^repository\s*=\s*"([^"]+)"/m) ?? [])[1];
+const rootVersion = (cargoToml.match(/^version\s*=\s*"([^"]+)"/m) ?? [])[1];
+const pkg = JSON.parse(readFileSync(join(js, 'package.json'), 'utf8'));
+
+test('package.json metadata names the repository in the root Cargo.toml', () => {
+  assert.ok(rootRepository, 'root Cargo.toml has a repository field');
+  assert.equal(pkg.repository?.url, `git+${rootRepository}.git`, 'package.json field repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'package.json field repository.directory must be "wasm/js"');
+  assert.ok(String(pkg.homepage).startsWith(rootRepository), 'package.json field homepage must start with the Cargo.toml repository');
+  assert.ok(String(pkg.bugs?.url).startsWith(rootRepository), 'package.json field bugs.url must start with the Cargo.toml repository');
+  assert.equal(pkg.version, rootVersion, 'package.json field version must equal the root Cargo.toml version');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'package.json field keywords must be a non-empty list');
+});
+
 test('npm pack tarball installs offline and load() with no argument matches the recorded results', () => {
   run('bash', [join(root, 'wasm', 'build-npm.sh')], root);
   for (const f of files) assert.ok(existsSync(join(js, f)), `build-npm.sh output missing: wasm/js/${f}`);
@@ -58,6 +73,9 @@ test('npm pack tarball installs offline and load() with no argument matches the 
     assert.ok(out.wasmPath.startsWith(join(app, 'node_modules')), `module loaded from the installed package: ${out.wasmPath}`);
     assert.equal(out.noArg, out.expected, `load() ${out.name} ${out.row}`);
     assert.equal(out.withBytes, out.expected, `load(bytes) ${out.name} ${out.row}`);
+    for (const f of listed) {
+      assert.ok(!readFileSync(join(js, f), 'utf8').includes('ricemath-unitary-rust'), `tarball file ${f} must not contain the text "ricemath-unitary-rust"`);
+    }
     assert.ok(readFileSync(join(app, 'node_modules', '@ricemath', 'unitary', 'package.json'), 'utf8').includes('"version"'));
   } finally {
     rmSync(tmp, { recursive: true, force: true });
