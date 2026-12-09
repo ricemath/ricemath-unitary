@@ -10,11 +10,6 @@ from pathlib import Path
 
 import pyrmathunitary as unitary
 import pytest
-<<<<<<< HEAD
-import ricemath_unitary as unitary
-from ricemath_unitary import _native as native
-=======
->>>>>>> origin/dev-001
 
 ROW_COUNT = 738
 FUNCTION_COUNT = 26
