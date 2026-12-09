@@ -60,6 +60,7 @@ sub bits32 { my ($value) = @_; return sprintf '%08x',  unpack 'L<', pack 'f<', $
 sub values_from_hex {
     my ($text) = @_;
     return () if $text eq q{-};
+    no warnings 'portable';
     return map { unpack 'd<', pack 'Q<', hex } split m{,}x, $text;
 }
 
