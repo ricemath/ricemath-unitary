@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-unitary"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Quantum gate decomposition: Euler angles (ZYZ, ZXZ, U3), two-qubit KAK (Cartan), Weyl chamber coordinates, Makhlin invariants, average gate fidelity, unitary distance. no_std, f32/f64."

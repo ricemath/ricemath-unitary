@@ -143,7 +143,7 @@ defect of any finite matrix rather than requiring unitarity.
 | `ChamberMove::Flip` | `ChamberMoveFlip`; `NewChamberMoveFlip(i, j)` negates two axes |
 | `ChamberReduction<T>` | `ChamberReduction[T]`: `Theta`, `Raw`, `C`, `Moves`, `Count`; use `Moves[:Count]` |
 | `MAX_DIM`, `MAX_MOVES` | `MaxDim` (16), `MaxMoves` (10) |
-| Crate version | `Version` (`0.1.0`) |
+| Crate version | `Version` (`0.1.1`) |
 | `Error` | Go `error` interface with the two concrete types below |
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError`: `Name`, `Reason`; sentinel `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError`: `Reason`; sentinel `ErrNoValue` |

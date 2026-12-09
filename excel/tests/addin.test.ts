@@ -57,7 +57,7 @@ await test("Given a manifest, when checked, then bad XML, namespace, version and
   for (const [before, after] of [
     ["UNITARY", "WRONG"],
     ["functions.json", "missing.json"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
     ["</OfficeApp>", "</Wrong>"],
     ["https://localhost", "http://localhost"],
     ["e8b43a96", "invalid!"],

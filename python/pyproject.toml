@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathunitary"
-version = "0.1.0"
+version = "0.1.1"
 description = "Quantum gate decomposition for Python: Euler angles, KAK, Weyl chamber, Makhlin invariants and gate fidelity."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
