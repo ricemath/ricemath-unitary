@@ -1108,3 +1108,27 @@ fn extension_nonfinite_first_argument_names() {
     extension_nonfinite::<f64>();
     extension_nonfinite::<f32>();
 }
+
+/// F2a (D2.19): a scaled (defect under 2^-10) input gives the process fidelity and the average gate
+/// fidelity of its polar factor, in both types.
+#[test]
+fn slice_fidelities_take_the_polar_factor() {
+    let a: Mat4<f64> = canonical_gate(0.5, 0.3, 0.1).unwrap();
+    let b: Mat4<f64> = canonical_gate(0.2, 0.1, 0.0).unwrap();
+    let flat = |m: &Mat4<f64>| -> Vec<Complex<f64>> { m.iter().flatten().copied().collect() };
+    let s = 1.0 + 0.3 * 2f64.powi(-10);
+    let big: Vec<Complex<f64>> = flat(&a).iter().map(|z| z.scale(s)).collect();
+    let (u, v) = (flat(&a), flat(&b));
+    let want_p = process_fidelity(4, &u, &v).unwrap();
+    let want_a = average_gate_fidelity(4, &u, &v).unwrap();
+    assert!((process_fidelity(4, &big, &v).unwrap() - want_p).abs() < 1e-14);
+    assert!((average_gate_fidelity(4, &big, &v).unwrap() - want_a).abs() < 1e-14);
+    let to32 = |x: &[Complex<f64>]| -> Vec<Complex<f32>> {
+        x.iter().map(|z| Complex::new(z.re as f32, z.im as f32)).collect()
+    };
+    let (u3, b3, v3) = (to32(&u), to32(&big), to32(&v));
+    let p32 = process_fidelity(4, &u3, &v3).unwrap();
+    let a32 = average_gate_fidelity(4, &u3, &v3).unwrap();
+    assert!((process_fidelity(4, &b3, &v3).unwrap() - p32).abs() < 1e-5);
+    assert!((average_gate_fidelity(4, &b3, &v3).unwrap() - a32).abs() < 1e-5);
+}

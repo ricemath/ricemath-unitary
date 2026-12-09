@@ -131,9 +131,67 @@ pub fn canonical_average_gate_infidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Resu
     canonical_result(T::from_usize(4) * s / T::from_usize(5))
 }
 
-/// The modulus `|t|` and the dimension as a float. `trace_overlap` checks the inputs.
+/// Polar factor of a validated `d x d` slice by the Newton-Schulz step of `crate::linalg::polish`,
+/// written for a run-time dimension. Entries outside `d x d` stay zero.
+fn polar_slice<T: Float>(
+    d: usize,
+    u: &[Complex<T>],
+) -> Result<[[Complex<T>; MAX_DIM]; MAX_DIM], Error> {
+    let mut x = [[Complex::zero(); MAX_DIM]; MAX_DIM];
+    for i in 0..d {
+        for j in 0..d {
+            put(&mut x, i, j, sat(u, i * d + j));
+        }
+    }
+    let stop = T::from_u32(16) * T::EPSILON;
+    for step in 0..=8 {
+        // g = x^dagger x - I, with the largest real or imaginary part as the defect.
+        let mut g = [[Complex::zero(); MAX_DIM]; MAX_DIM];
+        let mut e = T::ZERO;
+        for i in 0..d {
+            for j in 0..d {
+                let mut acc = if i == j { -Complex::one() } else { Complex::zero() };
+                for k in 0..d {
+                    acc = acc + at(&x, k, i).conj() * at(&x, k, j);
+                }
+                e = e.max(acc.re.abs()).max(acc.im.abs());
+                put(&mut g, i, j, acc);
+            }
+        }
+        if !(e.is_nan() || e > stop) {
+            return Ok(x);
+        }
+        if step == 8 {
+            break;
+        }
+        let mut next = x;
+        for i in 0..d {
+            for j in 0..d {
+                let mut acc = Complex::zero();
+                for k in 0..d {
+                    acc = acc + at(&x, i, k) * at(&g, k, j);
+                }
+                put(&mut next, i, j, at(&x, i, j) - acc.scale(T::HALF));
+            }
+        }
+        x = next;
+    }
+    Err(Error::NoValue {
+        reason: "the unitary polish did not converge",
+    })
+}
+
+/// The modulus `|t|` of the overlap of the polar factors, and the dimension as a float.
 fn overlap_abs<T: Float>(d: usize, u: &[Complex<T>], v: &[Complex<T>]) -> Result<(T, T), Error> {
-    let t = crate::overlap::trace_overlap(d, u, v)?;
+    crate::overlap::trace_overlap(d, u, v)?;
+    let pu = polar_slice(d, u)?;
+    let pv = polar_slice(d, v)?;
+    let mut t = Complex::zero();
+    for i in 0..d {
+        for j in 0..d {
+            t = t + at(&pu, i, j).conj() * at(&pv, i, j);
+        }
+    }
     Ok((t.abs(), T::from_usize(d)))
 }
 
