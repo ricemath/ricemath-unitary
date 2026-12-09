@@ -155,7 +155,8 @@ class Gen:
                     u, v = self.haar(d), self.haar(d)
                     if k % 4 == 3:  # nearly phase-equal pair
                         noise = 1e-6 * self.rng.standard_normal((d, d))
-                        v = np.linalg.qr(u * np.exp(1j * 0.7) + noise)[0]
+                        w, _, vh = np.linalg.svd(u * np.exp(1j * 0.7) + noise)
+                        v = w @ vh  # nearest unitary: keeps the phase relation
                     self.emit(
                         fn, (d,), flat(u) + flat(v), lambda a, fn=fn, d=d: sl(fn, d, a)
                     )
