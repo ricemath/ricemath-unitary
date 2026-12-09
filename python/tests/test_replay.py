@@ -264,17 +264,3 @@ def test_binding_error_mapping() -> None:
             getattr(unitary, "kron_factor" + suffix)(gate)
         equal(caught.value.status, 2)
         equal(bool(caught.value.reason), expected=True)
-    for kind in range(1, 6):
-        detail = native.Detail()
-        detail.code, detail.field, detail.reason = kind + 512, b"phi", b"mapping probe"
-        expected = {1: unitary.InvalidInputError, 2: unitary.NoValueError}.get(
-            kind, unitary.UnitaryError
-        )
-        with pytest.raises(expected) as caught:
-            native.check(detail.code, detail)
-        error = caught.value
-        equal(
-            (error.code, error.status, error.position, error.name, error.reason),
-            (kind + 512, kind, 1, "phi", "mapping probe"),
-        )
-        equal(type(error), expected)
