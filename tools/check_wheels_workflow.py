@@ -189,6 +189,26 @@ MUTATIONS = (
 )
 
 
+RETIRED_RUNNER = re.compile(r"\bmacos-1[34]\b")
+
+
+def retired_runner_errors(name: str, text: str) -> list[str]:
+    """Return an error for each line of a workflow file that names a retired macOS runner."""
+    return [
+        f"{name}: line {number} names a retired runner (macos-13 or macos-14): {line.strip()}"
+        for number, line in enumerate(text.splitlines(), 1)
+        if RETIRED_RUNNER.search(line)
+    ]
+
+
+def check_retired_runners() -> list[str]:
+    """Check every workflow file under .github/workflows/ for the retired runners."""
+    errors: list[str] = []
+    for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+        errors.extend(retired_runner_errors(str(path), path.read_text(encoding="utf-8")))
+    return errors
+
+
 def self_test(text: str) -> list[str]:
     """Return the failures: the real file must pass and each mutation must fail."""
     failures = []
@@ -199,6 +219,12 @@ def self_test(text: str) -> list[str]:
             failures.append(f"mutation source not found: {old!r}")
         elif not check(text.replace(old, new, 1)):
             failures.append(f"mutation not rejected: {old!r} -> {new!r}")
+    for retired in ("macos-13", "macos-14"):
+        line = f"          - os: {retired}\n"
+        if not retired_runner_errors("mutant.yml", line):
+            failures.append(f"retired runner not rejected: {retired}")
+    if retired_runner_errors("ok.yml", "          - os: macos-15-intel\n"):
+        failures.append("current runner macos-15-intel wrongly rejected")
     return failures
 
 
@@ -213,7 +239,7 @@ def main() -> int:
             return 1
         print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected")
         return 0
-    errors = check(text)
+    errors = check(text) + check_retired_runners()
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
     if errors:
