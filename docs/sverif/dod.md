@@ -26,7 +26,7 @@ Note for D1.11: PLAN.md Scope names 26 functions (Gates 6, special 3, symunitary
 | D1.13 | No todo!, unimplemented! or stub error remains in src/, capi/src, wasm/src. | task D1; AGENTS.md section 3 | grep -rn 'todo!\|unimplemented!' src capi wasm; expect none |
 | D1.14 | Every spec/*.yaml has status: implemented (23 files); none says planned. | spec/*.yaml status | grep -H '^status:' spec/*.yaml | grep -v implemented; expect none |
 | D1.15 | Module docs name the row, signature, spec name, input rules and method for each module (C10). | PLAN.md C10 | read the head of each src/*.rs |
-| D1.16 | Crate package is ricemath-unitary, licence MIT OR Apache-2.0, publish = false, version 0.1.0, only dependency libm, no dev-dependency, no_std with default feature std. | PLAN.md Owner rules | read Cargo.toml; cargo tree --edges normal,dev |
+| D1.16 | Crate package is ricemath-unitary, licence MIT OR Apache-2.0, publish = false, version 0.1.1, only dependency libm, no dev-dependency, no_std with default feature std. | PLAN.md Owner rules | read Cargo.toml; cargo tree --edges normal,dev |
 | D1.17 | No unsafe code and no allocation in the library crate. | PLAN.md Owner rules | grep -rn 'unsafe\|Vec<\|Box<\|alloc' src; check #![forbid(unsafe_code)] |
 | D1.18 | All transcendental math in src/ goes through libm (no std f64 sin, cos, atan2, sqrt methods). | PLAN.md Owner rules | grep -rn '\.sin()\|\.cos()\|\.atan2(' src |
 | D2.1 | rx, ry, rz agree with their closed forms: Rx(t) = cos(t/2) I - i sin(t/2) X and the like, at 20 fresh angles per type in f64 and f32. | spec/gates.yaml formula | fresh route O points from tools/oracle formulas, not in tests/fixtures; error at most the spec bound |
