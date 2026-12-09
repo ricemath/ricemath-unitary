@@ -1108,3 +1108,40 @@ fn extension_nonfinite_first_argument_names() {
     extension_nonfinite::<f64>();
     extension_nonfinite::<f32>();
 }
+
+/// Build a throwaway downstream crate that depends on this crate by path.
+fn build_downstream(name: &str, lib: &str) -> (bool, String) {
+    let dir = std::env::temp_dir().join(format!("sverif_{name}_{}", std::process::id()));
+    fs::create_dir_all(dir.join("src")).unwrap();
+    let root = env!("CARGO_MANIFEST_DIR");
+    let manifest = format!(
+        "[package]\nname = \"{name}\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\nricemath-unitary = {{ path = \"{root}\" }}\n\n[workspace]\n"
+    );
+    fs::write(dir.join("Cargo.toml"), manifest).unwrap();
+    fs::write(dir.join("src/lib.rs"), lib).unwrap();
+    let out = std::process::Command::new(env!("CARGO"))
+        .args(["build", "--offline", "--quiet"])
+        .current_dir(&dir)
+        .env("CARGO_TARGET_DIR", dir.join("target"))
+        .output()
+        .unwrap();
+    let err = String::from_utf8_lossy(&out.stderr).into_owned();
+    let _ = fs::remove_dir_all(&dir);
+    (out.status.success(), err)
+}
+
+/// D1.7: a downstream crate cannot implement `Float`; a control crate that only uses it compiles.
+#[test]
+fn downstream_crate_cannot_implement_float() {
+    let (ok, err) = build_downstream(
+        "downstream_ok",
+        "pub fn twice<T: ricemath_unitary::Float>(x: T) -> T { x + x }\n",
+    );
+    assert!(ok, "control crate must compile: {err}");
+    let (ok, err) = build_downstream(
+        "downstream_bad",
+        "#[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]\npub struct F(f64);\nimpl ricemath_unitary::Float for F {}\n",
+    );
+    assert!(!ok, "implementing Float downstream must fail");
+    assert!(err.contains("Sealed") || err.contains("private"), "{err}");
+}
