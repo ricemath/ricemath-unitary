@@ -198,7 +198,10 @@ class Gen:
             lambda a: F.weyl_of(F.to_mat(a, 4), EPS),
         )
         for fn in ("zyz_angles", "zxz_angles", "u3_angles"):  # Euler angle functions
-            for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01, 0.2, 1.0, 2.0, 2.5, 3.1, 0.1, 0.4, 0.8, 1.2, 1.8, 2.2, 2.6, 2.8, 2.9, 3.05):
+            for t in (
+                *(0.5, 1.5, 3.0, 0.05, PI - 0.01, 0.2, 1.0, 2.0, 2.5, 3.1),
+                *(0.1, 0.4, 0.8, 1.2, 1.8, 2.2, 2.6, 2.8, 2.9, 3.05),
+            ):
                 p, lam = rng.uniform(-3, 3), rng.uniform(-3, 3)
                 u = npc(F.g_u3(mpmath.mpf(t), mpmath.mpf(p), mpmath.mpf(lam)))
                 self.emit(fn, (), flat(u), lambda a, fn=fn: F.euler(fn, a, "O"))
