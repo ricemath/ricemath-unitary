@@ -1,4 +1,4 @@
-"""Fail when the version of python/pyproject.toml differs from the version of the root Cargo.toml."""
+"""Fail when the python/pyproject.toml version differs from the root Cargo.toml version."""
 
 import pathlib
 import sys
