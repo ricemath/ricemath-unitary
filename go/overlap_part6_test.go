@@ -12,12 +12,12 @@ func part6Replay[T Float](t *testing.T) {
 	t.Helper()
 	functions := []string{"unitarity_defect", "trace_overlap", "frobenius_distance", "phase_invariant_distance", "process_fidelity", "average_gate_fidelity", "average_gate_infidelity", "special_unitary", "magic_basis", "from_magic_basis"}
 	counts := []int{11, 17, 17, 17, 17, 17, 17, 13, 5, 5}
-	errors := []int{4, 4, 4, 4, 4, 4, 4, 2, 1, 1}
+	wantErrors := []int{4, 4, 4, 4, 4, 4, 4, 2, 1, 1}
 	total := 0
 	for i, name := range functions {
 		r := replay[T](t, name, func(_ string, ints []int, a []T) ([]T, error) { return part6Call(name, ints, a) })
 		t.Logf("%s f32=%v: %+v", name, is32[T](), r)
-		if r.rows != counts[i] || r.errorRows != errors[i] {
+		if r.rows != counts[i] || r.errorRows != wantErrors[i] {
 			t.Fatalf("%s counts: %+v", name, r)
 		}
 		total += r.rows

@@ -56,9 +56,9 @@ func flat[T Float](z []Complex[T]) []T {
 }
 
 // split clamps n to len(a); zeros returns n complex zeros.
-func split[T any](a []T, n int) ([]T, []T) { n = min(n, len(a)); return a[:n], a[n:] }
-func zeros[T Float](n int) []Complex[T]    { return make([]Complex[T], n) }
-func m2[T Float](a []T) Mat2[T]            { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
+func split[T any](a []T, n int) (head, tail []T) { n = min(n, len(a)); return a[:n], a[n:] }
+func zeros[T Float](n int) []Complex[T]          { return make([]Complex[T], n) }
+func m2[T Float](a []T) Mat2[T]                  { z := cm(a); return Mat2[T]{{z[0], z[1]}, {z[2], z[3]}} }
 
 func m4[T Float](a []T) Mat4[T] {
 	z := [16]Complex[T](append(cm(a), zeros[T](16)...))

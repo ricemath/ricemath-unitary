@@ -40,7 +40,7 @@ func KronFactor[T Float](u Mat4[T]) (LocalFactors[T], error) {
 	return LocalFactors[T]{}, noValue("not a product of one-qubit operators")
 }
 
-func productPivot[T Float](x Mat4[T]) (int, int, bool) {
+func productPivot[T Float](x Mat4[T]) (row, col int, ok bool) {
 	var mx T
 	for _, row := range x {
 		for _, z := range row {

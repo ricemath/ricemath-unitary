@@ -1,6 +1,6 @@
 package unitary
 
-func gateHalf[T Float](theta T) (T, T) { h := theta * T(.5); return cos(h), sin(h) }
+func gateHalf[T Float](theta T) (c, s T) { h := theta * T(.5); return cos(h), sin(h) }
 
 // Rx returns exp(-i theta X/2), theta in radians; InvalidInputError names nonfinite theta.
 func Rx[T Float](theta T) (Mat2[T], error) {
