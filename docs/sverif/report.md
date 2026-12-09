@@ -281,3 +281,19 @@ D2.17 remains SKIPPED for numerical measurements in this environment. Generation
 Validation follow-up: unavailable-source generation is byte-for-byte deterministic on rerun; `git diff --check`, lint standard v1, Ruff, Refurb and focused Clippy pass. The updated focused suite has 19 passed, one existing ignore, runtime 0.06 s. The first full gate passed Rust/std/no_std, C, wasm and Python binding checks, then stopped because the default staticcheck cache is read-only. An unchanged-gate retry uses workspace-local XDG/staticcheck/golangci caches and `/tmp` temporary files.
 
 Final gate result for this row: exit 1 at `XLL: UDF harness under wine`; no `GATE GREEN` was observed. The retry passed every preceding stage, including Go lint/race/cross builds, Perl, MATLAB/Octave, Excel replay/build, XLL cross-build and XLL static analysis. Wine then failed before running the harness because it cannot create `/run/user/1000/wine/server-*` on the sandbox's read-only filesystem. This is an environment limitation; gate logic was not changed. The XLL harness and full gate still need a writable Wine runtime. Fresh extension numerical generation/replay additionally needs SciPy; the successful source-available generator branch was not executed here and all 30 numerical measurements remain explicitly SKIPPED.
+
+## Recheck 1: UNITARY-SVERIF-4-RECHECK-1
+
+Base commit 0d1fe363 (tests run on this head). Environment: system python3 imports mpmath and scipy. Fix rows 1, 2, 3 and 5 are merged; row 4 was in progress and its work is in this base.
+
+F1 — CLOSED (yes). `cargo test --offline --test sverif`: 31 passed, 0 failed, 0 ignored. `f1_f32_infidelity_nearly_equal_pair ... ok` without `#[ignore]`.
+
+F2 (extension part) — the 30 extension rows were regenerated with `python3 -I tools/sverif/fresh_points.py --extensions-only`: no SKIPPED record remains and the table above holds the measured worst-bound ratios (all below 0.13). The generator needed one fix (`+mp.pi`: mpmath 1.4 constants cannot be called as a type); no oracle module was changed. F2 stays open (grade B) for the original-scope statements still marked SKIPPED, D1.15, D7.x and the Wine step of the gate.
+
+F2a — still open, grade B: src/fidelity.rs has no polish. No test is ignored for it; a follow-up row adds one.
+
+F3 — still open, grade B: only rx is reconciled; PLAN.md needs an owner edit.
+
+Not run in this row: the full gate (see earlier sections for the Wine limit).
+
+SVERIF: B 2026-12-09 0d1fe363
