@@ -87,7 +87,7 @@ def test_public_names_are_the_same_in_both_layers() -> None:
 def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     wheel = Path(variable("RICEMATH_UNITARY_WHEEL"))
-    assert re.fullmatch(r"pyrmathunitary-0\.1\.0-cp311-abi3-.+\.whl", wheel.name), wheel.name
+    assert re.fullmatch(r"pyrmathunitary-0\.1\.1-cp311-abi3-.+\.whl", wheel.name), wheel.name
     names = set(zipfile.ZipFile(wheel).namelist())
     assert [n for n in names if re.fullmatch(r"pyrmathunitary/_native_pyo3\.(abi3\.so|pyd)", n)]
     for part in ("__init__.py", "_functions.py", "_native.py", "_records.py", "py.typed"):
