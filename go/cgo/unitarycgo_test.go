@@ -5,6 +5,7 @@ package unitarycgo
 import (
 	"errors"
 	"math"
+	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -315,5 +316,119 @@ func checkX(t *testing.T, text string, oracle, a, b []float64, bound float64) {
 	xb := bound + difference(x, oracle)
 	if !(difference(a, x) <= xb && difference(b, x) <= xb) {
 		t.Error("route X bound")
+	}
+}
+
+// Given ten analytic points per original function/type, Rust, Go and cgo meet unchanged bounds.
+func TestBindingFreshPoints(t *testing.T) {
+	data, err := os.ReadFile("../../target/binding-checks/fresh.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	counts := make(map[string]int)
+	for _, line := range strings.Split(string(data), "\n") {
+		if !strings.HasPrefix(line, "F\t") {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		if len(f) != 8 {
+			t.Fatal("malformed fresh stream")
+		}
+		pairs := functions[float64](false)
+		if f[1] == "f32" {
+			pairs = functions[float32](true)
+		}
+		found := false
+		for _, pair := range pairs {
+			if pair.name != f[2] {
+				continue
+			}
+			found = true
+			checkBindingFresh(t, pair, f)
+			counts[f[1]+" "+f[2]]++
+		}
+		if !found {
+			t.Fatal("unknown fresh function", f[2])
+		}
+	}
+	if len(counts) != 52 {
+		t.Fatal("fresh function/type count", len(counts))
+	}
+	for key, count := range counts {
+		if count != 10 {
+			t.Errorf("%s: %d fresh points", key, count)
+		}
+	}
+}
+
+// Given reachable errors, both Go implementations preserve the typed field and reason.
+func TestBindingErrorDetails(t *testing.T) {
+	bindingErrorDetails[float64](t, false)
+	bindingErrorDetails[float32](t, true)
+}
+
+func bindingErrorDetails[T unitary.Float](t *testing.T, small bool) {
+	t.Helper()
+	for _, pair := range functions[T](small) {
+		if pair.name != "rx" && pair.name != "kron_factor" {
+			continue
+		}
+		for _, fn := range []any{pair.pure, pair.native} {
+			input := []float64{math.NaN()}
+			if pair.name == "kron_factor" {
+				m, err := unitary.CanonicalGate(0.5, 0.25, 0.125)
+				if err != nil {
+					t.Fatal(err)
+				}
+				input = flatten(reflect.ValueOf(m))
+			}
+			_, err := invoke(fn, "0", input)
+			var invalid *unitary.InvalidInputError
+			var noValue *unitary.NoValueError
+			if pair.name == "rx" {
+				if !errors.Is(err, unitary.ErrInvalidInput) || !errors.As(err, &invalid) || invalid.Name != "theta" || invalid.Reason != "must be finite" {
+					t.Errorf("invalid detail: %v", err)
+				}
+			} else if !errors.Is(err, unitary.ErrNoValue) || !errors.As(err, &noValue) || noValue.Reason == "" {
+				t.Errorf("no value detail: %v", err)
+			}
+		}
+	}
+}
+
+func bindingObserved(name string, raw []float64) []float64 {
+	switch name {
+	case "symmetric_unitary_eigen":
+		return raw[:4]
+	case "weyl_chamber":
+		return raw[7:10]
+	case "kak_decompose":
+		return raw[17:20]
+	case "kron_factor":
+		return []float64{math.Hypot(raw[1], raw[2]), math.Hypot(raw[3], raw[4]), math.Hypot(raw[9], raw[10]), math.Hypot(raw[11], raw[12])}
+	default:
+		return raw
+	}
+}
+
+func checkBindingFresh(t *testing.T, pair functionPair, f []string) {
+	t.Helper()
+	a, b := numbers(f[4]), numbers(f[4])
+	y, ge := invoke(pair.pure, f[3], a)
+	z, ce := invoke(pair.native, f[3], b)
+	if ge != nil || ce != nil {
+		t.Fatalf("%s %s: %v %v", f[1], f[2], ge, ce)
+	}
+	goValue, cValue, oracle := observed(pair.name, y), observed(pair.name, z), numbers(f[5])
+	bound, err := strconv.ParseFloat(f[6], 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if difference(goValue, oracle) > bound || difference(cValue, oracle) > bound || difference(goValue, cValue) > 2*bound {
+		t.Errorf("%s %s fresh bounds: Go=%g cgo=%g bound=%g", f[1], f[2], difference(goValue, oracle), difference(cValue, oracle), bound)
+	}
+	rust := bindingObserved(pair.name, numbers(f[7]))
+	if !equalBits(cValue, rust) || difference(goValue, rust) > 2*bound {
+		t.Errorf("%s %s fresh Rust agreement", f[1], f[2])
 	}
 }

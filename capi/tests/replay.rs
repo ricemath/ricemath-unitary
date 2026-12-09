@@ -8,11 +8,13 @@ mod common {
     trait Image: Sized {
         fn marker() -> Self;
         fn bits(&self) -> Vec<u64>;
+        fn values(&self) -> Vec<f64>;
     }
     macro_rules! real {
         ($($t:ty: $marker:expr),+) => { $(impl Image for $t {
             fn marker() -> Self { Self::from_bits($marker) }
             fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] }
+            fn values(&self) -> Vec<f64> { vec![f64::from(*self)] }
         })+ };
     }
     real!(f64: 0x7ff4_dead_beef_0001, f32: 0x7fa0_beef);
@@ -21,6 +23,7 @@ mod common {
         impl<T: Image> Image for $name {
             fn marker() -> Self { Self { $($f: Image::marker(),)+ } }
             fn bits(&self) -> Vec<u64> { [$(self.$f.bits(),)+].concat() }
+            fn values(&self) -> Vec<f64> { [$(self.$f.values(),)+].concat() }
         }
     };
 }
@@ -42,6 +45,7 @@ mod common {
         ($($t:ty),+) => { $(impl Image for $t {
             fn marker() -> Self { Self::MAX }
             fn bits(&self) -> Vec<u64> { self.to_le_bytes().iter().map(|b| u64::from(*b)).collect() }
+            fn values(&self) -> Vec<f64> { vec![f64::from(*self)] }
         })+ };
     }
     integer!(i32, u32);
@@ -78,6 +82,7 @@ mod common {
         let mut a = $r.args.iter().copied().map(<$t>::from_f64);
         $(let $arg = take!($k, a);)*
         let result = math::$m::$f($(borrow!($k, $arg)),*);
+        emit(&result, $r, <$t>::MANTISSA_DIGITS);
         $(let $arg = convert!($k, $arg);)*
         let names = &[$(stringify!($arg),)* "out"];
         let end = names.len();
@@ -94,6 +99,7 @@ mod common {
         let cm = |a: &[f64]| a.chunks_exact(2).map(|p| Complex::new(<$t>::from_f64(p[0]), <$t>::from_f64(p[1]))).collect::<Vec<_>>();
         let (u, v) = (cm(u), cm(v));
         let result = slice_core!($two, $m::$f, dim, u, v);
+        emit(&result, $r, <$t>::MANTISSA_DIGITS);
         let cv = |a: Vec<Complex<$t>>| a.into_iter().map(RmUnitaryComplex::from).collect::<Vec<_>>();
         let (u, v) = (cv(u), cv(v));
         let names = if $two { &["d", "u", "u_len", "v", "v_len", "out"][..] } else { &["d", "u", "u_len", "out"][..] };
@@ -107,6 +113,7 @@ mod common {
     ($t:ty, $r:ident, $nulls:ident, $m:ident::$f:ident, $c:ident, special) => {{
         let u = matrix::<$t, 4>(&mut $r.args.iter().copied().map(<$t>::from_f64));
         let result = math::$m::$f(&u);
+        emit(&result, $r, <$t>::MANTISSA_DIGITS);
         let u = RmUnitaryMat4::from(u);
         verify(&result, $r.error, &["u", "out_x", "out_g"], &[1, 2, 3], $nulls, |out: &mut (RmUnitaryMat4<$t>, $t), n, d| {
             // SAFETY: valid disjoint objects, except the deliberately null argument.
@@ -175,29 +182,36 @@ mod common {
             impl<T: Image, const N: usize> Image for [T; N] {
                 fn marker() -> Self { core::array::from_fn(|_| T::marker()) }
                 fn bits(&self) -> Vec<u64> { self.iter().flat_map(Image::bits).collect() }
+                fn values(&self) -> Vec<f64> { self.iter().flat_map(Image::values).collect() }
             }
             impl Image for usize {
                 fn marker() -> Self { 0 }
                 fn bits(&self) -> Vec<u64> { u32::try_from(*self).expect("count").bits() }
+                fn values(&self) -> Vec<f64> { u32::try_from(*self).expect("count").values() }
             }
             impl Image for RmUnitaryChamberMove {
                 fn marker() -> Self { Self { kind: -1, a: -1, b: -1 } }
                 fn bits(&self) -> Vec<u64> { [self.kind.bits(), self.a.bits(), self.b.bits()].concat() }
+                fn values(&self) -> Vec<f64> { [self.kind.values(), self.a.values(), self.b.values()].concat() }
             }
             impl Image for math::ChamberMove {
                 fn marker() -> Self { Self::None }
                 fn bits(&self) -> Vec<u64> {
+                    let v = RmUnitaryChamberMove::from(*self); v.bits()
+                }
+                fn values(&self) -> Vec<f64> {
                     let idx = |i| i32::try_from(i).expect("coordinate");
                     let (kind, a, b) = match *self {
                         Self::None => (0, 0, 0), Self::Shift { axis, k } => (1, idx(axis), k),
                         Self::Swap { i, j } => (2, idx(i), idx(j)), Self::Flip { i, j } => (3, idx(i), idx(j)),
                     };
-                    [kind.bits(), a.bits(), b.bits()].concat()
+                    [kind.values(), a.values(), b.values()].concat()
                 }
             }
             impl<A: Image, B: Image> Image for (A, B) {
                 fn marker() -> Self { (A::marker(), B::marker()) }
                 fn bits(&self) -> Vec<u64> { [self.0.bits(), self.1.bits()].concat() }
+                fn values(&self) -> Vec<f64> { [self.0.values(), self.1.values()].concat() }
             }
             fn detail(dirty: bool) -> RmUnitaryErrorDetail {
                 let v = u64::from(dirty);
@@ -256,7 +270,7 @@ mod common {
                     Complex::new(a.next().expect("real"), a.next().expect("imaginary"))
                 }))
             }
-            struct Row<'a> { function: &'a str, case: &'a str, error: &'a str, dim: usize, args: Vec<f64> }
+            struct Row<'a> { function: &'a str, case: &'a str, error: &'a str, dim: usize, args: Vec<f64>, oracle: Vec<f64>, bound: f64 }
             fn rows(text: &str) -> Vec<(usize, Row<'_>)> {
                 let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
                 let columns: Vec<_> = lines.next().expect("header").1.split('\t').collect();
@@ -266,7 +280,7 @@ mod common {
                     (i + 1, Row { function: fields[col("function")], case: fields[col("case")],
                         error: fields[col("error")], dim: if ints == "-" { 0 } else { ints.parse().expect("dimension") },
                         args: fields[col("args")].split(';').filter(|s| *s != "-")
-                            .map(|s| s.parse::<f64>().expect("number")).collect() })
+                            .map(|s| s.parse::<f64>().expect("number")).collect(), oracle: Vec::new(), bound: 0.0 })
                 }).collect()
             }
             fn replay(nulls: bool) {
@@ -293,4 +307,237 @@ mod common {
         };
     }
     checks!(all_rows_match_core: false, every_required_pointer_rejects_null: true);
+
+    // Analytic expectations below use scalar identities, not the crate's gate constructors.
+    fn diagonal(n: usize, x: f64) -> Vec<f64> {
+        (0..n * n)
+            .flat_map(|j| [if j / n == j % n { x } else { 0.0 }, 0.0])
+            .collect()
+    }
+
+    fn observe(name: &str, raw: &[f64]) -> Vec<f64> {
+        match name {
+            "symmetric_unitary_eigen" => raw[..4].to_vec(),
+            "weyl_chamber" => raw[7..10].to_vec(),
+            "kak_decompose" => raw[17..20].to_vec(),
+            "kron_factor" => [1, 3, 9, 11].map(|j| raw[j].hypot(raw[j + 1])).to_vec(),
+            _ => raw.to_vec(),
+        }
+    }
+
+    fn emit<R: Image>(result: &Result<R, Error>, row: &Row<'_>, digits: u32) {
+        if row.case != "binding_fresh" {
+            return;
+        }
+        let raw = result.as_ref().expect("fresh value").values();
+        let observed = observe(row.function, &raw);
+        assert_eq!(observed.len(), row.oracle.len(), "{} shape", row.function);
+        for (a, o) in observed.iter().zip(&row.oracle) {
+            assert!(
+                (a - o).abs() <= row.bound,
+                "{}: {a} vs {o}, bound {}",
+                row.function,
+                row.bound
+            );
+        }
+        let list = |v: &[f64]| {
+            v.iter()
+                .map(|x| format!("{x:.17e}"))
+                .collect::<Vec<_>>()
+                .join(";")
+        };
+        println!(
+            "F\t{}\t{}\t{}\t{}\t{}\t{:.17e}\t{}",
+            if digits == 24 { "f32" } else { "f64" },
+            row.function,
+            row.dim,
+            list(&row.args),
+            list(&row.oracle),
+            row.bound,
+            list(&raw)
+        );
+    }
+
+    /// Given completed original bindings, when ten distinct analytic inputs run, then
+    /// Rust meets the original fixture bound and C matches every Rust result bit/detail.
+    #[test]
+    fn binding_fresh_points() {
+        use std::collections::{BTreeMap, BTreeSet};
+        for (text, wide) in [
+            (include_str!("../../tests/fixtures/values.tsv"), true),
+            (include_str!("../../tests/fixtures/values_f32.tsv"), false),
+        ] {
+            let original = rows(text);
+            let header: Vec<_> = text
+                .lines()
+                .find(|l| !l.starts_with('#'))
+                .expect("header")
+                .split('\t')
+                .collect();
+            let kcol = header.iter().position(|s| *s == "k").expect("k");
+            let mut bounds: BTreeMap<&str, f64> = BTreeMap::new();
+            for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+                let f: Vec<_> = line.split('\t').collect();
+                if let Ok(k) = f[kcol].parse::<f64>() {
+                    bounds
+                        .entry(f[0])
+                        .and_modify(|v| *v = v.min(k))
+                        .or_insert(k);
+                }
+            }
+            let names: BTreeSet<_> = original.iter().map(|(_, r)| r.function).collect();
+            assert_eq!(names.len(), 26);
+            for name in names {
+                let mut seen = BTreeSet::new();
+                for i in 1..=10_u32 {
+                    let (dim, args, oracle) = analytic_point(name, i);
+                    // Exact dyadic input values survive rounding to either supported type.
+                    let key = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+                    assert!(seen.insert((dim, key(&args))), "duplicate fresh input");
+                    assert!(
+                        !original.iter().any(|(_, r)| r.function == name
+                            && r.dim == dim
+                            && key(&r.args) == key(&args)),
+                        "original input repeated: {name}"
+                    );
+                    let scale = if name == "average_gate_infidelity" {
+                        oracle[0].abs().max(f64::EPSILON)
+                    } else {
+                        args.iter()
+                            .chain(&oracle)
+                            .fold(1.0_f64, |a, b| a.max(b.abs()))
+                    };
+                    let eps = if wide {
+                        f64::EPSILON
+                    } else {
+                        f64::from(f32::EPSILON)
+                    };
+                    let r = Row {
+                        function: name,
+                        case: "binding_fresh",
+                        error: "-",
+                        dim,
+                        args,
+                        oracle,
+                        bound: bounds[name] * eps * scale,
+                    };
+                    let nulls = false;
+                    assert!(
+                        if wide {
+                            table!(f64, r, nulls, wide)
+                        } else {
+                            table!(f32, r, nulls, narrow)
+                        },
+                        "{name} C/Rust agreement"
+                    );
+                }
+                assert_eq!(seen.len(), 10);
+            }
+        }
+    }
+
+    fn analytic_point(name: &str, i: u32) -> (usize, Vec<f64>, Vec<f64>) {
+        let t = f64::from(i + 20) / 128.0;
+        let s = 1.0 + f64::from(i) / 65536.0;
+        let dim = 0;
+        let mut args = Vec::new();
+        let oracle = match name {
+            "rx" | "ry" | "rz" | "u3" => args_gate(name, t, &mut args),
+            "canonical_gate" => {
+                args = vec![t, 0.0, 0.0];
+                let mut m = diagonal(4, t.cos());
+                for j in 0..4 {
+                    m[2 * (4 * j + 3 - j) + 1] = t.sin();
+                }
+                m
+            }
+            "makhlin_from_weyl" => {
+                args = vec![t, 0.0, 0.0];
+                let c = (2.0 * t).cos();
+                vec![c * c, 0.0, 2.0 * c * c + 1.0]
+            }
+            "weyl_chamber" => {
+                args = vec![t, t, -t, -t];
+                vec![t / 2.0, 0.0, 0.0]
+            }
+            "kron" => {
+                args = [diagonal(2, s), diagonal(2, 1.0)].concat();
+                diagonal(4, s)
+            }
+            "zyz_angles" | "zxz_angles" | "u3_angles" => {
+                args = diagonal(2, s);
+                vec![0.0; 4]
+            }
+            "magic_basis" | "from_magic_basis" => {
+                args = diagonal(4, s);
+                diagonal(4, s)
+            }
+            "special_unitary" => {
+                args = diagonal(4, s);
+                [diagonal(4, 1.0), vec![0.0]].concat()
+            }
+            "symmetric_unitary_eigen" => {
+                args = diagonal(4, s);
+                vec![0.0; 4]
+            }
+            "weyl_coordinates" | "kak_decompose" => {
+                args = diagonal(4, s);
+                vec![0.0; 3]
+            }
+            "makhlin_invariants" => {
+                args = diagonal(4, s);
+                vec![1.0, 0.0, 3.0]
+            }
+            "kron_factor" => {
+                args = diagonal(4, s);
+                vec![1.0, 0.0, 1.0, 0.0]
+            }
+            _ => return slice_point(name, i),
+        };
+        (dim, args, oracle)
+    }
+
+    fn slice_point(name: &str, i: u32) -> (usize, Vec<f64>, Vec<f64>) {
+        let dim = usize::try_from(i + 2).expect("dimension");
+        let d = f64::from(i + 2);
+        let mut args = diagonal(dim, 1.0);
+        if name != "unitarity_defect" {
+            args.extend((0..dim * dim).flat_map(|j| {
+                [
+                    if j % dim == (j / dim + 1) % dim {
+                        1.0
+                    } else {
+                        0.0
+                    },
+                    0.0,
+                ]
+            }));
+        }
+        let oracle = match name {
+            "unitarity_defect" | "process_fidelity" => vec![0.0],
+            "trace_overlap" => vec![0.0, 0.0],
+
+            "average_gate_fidelity" => vec![1.0 / (d + 1.0)],
+            "average_gate_infidelity" => vec![d / (d + 1.0)],
+            "frobenius_distance" | "phase_invariant_distance" => {
+                vec![(2.0 * d).sqrt()]
+            }
+            _ => panic!("unknown binding function {name}"),
+        };
+        (dim, args, oracle)
+    }
+
+    fn args_gate(name: &str, t: f64, args: &mut Vec<f64>) -> Vec<f64> {
+        *args = if name == "u3" {
+            vec![t, 0.0, 0.0]
+        } else {
+            vec![t]
+        };
+        let (c, s) = ((t / 2.0).cos(), (t / 2.0).sin());
+        match name {
+            "rx" => vec![c, 0.0, 0.0, -s, 0.0, -s, c, 0.0],
+            "ry" | "u3" => vec![c, 0.0, -s, 0.0, s, 0.0, c, 0.0],
+            _ => vec![c, -s, 0.0, 0.0, 0.0, 0.0, c, s],
+        }
+    }
 }

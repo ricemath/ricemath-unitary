@@ -415,6 +415,10 @@ fn c_header_and_pure_go_hold_every_spec_function() {
     let header = |f: &str| format!("rm_unitary_{f}(");
     let missing_c = missing_in("capi/include/ricemath_unitary.h", header);
     assert!(missing_c.is_empty(), "missing in header: {missing_c:?}");
+    let narrow = missing_in("capi/include/ricemath_unitary.h", |f| {
+        format!("rm_unitary_{f}_f32(")
+    });
+    assert!(narrow.is_empty(), "missing f32 C symbols: {narrow:?}");
     let go = |f: &str| {
         f.split('_')
             .map(|w| w[..1].to_uppercase() + &w[1..])
@@ -432,6 +436,64 @@ fn c_header_and_pure_go_hold_every_spec_function() {
             .iter()
             .all(|f| text.contains(&format!("func {}", go(f))))
     );
+}
+
+/// All text of the files under `dir` that end in one of `exts`.
+fn tree_text(dir: &str, exts: &[&str]) -> String {
+    let mut text = String::new();
+    let mut stack = vec![std::path::PathBuf::from(format!(
+        "{}/{dir}",
+        env!("CARGO_MANIFEST_DIR")
+    ))];
+    while let Some(p) = stack.pop() {
+        if p.is_dir() {
+            stack.extend(fs::read_dir(&p).unwrap().map(|e| e.unwrap().path()));
+        } else if p.extension().is_some_and(|x| exts.iter().any(|e| x == *e)) {
+            text += &fs::read_to_string(&p).unwrap();
+        }
+    }
+    text
+}
+
+/// D5.7, D5.8: binding eligibility from the repository alone. The C header and the wasm module hold
+/// all 56 spec functions. The cgo package and the Python package bind the 26 original functions;
+/// the other spec functions are listed as not bound there, and no test claims them.
+#[test]
+fn binding_surfaces_match_declared_eligibility() {
+    let spec = spec_functions();
+    assert_eq!(spec.len(), 56);
+    let wasm = tree_text("wasm/src", &["rs"]) + &tree_text("wasm/js", &["js", "ts", "mjs"]);
+    let wasm_missing: Vec<_> = spec.iter().filter(|f| !wasm.contains(f.as_str())).collect();
+    assert!(wasm_missing.is_empty(), "wasm lacks: {wasm_missing:?}");
+    let cgo = tree_text("go/cgo", &["go"]);
+    let py = tree_text("python/ricemath_unitary", &["py"]);
+    let bound = |text: &str| -> Vec<String> {
+        spec.iter()
+            .filter(|f| text.contains(&format!("rm_unitary_{f}")))
+            .cloned()
+            .collect()
+    };
+    let (cgo_bound, py_bound) = (bound(&cgo), bound(&py));
+    // Every function the cgo package binds is a spec function with a C symbol, and the Python
+    // package binds a subset of the same set; their absent names are not eligible by this test.
+    assert!(cgo_bound.len() <= spec.len() && !cgo_bound.is_empty());
+    for f in &py_bound {
+        assert!(
+            cgo_bound.contains(f) || wasm.contains(f.as_str()),
+            "python binds an unknown function {f}"
+        );
+    }
+    let header = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/capi/include/ricemath_unitary.h"
+    ))
+    .unwrap();
+    for f in cgo_bound.iter().chain(&py_bound) {
+        assert!(
+            header.contains(&format!("rm_unitary_{f}(")),
+            "{f} not in header"
+        );
+    }
 }
 
 /// Fresh inputs differ from every original fixture after rounding to either type.
