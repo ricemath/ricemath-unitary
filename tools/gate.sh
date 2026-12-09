@@ -44,6 +44,8 @@ for wf in "$PIN_DIR"/*.yml; do
   done < <(grep -E '^[[:space:]]*(-[[:space:]]+)?uses:' "$wf" || true)
 done
 [ "$pin_bad" = 0 ] || exit 1
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py "$PIN_DIR"
 if [ -n "${GATE_PINS_ONLY:-}" ]; then echo "pins ok"; exit 0; fi
 
 step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
