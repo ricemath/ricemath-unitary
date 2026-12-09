@@ -118,10 +118,10 @@ class Gen:
                 -PI + 1e-3,
                 1e-4,
                 2 * PI + 0.1,
-                *rng.uniform(-PI, PI, 4),
+                *rng.uniform(-PI, PI, 14),
             ):
                 self.emit(fn, (), [t], lambda a, fn=fn: gate(fn, a))
-        for _ in range(10):
+        for _ in range(20):
             self.emit("u3", (), list(rng.uniform(-PI, PI, 3)), lambda a: gate("u3", a))
         for t in (
             [0.3, 0.2, 0.1],
@@ -134,6 +134,7 @@ class Gen:
             [PI / 4, 0.1, -0.1],
             [0.9, 0.5, 0.2],
             [0.2, 0.15, -0.1],
+            *(list(rng.uniform(0.05, 0.7, 3)) for _ in range(10)),
         ):
             self.emit("canonical_gate", (), t, lambda a: gate("canonical_gate", a))
         for _ in range(10):
@@ -151,7 +152,7 @@ class Gen:
                 "frobenius_distance",
                 "phase_invariant_distance",
             ):
-                for k in range(10):
+                for k in range(20):
                     u, v = self.haar(d), self.haar(d)
                     if k % 4 == 3:  # nearly phase-equal pair
                         noise = 1e-6 * self.rng.standard_normal((d, d))
@@ -169,7 +170,7 @@ class Gen:
     def weyl(self) -> None:
         """Weyl coordinates and Makhlin invariants."""
         F, rng = self.F, self.rng
-        for _ in range(10):
+        for _ in range(20):
             c = sorted(rng.uniform(0, PI / 4, 3), reverse=True)
             c[2] *= rng.choice([-1, 1])
             c[1] = max(c[1], abs(c[2]))
@@ -197,7 +198,7 @@ class Gen:
             lambda a: F.weyl_of(F.to_mat(a, 4), EPS),
         )
         for fn in ("zyz_angles", "zxz_angles", "u3_angles"):  # Euler angle functions
-            for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01, 0.2, 1.0, 2.0, 2.5, 3.1):
+            for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01, 0.2, 1.0, 2.0, 2.5, 3.1, 0.1, 0.4, 0.8, 1.2, 1.8, 2.2, 2.6, 2.8, 2.9, 3.05):
                 p, lam = rng.uniform(-3, 3), rng.uniform(-3, 3)
                 u = npc(F.g_u3(mpmath.mpf(t), mpmath.mpf(p), mpmath.mpf(lam)))
                 self.emit(fn, (), flat(u), lambda a, fn=fn: F.euler(fn, a, "O"))
