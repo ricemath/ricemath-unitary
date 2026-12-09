@@ -293,7 +293,7 @@ def extension_special(modules: dict, fn: str, a: list, dtype: type) -> tuple:
         y = module.mirrored(fn[:3], a, dtype)
     elif fn in EXTENSIONS["euler_sx"]:
         module = modules["euler_sx"]
-        o = module.convert(formulas.euler("u3_angles", a), fn[:3], mp.pi)
+        o = module.convert(formulas.euler("u3_angles", a), fn[:3], +mp.pi)
         mirror = importlib.import_module("mirror")
         y = module.convert(
             mirror.euler(mirror.M(dtype), "u3_angles", a), fn[:3], dtype(np.pi)
