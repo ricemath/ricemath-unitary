@@ -43,15 +43,6 @@ def check_text(name: str, text: str) -> list[str]:
     return errors
 
 
-def check_dir(directory: pathlib.Path) -> list[str]:
-    """Check every workflow file in the directory and return all the errors."""
-    errors = []
-    for path in sorted(directory.glob("*.yml")):
-        shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
-        errors.extend(check_text(str(shown), path.read_text(encoding="utf-8")))
-    return errors
-
-
 def self_test() -> None:
     """Check the bad pin, a short sha and a correct file."""
     good = (
@@ -67,17 +58,19 @@ def self_test() -> None:
     errors = check_text("short.yml", short)
     assert len(errors) == 1, errors
     assert errors[0].startswith("short.yml:4:"), errors
-    assert check_text("good.yml", good) == [], check_text("good.yml", good)
+    assert not check_text("good.yml", good), check_text("good.yml", good)
     print("check_action_pins self-test ok: bad pin, short sha, correct file")
 
 
 def main() -> None:
-    """Run the self-test, or check the workflow directory and exit non-zero on errors."""
+    """Run the self-test, or check every workflow file and exit non-zero on errors."""
     if sys.argv[1:] == ["--self-test"]:
         self_test()
         return
     directory = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DIR
-    errors = check_dir(directory)
+    errors = []
+    for path in sorted(directory.glob("*.yml")):
+        errors.extend(check_text(path.name, path.read_text(encoding="utf-8")))
     if errors:
         raise SystemExit("\n".join(errors))
     print("action pins ok")
