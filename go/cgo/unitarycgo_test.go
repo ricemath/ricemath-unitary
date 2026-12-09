@@ -109,7 +109,8 @@ func invoke(fn any, integer string, a []float64) ([]reflect.Value, error) {
 	out := f.Call(args)
 	e := out[len(out)-1]
 	if !e.IsNil() {
-		return nil, e.Interface().(error)
+		err, _ := e.Interface().(error)
+		return nil, err
 	}
 	return out[:len(out)-1], nil
 }

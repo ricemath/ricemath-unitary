@@ -33,7 +33,7 @@ func TestWeylChamberSnapAndErrors(t *testing.T) {
 		assertChecks(t, m.Kind != ChamberMoveNone)
 	}
 	for _, p := range [][4]float64{{0.5, 0, 0, 0}, {math.NaN(), 0, 0, 0}, {math.Inf(1), 0, 0, 0}, {0.5, 0, math.NaN(), 0}} {
-		_, err := WeylChamber(p)
+		_, err = WeylChamber(p)
 		assertChecks(t, errorMatches(err, "InvalidInput:phases"))
 	}
 	_, err = WeylChamber([4]float32{float32(math.NaN())})
