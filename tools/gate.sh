@@ -52,6 +52,10 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "npm workflow: npm-v* tag, dry run on manual runs, publish only from environment npm, tag/version check, pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "Python package version equals the crate version"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test

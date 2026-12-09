@@ -23,7 +23,7 @@ USES = re.compile(r"^\s*(?:-\s+)?uses:")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 STEP = re.compile(r"^      - ")
 TAGS = re.compile(r"^    tags:\s*\[(.*)\]\s*$")
-PUBLISH = re.compile(r"\bnpm publish\b")
+PUBLISH = re.compile(r"(?:run:\s*|^\s+)npm publish\b")
 DRY_RUN = "--dry-run"
 ENVIRONMENT = re.compile(r"^    environment:\s*(?:name:\s*)?npm\s*$", re.MULTILINE)
 ENVIRONMENT_NAME = re.compile(r"^    environment:\n      name: npm\s*$", re.MULTILINE)
@@ -115,7 +115,7 @@ def check(text: str) -> list[Error]:
     dry = [
         number
         for number, line in enumerate(lines, 1)
-        if PUBLISH.search(line) and DRY_RUN in line and not line.lstrip().startswith("#")
+        if PUBLISH.search(line) and DRY_RUN in line
     ]
     manual = []
     for number in dry:
