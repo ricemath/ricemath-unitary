@@ -60,7 +60,7 @@ sub bits32 { my ($value) = @_; return sprintf '%08x',  unpack 'L<', pack 'f<', $
 sub values_from_hex {
     my ($text) = @_;
     return () if $text eq q{-};
-    return map { unpack 'd<', pack 'Q<', hex } split m{,}x, $text;
+    return map { unpack 'd>', pack 'H16', sprintf '%016s', $_ } split m{,}x, $text;
 }
 
 sub read_rows {
