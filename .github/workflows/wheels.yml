@@ -1,10 +1,10 @@
 name: wheels
-# Build the pyrmunitary abi3 wheels with maturin (the pyo3 module pyrmunitary._native_pyo3 and the
-# Python files of the ctypes layer) and keep them as an artifact. No step sends a wheel to an
-# index, and the workflow uses no secret.
+# Build the pyrmathunitary abi3 wheels with maturin (the pyo3 module pyrmathunitary._native_pyo3 and the
+# Python files of the ctypes layer) and keep them as artifacts. On a py-v* tag the publish job uploads
+# the wheels to PyPI with trusted publishing (OIDC, no token and no secret). Other runs only build.
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,9 +20,9 @@ jobs:
             arch: x86_64
           - os: ubuntu-24.04-arm
             arch: aarch64
-          - os: macos-13
+          - os: macos-15-intel
             arch: x86_64
-          - os: macos-14
+          - os: macos-15
             arch: arm64
           - os: windows-2022
             arch: AMD64
@@ -45,7 +45,7 @@ jobs:
         run: |
           cargo run --locked --release --quiet -p ricemath-unitary-wasm --example fixture_results > fixture_results.tsv
           python -m pip install pytest
-          python -m pip install --no-index --find-links wheelhouse pyrmunitary
+          python -m pip install --no-index --find-links wheelhouse pyrmathunitary
           mkdir -p wheel-run && cd wheel-run
           RICEMATH_UNITARY_BACKEND=pyo3 RICEMATH_UNITARY_RESULTS="$PWD/../fixture_results.tsv" \
             python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
@@ -53,3 +53,46 @@ jobs:
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.arch }}
           path: wheelhouse/*.whl
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathunitary
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: check the version against the tag
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          want="${tag#py-v}"
+          have=$(python3 -c 'import sys, tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
+          if [ "$have" != "$want" ]; then
+            echo "python/pyproject.toml version $have does not match tag $tag"
+            exit 1
+          fi
+      - name: check the file names
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*)
+          if [ "${#files[@]}" = 0 ]; then echo "no files in dist"; exit 1; fi
+          for f in "${files[@]}"; do
+            case "$(basename "$f")" in
+              pyrmathunitary-*) ;;
+              *) echo "unexpected file in dist: $f"; exit 1 ;;
+            esac
+          done
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist

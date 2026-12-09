@@ -1,12 +1,17 @@
 {
   "name": "@ricemath/unitary",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-unitary WebAssembly module: unitary gates and decompositions.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./unitary.js",
   "types": "./unitary.d.ts",
-  "exports": { ".": { "types": "./unitary.d.ts", "default": "./unitary.js" } },
+  "exports": {
+    ".": {
+      "types": "./unitary.d.ts",
+      "default": "./unitary.js"
+    }
+  },
   "files": [
     "unitary.js",
     "unitary.d.ts",
@@ -18,9 +23,26 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-unitary-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-unitary.git",
     "directory": "wasm/js"
   },
-  "engines": { "node": ">=22" },
-  "publishConfig": { "access": "public" }
+  "homepage": "https://github.com/ricemath/ricemath-unitary/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-unitary/issues"
+  },
+  "keywords": [
+    "quantum-computing",
+    "qubit",
+    "kak-decomposition",
+    "euler-angles",
+    "gate-fidelity",
+    "webassembly",
+    "wasm"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -4,7 +4,7 @@ use warnings;
 use Exporter 'import';
 use Carp qw(croak);
 use Math::RiceMath::Unitary::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @table = (
     [ 'weyl_chamber',       'rm_unitary_weyl_chamber',       'phases:R4',              'Chamber' ],

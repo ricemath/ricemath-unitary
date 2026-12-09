@@ -99,8 +99,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "pyrmunitary-pyo3"
-version = "0.1.0"
+name = "pyrmathunitary-pyo3"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "ricemath-unitary",
@@ -117,7 +117,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-unitary"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]

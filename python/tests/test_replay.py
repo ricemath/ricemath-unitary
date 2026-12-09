@@ -8,7 +8,7 @@ from collections import Counter
 from dataclasses import fields, is_dataclass
 from pathlib import Path
 
-import pyrmunitary as unitary
+import pyrmathunitary as unitary
 import pytest
 <<<<<<< HEAD
 import ricemath_unitary as unitary
@@ -201,9 +201,12 @@ def test_replay_runs_through_the_expected_layer() -> None:
     expected = os.environ.get("RICEMATH_UNITARY_BACKEND", "ctypes")
     equal(vars(unitary)["BACKEND"], expected)
     if expected == "pyo3":
-        module = __import__("sys").modules["pyrmunitary._native_pyo3"]
+        module = __import__("sys").modules["pyrmathunitary._native_pyo3"]
         equal(Path(module.__file__).name.split(".")[0], "_native_pyo3")
-        equal(unitary.rx.__module__ in {"pyrmunitary", "pyrmunitary._native_pyo3"}, expected=True)
+        equal(
+            unitary.rx.__module__ in {"pyrmathunitary", "pyrmathunitary._native_pyo3"},
+            expected=True,
+        )
 
 
 def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:

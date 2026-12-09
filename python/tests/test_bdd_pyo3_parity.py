@@ -19,20 +19,20 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from pyrmunitary import _functions as functions
-from pyrmunitary import _native as native
+from pyrmathunitary import _functions as functions
+from pyrmathunitary import _native as native
 
-STUBS = Path(__file__).resolve().parents[1] / "pyrmunitary" / "_native_pyo3.pyi"
+STUBS = Path(__file__).resolve().parents[1] / "pyrmathunitary" / "_native_pyo3.pyi"
 NAMES = [entry[0] + suffix for entry in functions.FUNCTIONS for suffix in native.TYPES]
 KINDS = {entry[0]: entry[2].split() for entry in functions.FUNCTIONS}
 
 
 def pyo3_module() -> ModuleType:
-    """Load pyrmunitary._native_pyo3 from the library that the gate built."""
+    """Load pyrmathunitary._native_pyo3 from the library that the gate built."""
     path = os.environ.get("RICEMATH_UNITARY_PYO3")
     if not path:
         pytest.fail("RICEMATH_UNITARY_PYO3 must name the built pyo3 library (tools/gate.sh)")
-    spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", path)
+    spec = importlib.util.spec_from_file_location("pyrmathunitary._native_pyo3", path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)

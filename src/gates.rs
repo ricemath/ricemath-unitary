@@ -520,3 +520,19 @@ mod tests {
         ));
     }
 }
+
+#[cfg(test)]
+mod pauli_pair_tests {
+    use super::pauli_pair;
+
+    // The public gates pass signs of +1 or -1 only. A sign of 2 shows that it is a factor.
+    #[test]
+    fn the_sign_multiplies_the_sine() {
+        let want = -2.0 * libm::sin(0.5);
+        for anti in [false, true] {
+            let m = pauli_pair("t", 1.0_f64, anti, [2.0; 4]).unwrap();
+            let j = if anti { 3 } else { 0 };
+            assert_eq!(m[0][j].im.to_bits(), want.to_bits(), "anti = {anti}");
+        }
+    }
+}

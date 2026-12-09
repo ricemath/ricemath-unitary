@@ -146,7 +146,8 @@ async function packagedBytes() {
     // Module names in variables: the wrapper is type-checked without Node type declarations.
     const fsName = 'node:fs/promises', urlName = 'node:url';
     const [{ readFile }, { fileURLToPath }] = /** @type {[{ readFile: (path: string) => Promise<Uint8Array> }, { fileURLToPath: (url: URL) => string }]} */ (await Promise.all([import(fsName), import(urlName)]));
-    return readFile(fileURLToPath(url));
+    // A typed copy: its buffer is an ArrayBuffer, so old and new compilers accept it as BufferSource.
+    return new Uint8Array(await readFile(fileURLToPath(url)));
   }
   const response = await fetch(url);
   if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);

@@ -1,6 +1,6 @@
-Feature: pyo3 package of pyrmunitary
-  The extension module pyrmunitary._native_pyo3 is a Cargo package outside the root workspace.
-  Its exception classes are equal to the classes of the ctypes layer (python/pyrmunitary/_native.py).
+Feature: pyo3 package of pyrmathunitary
+  The extension module pyrmathunitary._native_pyo3 is a Cargo package outside the root workspace.
+  Its exception classes are equal to the classes of the ctypes layer (python/pyrmathunitary/_native.py).
   The scenarios are proved by python/tests/test_bdd_pyo3_package.py (plain pytest, one test per scenario).
 
   Scenario: pyo3 package is outside the root workspace
@@ -15,7 +15,7 @@ Feature: pyo3 package of pyrmunitary
 
   Scenario: pyo3 error classes match the ctypes error classes
     Given the built module
-    When pyrmunitary._native_pyo3 is imported
+    When pyrmathunitary._native_pyo3 is imported
     Then each exception class of the ctypes layer exists in it with the same name, base class names, field names and status number
 
   Scenario: each status maps to the same error class

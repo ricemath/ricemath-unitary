@@ -1,7 +1,7 @@
 //! Conversions between Python values and core values, and the `export!` macro that makes the f64
 //! and f32 forms of one function.
 //!
-//! Each input conversion follows the ctypes layer (`python/pyrmunitary/_functions.py`): a matrix
+//! Each input conversion follows the ctypes layer (`python/pyrmathunitary/_functions.py`): a matrix
 //! with the wrong shape and a vector with the wrong length raise `ValueError`, each entry goes
 //! through `complex(...)` or `float`, and a slice longer than the copy buffer of the C library
 //! (256 entries) goes to the core as an empty slice. Slice inputs are read through the buffer

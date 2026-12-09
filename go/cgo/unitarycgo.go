@@ -76,8 +76,8 @@ func run[T unitary.Float](fn int, a []T, d, nu, nv int) (result[T], error) {
 			input[i] = C.float(v)
 		}
 		status = C.call_f32(C.int(fn), &input[0], C.size_t(d), C.size_t(nu), C.size_t(nv), &output[0], &moves[0], &detail)
-		for i, v := range output {
-			r.data[i] = T(v)
+		for i := range output {
+			r.data[i] = T(output[i])
 		}
 	default:
 		input := make([]C.double, max(32, len(a)))
@@ -86,8 +86,8 @@ func run[T unitary.Float](fn int, a []T, d, nu, nv int) (result[T], error) {
 			input[i] = C.double(v)
 		}
 		status = C.call(C.int(fn), &input[0], C.size_t(d), C.size_t(nu), C.size_t(nv), &output[0], &moves[0], &detail)
-		for i, v := range output {
-			r.data[i] = T(v)
+		for i := range output {
+			r.data[i] = T(output[i])
 		}
 	}
 	for i, v := range moves {

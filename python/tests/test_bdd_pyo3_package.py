@@ -17,10 +17,10 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmunitary import _native as native
+from pyrmathunitary import _native as native
 
 ROOT = Path(__file__).resolve().parents[2]
-NATIVE = ROOT / "python" / "pyrmunitary" / "_native.py"
+NATIVE = ROOT / "python" / "pyrmathunitary" / "_native.py"
 # The private test hooks of the module; row (b) adds the public functions.
 RAISE_STATUS, RAISE_CORE = "_raise_status", "_raise_core_error"
 CLASSES = ("UnitaryError", "InvalidInputError", "NoValueError")
@@ -29,11 +29,11 @@ CODES = [k + 256 * p for k in range(1, 7) for p in (0, 1, 3)]
 
 
 def pyo3_module() -> ModuleType:
-    """Load pyrmunitary._native_pyo3 from the library that the gate built."""
+    """Load pyrmathunitary._native_pyo3 from the library that the gate built."""
     path = os.environ.get("RICEMATH_UNITARY_PYO3")
     if not path:
         pytest.fail("RICEMATH_UNITARY_PYO3 must name the built pyo3 library (tools/gate.sh)")
-    spec = importlib.util.spec_from_file_location("pyrmunitary._native_pyo3", path)
+    spec = importlib.util.spec_from_file_location("pyrmathunitary._native_pyo3", path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -101,7 +101,7 @@ def test_error_classes_match() -> None:
     for name in CLASSES:
         ours, theirs = getattr(module, name), getattr(native, name)
         assert ours.__name__ == theirs.__name__
-        assert ours.__module__ == "pyrmunitary._native_pyo3"
+        assert ours.__module__ == "pyrmathunitary._native_pyo3"
         assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
     for code, name in ((1, "InvalidInputError"), (2, "NoValueError"), (5, "UnitaryError")):
         error = raised(module.UnitaryError, getattr(module, RAISE_STATUS), code, "u", "reason")

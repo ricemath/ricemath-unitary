@@ -6,8 +6,8 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import pyrmunitary as unitary
-from pyrmunitary import _native as native
+import pyrmathunitary as unitary
+from pyrmathunitary import _native as native
 from test_replay import FUNCTIONS, arguments_for, equal, fixture_rows, flatten
 
 MAX_SECONDS = 20
