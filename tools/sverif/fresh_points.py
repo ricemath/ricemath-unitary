@@ -118,9 +118,10 @@ class Gen:
                 -PI + 1e-3,
                 1e-4,
                 2 * PI + 0.1,
+                *rng.uniform(-PI, PI, 4),
             ):
                 self.emit(fn, (), [t], lambda a, fn=fn: gate(fn, a))
-        for _ in range(5):
+        for _ in range(10):
             self.emit("u3", (), list(rng.uniform(-PI, PI, 3)), lambda a: gate("u3", a))
         for t in (
             [0.3, 0.2, 0.1],
@@ -128,9 +129,14 @@ class Gen:
             [1e-3, 1e-3, 1e-3],
             [PI / 4, PI / 4 - 2e-3, 0.4],
             [1.3, -0.2, 0.7],
+            [0.7, 0.6, -0.3],
+            [0.4, 0.2, 0.05],
+            [PI / 4, 0.1, -0.1],
+            [0.9, 0.5, 0.2],
+            [0.2, 0.15, -0.1],
         ):
             self.emit("canonical_gate", (), t, lambda a: gate("canonical_gate", a))
-        for _ in range(4):
+        for _ in range(10):
             a, b = self.haar(2), self.haar(2)
             self.emit("kron", (), flat(a) + flat(b), lambda x: gate("kron", x))
 
@@ -145,16 +151,16 @@ class Gen:
                 "frobenius_distance",
                 "phase_invariant_distance",
             ):
-                for k in range(4):
+                for k in range(10):
                     u, v = self.haar(d), self.haar(d)
-                    if k == 3:  # nearly phase-equal pair
+                    if k % 4 == 3:  # nearly phase-equal pair
                         noise = 1e-6 * self.rng.standard_normal((d, d))
                         v = np.linalg.qr(u * np.exp(1j * 0.7) + noise)[0]
                     self.emit(
                         fn, (d,), flat(u) + flat(v), lambda a, fn=fn, d=d: sl(fn, d, a)
                     )
             for fn in ("trace_overlap", "unitarity_defect"):
-                for _ in range(3):
+                for _ in range(10):
                     u, v = self.haar(d), self.haar(d)
                     args = flat(u) + (flat(v) if fn == "trace_overlap" else [])
                     self.emit(fn, (d,), args, lambda a, fn=fn, d=d: sl(fn, d, a))
@@ -162,7 +168,7 @@ class Gen:
     def weyl(self) -> None:
         """Weyl coordinates and Makhlin invariants."""
         F, rng = self.F, self.rng
-        for _ in range(5):
+        for _ in range(10):
             c = sorted(rng.uniform(0, PI / 4, 3), reverse=True)
             c[2] *= rng.choice([-1, 1])
             c[1] = max(c[1], abs(c[2]))
@@ -190,7 +196,7 @@ class Gen:
             lambda a: F.weyl_of(F.to_mat(a, 4), EPS),
         )
         for fn in ("zyz_angles", "zxz_angles", "u3_angles"):  # Euler angle functions
-            for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01):
+            for t in (0.5, 1.5, 3.0, 0.05, PI - 0.01, 0.2, 1.0, 2.0, 2.5, 3.1):
                 p, lam = rng.uniform(-3, 3), rng.uniform(-3, 3)
                 u = npc(F.g_u3(mpmath.mpf(t), mpmath.mpf(p), mpmath.mpf(lam)))
                 self.emit(fn, (), flat(u), lambda a, fn=fn: F.euler(fn, a, "O"))
