@@ -1306,3 +1306,117 @@ fn f2a_raw_input_semantics() {
     check::<f64>(f64::EPSILON);
     check::<f32>(f64::from(f32::EPSILON));
 }
+
+/// D6.4: a citation that was not read gives `missing` as its locator, or names a route of this
+/// repository (a generator path), never a page, equation or section of a source.
+#[test]
+fn citation_locators_are_missing_or_read() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let mut bad = Vec::new();
+    let mut seen = 0;
+    for e in fs::read_dir(dir).unwrap() {
+        let path = e.unwrap().path();
+        let text = fs::read_to_string(&path).unwrap();
+        let mut loc = String::new();
+        for l in text.lines().map(str::trim) {
+            if let Some(v) = l.strip_prefix("locator:") {
+                loc = v.trim().trim_matches('"').to_string();
+            } else if let Some(v) = l.strip_prefix("read:") {
+                seen += 1;
+                let read = v.trim();
+                let ok =
+                    loc == "missing" || read == "direct" || read == "via" || loc.contains("route");
+                if !ok {
+                    bad.push(format!("{}: {loc} read {read}", path.display()));
+                }
+            }
+        }
+    }
+    assert!(seen > 40, "too few citations scanned: {seen}");
+    assert!(bad.is_empty(), "unread locators: {bad:?}");
+}
+
+/// D6.5: the C, WebAssembly and Python guides list every function of the binding they describe.
+#[test]
+fn guides_list_every_binding_function() {
+    let doc = |f: &str| fs::read_to_string(format!("{}/{f}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let c = doc("docs/c-api.md");
+    let w = doc("docs/wasm.md");
+    let p = doc("docs/python.md");
+    let all = spec_functions();
+    let miss = |t: &str, names: &[String]| -> Vec<String> {
+        names
+            .iter()
+            .filter(|f| {
+                !t.contains(&format!("`{f}`"))
+                    && !t.contains(&format!("| {f} |"))
+                    && !t.contains(&format!("`{f}("))
+            })
+            .cloned()
+            .collect()
+    };
+    assert!(
+        miss(&c, &all).is_empty(),
+        "c-api.md lacks {:?}",
+        miss(&c, &all)
+    );
+    assert!(
+        miss(&w, &all).is_empty(),
+        "wasm.md lacks {:?}",
+        miss(&w, &all)
+    );
+    let py = tree_text("python/pyrmathunitary", &["pyi"]);
+    let bound: Vec<String> = all
+        .iter()
+        .filter(|f| py.contains(&format!("def {f}(")))
+        .cloned()
+        .collect();
+    assert!(bound.len() > 20, "bound: {bound:?}");
+    assert!(
+        miss(&p, &bound).is_empty(),
+        "python.md lacks {:?}",
+        miss(&p, &bound)
+    );
+}
+
+/// D7.2: no oracle generator imports the crate or calls its binary.
+#[test]
+fn oracle_generators_do_not_use_the_crate() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/oracle");
+    let mut n = 0;
+    for e in fs::read_dir(dir).unwrap() {
+        let path = e.unwrap().path();
+        if path.extension().is_none_or(|x| x != "py") {
+            continue;
+        }
+        n += 1;
+        let text = fs::read_to_string(&path).unwrap();
+        for l in text.lines().map(str::trim) {
+            if l.starts_with('#') {
+                continue;
+            }
+            if l.starts_with("import ") || l.starts_with("from ") {
+                for bad in ["ricemath", "pyrmathunitary"] {
+                    assert!(!l.contains(bad), "{}: {l}", path.display());
+                }
+            }
+            for bad in ["subprocess", "os.system", "cargo run", "ctypes"] {
+                assert!(!l.contains(bad), "{}: {l}", path.display());
+            }
+        }
+    }
+    assert!(n >= 10);
+}
+
+/// D6.6: the report names the owner edit of PLAN.md as the only open step.
+#[test]
+fn report_names_owner_edit_as_open_step_of_d66() {
+    let r = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/report.md"
+    ))
+    .unwrap();
+    let row = r.lines().find(|l| l.starts_with("| D6.6 |")).unwrap();
+    assert!(row.contains("owner edit"), "{row}");
+    assert!(row.contains("only open step"), "{row}");
+}
