@@ -183,3 +183,39 @@ weyl f32: 0.299999982 0.200000003 0.0999999791
 zyz: 0.29999999999999999 0.0000000000000000 0.0000000000000000 0.0000000000000000
 error: 257 1 invalid_input d must be in 1 ..= MAX_DIM
 ```
+
+## Extended function numbers
+These numbers are accepted by `call` and `call_f32` with the same argument encoding as above. Scalars are single f64 values; `c`, `e`, `angles` are f64 lists of the length shown; matrices are Mat2 or Mat4 as above. They are not counted by `function_count` and have no `function_name`. A matrix result is re, im pairs in row-major order.
+
+| Number | Function | Arguments |
+|---|---|---|
+| 256 | xyx_angles | u: Mat2 |
+| 257 | xzx_angles | u: Mat2 |
+| 258 | yzy_angles | u: Mat2 |
+| 259 | zsx_angles | u: Mat2 |
+| 260 | psx_angles | u: Mat2 |
+| 261 | rxx | theta |
+| 262 | ryy | theta |
+| 263 | rzz | theta |
+| 264 | cphase | phi |
+| 265 | fsim | theta, phi |
+| 266 | controlled | u: Mat2 |
+| 267 | entangling_power_from_weyl | c[3] |
+| 268 | entangling_power | u: Mat4 |
+| 269 | locally_equivalent | u: Mat4, v: Mat4, tol |
+| 270 | operator_schmidt_from_weyl | c[3] |
+| 271 | operator_entanglement_from_weyl | c[3] |
+| 272 | operator_entanglement | u: Mat4 |
+| 273 | diamond_distance_from_phases | phases: slice |
+| 274 | diamond_distance_one_qubit | u: Mat2, v: Mat2 |
+| 275 | canonical_overlap | c[3], e[3] |
+| 276 | canonical_process_fidelity | c[3], e[3] |
+| 277 | canonical_average_gate_infidelity | c[3], e[3] |
+| 278 | three_cnot_angles | c[3] |
+| 279 | three_cnot_circuit | angles[3] |
+| 280 | synthesize | u: Mat4 |
+| 281 | mirror_weyl_coordinates | u: Mat4 |
+| 282 | mirror_from_weyl | c[3] |
+| 283 | cnot_count_from_weyl | c[3], tol |
+| 284 | cnot_count | u: Mat4, tol |
+| 285 | is_perfect_entangler | c[3] |
