@@ -256,9 +256,9 @@ def d2_line(fn: str, ints: tuple, args: list, o: list, x: list | None) -> str:
 
 def d2_rows() -> list:
     """Return the rows of the statements D2.5, D2.7 to D2.10, D2.12, D2.13 and D2.15."""
-    F = g.F
+    g = Gen()
     g.rng = np.random.default_rng(SEED + 2)
-    F, rng = g.F, g.rng
+    F = g.F
     out = []
 
     def add(fn: str, ints: tuple, args: list, o_fn: Callable, x_fn: Callable | None) -> None:
