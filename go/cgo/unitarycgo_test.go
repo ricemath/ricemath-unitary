@@ -6,6 +6,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strconv"
 	"strings"
@@ -321,10 +322,7 @@ func checkX(t *testing.T, text string, oracle, a, b []float64, bound float64) {
 
 // Given ten analytic points per original function/type, Rust, Go and cgo meet unchanged bounds.
 func TestBindingFreshPoints(t *testing.T) {
-	data, err := cgoRepoFile(t, "target/binding-checks/fresh.tsv"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := cgoRepoFile(t, "target/binding-checks/fresh.tsv")
 	counts := make(map[string]int)
 	for _, line := range strings.Split(string(data), "\n") {
 		if !strings.HasPrefix(line, "F\t") {
@@ -431,4 +429,18 @@ func checkBindingFresh(t *testing.T, pair functionPair, f []string) {
 	if !equalBits(cValue, rust) || difference(goValue, rust) > 2*bound {
 		t.Errorf("%s %s fresh Rust agreement", f[1], f[2])
 	}
+}
+
+// cgoRepoFile reads a file of the repository, two levels above this folder.
+// It fails when RICEMATH_REPO_TESTS is 1 and the file is missing, else it skips.
+func cgoRepoFile(t *testing.T, rel string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "..", filepath.FromSlash(rel)))
+	if err != nil {
+		if os.Getenv("RICEMATH_REPO_TESTS") == "1" {
+			t.Fatalf("%s: %v", rel, err)
+		}
+		t.Skipf("%s: not in a clone of the repository", rel)
+	}
+	return data
 }
