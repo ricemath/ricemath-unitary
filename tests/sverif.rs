@@ -1457,13 +1457,7 @@ fn round_trips_euler_kak_magic() {
         assert!(common::max_diff4(&back, &w) < 1e-13);
     }
     let kk = kron(&rand_u::<f64>(&mut s), &rand_u::<f64>(&mut s)).unwrap();
-    assert!(
-        kak_decompose(&kk)
-            .unwrap()
-            .c
-            .iter()
-            .all(|x| x.abs() < 1e-7)
-    );
+    assert!(kak_decompose(&kk).unwrap().c.iter().all(|x| x.abs() < 1e-7));
     let (z, o) = (Complex::<f64>::zero(), Complex::one());
     let cnot: Mat4<f64> = [[o, z, z, z], [z, o, z, z], [z, z, z, o], [z, z, o, z]];
     let c = kak_decompose(&cnot).unwrap().c;
@@ -1477,12 +1471,8 @@ fn round_trips_euler_kak_magic() {
 fn eigen_decomposition_identity() {
     let mut s = 555_u64;
     for _ in 0..50 {
-        let y = ricemath_unitary::magic_basis(
-            &special_unitary(&rand_u4(&mut s))
-                .unwrap()
-                .0,
-        )
-        .unwrap();
+        let y =
+            ricemath_unitary::magic_basis(&special_unitary(&rand_u4(&mut s)).unwrap().0).unwrap();
         let mut m: Mat4<f64> = [[Complex::zero(); 4]; 4];
         for i in 0..4 {
             for j in 0..4 {
