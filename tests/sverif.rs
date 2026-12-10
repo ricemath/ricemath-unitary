@@ -6,15 +6,15 @@
 mod common;
 
 use ricemath_unitary::euler_zxz::zxz_angles;
-use ricemath_unitary::{
-    kak_decompose, makhlin_from_weyl, special_unitary, symmetric_unitary_eigen, weyl_chamber,
-};
 use ricemath_unitary::euler_zyz::{u3_angles, zyz_angles};
 use ricemath_unitary::gates::{canonical_gate, kron, rx, ry, rz, u3};
 use ricemath_unitary::{
     Complex, Error, Float, Mat2, Mat4, average_gate_fidelity, average_gate_infidelity,
     frobenius_distance, kron_factor, makhlin_invariants, phase_invariant_distance,
     process_fidelity, trace_overlap, unitarity_defect, weyl_coordinates,
+};
+use ricemath_unitary::{
+    kak_decompose, makhlin_from_weyl, special_unitary, symmetric_unitary_eigen, weyl_chamber,
 };
 use std::collections::HashMap;
 use std::fs;
@@ -116,12 +116,9 @@ fn replay_fresh<T: Float>(hard: bool) -> Vec<(String, f64)> {
     let k = ks::<T>();
     let eps = common::eps::<T>();
     let mut worst: HashMap<String, f64> = HashMap::new();
-    for p in points()
-        .into_iter()
-        .filter(|p| {
-            !EXTENSIONS.contains(&p.function.as_str()) && !D2_ONLY.contains(&p.function.as_str())
-        })
-    {
+    for p in points().into_iter().filter(|p| {
+        !EXTENSIONS.contains(&p.function.as_str()) && !D2_ONLY.contains(&p.function.as_str())
+    }) {
         // A pair whose f32 infidelity is below 1e-9 is the "hard" set (finding F1).
         let is_hard =
             T::MANTISSA_DIGITS == 24 && p.function == "average_gate_infidelity" && p.o[0] < 1e-9;
@@ -175,7 +172,10 @@ fn fresh_points_upstream_f64() {
     let k = ks::<f64>();
     let mut n = 0;
     let rows = points();
-    for p in rows.iter().filter(|p| !p.upstream.is_empty() && !D2_ONLY.contains(&p.function.as_str())) {
+    for p in rows
+        .iter()
+        .filter(|p| !p.upstream.is_empty() && !D2_ONLY.contains(&p.function.as_str()))
+    {
         let y = eval::<f64>(p).unwrap();
         let gap = p
             .upstream
@@ -1328,7 +1328,10 @@ const D2_ONLY: [&str; 6] = [
 ];
 
 fn pts(name: &str) -> Vec<Point> {
-    points().into_iter().filter(|p| p.function == name).collect()
+    points()
+        .into_iter()
+        .filter(|p| p.function == name)
+        .collect()
 }
 
 fn cmul(a: C, b: C) -> C {
@@ -1404,11 +1407,17 @@ fn d2_special<T: Float>() {
         let (x, g) = special_unitary(&common::m4(&args_t::<T>(p))).unwrap();
         let xf = to64(&common::flat4(&x));
         let d = det_c(&pairs(&xf), 4);
-        assert!(common::within(maxdiff(&[d.0, d.1], &[1.0, 0.0]), b), "det {d:?}");
+        assert!(
+            common::within(maxdiff(&[d.0, d.1], &[1.0, 0.0]), b),
+            "det {d:?}"
+        );
         assert!(g.to_f64().abs() <= core::f64::consts::FRAC_PI_4 + b);
         assert!(common::within(root_diff(&xf, &p.o), b), "oracle");
         let gap = root_diff(&p.upstream, &p.o);
-        assert!(common::within(root_diff(&xf, &p.upstream), b + gap), "numpy");
+        assert!(
+            common::within(root_diff(&xf, &p.upstream), b + gap),
+            "numpy"
+        );
     }
 }
 
@@ -1427,7 +1436,10 @@ fn d2_sym<T: Float>() {
         assert!(common::within(maxdiff(&ph, &p.upstream), b + gap), "numpy");
         let o: Vec<C> = r.o.iter().flatten().map(|v| (v.to_f64(), 0.0)).collect();
         let det = det_c(&o, 4);
-        assert!(common::within(maxdiff(&[det.0, det.1], &[1.0, 0.0]), b), "det O");
+        assert!(
+            common::within(maxdiff(&[det.0, det.1], &[1.0, 0.0]), b),
+            "det O"
+        );
         let mut rebuilt = Vec::new();
         for i in 0..4 {
             for j in 0..4 {
@@ -1443,7 +1455,10 @@ fn d2_sym<T: Float>() {
                 rebuilt.extend([s.0, s.1]);
             }
         }
-        assert!(common::within(maxdiff(&rebuilt, &p.o[4..]), 4.0 * b), "rebuild");
+        assert!(
+            common::within(maxdiff(&rebuilt, &p.o[4..]), 4.0 * b),
+            "rebuild"
+        );
     }
 }
 
@@ -1477,16 +1492,29 @@ fn d2_chamber<T: Float>() {
         let ph: Vec<T> = args_t(p);
         let r = weyl_chamber([ph[0], ph[1], ph[2], ph[3]]).unwrap();
         let c = to64(&r.c);
-        assert!(common::within(maxdiff(&c, &p.o), b), "oracle {c:?} {:?}", p.o);
-        assert!(c[0] <= q + slack && c[0] + b >= c[1] && c[1] + b >= c[2].abs(), "{c:?}");
-        assert!(common::within(maxdiff(&replay_moves(&r), &c), 8.0 * b), "moves {c:?}");
+        assert!(
+            common::within(maxdiff(&c, &p.o), b),
+            "oracle {c:?} {:?}",
+            p.o
+        );
+        assert!(
+            c[0] <= q + slack && c[0] + b >= c[1] && c[1] + b >= c[2].abs(),
+            "{c:?}"
+        );
+        assert!(
+            common::within(maxdiff(&replay_moves(&r), &c), 8.0 * b),
+            "moves {c:?}"
+        );
     }
     let rows = pts("weyl_coordinates");
     assert!(rows.len() >= 20);
     for p in &rows {
         let b = row_bound::<T>(&k, p);
         let c = to64(&weyl_coordinates(&common::m4(&args_t::<T>(p))).unwrap());
-        assert!(c[0] <= q + slack && c[0] + b >= c[1] && c[1] + b >= c[2].abs(), "{c:?}");
+        assert!(
+            c[0] <= q + slack && c[0] + b >= c[1] && c[1] + b >= c[2].abs(),
+            "{c:?}"
+        );
         assert!(common::within(maxdiff(&c, &p.o), b));
     }
 }
@@ -1499,7 +1527,11 @@ fn phase_diff(m: &[f64], want: &[f64]) -> f64 {
         (s.0 + z.0, s.1 + z.1)
     });
     let n = t.0.hypot(t.1);
-    let ph = if n == 0.0 { (1.0, 0.0) } else { (t.0 / n, t.1 / n) };
+    let ph = if n == 0.0 {
+        (1.0, 0.0)
+    } else {
+        (t.0 / n, t.1 / n)
+    };
     let back: Vec<f64> = w
         .iter()
         .flat_map(|&z| {
@@ -1520,7 +1552,11 @@ fn defect2(a: &[f64]) -> f64 {
         })
     };
     let (d0, d1, d2) = (g(0, 0), g(1, 1), g(0, 1));
-    (d0.0 - 1.0).abs().max((d1.0 - 1.0).abs()).max(d2.0.abs()).max(d2.1.abs())
+    (d0.0 - 1.0)
+        .abs()
+        .max((d1.0 - 1.0).abs())
+        .max(d2.0.abs())
+        .max(d2.1.abs())
 }
 
 /// D2.9: the Euler angles rebuild the operator up to a phase; `theta = 2 atan2(|u10|, |u00|)`.
@@ -1540,7 +1576,10 @@ fn d2_euler<T: Float>() {
             .unwrap();
             let a = pairs(&p.args);
             let theta = 2.0 * a[2].0.hypot(a[2].1).atan2(a[0].0.hypot(a[0].1));
-            assert!(common::within((e.theta.to_f64() - theta).abs(), b), "{name} theta");
+            assert!(
+                common::within((e.theta.to_f64() - theta).abs(), b),
+                "{name} theta"
+            );
             let r = match name {
                 "zyz_angles" => common::mul2(
                     &rz(e.phi).unwrap(),
@@ -1554,7 +1593,10 @@ fn d2_euler<T: Float>() {
             };
             let rf = to64(&common::flat2(&r));
             let tol = 8.0 * b + 4.0 * defect2(&p.args);
-            assert!(common::within(phase_diff(&p.args, &rf), tol), "{name} rebuild");
+            assert!(
+                common::within(phase_diff(&p.args, &rf), tol),
+                "{name} rebuild"
+            );
         }
     }
 }
@@ -1588,7 +1630,10 @@ fn d2_kak<T: Float>() {
         let r = kak_decompose(&u).unwrap();
         let c = to64(&r.c);
         assert!(common::within(maxdiff(&c, &p.o), b), "oracle");
-        assert!(common::within(maxdiff(&c, &to64(&weyl_coordinates(&u).unwrap())), b));
+        assert!(common::within(
+            maxdiff(&c, &to64(&weyl_coordinates(&u).unwrap())),
+            b
+        ));
         let gap = maxdiff(&p.upstream, &p.o);
         assert!(common::within(maxdiff(&c, &p.upstream), b + gap), "numpy");
         let l = kron(&r.a0, &r.a1).unwrap();
@@ -1611,7 +1656,11 @@ fn d2_kak<T: Float>() {
 /// D2.13 and D2.15: fidelities and distances at d = 2, 4, 8 against numpy where it exists.
 fn d2_slices<T: Float>() {
     let k = ks::<T>();
-    for fn_name in ["process_fidelity", "average_gate_fidelity", "average_gate_infidelity"] {
+    for fn_name in [
+        "process_fidelity",
+        "average_gate_fidelity",
+        "average_gate_infidelity",
+    ] {
         for d in [2_usize, 4, 8] {
             let rows: Vec<_> = pts(fn_name).into_iter().filter(|p| p.ints == [d]).collect();
             assert!(rows.len() >= 20, "{fn_name} d={d}");
@@ -1622,14 +1671,22 @@ fn d2_slices<T: Float>() {
                 if !p.upstream.is_empty() {
                     numpy_rows += 1;
                     let gap = maxdiff(&p.upstream, &p.o);
-                    assert!(common::within(maxdiff(&y, &p.upstream), b + gap), "numpy {fn_name} d={d}");
+                    assert!(
+                        common::within(maxdiff(&y, &p.upstream), b + gap),
+                        "numpy {fn_name} d={d}"
+                    );
                 }
                 if fn_name == "average_gate_fidelity" {
                     let a = args_t::<T>(p);
                     let (u, v) = common::split(&a, 2 * d * d);
-                    let f = process_fidelity(d, &common::cm(u), &common::cm(v)).unwrap().to_f64();
+                    let f = process_fidelity(d, &common::cm(u), &common::cm(v))
+                        .unwrap()
+                        .to_f64();
                     let want = (d as f64 * f + 1.0) / (d as f64 + 1.0);
-                    assert!(common::within((y[0] - want).abs(), 4.0 * b), "F_avg relation");
+                    assert!(
+                        common::within((y[0] - want).abs(), 4.0 * b),
+                        "F_avg relation"
+                    );
                 }
             }
             if d != 8 {
@@ -1646,7 +1703,10 @@ fn d2_slices<T: Float>() {
                 let y = to64(&eval::<T>(p).unwrap());
                 assert!(!p.upstream.is_empty(), "{fn_name} numpy value");
                 let gap = maxdiff(&p.upstream, &p.o);
-                assert!(common::within(maxdiff(&y, &p.upstream), b + gap), "numpy {fn_name} d={d}");
+                assert!(
+                    common::within(maxdiff(&y, &p.upstream), b + gap),
+                    "numpy {fn_name} d={d}"
+                );
             }
         }
     }
@@ -1667,7 +1727,10 @@ fn d2_slices<T: Float>() {
             .collect();
         let got = phase_invariant_distance(d, &u, &v).unwrap().to_f64();
         let bound = k["phase_invariant_distance"] * common::eps::<T>() * 4.0;
-        assert!(common::within(got, bound), "d={d} t={t}: {got:e} > {bound:e}");
+        assert!(
+            common::within(got, bound),
+            "d={d} t={t}: {got:e} > {bound:e}"
+        );
     }
 }
 

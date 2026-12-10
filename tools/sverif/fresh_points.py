@@ -349,6 +349,20 @@ def numpy_column(fn: str, d: int, a: list, o: float) -> str | None:
     return None
 
 
+def euler_route_s(lines: list) -> None:
+    """D2.9: route S (log and asin forms) agrees with route O on every Euler row."""
+    F = Gen().F
+    n = 0
+    for line in lines:
+        f = line.rstrip("\n").split("\t")
+        if f[0] in ("zyz_angles", "zxz_angles", "u3_angles"):
+            a = [mpmath.mpf(float(v)) for v in f[2].split(";")]
+            o, s = F.euler(f[0], a, "O"), F.euler(f[0], a, "S")
+            assert max(abs(x - y) for x, y in zip(o, s, strict=True)) < mpmath.mpf(10) ** -40
+            n += 1
+    assert n >= 60, n
+
+
 def d2_only() -> None:
     """Replace the D2 rows of the tsv file; every other row stays as it is."""
     keep = []
@@ -365,6 +379,7 @@ def d2_only() -> None:
                     line = "\t".join(f) + "\n"
         keep.append(line)
     keep.extend(d2_rows())
+    euler_route_s(keep)
     OUT.write_text("".join(keep))
 
 
