@@ -5,3 +5,4 @@ Plan: run gate Go steps, find why go test fails in standalone copy, fix.
 - 2026-12-10T06:20:58Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-f4c4d0af2b9f4fedbe42b582fd88de73.md, go/docs_test.go.
 - 2026-12-10T06:21:58Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/worker-notes/demand-f4c4d0af2b9f4fedbe42b582fd88de73.md, go/docs_test.go.
 - 2026-12-10T06:22:58Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/worker-notes/demand-f4c4d0af2b9f4fedbe42b582fd88de73.md, go/docs_test.go.
+- 2026-12-10T06:23:59Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: docs/worker-notes/demand-f4c4d0af2b9f4fedbe42b582fd88de73.md, go/docs_test.go.
