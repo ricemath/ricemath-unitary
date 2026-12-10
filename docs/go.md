@@ -20,7 +20,7 @@ standard library. It is independent of the C library and requires no cgo.
 ## Use
 
 Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-unitary-rust/go`; its package name is `unitary`.
+`ricemath.com/unitary`; its package name is `unitary`.
 The module is not published. Use a clone, with a local `replace` line in your
 application's `go.mod` (adjust the relative path to your clone):
 
@@ -29,15 +29,15 @@ module example.org/myapp
 
 go 1.24
 
-require github.com/ricemath/ricemath-unitary-rust/go v0.0.0
+require ricemath.com/unitary v0.0.0
 
-replace github.com/ricemath/ricemath-unitary-rust/go => ../ricemath-unitary-rust/go
+replace ricemath.com/unitary => ../ricemath-unitary-rust/go
 ```
 
 Import it with an explicit package alias:
 
 ```go
-import unitary "github.com/ricemath/ricemath-unitary-rust/go"
+import unitary "ricemath.com/unitary"
 ```
 
 There are no third-party modules, no `go.sum`, and no Rust build or native library
@@ -285,7 +285,7 @@ error: invalid input theta: must be finite
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-unitary-rust/go/cgo` as `unitarycgo`.
+Import `ricemath.com/unitary/cgo` as `unitarycgo`.
 Build the static library from the repository root before building or testing Go:
 
 ```sh

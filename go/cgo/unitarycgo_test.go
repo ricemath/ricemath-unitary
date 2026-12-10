@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package unitarycgo
 
@@ -6,14 +6,15 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
-	unitary "github.com/ricemath/ricemath-unitary-rust/go"
-	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
+	unitary "ricemath.com/unitary"
+	"ricemath.com/unitary/internal/fixture"
 )
 
 type functionPair struct {
@@ -186,7 +187,7 @@ func agreement[T unitary.Float](t *testing.T, small bool) {
 		file = "values_f32.tsv"
 		eps = math.Ldexp(1, -23)
 	}
-	table, err := fixture.Read("../../tests/fixtures/" + file)
+	table, err := fixture.Read("../testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -258,7 +259,7 @@ func TestConcurrentCalls(t *testing.T) {
 
 func firstGood(b *testing.B, name string) []float64 {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -321,10 +322,7 @@ func checkX(t *testing.T, text string, oracle, a, b []float64, bound float64) {
 
 // Given ten analytic points per original function/type, Rust, Go and cgo meet unchanged bounds.
 func TestBindingFreshPoints(t *testing.T) {
-	data, err := os.ReadFile("../../target/binding-checks/fresh.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := cgoRepoFile(t, "target/binding-checks/fresh.tsv")
 	counts := make(map[string]int)
 	for _, line := range strings.Split(string(data), "\n") {
 		if !strings.HasPrefix(line, "F\t") {
@@ -431,4 +429,18 @@ func checkBindingFresh(t *testing.T, pair functionPair, f []string) {
 	if !equalBits(cValue, rust) || difference(goValue, rust) > 2*bound {
 		t.Errorf("%s %s fresh Rust agreement", f[1], f[2])
 	}
+}
+
+// cgoRepoFile reads a file of the repository, two levels above this folder.
+// It fails when RICEMATH_REPO_TESTS is 1 and the file is missing, else it skips.
+func cgoRepoFile(t *testing.T, rel string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "..", filepath.FromSlash(rel)))
+	if err != nil {
+		if os.Getenv("RICEMATH_REPO_TESTS") == "1" {
+			t.Fatalf("%s: %v", rel, err)
+		}
+		t.Skipf("%s: not in a clone of the repository", rel)
+	}
+	return data
 }

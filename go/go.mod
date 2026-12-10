@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-unitary-rust/go
+module ricemath.com/unitary
 
 go 1.24
