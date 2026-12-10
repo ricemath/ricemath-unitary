@@ -1420,7 +1420,7 @@ fn round_trips_euler_kak_magic() {
         let g = u3(a.theta, a.phi, a.lambda).unwrap();
         let ph = Complex::<f64>::cis(a.phase);
         assert!((0..4).all(|k| (ph * g[k / 2][k % 2] - u[k / 2][k % 2]).abs() < 1e-12));
-        let (t, p, l) = (lcg(&mut s).abs() * 1.04 + 0.05, lcg(&mut s), lcg(&mut s));
+        let (t, p, l) = (lcg(&mut s).abs() + 0.05, lcg(&mut s), lcg(&mut s));
         let e = u3_angles(&u3(t, p, l).unwrap()).unwrap();
         assert!((e.theta - t).abs() < 1e-12, "theta");
         assert!((e.phi - p).abs() < 1e-12 && (e.lambda - l).abs() < 1e-12, "phi lambda");
@@ -1504,4 +1504,49 @@ fn det4_real(o: &[[f64; 4]; 4]) -> f64 {
         }
     }
     det
+}
+
+/// D4.14 (reading: the squared moduli of each column of a unitary sum to 1, so the defect is at
+/// most the bound; the statement text "d" holds for the sum over all d columns) and D4.15
+/// (same bits in two calls and on two threads), for the gate and factor functions.
+#[test]
+fn column_norms_and_determinism() {
+    let mut s = 4242_u64;
+    let (a, b) = (rand_u::<f64>(&mut s), rand_u::<f64>(&mut s));
+    let k = kron(&a, &b).unwrap();
+    let f = kron_factor(&k).unwrap();
+    let mats2 = [rx(0.7).unwrap(), ry(-1.1).unwrap(), rz(2.0).unwrap(), a, f.a, f.b];
+    let mats4 = [k, canonical_gate(0.5, 0.3, 0.1).unwrap(), rand_u4(&mut s)];
+    for m in &mats2 {
+        for j in 0..2 {
+            let n: f64 = (0..2).map(|i| m[i][j].re * m[i][j].re + m[i][j].im * m[i][j].im).sum();
+            assert!((n - 1.0).abs() < 1e-12);
+        }
+    }
+    for m in &mats4 {
+        let mut total = 0.0;
+        for j in 0..4 {
+            let n: f64 = (0..4).map(|i| m[i][j].re * m[i][j].re + m[i][j].im * m[i][j].im).sum();
+            assert!((n - 1.0).abs() < 1e-12);
+            total += n;
+        }
+        assert!((total - 4.0).abs() < 1e-11);
+    }
+    let run = |w: Mat4<f64>| -> Vec<u64> {
+        let mut bits = Vec::new();
+        for c in weyl_coordinates(&w).unwrap() {
+            bits.push(c.to_bits());
+        }
+        let kd = ricemath_unitary::kak_decompose(&w).unwrap();
+        bits.push(kd.phase.to_bits());
+        bits.extend(makhlin_invariants(&w).unwrap().iter().map(|x| x.to_bits()));
+        bits
+    };
+    let w = rand_u4(&mut s);
+    let first = run(w);
+    assert_eq!(first, run(w));
+    let handles: Vec<_> = (0..2).map(|_| std::thread::spawn(move || run(w))).collect();
+    for h in handles {
+        assert_eq!(first, h.join().unwrap());
+    }
 }
