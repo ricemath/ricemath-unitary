@@ -197,6 +197,7 @@ See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go, in `float32` and `float64`.
+Status: complete, not yet published.
 Install it with:
 
 ```sh
