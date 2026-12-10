@@ -8,3 +8,4 @@ Plan: append property tests (D4.1-3,D4.8-11, D3.12 nonconverging) to tests/sveri
 - 2026-12-10T06:58:13Z launcher: no commit for 60 s; 639 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/append.rs.txt, docs/worker-notes/demand-fbd80fc51bff418086cdd7de81425d17.md, tests/sverif.rs.
 - 2026-12-10T06:59:14Z launcher: no commit for 60 s; 700 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/append.rs.txt, docs/worker-notes/demand-fbd80fc51bff418086cdd7de81425d17.md, tests/sverif.rs.
 - 2026-12-10T07:00:14Z launcher: no commit for 60 s; 761 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/append.rs.txt, docs/worker-notes/demand-fbd80fc51bff418086cdd7de81425d17.md, tests/sverif.rs.
+Added 6 tests (D4.1-3, D4.8-11, D4.14, D4.15 partial, D3.1 partial); report updated; gate running.
