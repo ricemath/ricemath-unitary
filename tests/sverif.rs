@@ -1325,7 +1325,11 @@ fn gs_unitary(d: usize, s: &mut u64) -> Vec<Complex<f64>> {
                 }
             }
         }
-        let n = v.iter().map(|z| z.re * z.re + z.im * z.im).sum::<f64>().sqrt();
+        let n = v
+            .iter()
+            .map(|z| z.re * z.re + z.im * z.im)
+            .sum::<f64>()
+            .sqrt();
         if n < 1e-3 {
             continue;
         }
@@ -1406,7 +1410,10 @@ fn round_trips_euler_kak_magic() {
     for _ in 0..50 {
         let u = rand_u::<f64>(&mut s);
         let rebuild = |a: ricemath_unitary::EulerAngles<f64>, mid: Mat2<f64>| {
-            let g = common::mul2(&common::mul2(&rz(a.phi).unwrap(), &mid), &rz(a.lambda).unwrap());
+            let g = common::mul2(
+                &common::mul2(&rz(a.phi).unwrap(), &mid),
+                &rz(a.lambda).unwrap(),
+            );
             let ph = Complex::<f64>::cis(a.phase);
             (0..4)
                 .map(|k| (ph * g[k / 2][k % 2] - u[k / 2][k % 2]).abs())
@@ -1423,7 +1430,10 @@ fn round_trips_euler_kak_magic() {
         let (t, p, l) = (lcg(&mut s).abs() + 0.05, lcg(&mut s), lcg(&mut s));
         let e = u3_angles(&u3(t, p, l).unwrap()).unwrap();
         assert!((e.theta - t).abs() < 1e-12, "theta");
-        assert!((e.phi - p).abs() < 1e-12 && (e.lambda - l).abs() < 1e-12, "phi lambda");
+        assert!(
+            (e.phi - p).abs() < 1e-12 && (e.lambda - l).abs() < 1e-12,
+            "phi lambda"
+        );
 
         let w = rand_u4(&mut s);
         let k = ricemath_unitary::kak_decompose(&w).unwrap();
@@ -1436,11 +1446,18 @@ fn round_trips_euler_kak_magic() {
             .map(|i| (ph * r[i / 4][i % 4] - w[i / 4][i % 4]).abs())
             .fold(0.0, f64::max);
         assert!(err < 1e-10, "kak rebuild {err}");
-        let back = ricemath_unitary::from_magic_basis(&ricemath_unitary::magic_basis(&w).unwrap()).unwrap();
+        let back = ricemath_unitary::from_magic_basis(&ricemath_unitary::magic_basis(&w).unwrap())
+            .unwrap();
         assert!(common::max_diff4(&back, &w) < 1e-13);
     }
     let kk = kron(&rand_u::<f64>(&mut s), &rand_u::<f64>(&mut s)).unwrap();
-    assert!(ricemath_unitary::kak_decompose(&kk).unwrap().c.iter().all(|x| x.abs() < 1e-7));
+    assert!(
+        ricemath_unitary::kak_decompose(&kk)
+            .unwrap()
+            .c
+            .iter()
+            .all(|x| x.abs() < 1e-7)
+    );
     let (z, o) = (Complex::<f64>::zero(), Complex::one());
     let cnot: Mat4<f64> = [[o, z, z, z], [z, o, z, z], [z, z, z, o], [z, z, o, z]];
     let c = ricemath_unitary::kak_decompose(&cnot).unwrap().c;
@@ -1454,7 +1471,12 @@ fn round_trips_euler_kak_magic() {
 fn eigen_decomposition_identity() {
     let mut s = 555_u64;
     for _ in 0..50 {
-        let y = ricemath_unitary::magic_basis(&ricemath_unitary::special_unitary(&rand_u4(&mut s)).unwrap().0).unwrap();
+        let y = ricemath_unitary::magic_basis(
+            &ricemath_unitary::special_unitary(&rand_u4(&mut s))
+                .unwrap()
+                .0,
+        )
+        .unwrap();
         let mut m: Mat4<f64> = [[Complex::zero(); 4]; 4];
         for i in 0..4 {
             for j in 0..4 {
@@ -1471,7 +1493,8 @@ fn eigen_decomposition_identity() {
                 assert!((dot - f64::from(u8::from(i == j))).abs() < 1e-12);
                 let mut r = Complex::<f64>::zero();
                 for k in 0..4 {
-                    r = r + Complex::<f64>::cis(e.phases[k]) * Complex::new(e.o[i][k] * e.o[j][k], 0.0);
+                    r = r + Complex::<f64>::cis(e.phases[k])
+                        * Complex::new(e.o[i][k] * e.o[j][k], 0.0);
                 }
                 assert!((r - m[i][j]).abs() < 1e-11, "rebuild");
             }
@@ -1515,18 +1538,29 @@ fn column_norms_and_determinism() {
     let (a, b) = (rand_u::<f64>(&mut s), rand_u::<f64>(&mut s));
     let k = kron(&a, &b).unwrap();
     let f = kron_factor(&k).unwrap();
-    let mats2 = [rx(0.7).unwrap(), ry(-1.1).unwrap(), rz(2.0).unwrap(), a, f.a, f.b];
+    let mats2 = [
+        rx(0.7).unwrap(),
+        ry(-1.1).unwrap(),
+        rz(2.0).unwrap(),
+        a,
+        f.a,
+        f.b,
+    ];
     let mats4 = [k, canonical_gate(0.5, 0.3, 0.1).unwrap(), rand_u4(&mut s)];
     for m in &mats2 {
         for j in 0..2 {
-            let n: f64 = (0..2).map(|i| m[i][j].re * m[i][j].re + m[i][j].im * m[i][j].im).sum();
+            let n: f64 = (0..2)
+                .map(|i| m[i][j].re * m[i][j].re + m[i][j].im * m[i][j].im)
+                .sum();
             assert!((n - 1.0).abs() < 1e-12);
         }
     }
     for m in &mats4 {
         let mut total = 0.0;
         for j in 0..4 {
-            let n: f64 = (0..4).map(|i| m[i][j].re * m[i][j].re + m[i][j].im * m[i][j].im).sum();
+            let n: f64 = (0..4)
+                .map(|i| m[i][j].re * m[i][j].re + m[i][j].im * m[i][j].im)
+                .sum();
             assert!((n - 1.0).abs() < 1e-12);
             total += n;
         }
