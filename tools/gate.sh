@@ -316,14 +316,12 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
-if have_go; then
-  tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
-  (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
-    test "$(go list -m)" = ricemath.com/unitary &&
-    go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
-  rm -rf "$tmp"
-fi
+tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+(cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
+  test "$(go list -m)" = ricemath.com/unitary &&
+  go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
+rm -rf "$tmp"
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -type f 2>/dev/null | sort || true)
 step "Perl: perl -c and podchecker (perl/)"
 if [ -z "$PERL_FILES" ]; then echo "SKIPPED: no Perl files"
