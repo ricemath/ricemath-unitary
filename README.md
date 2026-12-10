@@ -198,7 +198,13 @@ See [docs/wasm.md](docs/wasm.md).
 
 The repository of this crate also contains a complete port for Go, in `float32` and `float64`.
 Status: complete, not yet published.
-See [docs/go.md](docs/go.md).
+Install it with:
+
+```sh
+go get ricemath.com/unitary@latest
+```
+
+See https://pkg.go.dev/ricemath.com/unitary and [docs/go.md](docs/go.md).
 
 ### Perl
 

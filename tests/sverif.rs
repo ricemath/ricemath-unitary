@@ -1313,6 +1313,436 @@ fn f2a_raw_input_semantics() {
     check::<f32>(f64::from(f32::EPSILON));
 }
 
+// ---- SVERIF fix r3-2: property statements D4.1 to D4.3, D4.8 to D4.11 and the D3.1 dimension ends.
+
+/// A pseudo-random unitary of dimension `d` (row-major): Gram-Schmidt on pseudo-random columns.
+fn gs_unitary(d: usize, s: &mut u64) -> Vec<Complex<f64>> {
+    let mut cols: Vec<Vec<Complex<f64>>> = Vec::new();
+    while cols.len() < d {
+        let mut v: Vec<Complex<f64>> = (0..d).map(|_| Complex::new(lcg(s), lcg(s))).collect();
+        for _ in 0..2 {
+            for c in &cols {
+                let mut dot = Complex::<f64>::zero();
+                for k in 0..d {
+                    dot = dot + c[k].conj() * v[k];
+                }
+                for k in 0..d {
+                    v[k] = v[k] - dot * c[k];
+                }
+            }
+        }
+        let n = v
+            .iter()
+            .map(|z| z.re * z.re + z.im * z.im)
+            .sum::<f64>()
+            .sqrt();
+        if n < 1e-3 {
+            continue;
+        }
+        cols.push(v.iter().map(|z| Complex::new(z.re / n, z.im / n)).collect());
+    }
+    let mut m = vec![Complex::<f64>::zero(); d * d];
+    for (j, c) in cols.iter().enumerate() {
+        for (i, z) in c.iter().enumerate() {
+            m[i * d + j] = *z;
+        }
+    }
+    m
+}
+
+/// D4.1, D4.2, D4.3 for d = 2, 4, 8 on 30 fresh pairs per dimension.
+#[test]
+fn fidelity_properties_for_d_2_4_8() {
+    let mut s = 20_261_210_u64;
+    for d in [2_usize, 4, 8] {
+        let df = f64::from(u32::try_from(d).unwrap());
+        for _ in 0..30 {
+            let (u, v) = (gs_unitary(d, &mut s), gs_unitary(d, &mut s));
+            let fp = process_fidelity(d, &u, &v).unwrap();
+            let fa = average_gate_fidelity(d, &u, &v).unwrap();
+            assert!((-1e-13..=1.0 + 1e-13).contains(&fp), "d={d} fp={fp}");
+            assert!(
+                (1.0 / (df + 1.0) - 1e-13..=1.0 + 1e-13).contains(&fa),
+                "d={d} fa={fa}"
+            );
+            assert!((fa - (df * fp + 1.0) / (df + 1.0)).abs() < 1e-13, "d={d}");
+            assert!((fp - process_fidelity(d, &v, &u).unwrap()).abs() < 1e-13);
+            assert!((process_fidelity(d, &u, &u).unwrap() - 1.0).abs() < 1e-13);
+            let ph = Complex::<f64>::cis(0.37 * df);
+            let up: Vec<Complex<f64>> = u.iter().map(|z| *z * ph).collect();
+            assert!(average_gate_infidelity(d, &u, &up).unwrap().abs() < 1e-13);
+            assert!(average_gate_infidelity(d, &u, &u).unwrap().abs() < 1e-13);
+        }
+    }
+}
+
+/// D3.1 (dimension ends of the fidelity and distance specs only): d = 1 and d = `MAX_DIM` give
+/// values, d = 0 and d = `MAX_DIM` + 1 give `InvalidInput`.
+#[test]
+fn dimension_range_ends_of_fidelity_and_distance() {
+    let mut s = 3_u64;
+    for d in [1_usize, ricemath_unitary::MAX_DIM] {
+        let (u, v) = (gs_unitary(d, &mut s), gs_unitary(d, &mut s));
+        let fp = process_fidelity(d, &u, &v).unwrap();
+        assert!((-1e-12..=1.0 + 1e-12).contains(&fp));
+        assert!(frobenius_distance(d, &u, &v).unwrap().is_finite());
+        assert!(phase_invariant_distance(d, &u, &v).unwrap().is_finite());
+        assert!(average_gate_fidelity(d, &u, &v).is_ok());
+    }
+    for d in [0_usize, ricemath_unitary::MAX_DIM + 1] {
+        let u = vec![Complex::<f64>::zero(); d * d];
+        assert!(matches!(
+            process_fidelity(d, &u, &u),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            frobenius_distance(d, &u, &u),
+            Err(Error::InvalidInput { .. })
+        ));
+    }
+}
+
+fn rand_u4(s: &mut u64) -> Mat4<f64> {
+    let a = kron(&rand_u::<f64>(s), &rand_u::<f64>(s)).unwrap();
+    let g = canonical_gate(lcg(s) / 4.0, lcg(s) / 4.0, lcg(s) / 4.0).unwrap();
+    let b = kron(&rand_u::<f64>(s), &rand_u::<f64>(s)).unwrap();
+    common::mul4(&common::mul4(&a, &g), &b)
+}
+
+/// D4.8 to D4.10: Euler, KAK and magic-basis round trips on 50 fresh inputs.
+#[test]
+fn round_trips_euler_kak_magic() {
+    let mut s = 99_u64;
+    for _ in 0..50 {
+        let u = rand_u::<f64>(&mut s);
+        let rebuild = |a: ricemath_unitary::EulerAngles<f64>, mid: Mat2<f64>| {
+            let g = common::mul2(
+                &common::mul2(&rz(a.phi).unwrap(), &mid),
+                &rz(a.lambda).unwrap(),
+            );
+            let ph = Complex::<f64>::cis(a.phase);
+            (0..4)
+                .map(|k| (ph * g[k / 2][k % 2] - u[k / 2][k % 2]).abs())
+                .fold(0.0, f64::max)
+        };
+        let a = zyz_angles(&u).unwrap();
+        assert!(rebuild(a, ry(a.theta).unwrap()) < 1e-12);
+        let a = zxz_angles(&u).unwrap();
+        assert!(rebuild(a, rx(a.theta).unwrap()) < 1e-12);
+        let a = u3_angles(&u).unwrap();
+        let g = u3(a.theta, a.phi, a.lambda).unwrap();
+        let ph = Complex::<f64>::cis(a.phase);
+        assert!((0..4).all(|k| (ph * g[k / 2][k % 2] - u[k / 2][k % 2]).abs() < 1e-12));
+        let (t, p, l) = (lcg(&mut s).abs() + 0.05, lcg(&mut s), lcg(&mut s));
+        let e = u3_angles(&u3(t, p, l).unwrap()).unwrap();
+        assert!((e.theta - t).abs() < 1e-12, "theta");
+        assert!(
+            (e.phi - p).abs() < 1e-12 && (e.lambda - l).abs() < 1e-12,
+            "phi lambda"
+        );
+
+        let w = rand_u4(&mut s);
+        let k = kak_decompose(&w).unwrap();
+        let loc0 = kron(&k.a0, &k.a1).unwrap();
+        let loc1 = kron(&k.b0, &k.b1).unwrap();
+        let c = canonical_gate(k.c[0], k.c[1], k.c[2]).unwrap();
+        let r = common::mul4(&common::mul4(&loc0, &c), &loc1);
+        let ph = Complex::<f64>::cis(k.phase);
+        let err = (0..16)
+            .map(|i| (ph * r[i / 4][i % 4] - w[i / 4][i % 4]).abs())
+            .fold(0.0, f64::max);
+        assert!(err < 1e-10, "kak rebuild {err}");
+        let back = ricemath_unitary::from_magic_basis(&ricemath_unitary::magic_basis(&w).unwrap())
+            .unwrap();
+        assert!(common::max_diff4(&back, &w) < 1e-13);
+    }
+    let kk = kron(&rand_u::<f64>(&mut s), &rand_u::<f64>(&mut s)).unwrap();
+    assert!(kak_decompose(&kk).unwrap().c.iter().all(|x| x.abs() < 1e-7));
+    let (z, o) = (Complex::<f64>::zero(), Complex::one());
+    let cnot: Mat4<f64> = [[o, z, z, z], [z, o, z, z], [z, z, z, o], [z, z, o, z]];
+    let c = kak_decompose(&cnot).unwrap().c;
+    assert!((c[0] - core::f64::consts::FRAC_PI_4).abs() < 1e-9);
+    assert!(c[1].abs() < 1e-9 && c[2].abs() < 1e-9);
+}
+
+/// D4.11: `O^T O = I`, `det O = 1`, ascending phases and the rebuild, on 50 fresh symmetric
+/// unitaries (`y^T y` of a fresh operator).
+#[test]
+fn eigen_decomposition_identity() {
+    let mut s = 555_u64;
+    for _ in 0..50 {
+        let y =
+            ricemath_unitary::magic_basis(&special_unitary(&rand_u4(&mut s)).unwrap().0).unwrap();
+        let mut m: Mat4<f64> = [[Complex::zero(); 4]; 4];
+        for i in 0..4 {
+            for j in 0..4 {
+                m[i][j] = y.iter().fold(Complex::zero(), |a, r| a + r[i] * r[j]);
+            }
+        }
+        let e = symmetric_unitary_eigen(&m).unwrap();
+        assert!(e.phases.windows(2).all(|w| w[0] <= w[1]));
+        for i in 0..4 {
+            for j in 0..4 {
+                let dot: f64 = (0..4).map(|k| e.o[k][i] * e.o[k][j]).sum();
+                assert!((dot - f64::from(u8::from(i == j))).abs() < 1e-12);
+                let mut r = Complex::<f64>::zero();
+                for k in 0..4 {
+                    r = r + Complex::<f64>::cis(e.phases[k])
+                        * Complex::new(e.o[i][k] * e.o[j][k], 0.0);
+                }
+                assert!((r - m[i][j]).abs() < 1e-11, "rebuild");
+            }
+        }
+        let det = det4_real(&e.o);
+        assert!((det - 1.0).abs() < 1e-11, "det {det}");
+    }
+}
+
+fn det4_real(o: &[[f64; 4]; 4]) -> f64 {
+    let mut a = *o;
+    let mut det = 1.0;
+    for c in 0..4 {
+        let mut p = c;
+        for r in c..4 {
+            if a[r][c].abs() > a[p][c].abs() {
+                p = r;
+            }
+        }
+        if p != c {
+            a.swap(p, c);
+            det = -det;
+        }
+        det *= a[c][c];
+        for r in c + 1..4 {
+            let f = a[r][c] / a[c][c];
+            for k in c..4 {
+                a[r][k] -= f * a[c][k];
+            }
+        }
+    }
+    det
+}
+
+/// D4.14 (reading: the squared moduli of each column of a unitary sum to 1, so the defect is at
+/// most the bound; the statement text "d" holds for the sum over all d columns) and D4.15
+/// (same bits in two calls and on two threads), for the gate and factor functions.
+#[test]
+fn column_norms_and_determinism() {
+    let mut s = 4242_u64;
+    let (a, b) = (rand_u::<f64>(&mut s), rand_u::<f64>(&mut s));
+    let k = kron(&a, &b).unwrap();
+    let f = kron_factor(&k).unwrap();
+    let mats2 = [
+        rx(0.7).unwrap(),
+        ry(-1.1).unwrap(),
+        rz(2.0).unwrap(),
+        a,
+        f.a,
+        f.b,
+    ];
+    let mats4 = [k, canonical_gate(0.5, 0.3, 0.1).unwrap(), rand_u4(&mut s)];
+    for m in &mats2 {
+        for (c0, c1) in m[0].iter().zip(&m[1]) {
+            let n = c0.re * c0.re + c0.im * c0.im + c1.re * c1.re + c1.im * c1.im;
+            assert!((n - 1.0).abs() < 1e-12);
+        }
+    }
+    for m in &mats4 {
+        let mut total = 0.0;
+        for j in 0..4 {
+            let n: f64 = m
+                .iter()
+                .map(|r| r[j].re * r[j].re + r[j].im * r[j].im)
+                .sum();
+            assert!((n - 1.0).abs() < 1e-12);
+            total += n;
+        }
+        assert!((total - 4.0).abs() < 1e-11);
+    }
+    let run = |w: Mat4<f64>| -> Vec<u64> {
+        let mut bits = Vec::new();
+        for c in weyl_coordinates(&w).unwrap() {
+            bits.push(c.to_bits());
+        }
+        let kd = kak_decompose(&w).unwrap();
+        bits.push(kd.phase.to_bits());
+        bits.extend(makhlin_invariants(&w).unwrap().iter().map(|x| x.to_bits()));
+        bits
+    };
+    let w = rand_u4(&mut s);
+    let first = run(w);
+    assert_eq!(first, run(w));
+    let handles: Vec<_> = (0..2).map(|_| std::thread::spawn(move || run(w))).collect();
+    for h in handles {
+        assert_eq!(first, h.join().unwrap());
+    }
+}
+
+fn mul_dd(d: usize, a: &[Complex<f64>], b: &[Complex<f64>]) -> Vec<Complex<f64>> {
+    let mut out = vec![Complex::<f64>::zero(); d * d];
+    for i in 0..d {
+        for j in 0..d {
+            let mut t = Complex::<f64>::zero();
+            for k in 0..d {
+                t = t + a[i * d + k] * b[k * d + j];
+            }
+            out[i * d + j] = t;
+        }
+    }
+    out
+}
+
+fn mul4(a: &Mat4<f64>, b: &Mat4<f64>) -> Mat4<f64> {
+    let flat = |m: &Mat4<f64>| -> Vec<Complex<f64>> { m.iter().flatten().copied().collect() };
+    let p = mul_dd(4, &flat(a), &flat(b));
+    let mut out = *a;
+    for (i, row) in out.iter_mut().enumerate() {
+        for (j, x) in row.iter_mut().enumerate() {
+            *x = p[i * 4 + j];
+        }
+    }
+    out
+}
+
+/// D4.5: the fidelities and both distances are unchanged when u and v are multiplied by a common
+/// unitary, for d = 2, 4, 8.
+#[test]
+fn common_unitary_leaves_fidelity_and_distance_unchanged() {
+    let mut s = 505_u64;
+    for d in [2_usize, 4, 8] {
+        for _ in 0..20 {
+            let (u, v, w) = (
+                gs_unitary(d, &mut s),
+                gs_unitary(d, &mut s),
+                gs_unitary(d, &mut s),
+            );
+            let (wu, wv) = (mul_dd(d, &w, &u), mul_dd(d, &w, &v));
+            let pairs = [
+                (
+                    process_fidelity(d, &u, &v).unwrap(),
+                    process_fidelity(d, &wu, &wv).unwrap(),
+                ),
+                (
+                    average_gate_fidelity(d, &u, &v).unwrap(),
+                    average_gate_fidelity(d, &wu, &wv).unwrap(),
+                ),
+                (
+                    frobenius_distance(d, &u, &v).unwrap(),
+                    frobenius_distance(d, &wu, &wv).unwrap(),
+                ),
+                (
+                    phase_invariant_distance(d, &u, &v).unwrap(),
+                    phase_invariant_distance(d, &wu, &wv).unwrap(),
+                ),
+            ];
+            for (a, b) in pairs {
+                assert!((a - b).abs() < 1e-11, "d={d} {a} {b}");
+            }
+        }
+    }
+}
+
+/// D3.1 for the specs other than fidelity and distance: each `range_note` end gives the value or
+/// the error the spec names.
+#[test]
+fn range_note_ends_of_the_other_specs() {
+    range_note_dimension_ends();
+    range_note_phase_ends();
+    range_note_finite_ends();
+}
+
+fn range_note_dimension_ends() {
+    let mut s = 31_u64;
+    for d in [1_usize, ricemath_unitary::MAX_DIM] {
+        let u = gs_unitary(d, &mut s);
+        assert!(trace_overlap(d, &u, &u).is_ok());
+        assert!(unitarity_defect(d, &u).unwrap() < 1e-10);
+    }
+    for d in [0_usize, ricemath_unitary::MAX_DIM + 1] {
+        let u = vec![Complex::<f64>::zero(); d * d];
+        assert!(matches!(
+            trace_overlap(d, &u, &u),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            unitarity_defect(d, &u),
+            Err(Error::InvalidInput { .. })
+        ));
+    }
+}
+
+fn range_note_phase_ends() {
+    let dd = ricemath_unitary::distance::diamond_distance_from_phases::<f64>;
+    assert!(dd(&[0.3]).is_ok());
+    assert!(dd(&[0.1; 16]).is_ok());
+    assert!(matches!(dd(&[]), Err(Error::InvalidInput { .. })));
+    assert!(matches!(dd(&[0.1; 17]), Err(Error::InvalidInput { .. })));
+    assert!(matches!(dd(&[f64::NAN]), Err(Error::InvalidInput { .. })));
+}
+
+fn range_note_finite_ends() {
+    assert!(matches!(
+        weyl_chamber([f64::INFINITY, 0.0, 0.0, 0.0]),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(rx(f64::NAN), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        canonical_gate(0.1, f64::INFINITY, 0.2),
+        Err(Error::InvalidInput { .. })
+    ));
+    let cnot = canonical_gate(core::f64::consts::FRAC_PI_4, 0.0, 0.0).unwrap();
+    assert!(matches!(
+        ricemath_unitary::weyl::cnot_count(&cnot, -1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        ricemath_unitary::invariants::locally_equivalent(&cnot, &cnot, f64::NAN),
+        Err(Error::InvalidInput { .. })
+    ));
+}
+
+/// D4.7 and D4.16: Makhlin invariants and the class functions on local equivalents.
+#[test]
+fn makhlin_and_class_properties() {
+    use ricemath_unitary::invariants::{entangling_power, locally_equivalent};
+    let mut s = 707_u64;
+    let q = core::f64::consts::FRAC_PI_4;
+    let cnot = canonical_gate(q, 0.0, 0.0).unwrap();
+    let swap = canonical_gate(q, q, q).unwrap();
+    for _ in 0..20 {
+        let u = rand_u4(&mut s);
+        let l = kron(&rand_u::<f64>(&mut s), &rand_u::<f64>(&mut s)).unwrap();
+        let r = kron(&rand_u::<f64>(&mut s), &rand_u::<f64>(&mut s)).unwrap();
+        let v = mul4(&mul4(&l, &u), &r);
+        let (a, b) = (
+            makhlin_invariants(&u).unwrap(),
+            makhlin_invariants(&v).unwrap(),
+        );
+        let m = makhlin_from_weyl(weyl_coordinates(&u).unwrap()).unwrap();
+        for k in 0..3 {
+            assert!((a[k] - b[k]).abs() < 1e-9, "{a:?} {b:?}");
+            assert!((a[k] - m[k]).abs() < 1e-8, "{a:?} {m:?}");
+        }
+        assert!(locally_equivalent(&u, &v, 1e-8).unwrap());
+        let ep = entangling_power(&u).unwrap();
+        assert!((-1e-12..=2.0 / 9.0 + 1e-12).contains(&ep));
+        assert!((ep - entangling_power(&v).unwrap()).abs() < 1e-9);
+        assert_eq!(
+            ricemath_unitary::weyl::cnot_count(&u, 1e-9).unwrap(),
+            ricemath_unitary::weyl::cnot_count(&v, 1e-9).unwrap()
+        );
+    }
+    let (mc, ms) = (
+        makhlin_invariants(&cnot).unwrap(),
+        makhlin_invariants(&swap).unwrap(),
+    );
+    assert!((0..3).any(|k| (mc[k] - ms[k]).abs() > 0.1));
+    assert!(!locally_equivalent(&cnot, &swap, 1e-8).unwrap());
+    assert_eq!(ricemath_unitary::weyl::cnot_count(&cnot, 1e-9).unwrap(), 1);
+    assert_eq!(ricemath_unitary::weyl::cnot_count(&swap, 1e-9).unwrap(), 3);
+    assert!(entangling_power(&swap).unwrap().abs() < 1e-9);
+}
+
 // ---- SVERIF-FIX-R3-1: the full statements D2.5, D2.7 to D2.10, D2.12, D2.13 and D2.15 ----
 
 type C = (f64, f64);
