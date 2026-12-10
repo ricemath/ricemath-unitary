@@ -71,7 +71,7 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D4.9 | yes | tests/sverif.rs::round_trips_euler_kak_magic: KAK rebuild of 50 fresh inputs within 1e-10; kron(a,b) gives c = 0 (1e-7); CNOT gives (pi/4, 0, 0) within 1e-9. |
 | D4.10 | yes | tests/sverif.rs::round_trips_euler_kak_magic: from_magic_basis(magic_basis(u)) = u within 1e-13 on 50 fresh inputs; realness for local operators is proved by magic_basis_is_real_for_local_operators_and_invertible. |
 | D4.11 | yes | tests/sverif.rs::eigen_decomposition_identity: 50 fresh symmetric unitaries; O^T O = I (1e-12), det O = 1 (1e-11), phases ascending, rebuild within 1e-11. |
-| D4.12 | SKIPPED | Not covered in this row: the move list of weyl_chamber is not replayed. |
+| D4.12 | yes (replay) | recheck 3: tests/sverif.rs::d2_8_chamber_and_weyl_coordinates_are_in_the_chamber_f64_f32 replays the move list (replay_moves) of 20 fresh weyl_chamber rows and gets the output coordinates within 8 bounds, f64 and f32. That each step is a gate identity is read from the chamber module doc, not run. |
 | D4.13 | yes | tests/sverif.rs::infidelity_small_angle_keeps_relative_accuracy tests exponents 1 through 8. |
 | D4.14 | yes (reading) for rx, ry, rz, kron, canonical_gate, kron_factor | Reading taken: the statement text says squared norm d per column, but a unitary column has squared norm 1, so the test checks each column sums to 1 within 1e-12 (the four columns of a 4 x 4 sum to d = 4). tests/sverif.rs::column_norms_and_determinism. The other gate functions are not covered by this test. |
 | D4.15 | SKIPPED | tests/sverif.rs::column_norms_and_determinism proves identical bits in two calls and on two threads for weyl_coordinates, kak_decompose and makhlin_invariants only; the other functions are not covered. |
@@ -91,11 +91,11 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D6.1 | rx only | rx documents radians, range, the f32 policy and the locator `missing`; tests/fn_docs.rs `rx_states_numeric_policy_and_missing_locator` checks it. Other functions: not reconciled in this row. |
 | D6.2 | rx only | src/gates.rs rx doc has a Numeric policy paragraph (caller type versus f64 computation); same test. Other functions: not reconciled. |
 | D6.3 | yes | Gate doctests: 70 passed; check_fn_docs requires an Examples section for every public function. |
-| D6.4 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
-| D6.5 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D6.4 | yes | recheck 3: tests/sverif.rs::citation_locators_are_missing_or_read passes. |
+| D6.5 | yes | recheck 3: tests/sverif.rs::guides_list_every_binding_function passes. |
 | D6.6 | no | F3: PLAN.md Later still lists Python and diamond distance, while python/ and src/distance.rs implementations exist. The owner edit of PLAN.md (Later section) is the only open step; no test or doc change remains. |
 | D7.1 | yes | python3 -I tools/check_fixtures.py: 5 files match MANIFEST; generator hashes included in that count. |
-| D7.2 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D7.2 | yes | recheck 3: tests/sverif.rs::oracle_generators_do_not_use_the_crate passes. |
 | D7.3 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D7.4 | yes | tests/sverif.rs::every_ignore_in_binding_crates_names_an_open_finding and every_cfg_feature_is_declared scan src, tests, capi, wasm, go, python, excel-xll, perl, matlab: no Rust ignore exists; each ignore or skip mark must name a finding; each cfg feature is declared in a Cargo.toml. |
 | D7.5 | yes | tests/replay_guard.rs naive-infidelity and naive-distance should_panic checks are included in gate. |
@@ -336,3 +336,16 @@ F3 — still open, grade B: D6.4, D6.5 and D6.6 are not closed; PLAN.md needs an
 Not run in this row: no code was changed; the gate result is given by the launcher.
 
 SVERIF: B 2026-12-09 b3f56f8c
+
+## Recheck 3: UNITARY-SVERIF-4-RECHECK-3
+
+Command: `cargo test --offline --test sverif`: 55 passed, 0 failed, 0 ignored. No test carries an `#[ignore]`, so no ignored test is turned on and no finding keeps an ignored failing test.
+Tools: tests/sverif/generated/fresh_points.tsv is unchanged; D2.5, D2.7 to D2.10, D2.12, D2.13 and D2.15 are yes with passing tests.
+Closed with evidence in this row: D4.12 (move replay), D6.4 (citation_locators_are_missing_or_read), D6.5 (guides_list_every_binding_function), D7.2 (oracle_generators_do_not_use_the_crate).
+F1 - CLOSED, unchanged.
+F2a - CLOSED as accepted (recorded decision); D2.19 stays no for the slice functions. The owner should confirm.
+F2 - still open, grade B. Still SKIPPED: D3.1 (range ends of Euler, special, symunitary, synthesis, operator_schmidt not called), D3.12 (no public input makes the polish not converge), D4.15 (determinism for three functions only), D4.16 (synthesis properties not tested), D7.3 (no tolerance audit test), D7.7 (no per-module test count check), D7.8 (cargo-mutants not run here). D6.1 and D6.2 are rx only.
+F3 - still open, grade B: D6.6 is no; the owner edit of PLAN.md (Later section) is the only open step. This row does not change PLAN.md.
+No code was found wrong in this check; no code was changed.
+
+SVERIF: B 2026-12-10 6b7d4231
