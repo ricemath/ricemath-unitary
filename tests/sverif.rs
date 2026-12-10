@@ -1682,7 +1682,8 @@ fn d2_slices<T: Float>() {
                     let f = process_fidelity(d, &common::cm(u), &common::cm(v))
                         .unwrap()
                         .to_f64();
-                    let want = (d as f64 * f + 1.0) / (d as f64 + 1.0);
+                    let dd = f64::from(u32::try_from(d).unwrap());
+                    let want = (dd * f + 1.0) / (dd + 1.0);
                     assert!(
                         common::within((y[0] - want).abs(), 4.0 * b),
                         "F_avg relation"
