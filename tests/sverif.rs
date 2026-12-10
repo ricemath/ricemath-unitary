@@ -1324,7 +1324,8 @@ fn citation_locators_are_missing_or_read() {
             } else if let Some(v) = l.strip_prefix("read:") {
                 seen += 1;
                 let read = v.trim();
-                let ok = loc == "missing" || read == "direct" || read == "via" || loc.contains("route");
+                let ok =
+                    loc == "missing" || read == "direct" || read == "via" || loc.contains("route");
                 if !ok {
                     bad.push(format!("{}: {loc} read {read}", path.display()));
                 }
@@ -1354,16 +1355,28 @@ fn guides_list_every_binding_function() {
             .cloned()
             .collect()
     };
-    assert!(miss(&c, &all).is_empty(), "c-api.md lacks {:?}", miss(&c, &all));
-    assert!(miss(&w, &all).is_empty(), "wasm.md lacks {:?}", miss(&w, &all));
-    let py = tree_text("python/pyrmathunitary", &["py"]);
+    assert!(
+        miss(&c, &all).is_empty(),
+        "c-api.md lacks {:?}",
+        miss(&c, &all)
+    );
+    assert!(
+        miss(&w, &all).is_empty(),
+        "wasm.md lacks {:?}",
+        miss(&w, &all)
+    );
+    let py = tree_text("python/pyrmathunitary", &["pyi"]);
     let bound: Vec<String> = all
         .iter()
         .filter(|f| py.contains(&format!("def {f}(")))
         .cloned()
         .collect();
     assert!(!bound.is_empty());
-    assert!(miss(&p, &bound).is_empty(), "python.md lacks {:?}", miss(&p, &bound));
+    assert!(
+        miss(&p, &bound).is_empty(),
+        "python.md lacks {:?}",
+        miss(&p, &bound)
+    );
 }
 
 /// D7.2: no oracle generator imports the crate or calls its binary.
@@ -1398,7 +1411,11 @@ fn oracle_generators_do_not_use_the_crate() {
 /// D6.6: the report names the owner edit of PLAN.md as the only open step.
 #[test]
 fn report_names_owner_edit_as_open_step_of_d66() {
-    let r = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/sverif/report.md")).unwrap();
+    let r = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/report.md"
+    ))
+    .unwrap();
     let row = r.lines().find(|l| l.starts_with("| D6.6 |")).unwrap();
     assert!(row.contains("owner edit"), "{row}");
     assert!(row.contains("only open step"), "{row}");
