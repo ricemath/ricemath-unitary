@@ -229,6 +229,145 @@ class Gen:
         OUT.write_text("".join(lines))
 
 
+D2_NEW = (
+    "special_unitary",
+    "symmetric_unitary_eigen",
+    "weyl_chamber",
+    "makhlin_from_weyl",
+    "kak_decompose",
+    "phase_invariant_shift",
+)
+FIDELITY = ("process_fidelity", "average_gate_fidelity", "average_gate_infidelity")
+
+
+def d2_line(fn: str, ints: tuple, args: list, o: list, x: list | None) -> str:
+    """Return one tsv line of a D2 row (scale as in Gen.emit)."""
+    sc = max(1.0, *(abs(v) for v in o), *(abs(a) for a in args))
+    cols = [
+        fn,
+        ";".join(map(str, ints)) or "-",
+        ";".join(repr(a) for a in args),
+        ";".join(f"{v:.17g}" for v in o),
+        repr(sc),
+        ";".join(f"{v:.17g}" for v in x) if x else "-",
+    ]
+    return "\t".join(cols) + "\n"
+
+
+def d2_rows() -> list:
+    """Return the rows of the statements D2.5, D2.7 to D2.10, D2.12, D2.13 and D2.15."""
+    g = Gen()
+    g.rng = np.random.default_rng(SEED + 2)
+    F, rng = g.F, g.rng
+    out = []
+
+    def add(fn: str, ints: tuple, args: list, o_fn: Callable, x_fn: Callable | None) -> None:
+        a = [r32(v) for v in args]
+        o = [float(v) for v in o_fn([mpmath.mpf(v) for v in a])]
+        x = x_fn(a) if x_fn else None
+        out.append(d2_line(fn, ints, a, o, x))
+
+    def numpy_special(a: list) -> list:
+        x = F.np_polar(F.npm(a, 4))
+        return F.npflat(x * np.exp(-1j * np.angle(np.linalg.det(x)) / 4))
+
+    def sym_o(a: list) -> list:
+        mm = F.to_mat(a, 4)
+        s = [[mm[max(i, j)][min(i, j)] for j in range(4)] for i in range(4)]
+        return [*F.sym_phases(mm), *F.flat(F.polar(s))]
+
+    def phases_of(u: np.ndarray) -> list:
+        x, _ = F.special(F.to_mat([r32(v) for v in flat(u)], 4))
+        y = F.to_magic(x)
+        return [float(v) for v in F.sym_phases(F.mul(F.tr(y), y))]
+
+    for _ in range(10):  # D2.5: det 1 and u / det^(1/4) up to a fourth root of unity
+        add(
+            "special_unitary",
+            (),
+            flat(g.haar(4)),
+            lambda a: F.flat(F.special(F.to_mat(a, 4))[0]),
+            numpy_special,
+        )
+    for _ in range(10):  # D2.7: m = O0 diag(e^(i p)) O0^T; o = phases, polar factor of m
+        q, _r = np.linalg.qr(rng.standard_normal((4, 4)))
+        m = q @ np.diag(np.exp(1j * rng.uniform(-3.0, 3.0, 4))) @ q.T
+        add(
+            "symmetric_unitary_eigen",
+            (),
+            flat(m),
+            sym_o,
+            lambda a: F.x_route("symmetric_unitary_eigen", [], a, EPS),
+        )
+    for _ in range(20):  # D2.8: the chamber reduction of fresh magic-basis phases
+        add("weyl_chamber", (), phases_of(g.haar(4)), lambda a: F.chamber(a, EPS), None)
+    for _ in range(20):  # D2.10: invariants from fresh chamber points
+        c = sorted(rng.uniform(0.0, PI / 4, 3), reverse=True)
+        c[2] *= rng.choice([-1, 1])
+        c[1] = max(c[1], abs(c[2]))
+        add("makhlin_from_weyl", (), c, F.makhlin_weyl, None)
+    for _ in range(20):  # D2.12: fresh SU(4) inputs
+        u = g.haar(4)
+        u = u / np.linalg.det(u) ** 0.25
+        add(
+            "kak_decompose",
+            (),
+            flat(u),
+            lambda a: F.weyl_of(F.to_mat(a, 4), EPS),
+            lambda a: F.x_route("kak_decompose", [], a, EPS),
+        )
+    for fn in FIDELITY:  # D2.13: d = 8 (d = 2, 4 are in the original rows)
+        for _ in range(20):
+            u, v = g.haar(8), g.haar(8)
+            add(
+                fn,
+                (8,),
+                flat(u) + flat(v),
+                lambda a, fn=fn: F.o_slice(fn, 8, a),
+                lambda a, fn=fn: F.x_route(fn, [8], a, EPS),
+            )
+    for k in range(10):  # D2.15: u and e^(i t) u
+        d = (2, 4)[k % 2]
+        u, t = g.haar(d), r32(rng.uniform(-PI, PI))
+        add("phase_invariant_shift", (d,), [*flat(u), t], lambda _a: [0.0], None)
+    return out
+
+
+def numpy_column(fn: str, d: int, a: list, o: float) -> str | None:
+    """Return the numpy value (route X) for the rows that had none, or None."""
+    n = 2 * d * d
+    arr = np.array(a, dtype=np.float64)
+    u = (arr[0:n:2] + 1j * arr[1:n:2]).reshape(d, d)
+    v = (arr[n::2] + 1j * arr[n + 1 :: 2]).reshape(d, d)
+    t = np.trace(u.conj().T @ v)
+    w = np.conj(t) / abs(t)
+    dd = np.linalg.norm(u - w * v) ** 2
+    if fn == "phase_invariant_distance":
+        return f"{math.sqrt(dd):.17g}"
+    if fn == "average_gate_infidelity" and o > 1e-6:  # near-equal pairs cancel in numpy
+        return f"{(dd / 2) * (d + abs(t)) / (d * (d + 1)):.17g}"
+    return None
+
+
+def d2_only() -> None:
+    """Replace the D2 rows of the tsv file; every other row stays as it is."""
+    keep = []
+    for line in OUT.read_text().splitlines(keepends=True):
+        f = line.rstrip("\n").split("\t")
+        if not line.startswith("#"):
+            if f[0] in D2_NEW or (f[0] in FIDELITY and f[1] == "8"):
+                continue
+            if f[0] in ("phase_invariant_distance", *FIDELITY) and f[1] in ("2", "4") and f[5] == "-":
+                x = numpy_column(f[0], int(f[1]), [float(v) for v in f[2].split(";")],
+                                 float(f[3].split(";")[0]))
+                if x:
+                    f[5] = x
+                    line = "\t".join(f) + "\n"
+        keep.append(line)
+    keep.extend(d2_rows())
+    OUT.write_text("".join(keep))
+
+
 EXTENSIONS = {
     "gates2": ("rxx", "ryy", "rzz", "cphase", "fsim", "controlled"),
     "euler_other": ("xyx_angles", "xzx_angles", "yzy_angles"),
@@ -489,9 +628,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--extensions-only", action="store_true")
+    ap.add_argument("--d2-only", action="store_true")
     opt = ap.parse_args()
     if opt.upstream_src:
         sys.path.insert(0, opt.upstream_src)
+    if opt.d2_only:
+        d2_only()
+        return
     if opt.extensions_only:
         extensions()
         return
