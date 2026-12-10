@@ -348,4 +348,4 @@ F2 - still open, grade B. Still SKIPPED: D3.1 (range ends of Euler, special, sym
 F3 - still open, grade B: D6.6 is no; the owner edit of PLAN.md (Later section) is the only open step. This row does not change PLAN.md.
 No code was found wrong in this check; no code was changed.
 
-SVERIF: B 2026-12-10 51b9f5e2
+SVERIF: B 2026-12-10 6b7d4231
