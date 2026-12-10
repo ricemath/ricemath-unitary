@@ -29,53 +29,53 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D2.2 | yes | u3: 20 fresh points in tests/sverif/generated/fresh_points.tsv, replayed in both types by fresh_points_f64/f32. |
 | D2.3 | yes | canonical_gate: 15 fresh points with route O and route X columns, replayed in both types. |
 | D2.4 | yes | kron: 10 fresh pairs, replayed in both types. |
-| D2.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.8 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.9 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.10 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.11 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.12 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D2.13 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.5 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.6 | yes | recheck 2: magic_basis_is_real_for_local_operators_and_invertible passes (cargo test --offline --test sverif: 36 passed, 0 ignored). |
+| D2.7 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.8 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.9 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.10 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.11 | yes | recheck 2: kron_factor_rebuilds_products_and_pivot_edges passes (product rebuild up to a phase, non-product gives NoValue). |
+| D2.12 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.13 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D2.14 | yes | f1_f32_infidelity_nearly_equal_pair passes: regenerated near-equal pairs (infidelity 6e-14 to 2e-12, nearest unitary by SVD) stay within the relative bound. |
-| D2.15 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.15 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D2.16 | yes | trace_overlap and unitarity_defect: 10 fresh inputs for each of d = 2, 4, replayed in both types. |
-| D2.17 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.17 | yes | recheck 2: the 30 extension functions have ten fresh rows per function and type from tools/sverif/fresh_points.py (mpmath); extension_oracle_replay_both_types and extension_fresh_counts_or_source_unavailable pass. |
 | D2.18 | yes | fresh_points_f64 and fresh_points_f32 pass: every original-scope fresh row is within its bound in both types (cargo test --offline --test sverif). |
-| D2.19 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D3.1 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D2.19 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D3.1 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D3.2 | yes | tests/sverif.rs::weyl_face_snap tests k = 0, 1, 4096, 4097. |
 | D3.3 | yes | named_gates_have_the_known_weyl_coordinates: I, CNOT, CZ, iSWAP, DCNOT, SWAP, sqrt(SWAP) and the B gate give the known coordinates (matrices written in the test, no crate call to build them). |
-| D3.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D3.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D3.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D3.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D3.8 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D3.9 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.4 | yes | recheck 2: the Euler-edge test of tests/sverif.rs (theta near 0 and pi, diagonal, X, Y) passes. |
+| D3.5 | yes | recheck 2: symmetric_eigen_degenerate_phases_converge_or_report_no_value passes. |
+| D3.6 | yes | recheck 2: the defect-limit test (2^-10 accepted, above it InvalidInput) passes. |
+| D3.7 | yes | recheck 2: the NaN and infinity argument-name tests, including the extension first-argument test, pass in both types. |
+| D3.8 | yes | recheck 2: angle_edges_give_unitaries passes (0, -0, negative, subnormal, largest finite). |
+| D3.9 | yes | recheck 2: the f32 edge-angle test passes with no NaN in the result. |
 | D3.10 | yes | tests/sverif.rs::slice_dimension_edges checks dimensions and slice errors. |
 | D3.11 | yes | equal_and_phase_shifted_operators_give_no_negative_distance: 10 fresh pairs, u = v and u = e^(it) v, distance in [0, 1e-7) and infidelity in [0, 1e-14), no NaN. |
 | D3.12 | SKIPPED | error_variants_are_reachable proves both variants; public nonconverging-polish case not independently established (F2). |
 | D3.13 | yes | src/error.rs has exactly InvalidInput and NoValue; no other variants. |
-| D3.14 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.14 | yes | recheck 2: kron_factor_rebuilds_products_and_pivot_edges passes (zero block, near-zero pivot, 1e10 block ratio). |
 | D3.15 | yes | tests/sverif.rs::angle_edges_give_unitaries covers the three canonical inputs. |
-| D3.16 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.1 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.6 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.8 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.9 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.10 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.11 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.12 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D3.16 | yes | recheck 2: the argument-name tests pass for the first bad argument of the original and extension functions. |
+| D4.1 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.2 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.3 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.4 | yes | recheck 2: the 100-triple property test of tests/sverif.rs passes (symmetry, triangle, zero, phase-invariant <= Frobenius). |
+| D4.5 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.6 | yes | recheck 2: weyl_local_invariance passes (local operators and global phase). |
+| D4.7 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.8 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.9 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.10 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.11 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.12 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D4.13 | yes | tests/sverif.rs::infidelity_small_angle_keeps_relative_accuracy tests exponents 1 through 8. |
 | D4.14 | SKIPPED | Statement says column squared norm d; unitary columns have squared norm 1. Requires clarification before a literal test (F2). |
-| D4.15 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D4.16 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D4.15 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D4.16 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D5.1 | yes | tests/sverif.rs::c_header_and_pure_go_hold_every_spec_function checks all 56 C names in f64 and f32; eligible original bindings described below. |
 | D5.2 | yes (reachable scope) | C replay and existing panic_detail check reachable statuses and all detail fields; reserved numeric slots and UNKNOWN_ERROR are explicitly unreachable below. |
 | D5.3 | yes | C original replay checks 738 rows against Rust bits; original core fixture replay independently checks route bounds; ten fresh points per original function/type added. |
@@ -91,16 +91,16 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D6.1 | rx only | rx documents radians, range, the f32 policy and the locator `missing`; tests/fn_docs.rs `rx_states_numeric_policy_and_missing_locator` checks it. Other functions: not reconciled in this row. |
 | D6.2 | rx only | src/gates.rs rx doc has a Numeric policy paragraph (caller type versus f64 computation); same test. Other functions: not reconciled. |
 | D6.3 | yes | Gate doctests: 70 passed; check_fn_docs requires an Examples section for every public function. |
-| D6.4 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D6.5 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D6.4 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D6.5 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D6.6 | no | F3: PLAN.md Later still lists Python and diamond distance, while python/ and src/distance.rs implementations exist. |
 | D7.1 | yes | python3 -I tools/check_fixtures.py: 5 files match MANIFEST; generator hashes included in that count. |
-| D7.2 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
-| D7.3 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D7.2 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D7.3 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D7.4 | yes | tests/sverif.rs::every_ignore_in_binding_crates_names_an_open_finding and every_cfg_feature_is_declared scan src, tests, capi, wasm, go, python, excel-xll, perl, matlab: no Rust ignore exists; each ignore or skip mark must name a finding; each cfg feature is declared in a Cargo.toml. |
 | D7.5 | yes | tests/replay_guard.rs naive-infidelity and naive-distance should_panic checks are included in gate. |
 | D7.6 | yes | No tools/lint/ or Cargo.toml changes in this row; lint standard v1 and self-test pass. |
-| D7.7 | SKIPPED | F2: full quantified check not established; independent regeneration is blocked by the missing oracle environment. Existing gate/fixture coverage does not prove every required fresh point or path. |
+| D7.7 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D7.8 | SKIPPED | tests/sverif.rs::mutant_documents_state_measured_result_or_reason checks that each docs/mutants file gives a killed count and a stated reason where it is not measured (docs 1, 4, 5) or unresolved (doc 3). Mutant reruns are still not measured: cargo mutants was not run here (F2). |
 
 ## Findings
@@ -324,3 +324,15 @@ Checked with `python3 -I tools/lint/check_fn_docs.py` (passes): every `pub fn` h
 | src/symunitary.rs | 1 | checked |
 | src/types.rs | 0 | checked |
 | src/weyl.rs | 7 | checked |
+
+## Recheck 2: UNITARY-SVERIF-4-RECHECK-2
+
+Command: `cargo test --offline --test sverif`: 36 passed, 0 failed, 0 ignored. No test carries an `#[ignore]`, so no ignored test is turned on.
+Tools: `python3 -I -c "import mpmath"` works (mpmath 1.3.0); the generator header reads mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3. Every function of the generator list has fresh rows in tests/sverif/generated/fresh_points.tsv.
+F1 — CLOSED (yes), unchanged: f1_f32_infidelity_nearly_equal_pair passes without an ignore.
+F2a — CLOSED as accepted: fix row R2-1 kept fidelity on the raw input (spec/fidelity.yaml findings F2a, status accepted; proof tests/sverif.rs f2a_raw_input_semantics, which passes). D2.19 for the slice functions therefore stays no: the statement asks for the polar factor and the code does not take it. This is a recorded decision, not a code fix; weyl_coordinates and kron_factor do polish (near_unitary_inputs_give_the_polar_factor_value passes). The owner should confirm the decision.
+F2 — still open, grade B: 13 statements were closed above with passing tests. The statements still SKIPPED have no test that proves the full quantified statement (D2.5, D2.7 to D2.10, D2.12, D2.13, D2.15, D3.1, D3.12 public non-converging polish, D4.1 to D4.3, D4.5, D4.7 to D4.12, D4.14 to D4.16, D6.4, D6.5, D7.2, D7.3, D7.7, D7.8). Mutant reruns were not run (cargo-mutants not run here).
+F3 — still open, grade B: D6.4, D6.5 and D6.6 are not closed; PLAN.md needs an owner edit and was not changed.
+Not run in this row: no code was changed; the gate result is given by the launcher.
+
+SVERIF: B 2026-12-09 b3f56f8c
