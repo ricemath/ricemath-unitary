@@ -1,0 +1,1 @@
+- Plan: add fresh-stream export + mkdir before replay.mjs in npm.yml (mirror tools/gate.sh 213-214). Keep <=15 changed lines.

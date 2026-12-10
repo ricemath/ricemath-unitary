@@ -31,6 +31,9 @@ jobs:
         run: |
           mkdir -p target/wasm
           cargo run --locked --quiet -p ricemath-unitary-wasm --example fixture_results > target/wasm/fixture_results.tsv
+          mkdir -p target/binding-checks
+          export RICEMATH_UNITARY_FRESH_RESULTS="$PWD/target/binding-checks/fresh.tsv"
+          cargo test --locked -p ricemath-unitary-capi --test replay binding_fresh_points -- --nocapture > "$RICEMATH_UNITARY_FRESH_RESULTS"
           node wasm/tests/replay.mjs wasm/js/ricemath_unitary_wasm.wasm < target/wasm/fixture_results.tsv
       - run: node --test wasm/tests/package.mjs
       - name: Check that the tag is npm-v and the version of wasm/js/package.json
