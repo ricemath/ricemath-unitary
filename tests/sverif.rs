@@ -1581,3 +1581,156 @@ fn column_norms_and_determinism() {
         assert_eq!(first, h.join().unwrap());
     }
 }
+
+fn mul_dd(d: usize, a: &[Complex<f64>], b: &[Complex<f64>]) -> Vec<Complex<f64>> {
+    let mut out = vec![Complex::<f64>::zero(); d * d];
+    for i in 0..d {
+        for j in 0..d {
+            let mut t = Complex::<f64>::zero();
+            for k in 0..d {
+                t = t + a[i * d + k] * b[k * d + j];
+            }
+            out[i * d + j] = t;
+        }
+    }
+    out
+}
+
+fn mul4(a: &Mat4<f64>, b: &Mat4<f64>) -> Mat4<f64> {
+    let flat = |m: &Mat4<f64>| -> Vec<Complex<f64>> { m.iter().flatten().copied().collect() };
+    let p = mul_dd(4, &flat(a), &flat(b));
+    let mut out = *a;
+    for (i, row) in out.iter_mut().enumerate() {
+        for (j, x) in row.iter_mut().enumerate() {
+            *x = p[i * 4 + j];
+        }
+    }
+    out
+}
+
+/// D4.5: the fidelities and both distances are unchanged when u and v are multiplied by a common
+/// unitary, for d = 2, 4, 8.
+#[test]
+fn common_unitary_leaves_fidelity_and_distance_unchanged() {
+    let mut s = 505_u64;
+    for d in [2_usize, 4, 8] {
+        for _ in 0..20 {
+            let (u, v, w) = (
+                gs_unitary(d, &mut s),
+                gs_unitary(d, &mut s),
+                gs_unitary(d, &mut s),
+            );
+            let (wu, wv) = (mul_dd(d, &w, &u), mul_dd(d, &w, &v));
+            let pairs = [
+                (
+                    process_fidelity(d, &u, &v).unwrap(),
+                    process_fidelity(d, &wu, &wv).unwrap(),
+                ),
+                (
+                    average_gate_fidelity(d, &u, &v).unwrap(),
+                    average_gate_fidelity(d, &wu, &wv).unwrap(),
+                ),
+                (
+                    frobenius_distance(d, &u, &v).unwrap(),
+                    frobenius_distance(d, &wu, &wv).unwrap(),
+                ),
+                (
+                    phase_invariant_distance(d, &u, &v).unwrap(),
+                    phase_invariant_distance(d, &wu, &wv).unwrap(),
+                ),
+            ];
+            for (a, b) in pairs {
+                assert!((a - b).abs() < 1e-11, "d={d} {a} {b}");
+            }
+        }
+    }
+}
+
+/// D3.1 for the specs other than fidelity and distance: each range_note end gives the value or
+/// the error the spec names.
+#[test]
+fn range_note_ends_of_the_other_specs() {
+    let mut s = 31_u64;
+    for d in [1_usize, ricemath_unitary::MAX_DIM] {
+        let u = gs_unitary(d, &mut s);
+        assert!(trace_overlap(d, &u, &u).is_ok());
+        assert!(unitarity_defect(d, &u).unwrap() < 1e-10);
+    }
+    for d in [0_usize, ricemath_unitary::MAX_DIM + 1] {
+        let u = vec![Complex::<f64>::zero(); d * d];
+        assert!(matches!(
+            trace_overlap(d, &u, &u),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            unitarity_defect(d, &u),
+            Err(Error::InvalidInput { .. })
+        ));
+    }
+    let dd = ricemath_unitary::distance::diamond_distance_from_phases::<f64>;
+    assert!(dd(&[0.3]).is_ok());
+    assert!(dd(&[0.1; 16]).is_ok());
+    assert!(matches!(dd(&[]), Err(Error::InvalidInput { .. })));
+    assert!(matches!(dd(&[0.1; 17]), Err(Error::InvalidInput { .. })));
+    assert!(matches!(dd(&[f64::NAN]), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        ricemath_unitary::weyl_chamber([f64::INFINITY, 0.0, 0.0, 0.0]),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(rx(f64::NAN), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        canonical_gate(0.1, f64::INFINITY, 0.2),
+        Err(Error::InvalidInput { .. })
+    ));
+    let cnot = canonical_gate(core::f64::consts::FRAC_PI_4, 0.0, 0.0).unwrap();
+    assert!(matches!(
+        ricemath_unitary::weyl::cnot_count(&cnot, -1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        ricemath_unitary::invariants::locally_equivalent(&cnot, &cnot, f64::NAN),
+        Err(Error::InvalidInput { .. })
+    ));
+}
+
+/// D4.7 and D4.16: Makhlin invariants and the class functions on local equivalents.
+#[test]
+fn makhlin_and_class_properties() {
+    use ricemath_unitary::invariants::{entangling_power, locally_equivalent};
+    let mut s = 707_u64;
+    let q = core::f64::consts::FRAC_PI_4;
+    let cnot = canonical_gate(q, 0.0, 0.0).unwrap();
+    let swap = canonical_gate(q, q, q).unwrap();
+    for _ in 0..20 {
+        let u = rand_u4(&mut s);
+        let l = kron(&rand_u::<f64>(&mut s), &rand_u::<f64>(&mut s)).unwrap();
+        let r = kron(&rand_u::<f64>(&mut s), &rand_u::<f64>(&mut s)).unwrap();
+        let v = mul4(&mul4(&l, &u), &r);
+        let (a, b) = (
+            makhlin_invariants(&u).unwrap(),
+            makhlin_invariants(&v).unwrap(),
+        );
+        let m = ricemath_unitary::makhlin_from_weyl(weyl_coordinates(&u).unwrap()).unwrap();
+        for k in 0..3 {
+            assert!((a[k] - b[k]).abs() < 1e-9, "{a:?} {b:?}");
+            assert!((a[k] - m[k]).abs() < 1e-8, "{a:?} {m:?}");
+        }
+        assert!(locally_equivalent(&u, &v, 1e-8).unwrap());
+        let ep = entangling_power(&u).unwrap();
+        assert!((-1e-12..=2.0 / 9.0 + 1e-12).contains(&ep));
+        assert!((ep - entangling_power(&v).unwrap()).abs() < 1e-9);
+        assert_eq!(
+            ricemath_unitary::weyl::cnot_count(&u, 1e-9).unwrap(),
+            ricemath_unitary::weyl::cnot_count(&v, 1e-9).unwrap()
+        );
+    }
+    let (mc, ms) = (
+        makhlin_invariants(&cnot).unwrap(),
+        makhlin_invariants(&swap).unwrap(),
+    );
+    assert!((0..3).any(|k| (mc[k] - ms[k]).abs() > 0.1));
+    assert!(!locally_equivalent(&cnot, &swap, 1e-8).unwrap());
+    assert_eq!(ricemath_unitary::weyl::cnot_count(&cnot, 1e-9).unwrap(), 1);
+    assert_eq!(ricemath_unitary::weyl::cnot_count(&swap, 1e-9).unwrap(), 3);
+    assert!(entangling_power(&swap).unwrap().abs() < 1e-9);
+}
