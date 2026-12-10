@@ -1371,7 +1371,7 @@ fn guides_list_every_binding_function() {
         .filter(|f| py.contains(&format!("def {f}(")))
         .cloned()
         .collect();
-    assert!(!bound.is_empty());
+    assert!(bound.len() > 20, "bound: {bound:?}");
     assert!(
         miss(&p, &bound).is_empty(),
         "python.md lacks {:?}",
