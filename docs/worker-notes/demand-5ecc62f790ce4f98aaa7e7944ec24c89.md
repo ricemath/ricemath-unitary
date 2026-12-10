@@ -1,1 +1,2 @@
 - Plan: add fresh-stream export + mkdir before replay.mjs in npm.yml (mirror tools/gate.sh 213-214). Keep <=15 changed lines.
+- 2026-12-10T05:25:58Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-5ecc62f790ce4f98aaa7e7944ec24c89.md.
