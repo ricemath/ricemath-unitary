@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
+	"ricemath.com/unitary/internal/fixture"
 )
 
 // Numeric fields accept nan, inf and -inf; dash lists are empty; args round to T.
@@ -135,7 +135,7 @@ func replay[T Float](t replaySink, function string, f func(string, []int, []T) (
 	if is32[T]() {
 		file = "values_f32.tsv"
 	}
-	table := must(fixture.Read("../tests/fixtures/" + file))
+	table := must(fixture.Read("testdata/fixtures/" + file))
 	var report replayReport
 	var failures []string
 	for _, row := range table.Rows {

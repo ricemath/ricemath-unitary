@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	unitary "github.com/ricemath/ricemath-unitary-rust/go"
+	unitary "ricemath.com/unitary"
 )
 
 func ExampleWeylChamber() {

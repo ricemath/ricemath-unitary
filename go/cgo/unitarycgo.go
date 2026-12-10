@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package unitarycgo
 
@@ -53,7 +53,7 @@ import "C"
 import (
 	"fmt"
 
-	unitary "github.com/ricemath/ricemath-unitary-rust/go"
+	unitary "ricemath.com/unitary"
 )
 
 type result[T unitary.Float] struct {

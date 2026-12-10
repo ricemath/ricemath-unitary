@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
+	"ricemath.com/unitary/internal/fixture"
 )
 
 type eulerFunc[T Float] func(Mat2[T]) (EulerAngles[T], error)
@@ -184,7 +184,7 @@ func replayExtraEuler[T Float](t *testing.T, group string, f func(string, Mat2[T
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	table := must(fixture.Read("../tests/data/euler_" + group + suffix + ".tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/data/euler_"+group+suffix+".tsv")))
 	reports := map[string]replayReport{}
 	for _, row := range table.Rows {
 		name := row[0]
