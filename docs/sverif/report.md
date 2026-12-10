@@ -44,7 +44,7 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D2.17 | yes | recheck 2: the 30 extension functions have ten fresh rows per function and type from tools/sverif/fresh_points.py (mpmath); extension_oracle_replay_both_types and extension_fresh_counts_or_source_unavailable pass. |
 | D2.18 | yes | fresh_points_f64 and fresh_points_f32 pass: every original-scope fresh row is within its bound in both types (cargo test --offline --test sverif). |
 | D2.19 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
-| D3.1 | SKIPPED | Partly proved: tests/sverif.rs::dimension_range_ends_of_fidelity_and_distance calls d = 0, 1, MAX_DIM and MAX_DIM + 1 for the fidelity and distance specs. The range_note ends of the other specs are not exercised. |
+| D3.1 | SKIPPED | Partly proved: dimension_range_ends_of_fidelity_and_distance and range_note_ends_of_the_other_specs (tests/sverif.rs) call both ends for fidelity, distance, overlap, diamond phases (0, 1, 16, 17), weyl_chamber, rx, canonical_gate, cnot_count tol and locally_equivalent tol. The ends of the remaining specs (Euler, special, symunitary, synthesis, operator_schmidt) are not called as range ends. |
 | D3.2 | yes | tests/sverif.rs::weyl_face_snap tests k = 0, 1, 4096, 4097. |
 | D3.3 | yes | named_gates_have_the_known_weyl_coordinates: I, CNOT, CZ, iSWAP, DCNOT, SWAP, sqrt(SWAP) and the B gate give the known coordinates (matrices written in the test, no crate call to build them). |
 | D3.4 | yes | recheck 2: the Euler-edge test of tests/sverif.rs (theta near 0 and pi, diagonal, X, Y) passes. |
@@ -64,9 +64,9 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D4.2 | yes | tests/sverif.rs::fidelity_properties_for_d_2_4_8: F_avg = (d F_pro + 1)/(d + 1) within 1e-13 for d = 2, 4, 8. |
 | D4.3 | yes | tests/sverif.rs::fidelity_properties_for_d_2_4_8: F_pro(u,u) = 1, symmetry, and average_gate_infidelity(u, u e^(it)) = 0 within 1e-13 for d = 2, 4, 8. |
 | D4.4 | yes | recheck 2: the 100-triple property test of tests/sverif.rs passes (symmetry, triangle, zero, phase-invariant <= Frobenius). |
-| D4.5 | SKIPPED | Distance invariance under a common unitary is proved for d = 2 only (fidelity_and_distance_properties); fidelity invariance and other d are not tested. |
+| D4.5 | yes | tests/sverif.rs::common_unitary_leaves_fidelity_and_distance_unchanged: 20 fresh triples per d = 2, 4, 8; both fidelities and both distances equal for (u, v) and (wu, wv) within 1e-11. |
 | D4.6 | yes | recheck 2: weyl_local_invariance passes (local operators and global phase). |
-| D4.7 | SKIPPED | Not covered by a new test in this row (Makhlin equality for locally equivalent operators, CNOT and SWAP differing, and makhlin_from_weyl agreement). |
+| D4.7 | yes | tests/sverif.rs::makhlin_and_class_properties: 20 fresh operators; Makhlin invariants equal for locally equivalent operators (1e-9) and agree with makhlin_from_weyl(weyl_coordinates) (1e-8); CNOT and SWAP differ. |
 | D4.8 | yes | tests/sverif.rs::round_trips_euler_kak_magic: 50 fresh inputs; ZYZ, ZXZ and U3 rebuild the input up to the phase within 1e-12; u3_angles(u3(t,p,l)) = (t,p,l) for 0.05 < t < 3.05. |
 | D4.9 | yes | tests/sverif.rs::round_trips_euler_kak_magic: KAK rebuild of 50 fresh inputs within 1e-10; kron(a,b) gives c = 0 (1e-7); CNOT gives (pi/4, 0, 0) within 1e-9. |
 | D4.10 | yes | tests/sverif.rs::round_trips_euler_kak_magic: from_magic_basis(magic_basis(u)) = u within 1e-13 on 50 fresh inputs; realness for local operators is proved by magic_basis_is_real_for_local_operators_and_invertible. |
@@ -75,7 +75,7 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D4.13 | yes | tests/sverif.rs::infidelity_small_angle_keeps_relative_accuracy tests exponents 1 through 8. |
 | D4.14 | yes (reading) for rx, ry, rz, kron, canonical_gate, kron_factor | Reading taken: the statement text says squared norm d per column, but a unitary column has squared norm 1, so the test checks each column sums to 1 within 1e-12 (the four columns of a 4 x 4 sum to d = 4). tests/sverif.rs::column_norms_and_determinism. The other gate functions are not covered by this test. |
 | D4.15 | SKIPPED | tests/sverif.rs::column_norms_and_determinism proves identical bits in two calls and on two threads for weyl_coordinates, kak_decompose and makhlin_invariants only; the other functions are not covered. |
-| D4.16 | SKIPPED | Not covered in this row: entangling power, locally_equivalent, cnot_count and synthesis properties are not tested here. |
+| D4.16 | SKIPPED | Partly proved by tests/sverif.rs::makhlin_and_class_properties: entangling power in [0, 2/9] and local invariance, locally_equivalent true for local equivalents and false for CNOT vs SWAP, cnot_count equal for local equivalents, 1 for CNOT and 3 for SWAP. Synthesis properties are not tested. |
 | D5.1 | yes | tests/sverif.rs::c_header_and_pure_go_hold_every_spec_function checks all 56 C names in f64 and f32; eligible original bindings described below. |
 | D5.2 | yes (reachable scope) | C replay and existing panic_detail check reachable statuses and all detail fields; reserved numeric slots and UNKNOWN_ERROR are explicitly unreachable below. |
 | D5.3 | yes | C original replay checks 738 rows against Rust bits; original core fixture replay independently checks route bounds; ten fresh points per original function/type added. |
