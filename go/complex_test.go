@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
+	"ricemath.com/unitary/internal/fixture"
 )
 
 func sameComplex[T Float](t *testing.T, got, want Complex[T]) {
@@ -44,7 +44,7 @@ func TestComplexFixtureReplay(t *testing.T) {
 
 func replayDefects[T Float](t *testing.T, file string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}

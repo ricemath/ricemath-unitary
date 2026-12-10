@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
+	"ricemath.com/unitary/internal/fixture"
 )
 
 func gateCall[T Float](name string, a []T) ([]T, error) {
@@ -57,7 +57,7 @@ func replayGateData[T Float](t *testing.T, file string, call func(string, []T) (
 	if is32[T]() {
 		file += "_f32"
 	}
-	table := must(fixture.Read("../tests/data/" + file + ".tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+file+".tsv")))
 	report := replayReport{}
 	for _, row := range table.Rows {
 		field := func(n string) string { return row[table.Col(n)] }

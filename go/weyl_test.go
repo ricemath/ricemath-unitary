@@ -2,12 +2,11 @@ package unitary
 
 import (
 	"io/fs"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
+	"ricemath.com/unitary/internal/fixture"
 )
 
 func weylCall[T Float](name string, a []T) ([]T, error) {
@@ -53,7 +52,7 @@ func extraWeylReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		file += "_f32"
 	}
-	table := must(fixture.Read("../tests/data/" + file + ".tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+file+".tsv")))
 	r := replayReport{}
 	for _, row := range table.Rows {
 		name := row[table.Col("function")]
@@ -127,7 +126,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn (\w+)`)
 	seen := map[string]bool{}
 	for _, module := range strings.Fields("chamber distance euler_zxz euler_zyz fidelity gates invariants kak local overlap special symunitary weyl") {
-		data := must(fs.ReadFile(os.DirFS("../src"), module+".rs"))
+		data := must(fs.ReadFile(repoDir(t, "src"), module+".rs"))
 		body := strings.SplitN(string(data), "#[cfg(test)]", 2)[0]
 		for _, match := range pattern.FindAllStringSubmatch(body, -1) {
 			name := match[1]
