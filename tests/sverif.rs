@@ -1646,10 +1646,16 @@ fn common_unitary_leaves_fidelity_and_distance_unchanged() {
     }
 }
 
-/// D3.1 for the specs other than fidelity and distance: each range_note end gives the value or
+/// D3.1 for the specs other than fidelity and distance: each `range_note` end gives the value or
 /// the error the spec names.
 #[test]
 fn range_note_ends_of_the_other_specs() {
+    range_note_dimension_ends();
+    range_note_phase_ends();
+    range_note_finite_ends();
+}
+
+fn range_note_dimension_ends() {
     let mut s = 31_u64;
     for d in [1_usize, ricemath_unitary::MAX_DIM] {
         let u = gs_unitary(d, &mut s);
@@ -1667,12 +1673,18 @@ fn range_note_ends_of_the_other_specs() {
             Err(Error::InvalidInput { .. })
         ));
     }
+}
+
+fn range_note_phase_ends() {
     let dd = ricemath_unitary::distance::diamond_distance_from_phases::<f64>;
     assert!(dd(&[0.3]).is_ok());
     assert!(dd(&[0.1; 16]).is_ok());
     assert!(matches!(dd(&[]), Err(Error::InvalidInput { .. })));
     assert!(matches!(dd(&[0.1; 17]), Err(Error::InvalidInput { .. })));
     assert!(matches!(dd(&[f64::NAN]), Err(Error::InvalidInput { .. })));
+}
+
+fn range_note_finite_ends() {
     assert!(matches!(
         ricemath_unitary::weyl_chamber([f64::INFINITY, 0.0, 0.0, 0.0]),
         Err(Error::InvalidInput { .. })
