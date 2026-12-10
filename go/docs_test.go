@@ -1,6 +1,7 @@
 package unitary
 
 import (
+	"io/fs"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -103,7 +104,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 // goFile reads a file of the module folder; tests run in that folder.
 func goFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +249,7 @@ func TestGoFolderHasNoReplaceLine(t *testing.T) {
 	}
 	for _, entry := range entries {
 		name := entry.Name()
-		if entry.IsDir() || !(strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".go") || name == "go.mod") {
+		if entry.IsDir() || (!strings.HasSuffix(name, ".md") && !strings.HasSuffix(name, ".go") && name != "go.mod") {
 			continue
 		}
 		text := goFile(t, name)
