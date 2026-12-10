@@ -30,7 +30,7 @@ func TestComplexModulusAndFlags(t *testing.T) {
 
 func TestComplexArgumentAndUnitNumbers(t *testing.T) {
 	for _, z := range []Complex[float64]{NewComplex(-1.0, 0.0), NewComplex(-1.0, math.Copysign(0, -1))} {
-		assertChecks(t, !(math.Float64bits(z.Arg()) != math.Float64bits(math.Pi)))
+		assertChecks(t, math.Float64bits(z.Arg()) == math.Float64bits(math.Pi))
 	}
 	assertChecks(t, !(math.Float64bits(NewComplex(math.Copysign(0, -1), math.Copysign(0, -1)).Arg()) != 0 || NewComplex(float32(0), float32(2)).Arg() != float32(math.Pi/2)))
 	sameComplex(t, ComplexCis(0.0), ComplexOne[float64]())

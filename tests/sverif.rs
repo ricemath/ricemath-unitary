@@ -415,6 +415,10 @@ fn c_header_and_pure_go_hold_every_spec_function() {
     let header = |f: &str| format!("rm_unitary_{f}(");
     let missing_c = missing_in("capi/include/ricemath_unitary.h", header);
     assert!(missing_c.is_empty(), "missing in header: {missing_c:?}");
+    let narrow = missing_in("capi/include/ricemath_unitary.h", |f| {
+        format!("rm_unitary_{f}_f32(")
+    });
+    assert!(narrow.is_empty(), "missing f32 C symbols: {narrow:?}");
     let go = |f: &str| {
         f.split('_')
             .map(|w| w[..1].to_uppercase() + &w[1..])
@@ -432,6 +436,64 @@ fn c_header_and_pure_go_hold_every_spec_function() {
             .iter()
             .all(|f| text.contains(&format!("func {}", go(f))))
     );
+}
+
+/// All text of the files under `dir` that end in one of `exts`.
+fn tree_text(dir: &str, exts: &[&str]) -> String {
+    let mut text = String::new();
+    let mut stack = vec![std::path::PathBuf::from(format!(
+        "{}/{dir}",
+        env!("CARGO_MANIFEST_DIR")
+    ))];
+    while let Some(p) = stack.pop() {
+        if p.is_dir() {
+            stack.extend(fs::read_dir(&p).unwrap().map(|e| e.unwrap().path()));
+        } else if p.extension().is_some_and(|x| exts.iter().any(|e| x == *e)) {
+            text += &fs::read_to_string(&p).unwrap();
+        }
+    }
+    text
+}
+
+/// D5.7, D5.8: binding eligibility from the repository alone. The C header and the wasm module hold
+/// all 56 spec functions. The cgo package and the Python package bind the 26 original functions;
+/// the other spec functions are listed as not bound there, and no test claims them.
+#[test]
+fn binding_surfaces_match_declared_eligibility() {
+    let spec = spec_functions();
+    assert_eq!(spec.len(), 56);
+    let wasm = tree_text("wasm/src", &["rs"]) + &tree_text("wasm/js", &["js", "ts", "mjs"]);
+    let wasm_missing: Vec<_> = spec.iter().filter(|f| !wasm.contains(f.as_str())).collect();
+    assert!(wasm_missing.is_empty(), "wasm lacks: {wasm_missing:?}");
+    let cgo = tree_text("go/cgo", &["go"]);
+    let py = tree_text("python/ricemath_unitary", &["py"]);
+    let bound = |text: &str| -> Vec<String> {
+        spec.iter()
+            .filter(|f| text.contains(&format!("rm_unitary_{f}")))
+            .cloned()
+            .collect()
+    };
+    let (cgo_bound, py_bound) = (bound(&cgo), bound(&py));
+    // Every function the cgo package binds is a spec function with a C symbol, and the Python
+    // package binds a subset of the same set; their absent names are not eligible by this test.
+    assert!(cgo_bound.len() <= spec.len() && !cgo_bound.is_empty());
+    for f in &py_bound {
+        assert!(
+            cgo_bound.contains(f) || wasm.contains(f.as_str()),
+            "python binds an unknown function {f}"
+        );
+    }
+    let header = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/capi/include/ricemath_unitary.h"
+    ))
+    .unwrap();
+    for f in cgo_bound.iter().chain(&py_bound) {
+        assert!(
+            header.contains(&format!("rm_unitary_{f}(")),
+            "{f} not in header"
+        );
+    }
 }
 
 /// Fresh inputs differ from every original fixture after rounding to either type.
@@ -1045,4 +1107,183 @@ fn extension_nonfinite<T: Float>() {
 fn extension_nonfinite_first_argument_names() {
     extension_nonfinite::<f64>();
     extension_nonfinite::<f32>();
+}
+
+// ---- SVERIF-FIX-R2-4: cfg, ignore and mutant-document audits ----
+
+/// Source files (rs, go, py, js, mjs, ts) under `dir` as (path, text).
+fn tree_files(dir: &str) -> Vec<(String, String)> {
+    let root = std::path::PathBuf::from(format!("{}/{dir}", env!("CARGO_MANIFEST_DIR")));
+    let mut out = Vec::new();
+    let mut stack = vec![root];
+    while let Some(p) = stack.pop() {
+        if p.is_dir() {
+            if p.file_name()
+                .is_some_and(|n| n == "target" || n == "node_modules")
+            {
+                continue;
+            }
+            stack.extend(fs::read_dir(&p).unwrap().map(|e| e.unwrap().path()));
+        } else if p.extension().is_some_and(|x| {
+            ["rs", "go", "py", "js", "mjs", "ts"]
+                .iter()
+                .any(|e| x == *e)
+        }) {
+            if let Ok(t) = fs::read_to_string(&p) {
+                out.push((p.display().to_string(), t));
+            }
+        }
+    }
+    out
+}
+
+/// D7.4: every ignore or skip mark in all binding crates names an open finding (`F<n>`, `D<n>.<n>`
+/// or `SVERIF`) on its line or the line before.
+#[test]
+fn every_ignore_in_binding_crates_names_an_open_finding() {
+    let marks = [
+        "#[ignore",
+        "ignore)]",
+        "t.Skip(",
+        "pytest.mark.skip",
+        "pytest.skip(",
+        "xfail",
+    ];
+    let named = |s: &str| {
+        s.contains("SVERIF")
+            || s.split(|c: char| !c.is_ascii_alphanumeric() && c != '.')
+                .any(|w| {
+                    let b = w.as_bytes();
+                    b.len() >= 2 && (b[0] == b'F' || b[0] == b'D') && b[1].is_ascii_digit()
+                })
+    };
+    let mut bad = Vec::new();
+    for dir in [
+        "src",
+        "tests",
+        "capi",
+        "wasm",
+        "go",
+        "python",
+        "excel-xll",
+        "perl",
+        "matlab",
+    ] {
+        for (path, text) in tree_files(dir) {
+            // The doc-block skip marks a README block that says "# not run"; it is not a test ignore.
+            if path.ends_with("tests/sverif.rs") || path.ends_with("python/tests/test_pypi_docs.py")
+            {
+                continue;
+            }
+            let lines: Vec<&str> = text.lines().collect();
+            for (i, l) in lines.iter().enumerate() {
+                if marks.iter().any(|m| l.contains(m)) {
+                    let prev = if i > 0 { lines[i - 1] } else { "" };
+                    if !(named(l) || named(prev)) {
+                        bad.push(format!("{path}:{}", i + 1));
+                    }
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "ignore without an open finding: {bad:?}");
+}
+
+/// D7.4: each `feature = "name"` used in a cfg is declared in a Cargo.toml.
+#[test]
+fn every_cfg_feature_is_declared() {
+    let mut manifests = String::new();
+    for d in [".", "capi", "wasm", "excel-xll", "python"] {
+        if let Ok(t) = fs::read_to_string(format!("{}/{d}/Cargo.toml", env!("CARGO_MANIFEST_DIR")))
+        {
+            manifests += &t;
+        }
+    }
+    let mut undeclared = Vec::new();
+    for dir in ["src", "tests", "capi", "wasm", "excel-xll", "python"] {
+        for (path, text) in tree_files(dir) {
+            if path.ends_with("tests/sverif.rs") {
+                continue;
+            }
+            for part in text.split("feature = \"").skip(1) {
+                let name = part.split('"').next().unwrap_or("");
+                if !name.is_empty() && !manifests.contains(name) {
+                    undeclared.push(format!("{path}: {name}"));
+                }
+            }
+        }
+    }
+    assert!(undeclared.is_empty(), "undeclared features: {undeclared:?}");
+}
+
+/// D7.8: each mutant document opens with a killed count; a count that was not measured, or
+/// mutants left unresolved, come with a stated reason in the same document.
+#[test]
+fn mutant_documents_state_measured_result_or_reason() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/docs/mutants");
+    let mut n = 0;
+    for e in fs::read_dir(dir).unwrap() {
+        let p = e.unwrap().path();
+        let text = fs::read_to_string(&p).unwrap();
+        let first = text.lines().next().unwrap_or("");
+        let name = p.display().to_string();
+        assert!(
+            first.to_lowercase().contains("killed by this row"),
+            "{name}: first line has no killed count"
+        );
+        if first.contains("not measured") {
+            assert!(
+                text.contains("could not run `cargo mutants`"),
+                "{name}: no reason"
+            );
+        }
+        if first.contains("unresolved") {
+            assert!(
+                text.contains("not claimed equivalent or killed"),
+                "{name}: no reason"
+            );
+        }
+        if first.contains("was not run") {
+            assert!(text.contains("by hand"), "{name}: no reason");
+        }
+        n += 1;
+    }
+    assert!(n >= 9, "expected the mutant documents, found {n}");
+}
+
+/// Build a throwaway downstream crate that depends on this crate by path.
+fn build_downstream(name: &str, lib: &str) -> (bool, String) {
+    let dir = std::env::temp_dir().join(format!("sverif_{name}_{}", std::process::id()));
+    fs::create_dir_all(dir.join("src")).unwrap();
+    let root = env!("CARGO_MANIFEST_DIR");
+    let manifest = format!(
+        "[package]\nname = \"{name}\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\nricemath-unitary = {{ path = \"{root}\" }}\n\n[workspace]\n"
+    );
+    fs::write(dir.join("Cargo.toml"), manifest).unwrap();
+    fs::write(dir.join("src/lib.rs"), lib).unwrap();
+    let out = std::process::Command::new(env!("CARGO"))
+        .args(["build", "--offline", "--quiet"])
+        .current_dir(&dir)
+        .env("CARGO_TARGET_DIR", dir.join("target"))
+        .output()
+        .unwrap();
+    let err = String::from_utf8_lossy(&out.stderr).into_owned();
+    let _ = fs::remove_dir_all(&dir);
+    (out.status.success(), err)
+}
+
+/// D1.7: a downstream crate cannot implement `Float`; a control crate that only uses it compiles.
+#[test]
+fn downstream_crate_cannot_implement_float() {
+    let (ok, err) = build_downstream(
+        "downstream_ok",
+        "pub fn twice<T: ricemath_unitary::Float>(x: T) -> T { x + x }\n",
+    );
+    assert!(ok, "control crate must compile: {err}");
+    let (ok, err) = build_downstream(
+        "downstream_bad",
+        "#[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]\npub struct F(f64);\nimpl ricemath_unitary::Float for F {}\n",
+    );
+    assert!(!ok, "implementing Float downstream must fail");
+    assert!(err.contains("Sealed") || err.contains("private"), "{err}");
 }

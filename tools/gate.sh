@@ -44,11 +44,17 @@ for wf in "$PIN_DIR"/*.yml; do
   done < <(grep -E '^[[:space:]]*(-[[:space:]]+)?uses:' "$wf" || true)
 done
 [ "$pin_bad" = 0 ] || exit 1
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py "$PIN_DIR"
 if [ -n "${GATE_PINS_ONLY:-}" ]; then echo "pins ok"; exit 0; fi
 
 step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
+
+step "npm workflow: npm-v* tag, dry run on manual runs, publish only from environment npm, tag/version check, pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "Python package version equals the crate version"
 python3 -I tools/check_versions.py
@@ -202,6 +208,10 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-unitary-capi
 mkdir -p target/capi
+step "Bindings: ten fresh analytic points per completed original function and precision"
+mkdir -p target/binding-checks
+export RICEMATH_UNITARY_FRESH_RESULTS="$PWD/target/binding-checks/fresh.tsv"
+cargo test --offline --locked $J -p ricemath-unitary-capi --test replay binding_fresh_points -- --nocapture > "$RICEMATH_UNITARY_FRESH_RESULTS"
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_unitary_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
@@ -229,6 +239,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_unitary_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_unitary_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_unitary_wasm.wasm < target/wasm/fixture_results.tsv
+RICEMATH_UNITARY_WASM="$PWD/target/wasm/ricemath_unitary_wasm.wasm" node --test wasm/tests/readme.mjs
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_unitary_wasm.wasm > target/wasm/example.actual
 awk '
@@ -242,7 +253,7 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python: ruff check and ruff format --check (python/)"

@@ -40,7 +40,7 @@ func kakFactor[T Float](x Mat4[T], g T) (KakDecomposition[T], error) {
 	}
 	right := left
 	for _, step := range r.Moves[:r.Count] {
-		if err = kakApply(step, &left, &right); err != nil {
+		if err := kakApply(step, &left, &right); err != nil {
 			return zero, err
 		}
 	}
@@ -63,7 +63,7 @@ func kakFactor[T Float](x Mat4[T], g T) (KakDecomposition[T], error) {
 	return KakDecomposition[T]{Phase: phase, A0: l.A, A1: l.B, C: r.C, B0: rr.A, B1: rr.B}, nil
 }
 
-func orthogonalFactors[T Float](y Mat4[T], o RealMat4[T], theta [4]T) (Mat4[T], Mat4[T], error) {
+func orthogonalFactors[T Float](y Mat4[T], o RealMat4[T], theta [4]T) (k1, k2 Mat4[T], err error) {
 	var realO, transposed Mat4[T]
 	for i := range realO {
 		for j := range realO[i] {
@@ -77,11 +77,11 @@ func orthogonalFactors[T Float](y Mat4[T], o RealMat4[T], theta [4]T) (Mat4[T], 
 			left[i][j] = ComplexReal(left[i][j].Mul(ComplexCis(t).Conj()).Re)
 		}
 	}
-	k1, err := FromMagicBasis(left)
+	k1, err = FromMagicBasis(left)
 	if err != nil {
 		return Mat4[T]{}, Mat4[T]{}, err
 	}
-	k2, err := FromMagicBasis(transposed)
+	k2, err = FromMagicBasis(transposed)
 	return k1, k2, err
 }
 

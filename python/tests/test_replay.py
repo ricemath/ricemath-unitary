@@ -209,3 +209,58 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_UNITARY_RESULTS", raising=False)
     with pytest.raises(pytest.fail.Exception, match="RICEMATH_UNITARY_RESULTS"):
         fixture_rows()
+
+
+def test_binding_fresh_points() -> None:
+    """Given ten analytic points per function/type, then oracle bounds and Rust bits hold."""
+    path = os.environ.get("RICEMATH_UNITARY_FRESH_RESULTS")
+    if not path:
+        pytest.fail("RICEMATH_UNITARY_FRESH_RESULTS must name the fresh replay stream")
+    counts = Counter()
+    for line in Path(path).read_text().splitlines():
+        if not line.startswith("F\t"):
+            continue
+        _, precision, name, dimension, arguments, oracle, bound, native = line.split("\t")
+        counts[precision, name] += 1
+        values = [float(x) for x in arguments.split(";")]
+        wide, narrow, layout = FUNCTIONS[name]
+        if layout in {"u", "uv"}:
+            d = int(dimension)
+            values = [float(d), float(d * d), *values]
+        result = (narrow if precision == "f32" else wide)(*arguments_for(layout, values))
+        raw = flatten(result)
+        expected = [float(x) for x in native.split(";")]
+        equal([struct.pack("<d", x) for x in raw], [struct.pack("<d", x) for x in expected])
+        observed = raw
+        if name == "symmetric_unitary_eigen":
+            observed = raw[:4]
+        elif name == "weyl_chamber":
+            observed = raw[7:10]
+        elif name == "kak_decompose":
+            observed = raw[17:20]
+        elif name == "kron_factor":
+            observed = [abs(m[0][j]) for m in (result.a, result.b) for j in range(2)]
+        reference = [float(x) for x in oracle.split(";")]
+        equal(len(observed), len(reference))
+        equal(
+            all(abs(a - o) <= float(bound) for a, o in zip(observed, reference, strict=True)),
+            expected=True,
+        )
+    equal(counts, {(p, n): 10 for p in ("f64", "f32") for n in FUNCTIONS})
+
+
+def test_binding_error_mapping() -> None:
+    """Given reachable failures and synthetic ABI kinds, then exception details survive."""
+    for suffix in ("", "_f32"):
+        with pytest.raises(unitary.InvalidInputError) as caught:
+            getattr(unitary, "rx" + suffix)(float("nan"))
+        error = caught.value
+        equal(
+            (error.code, error.position, error.name, error.reason),
+            (257, 0, "theta", "must be finite"),
+        )
+        gate = getattr(unitary, "canonical_gate" + suffix)(0.5, 0.25, 0.125)
+        with pytest.raises(unitary.NoValueError) as caught:
+            getattr(unitary, "kron_factor" + suffix)(gate)
+        equal(caught.value.status, 2)
+        equal(bool(caught.value.reason), expected=True)

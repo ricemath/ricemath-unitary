@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { load, UnitaryError } from '../js/unitary.js';
+import { Worker } from 'node:worker_threads';
+import { load, UnitaryError, KIND } from '../js/unitary.js';
 try {
   const module = new WebAssembly.Module(readFileSync(process.argv[2]));
   assert.deepEqual(WebAssembly.Module.imports(module), [], 'module imports');
@@ -57,6 +58,59 @@ try {
   }
   assert.equal(extraCount, 1386, 'extended fixture count'); assert.equal(extraNames.size, 30, 'extended function coverage');
   if (failures.length) throw new Error(failures.join('\n'));
+  const freshCounts = new Map();
+  assert(process.env.RICEMATH_UNITARY_FRESH_RESULTS, 'fresh replay stream required');
+  for (const line of readFileSync(process.env.RICEMATH_UNITARY_FRESH_RESULTS, 'utf8').split('\n')) {
+    if (!line.startsWith('F\t')) continue;
+    const [, type, name, dimension, args, oracle, bound, native] = line.split('\t');
+    const input = args.split(';').map(Number), d = Number(dimension);
+    if (d) input.unshift(d, d * d);
+    const raw = [...m[type].call(name, input)];
+    assert.equal(bits(raw), bits(native.split(';').map(Number)), `${type} ${name} fresh bits`);
+    let observed = raw;
+    if (name === 'symmetric_unitary_eigen') observed = raw.slice(0, 4);
+    else if (name === 'weyl_chamber') observed = raw.slice(7, 10);
+    else if (name === 'kak_decompose') observed = raw.slice(17, 20);
+    else if (name === 'kron_factor') observed = [1, 3, 9, 11].map(j => Math.hypot(raw[j], raw[j + 1]));
+    const expected = oracle.split(';').map(Number);
+    assert.equal(observed.length, expected.length);
+    observed.forEach((v, j) => assert(Math.abs(v - expected[j]) <= Number(bound), `${type} ${name} fresh oracle`));
+    const key = `${type} ${name}`;
+    freshCounts.set(key, (freshCounts.get(key) || 0) + 1);
+  }
+  assert.equal(freshCounts.size, 52);
+  for (const count of freshCounts.values()) assert.equal(count, 10);
+  assert.deepEqual(Object.values(KIND), [0, 1, 2, 3, 4, 5, 100]);
+  for (let kind = 1; kind <= 5; kind++) {
+    const error = new UnitaryError(512 + kind, 'probe', 'phi', 'mapping probe');
+    assert.deepEqual([error.code, error.kind, error.position, error.field, error.reason], [512 + kind, kind, 1, 'phi', 'mapping probe']);
+  }
+  for (const type of ['f64', 'f32']) {
+    assert.throws(() => m[type].rx(NaN), error => error instanceof UnitaryError && error.kind === 1 && error.position === 0 && error.field === 'theta' && error.reason === 'must be finite');
+    assert.throws(() => m[type].kronFactor(m[type].canonicalGate(0.5, 0.25, 0.125)), error => error instanceof UnitaryError && error.kind === 2 && error.reason.length > 0);
+  }
+  // Separate worker instances own their wasm buffers and error details.
+  await Promise.all(Array.from({ length: 4 }, (_, worker) => new Promise((resolve, reject) => {
+    const task = new Worker(`
+      const { parentPort, workerData } = require('node:worker_threads');
+      (async () => {
+        const { load } = await import(workerData.wrapper);
+        const m = await load(workerData.module);
+        for (let i = 0; i < 20; i++) {
+          const angle = (workerData.worker + i + 1) / 128;
+          const result = m.f64.rx(angle);
+          if (Math.abs(result[0][0].re - Math.cos(angle / 2)) > 1e-14) throw Error('worker result');
+          try { m.f64.rx(NaN); throw Error('missing failure'); }
+          catch (error) { if (error.code !== 257 || error.field !== 'theta') throw error; }
+        }
+        parentPort.postMessage('ok');
+      })().catch(error => { throw error; });
+    `, { eval: true, workerData: { worker, module, wrapper: new URL('../js/unitary.js', import.meta.url).href } });
+    task.on('error', reject);
+    task.on('message', result => { try { assert.equal(result, 'ok'); } catch (error) { reject(error); } });
+    task.on('exit', code => code === 0 ? resolve(undefined) : reject(new Error(`worker exit ${code}`)));
+  })));
+  console.log('fresh binding replay: 520 points, Rust bits and independent analytic bounds');
   let checks = 0;
   const flat = value => {
     if (typeof value === 'number') return [value];
