@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package unitarycgo
 
@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	unitary "github.com/ricemath/ricemath-unitary-rust/go"
-	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
+	unitary "ricemath.com/unitary"
+	"ricemath.com/unitary/internal/fixture"
 )
 
 type functionPair struct {
@@ -186,7 +186,7 @@ func agreement[T unitary.Float](t *testing.T, small bool) {
 		file = "values_f32.tsv"
 		eps = math.Ldexp(1, -23)
 	}
-	table, err := fixture.Read("../../tests/fixtures/" + file)
+	table, err := fixture.Read("../testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -258,7 +258,7 @@ func TestConcurrentCalls(t *testing.T) {
 
 func firstGood(b *testing.B, name string) []float64 {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -321,7 +321,7 @@ func checkX(t *testing.T, text string, oracle, a, b []float64, bound float64) {
 
 // Given ten analytic points per original function/type, Rust, Go and cgo meet unchanged bounds.
 func TestBindingFreshPoints(t *testing.T) {
-	data, err := os.ReadFile("../../target/binding-checks/fresh.tsv")
+	data, err := cgoRepoFile(t, "target/binding-checks/fresh.tsv"), error(nil)
 	if err != nil {
 		t.Fatal(err)
 	}

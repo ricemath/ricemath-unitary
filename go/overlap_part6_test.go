@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-unitary-rust/go/internal/fixture"
+	"ricemath.com/unitary/internal/fixture"
 )
 
 func part6Replay[T Float](t *testing.T) {
@@ -67,7 +67,7 @@ func part6Data[T Float](t *testing.T, name string, count int) {
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	table := must(fixture.Read("../tests/data/" + name + suffix + ".tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+name+suffix+".tsv")))
 	if len(table.Rows) != count {
 		t.Fatal(name, "row count", len(table.Rows))
 	}
