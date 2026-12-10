@@ -21,18 +21,14 @@ standard library. It is independent of the C library and requires no cgo.
 
 Use Go 1.24 or newer. The module path is
 `ricemath.com/unitary`; its package name is `unitary`.
-The module is not published. Use a clone, with a local `replace` line in your
-application's `go.mod` (adjust the relative path to your clone):
+Install it from the module proxy:
 
-```go
-module example.org/myapp
-
-go 1.24
-
-require ricemath.com/unitary v0.0.0
-
-replace ricemath.com/unitary => ../ricemath-unitary-rust/go
+```sh
+go get ricemath.com/unitary@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
+The package page is https://pkg.go.dev/ricemath.com/unitary.
 
 Import it with an explicit package alias:
 
