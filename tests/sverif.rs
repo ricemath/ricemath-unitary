@@ -1370,8 +1370,8 @@ fn fidelity_properties_for_d_2_4_8() {
     }
 }
 
-/// D3.1 (dimension ends of the fidelity and distance specs only): d = 1 and d = MAX_DIM give
-/// values, d = 0 and d = MAX_DIM + 1 give `InvalidInput`.
+/// D3.1 (dimension ends of the fidelity and distance specs only): d = 1 and d = `MAX_DIM` give
+/// values, d = 0 and d = `MAX_DIM` + 1 give `InvalidInput`.
 #[test]
 fn dimension_range_ends_of_fidelity_and_distance() {
     let mut s = 3_u64;
@@ -1480,9 +1480,7 @@ fn eigen_decomposition_identity() {
         let mut m: Mat4<f64> = [[Complex::zero(); 4]; 4];
         for i in 0..4 {
             for j in 0..4 {
-                for k in 0..4 {
-                    m[i][j] = m[i][j] + y[k][i] * y[k][j];
-                }
+                m[i][j] = y.iter().fold(Complex::zero(), |a, r| a + r[i] * r[j]);
             }
         }
         let e = ricemath_unitary::symmetric_unitary_eigen(&m).unwrap();
@@ -1548,18 +1546,17 @@ fn column_norms_and_determinism() {
     ];
     let mats4 = [k, canonical_gate(0.5, 0.3, 0.1).unwrap(), rand_u4(&mut s)];
     for m in &mats2 {
-        for j in 0..2 {
-            let n: f64 = (0..2)
-                .map(|i| m[i][j].re * m[i][j].re + m[i][j].im * m[i][j].im)
-                .sum();
+        for (c0, c1) in m[0].iter().zip(&m[1]) {
+            let n = c0.re * c0.re + c0.im * c0.im + c1.re * c1.re + c1.im * c1.im;
             assert!((n - 1.0).abs() < 1e-12);
         }
     }
     for m in &mats4 {
         let mut total = 0.0;
         for j in 0..4 {
-            let n: f64 = (0..4)
-                .map(|i| m[i][j].re * m[i][j].re + m[i][j].im * m[i][j].im)
+            let n: f64 = m
+                .iter()
+                .map(|r| r[j].re * r[j].re + r[j].im * r[j].im)
                 .sum();
             assert!((n - 1.0).abs() < 1e-12);
             total += n;
