@@ -256,7 +256,7 @@ def d2_line(fn: str, ints: tuple, args: list, o: list, x: list | None) -> str:
 
 def d2_rows() -> list:
     """Return the rows of the statements D2.5, D2.7 to D2.10, D2.12, D2.13 and D2.15."""
-    g = Gen()
+    F = g.F
     g.rng = np.random.default_rng(SEED + 2)
     F, rng = g.F, g.rng
     out = []
@@ -288,7 +288,7 @@ def d2_rows() -> list:
 
 def d2_part_a(g: Gen, add: Callable, numpy_special: Callable, sym_o: Callable) -> None:
     """Add the rows of D2.5 and D2.7."""
-    F, rng = g.F, g.rng  # noqa: F841
+    F, rng = g.F, g.rng
     for _ in range(10):  # D2.5: det 1 and u / det^(1/4) up to a fourth root of unity
         add(
             "special_unitary",
