@@ -2,7 +2,6 @@ package unitary
 
 import (
 	"io/fs"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
