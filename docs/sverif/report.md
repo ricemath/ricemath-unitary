@@ -29,17 +29,17 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D2.2 | yes | u3: 20 fresh points in tests/sverif/generated/fresh_points.tsv, replayed in both types by fresh_points_f64/f32. |
 | D2.3 | yes | canonical_gate: 15 fresh points with route O and route X columns, replayed in both types. |
 | D2.4 | yes | kron: 10 fresh pairs, replayed in both types. |
-| D2.5 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.5 | yes | d2_5_special_unitary_has_unit_determinant_f64_f32: 10 fresh unitaries (route O polar factor, numpy u/det^(1/4)); det x = 1 and x equals both up to a fourth root of unity, f64 and f32. |
 | D2.6 | yes | recheck 2: magic_basis_is_real_for_local_operators_and_invertible passes (cargo test --offline --test sverif: 36 passed, 0 ignored). |
-| D2.7 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
-| D2.8 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
-| D2.9 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
-| D2.10 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.7 | yes | d2_7_symmetric_unitary_eigen_fresh_matrices_f64_f32: 10 fresh m = O0 diag(e^(ip)) O0^T; phases ascend and match route O and numpy eigvals, O orthogonal with det 1, O diag O^T rebuilds the oracle polar factor, f64 and f32. |
+| D2.8 | yes | d2_8_chamber_and_weyl_coordinates_are_in_the_chamber_f64_f32: 20 fresh weyl_chamber rows and 21 weyl_coordinates rows match route O, pi/4 >= c0 >= c1 >= |c2| holds, the chamber steps replay raw to c. |
+| D2.9 | yes | d2_9_euler_angles_rebuild_the_operator_f64_f32: 20 rows each of zyz, zxz and u3; theta = 2 atan2(|u10|, |u00|) and the rebuild equals the input up to a phase; route O and S (log, asin) agree at 1e-40 at generation (tools/sverif/fresh_points.py); oracle replay by fresh_points_f64/f32. |
+| D2.10 | yes | d2_10_makhlin_from_weyl_matches_makhlin_invariants_f64_f32: 20 fresh makhlin_from_weyl rows match route O, and makhlin_invariants(Can(c)) agrees; makhlin_invariants has 20 rows replayed by fresh_points_f64/f32. |
 | D2.11 | yes | recheck 2: kron_factor_rebuilds_products_and_pivot_edges passes (product rebuild up to a phase, non-product gives NoValue). |
-| D2.12 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
-| D2.13 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.12 | yes | d2_12_kak_decompose_rebuilds_and_matches_weyl_f64_f32: 20 fresh SU(4) inputs; rebuild within 256 eps plus twice the defect, c equals weyl_coordinates(u), route O and numpy. |
+| D2.13 | yes | d2_13_d2_15_fidelities_and_distances_at_d_2_4_8_f64_f32: 20 pairs each for d = 2, 4, 8 against route O (fresh_points_f64/f32 replay all rows); numpy for d = 2, 4 (infidelity only for pairs with infidelity above 1e-6, where numpy does not cancel); F_avg = (d F_pro + 1)/(d + 1). |
 | D2.14 | yes | f1_f32_infidelity_nearly_equal_pair passes: regenerated near-equal pairs (infidelity 6e-14 to 2e-12, nearest unitary by SVD) stay within the relative bound. |
-| D2.15 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
+| D2.15 | yes | d2_13_d2_15_fidelities_and_distances_at_d_2_4_8_f64_f32: 20 pairs per d = 2, 4 against route O and numpy.linalg.norm; 10 fresh t for phase_invariant_distance(u, e^(it) u) within the spec bound. |
 | D2.16 | yes | trace_overlap and unitarity_defect: 10 fresh inputs for each of d = 2, 4, replayed in both types. |
 | D2.17 | yes | recheck 2: the 30 extension functions have ten fresh rows per function and type from tools/sverif/fresh_points.py (mpmath); extension_oracle_replay_both_types and extension_fresh_counts_or_source_unavailable pass. |
 | D2.18 | yes | fresh_points_f64 and fresh_points_f32 pass: every original-scope fresh row is within its bound in both types (cargo test --offline --test sverif). |
@@ -331,7 +331,7 @@ Command: `cargo test --offline --test sverif`: 36 passed, 0 failed, 0 ignored. N
 Tools: `python3 -I -c "import mpmath"` works (mpmath 1.3.0); the generator header reads mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3. Every function of the generator list has fresh rows in tests/sverif/generated/fresh_points.tsv.
 F1 — CLOSED (yes), unchanged: f1_f32_infidelity_nearly_equal_pair passes without an ignore.
 F2a — CLOSED as accepted: fix row R2-1 kept fidelity on the raw input (spec/fidelity.yaml findings F2a, status accepted; proof tests/sverif.rs f2a_raw_input_semantics, which passes). D2.19 for the slice functions therefore stays no: the statement asks for the polar factor and the code does not take it. This is a recorded decision, not a code fix; weyl_coordinates and kron_factor do polish (near_unitary_inputs_give_the_polar_factor_value passes). The owner should confirm the decision.
-F2 — still open, grade B: 13 statements were closed above with passing tests. The statements still SKIPPED have no test that proves the full quantified statement (D2.5, D2.7 to D2.10, D2.12, D2.13, D2.15, D3.1, D3.12 public non-converging polish, D4.1 to D4.3, D4.5, D4.7 to D4.12, D4.14 to D4.16, D6.4, D6.5, D7.2, D7.3, D7.7, D7.8). Mutant reruns were not run (cargo-mutants not run here).
+F2 — still open, grade B: 13 statements were closed above with passing tests. The statements still SKIPPED have no test that proves the full quantified statement (D3.1, D3.12 public non-converging polish, D4.1 to D4.3, D4.5, D4.7 to D4.12, D4.14 to D4.16, D6.4, D6.5, D7.2, D7.3, D7.7, D7.8). Mutant reruns were not run (cargo-mutants not run here).
 F3 — still open, grade B: D6.4, D6.5 and D6.6 are not closed; PLAN.md needs an owner edit and was not changed.
 Not run in this row: no code was changed; the gate result is given by the launcher.
 
