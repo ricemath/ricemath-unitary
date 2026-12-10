@@ -34,3 +34,8 @@ validation:
     what: "F = 1 and infidelity 0 for v = e^(i g) u; symmetry in u and v; F_avg + infidelity = 1 within 64 eps; 0 <= F_pro <= F_avg <= 1"
     test: tests/fidelity.rs
 types: [f32, f64]
+findings:
+  - id: F2a
+    status: accepted
+    reason: "the oracle and the fixtures define fidelity on the raw input ((|t|/d)^2, tools/oracle/formulas.py), and a polar-factor polish makes tests/fidelity.rs replay_f64 fail"
+    proof: "tests/sverif.rs f2a_raw_input_semantics"

@@ -1287,3 +1287,22 @@ fn downstream_crate_cannot_implement_float() {
     assert!(!ok, "implementing Float downstream must fail");
     assert!(err.contains("Sealed") || err.contains("private"), "{err}");
 }
+
+/// F2a (D2.19), accepted: fidelity is defined on the raw input, `(|t| / d)^2`, as the oracle does.
+#[test]
+fn f2a_raw_input_semantics() {
+    fn check<T: Float>(eps: f64) {
+        let m = rx(T::from_f64(0.3)).unwrap();
+        let s = T::from_f64(1.0 + 0.3 * 2f64.powi(-10));
+        let sf = s.to_f64();
+        let v: Vec<Complex<T>> = fl(&m).iter().map(|z| z.scale(s)).collect();
+        let fp = process_fidelity(2, &v, &fl(&m)).unwrap().to_f64();
+        let fa = average_gate_fidelity(2, &v, &fl(&m)).unwrap().to_f64();
+        let want_p = sf * sf;
+        let want_a = (2.0 * want_p + 1.0) / 3.0;
+        assert!((fp - want_p).abs() <= 64.0 * eps, "{fp} vs {want_p}");
+        assert!((fa - want_a).abs() <= 64.0 * eps, "{fa} vs {want_a}");
+    }
+    check::<f64>(f64::EPSILON);
+    check::<f32>(f64::from(f32::EPSILON));
+}
