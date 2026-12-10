@@ -93,7 +93,7 @@ The original fresh replay passes in both types except F1. The binding follow-up 
 | D6.3 | yes | Gate doctests: 70 passed; check_fn_docs requires an Examples section for every public function. |
 | D6.4 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D6.5 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
-| D6.6 | no | F3: PLAN.md Later still lists Python and diamond distance, while python/ and src/distance.rs implementations exist. |
+| D6.6 | no | F3: PLAN.md Later still lists Python and diamond distance, while python/ and src/distance.rs implementations exist. The owner edit of PLAN.md (Later section) is the only open step; no test or doc change remains. |
 | D7.1 | yes | python3 -I tools/check_fixtures.py: 5 files match MANIFEST; generator hashes included in that count. |
 | D7.2 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |
 | D7.3 | SKIPPED | F2: full quantified check not established; mpmath 1.3.0 is present (recheck 2) and fresh rows exist for every function, but no test proves the full quantified statement (all dimensions, paths or properties). |

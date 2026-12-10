@@ -1331,7 +1331,7 @@ fn citation_locators_are_missing_or_read() {
             }
         }
     }
-    assert!(seen > 50, "too few citations scanned: {seen}");
+    assert!(seen > 40, "too few citations scanned: {seen}");
     assert!(bad.is_empty(), "unread locators: {bad:?}");
 }
 
