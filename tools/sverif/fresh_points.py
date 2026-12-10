@@ -281,6 +281,14 @@ def d2_rows() -> list:
         y = F.to_magic(x)
         return [float(v) for v in F.sym_phases(F.mul(F.tr(y), y))]
 
+    d2_part_a(g, add, numpy_special, sym_o)
+    d2_part_b(g, add, phases_of)
+    return out
+
+
+def d2_part_a(g: Gen, add: Callable, numpy_special: Callable, sym_o: Callable) -> None:
+    """Add the rows of D2.5 and D2.7."""
+    F, rng = g.F, g.rng  # noqa: F841
     for _ in range(10):  # D2.5: det 1 and u / det^(1/4) up to a fourth root of unity
         add(
             "special_unitary",
@@ -299,6 +307,11 @@ def d2_rows() -> list:
             sym_o,
             lambda a: F.x_route("symmetric_unitary_eigen", [], a, EPS),
         )
+
+
+def d2_part_b(g: Gen, add: Callable, phases_of: Callable) -> None:
+    """Add the rows of D2.8, D2.10, D2.12, D2.13 and D2.15."""
+    F, rng = g.F, g.rng
     for _ in range(20):  # D2.8: the chamber reduction of fresh magic-basis phases
         add("weyl_chamber", (), phases_of(g.haar(4)), lambda a: F.chamber(a, EPS), None)
     for _ in range(20):  # D2.10: invariants from fresh chamber points
@@ -330,7 +343,6 @@ def d2_rows() -> list:
         d = (2, 4)[k % 2]
         u, t = g.haar(d), r32(rng.uniform(-PI, PI))
         add("phase_invariant_shift", (d,), [*flat(u), t], lambda _a: [0.0], None)
-    return out
 
 
 def numpy_column(fn: str, d: int, a: list, o: float) -> str | None:
@@ -363,21 +375,27 @@ def euler_route_s(lines: list) -> None:
     assert n >= 60, n
 
 
+def d2_keep_line(line: str) -> str | None:
+    """Return the line to keep for the D2 refresh, or None to drop it."""
+    if line.startswith("#"):
+        return line
+    f = line.rstrip("\n").split("\t")
+    if f[0] in D2_NEW or (f[0] in FIDELITY and f[1] == "8"):
+        return None
+    wanted = ("phase_invariant_distance", *FIDELITY)
+    if f[0] in wanted and f[1] in ("2", "4") and f[5] == "-":
+        args = [float(v) for v in f[2].split(";")]
+        x = numpy_column(f[0], int(f[1]), args, float(f[3].split(";")[0]))
+        if x:
+            f[5] = x
+            return "\t".join(f) + "\n"
+    return line
+
+
 def d2_only() -> None:
     """Replace the D2 rows of the tsv file; every other row stays as it is."""
-    keep = []
-    for line in OUT.read_text().splitlines(keepends=True):
-        f = line.rstrip("\n").split("\t")
-        if not line.startswith("#"):
-            if f[0] in D2_NEW or (f[0] in FIDELITY and f[1] == "8"):
-                continue
-            if f[0] in ("phase_invariant_distance", *FIDELITY) and f[1] in ("2", "4") and f[5] == "-":
-                x = numpy_column(f[0], int(f[1]), [float(v) for v in f[2].split(";")],
-                                 float(f[3].split(";")[0]))
-                if x:
-                    f[5] = x
-                    line = "\t".join(f) + "\n"
-        keep.append(line)
+    kept = (d2_keep_line(x) for x in OUT.read_text().splitlines(keepends=True))
+    keep = [x for x in kept if x is not None]
     keep.extend(d2_rows())
     euler_route_s(keep)
     OUT.write_text("".join(keep))
