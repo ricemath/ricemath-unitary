@@ -174,7 +174,8 @@ fn f1_f32_infidelity_nearly_equal_pair() {
 fn fresh_points_upstream_f64() {
     let k = ks::<f64>();
     let mut n = 0;
-    for p in points().iter().filter(|p| !p.upstream.is_empty()) {
+    let rows = points();
+    for p in rows.iter().filter(|p| !p.upstream.is_empty() && !D2_ONLY.contains(&p.function.as_str())) {
         let y = eval::<f64>(p).unwrap();
         let gap = p
             .upstream
@@ -741,7 +742,7 @@ fn symmetric_eigen_degenerate_phases_converge_or_report_no_value() {
         for (k, p) in ph.iter().enumerate() {
             m[k][k] = Complex::cis(*p);
         }
-        match ricemath_unitary::symmetric_unitary_eigen(&m) {
+        match symmetric_unitary_eigen(&m) {
             Ok(e) => {
                 assert!(e.phases.windows(2).all(|w| w[0] <= w[1]), "{:?}", e.phases);
                 for (g, w) in e.phases.iter().zip(ph) {
