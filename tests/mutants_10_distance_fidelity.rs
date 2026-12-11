@@ -1,58 +1,52 @@
-//! Scratch.
+//! Tests of `diamond_distance_one_qubit` and `is_perfect_entangler` at exact points.
+//! Equivalent mutants of this row are in `docs/mutants/10-distance-fidelity.md`.
+
+use core::f64::consts::FRAC_PI_4;
+use ricemath_unitary::Complex;
 use ricemath_unitary::distance::diamond_distance_one_qubit;
 use ricemath_unitary::weyl::is_perfect_entangler;
-use ricemath_unitary::Complex;
 
+/// `V = e^(i g) Rz(a) Ry(b) Rz(c)` against `I`: the eigenvalue phases of `V` are `+-t` with
+/// `cos t = cos(b/2) cos((a+c)/2)`, so the distance is `2 sin t` whatever the global phase `g`.
 #[test]
-fn scratch_pe() {
-    let q = core::f64::consts::FRAC_PI_4;
-    let mut h: u64 = 1469598103934665603;
-    let n: i32 = 60;
-    for i in 0..=n {
-        for j in 0..=i {
-            for k in -j..=j {
-                let c0 = q * f64::from(i) / f64::from(n);
-                let c1 = q * f64::from(j) / f64::from(n);
-                let c2 = q * f64::from(k) / f64::from(n);
-                let b = is_perfect_entangler([c0, c1, c2]).unwrap() as u64;
-                h = (h ^ b).wrapping_mul(1099511628211);
-            }
+fn one_qubit_distance_matches_the_eigenphase_form_with_global_phase() {
+    let z = Complex::<f64>::zero();
+    let id = [[Complex::one(), z], [z, Complex::one()]];
+    for (a, b, c) in [(2.0_f64, 1.0_f64, 0.5_f64), (3.0, 3.0, 3.0), (0.7, 3.1, 1.7)] {
+        let m = Complex::<f64>::cis;
+        let (cb, sb) = ((b / 2.0).cos(), (b / 2.0).sin());
+        let g = m(0.37);
+        let v = [
+            [m(-(a + c) / 2.0).scale(cb) * g, -(m(-(a - c) / 2.0).scale(sb)) * g],
+            [m((a - c) / 2.0).scale(sb) * g, m((a + c) / 2.0).scale(cb) * g],
+        ];
+        let ct = cb * ((a + c) / 2.0).cos();
+        let want = 2.0 * (1.0 - ct * ct).sqrt();
+        for got in [
+            diamond_distance_one_qubit(&id, &v).unwrap(),
+            diamond_distance_one_qubit(&v, &id).unwrap(),
+        ] {
+            assert!((got - want).abs() <= 1e-14 * want, "{a} {b} {c}: {got} {want}");
         }
     }
-    println!("PE {h}");
 }
 
+/// `W = diag(1, -1)` has eigenvalues `1` and `-1`: the arc is exactly `pi`, and the distance is 2.
 #[test]
-fn scratch_diamond() {
-    let mut h: u64 = 1469598103934665603;
-    let cases = [
-        (0.3, 0.2, 0.1),
-        (1e-3, 2e-3, 1e-3),
-        (1e-6, 1e-6, 2e-6),
-        (2.0, 1.0, 0.5),
-        (3.0, 3.0, 3.0),
-        (0.0, 1e-9, 0.0),
-        (1.0, 0.0, 0.0),
-        (0.7, 3.1, 1.7),
-        (1e-7, 0.0, 0.0),
-        (2.5, 0.0, 2.5),
-    ];
-    for (a, b, c) in cases {
-        let (a, b, c): (f64, f64, f64) = (a, b, c);
-        let z = Complex::<f64>::zero();
-        let m = |x: f64| Complex::cis(x);
-        let (cb, sb) = ((b / 2.0).cos(), (b / 2.0).sin());
-        let v = [
-            [m(-(a + c) / 2.0).scale(cb), -(m(-(a - c) / 2.0).scale(sb))],
-            [m((a - c) / 2.0).scale(sb), m((a + c) / 2.0).scale(cb)],
-        ];
-        let g = m(0.37);
-        let v = [[v[0][0] * g, v[0][1] * g], [v[1][0] * g, v[1][1] * g]];
-        let i = [[Complex::one(), z], [z, Complex::one()]];
-        let d = diamond_distance_one_qubit(&i, &v).unwrap();
-        let d2 = diamond_distance_one_qubit(&v, &i).unwrap();
-        let ct = (b / 2.0).cos() * ((a + c) / 2.0).cos(); let want = 2.0 * (1.0 - ct * ct).sqrt(); println!("D {a} {b} {c} {:e} {:e}", (d - want).abs() / want, (d2 - want).abs() / want);
-        h = ((h ^ d.to_bits()).wrapping_mul(31) ^ d2.to_bits().rotate_left(7)).wrapping_mul(1099511628211);
-    }
-    println!("DH {h}");
+fn one_qubit_distance_of_a_half_turn_is_two() {
+    let z = Complex::<f64>::zero();
+    let id = [[Complex::one(), z], [z, Complex::one()]];
+    let zz = [[Complex::one(), z], [z, -Complex::one()]];
+    let got = diamond_distance_one_qubit(&id, &zz).unwrap();
+    assert_eq!(got.to_bits(), 2.0_f64.to_bits());
+}
+
+/// CNOT and iSWAP classes are perfect entanglers; the identity and SWAP are not.
+#[test]
+fn perfect_entangler_at_corner_points() {
+    assert!(is_perfect_entangler([FRAC_PI_4, 0.0, 0.0]).unwrap());
+    assert!(is_perfect_entangler([FRAC_PI_4, FRAC_PI_4, 0.0]).unwrap());
+    assert!(!is_perfect_entangler([0.0, 0.0, 0.0]).unwrap());
+    assert!(!is_perfect_entangler([FRAC_PI_4, FRAC_PI_4, FRAC_PI_4]).unwrap());
+    assert!(!is_perfect_entangler([FRAC_PI_4, FRAC_PI_4, -FRAC_PI_4]).unwrap());
 }
