@@ -15,5 +15,9 @@ fn minus_identity_has_phase_pi_not_minus_pi() {
     assert!(d.phase > -core::f64::consts::PI, "phase {}", d.phase);
     assert!(d.phase <= core::f64::consts::PI);
     assert_eq!(d.phase, core::f64::consts::PI);
-    assert!((d.phase.abs() - core::f64::consts::PI).abs() < 1e-9, "phase {}", d.phase);
+    assert!(
+        (d.phase.abs() - core::f64::consts::PI).abs() < 1e-9,
+        "phase {}",
+        d.phase
+    );
 }
