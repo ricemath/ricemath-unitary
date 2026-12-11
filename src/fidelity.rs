@@ -405,3 +405,45 @@ mod residual_tests {
         assert_eq!(got.to_bits(), (1.0 + f64::EPSILON).to_bits());
     }
 }
+
+#[cfg(test)]
+mod mutants_10_tests {
+    use super::product_parts;
+
+    // Full-mantissa operands from a linear congruential sequence. The exact rounding error of
+    // a product is what a fused multiply-add returns, so the split product must equal it.
+    #[test]
+    fn product_parts_error_is_exact_for_full_mantissas() {
+        let mut state: u64 = 0x2545_F491_4F6C_DD1D;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            f64::from_bits((state >> 12) | 0x3FF0_0000_0000_0000)
+        };
+        for _ in 0..2000 {
+            let (a, b) = (next(), next());
+            let (p, e) = product_parts(a, b);
+            assert_eq!(p.to_bits(), (a * b).to_bits());
+            assert_eq!(e.to_bits(), a.mul_add(b, -p).to_bits(), "a = {a}, b = {b}");
+        }
+    }
+
+    // The same check in f32, where the exact product is held in f64.
+    #[test]
+    fn product_parts_error_is_exact_for_full_mantissas_f32() {
+        let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            f32::from_bits(u32::try_from(state >> 41).unwrap_or(0) & 0x007F_FFFF | 0x3F80_0000)
+        };
+        for _ in 0..2000 {
+            let (a, b) = (next(), next());
+            let (p, e) = product_parts(a, b);
+            let exact = f64::from(a) * f64::from(b);
+            assert_eq!(f64::from(e), exact - f64::from(p), "a = {a}, b = {b}");
+        }
+    }
+}
