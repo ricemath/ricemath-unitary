@@ -12,13 +12,23 @@ use ricemath_unitary::weyl::is_perfect_entangler;
 fn one_qubit_distance_matches_the_eigenphase_form_with_global_phase() {
     let z = Complex::<f64>::zero();
     let id = [[Complex::one(), z], [z, Complex::one()]];
-    for (a, b, c) in [(2.0_f64, 1.0_f64, 0.5_f64), (3.0, 3.0, 3.0), (0.7, 3.1, 1.7)] {
+    for (a, b, c) in [
+        (2.0_f64, 1.0_f64, 0.5_f64),
+        (3.0, 3.0, 3.0),
+        (0.7, 3.1, 1.7),
+    ] {
         let m = Complex::<f64>::cis;
         let (cb, sb) = ((b / 2.0).cos(), (b / 2.0).sin());
         let g = m(0.37);
         let v = [
-            [m(-(a + c) / 2.0).scale(cb) * g, -(m(-(a - c) / 2.0).scale(sb)) * g],
-            [m((a - c) / 2.0).scale(sb) * g, m((a + c) / 2.0).scale(cb) * g],
+            [
+                m(-(a + c) / 2.0).scale(cb) * g,
+                -(m(-(a - c) / 2.0).scale(sb)) * g,
+            ],
+            [
+                m((a - c) / 2.0).scale(sb) * g,
+                m((a + c) / 2.0).scale(cb) * g,
+            ],
         ];
         let ct = cb * ((a + c) / 2.0).cos();
         let want = 2.0 * (1.0 - ct * ct).sqrt();
@@ -26,7 +36,10 @@ fn one_qubit_distance_matches_the_eigenphase_form_with_global_phase() {
             diamond_distance_one_qubit(&id, &v).unwrap(),
             diamond_distance_one_qubit(&v, &id).unwrap(),
         ] {
-            assert!((got - want).abs() <= 1e-14 * want, "{a} {b} {c}: {got} {want}");
+            assert!(
+                (got - want).abs() <= 1e-14 * want,
+                "{a} {b} {c}: {got} {want}"
+            );
         }
     }
 }
