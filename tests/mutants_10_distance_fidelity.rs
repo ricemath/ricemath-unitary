@@ -27,10 +27,10 @@ fn one_qubit_distance_matches_the_eigenphase_form_with_global_phase() {
             ],
             [
                 m((a - c) / 2.0).scale(sb) * g,
-                m((a + c) / 2.0).scale(cb) * g,
+                m(f64::midpoint(a, c)).scale(cb) * g,
             ],
         ];
-        let ct = cb * ((a + c) / 2.0).cos();
+        let ct = cb * f64::midpoint(a, c).cos();
         let want = 2.0 * (1.0 - ct * ct).sqrt();
         for got in [
             diamond_distance_one_qubit(&id, &v).unwrap(),
