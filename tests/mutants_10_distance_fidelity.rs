@@ -50,7 +50,7 @@ fn scratch_diamond() {
         let d = diamond_distance_one_qubit(&i, &v).unwrap();
         let d2 = diamond_distance_one_qubit(&v, &i).unwrap();
         println!("D {a} {b} {c} {:e} {:e}", d, d2);
-        h = (h ^ d.to_bits() ^ d2.to_bits()).wrapping_mul(1099511628211);
+        h = ((h ^ d.to_bits()).wrapping_mul(31) ^ d2.to_bits().rotate_left(7)).wrapping_mul(1099511628211);
     }
     println!("DH {h}");
 }
