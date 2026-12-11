@@ -46,10 +46,12 @@ fn scratch_diamond() {
             [m(-(a + c) / 2.0).scale(cb), -(m(-(a - c) / 2.0).scale(sb))],
             [m((a - c) / 2.0).scale(sb), m((a + c) / 2.0).scale(cb)],
         ];
+        let g = m(0.37);
+        let v = [[v[0][0] * g, v[0][1] * g], [v[1][0] * g, v[1][1] * g]];
         let i = [[Complex::one(), z], [z, Complex::one()]];
         let d = diamond_distance_one_qubit(&i, &v).unwrap();
         let d2 = diamond_distance_one_qubit(&v, &i).unwrap();
-        println!("D {a} {b} {c} {:e} {:e}", d, d2);
+        let ct = (b / 2.0).cos() * ((a + c) / 2.0).cos(); let want = 2.0 * (1.0 - ct * ct).sqrt(); println!("D {a} {b} {c} {:e} {:e}", (d - want).abs() / want, (d2 - want).abs() / want);
         h = ((h ^ d.to_bits()).wrapping_mul(31) ^ d2.to_bits().rotate_left(7)).wrapping_mul(1099511628211);
     }
     println!("DH {h}");
