@@ -44,10 +44,12 @@ jobs:
         shell: bash
         run: |
           cargo run --locked --release --quiet -p ricemath-unitary-wasm --example fixture_results > fixture_results.tsv
+          cargo test --locked -p ricemath-unitary-capi --test replay binding_fresh_points -- --nocapture > fresh_results.tsv
           python -m pip install pytest
           python -m pip install --no-index --find-links wheelhouse pyrmathunitary
           mkdir -p wheel-run && cd wheel-run
           RICEMATH_UNITARY_BACKEND=pyo3 RICEMATH_UNITARY_RESULTS="$PWD/../fixture_results.tsv" \
+            RICEMATH_UNITARY_FRESH_RESULTS="$PWD/../fresh_results.tsv" \
             python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
