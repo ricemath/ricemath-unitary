@@ -2,7 +2,7 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_unitary::{Complex, symmetric_unitary_eigen};
+use ricemath_unitary::{Complex, Float, symmetric_unitary_eigen};
 
 #[test]
 fn zero_has_positive_zero_bits_in_both_precisions() {
@@ -37,14 +37,14 @@ fn sorted_diagonal_phases_keep_a_proper_eigenbasis() {
     let e = symmetric_unitary_eigen(&m).unwrap();
     for (row, want) in e.o.iter().zip(expected) {
         for (&x, y) in row.iter().zip(want) {
-            common::close(x, y, 0.0);
+            assert!(common::close(x, y, 0.0));
         }
     }
-    let m = m.map(|row| row.map(|z| Complex::new(z.re as f32, z.im as f32)));
+    let m = m.map(|row| row.map(|z| Complex::new(<f32 as Float>::from_f64(z.re), <f32 as Float>::from_f64(z.im))));
     let e = symmetric_unitary_eigen(&m).unwrap();
     for (row, want) in e.o.iter().zip(expected) {
         for (&x, y) in row.iter().zip(want) {
-            common::close(f64::from(x), y, 0.0);
+            assert!(common::close(f64::from(x), y, 0.0));
         }
     }
 }

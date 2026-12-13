@@ -382,6 +382,24 @@ mod mutation_tests {
     }
 
     #[test]
+    fn factor_phase_endpoints_both_precisions() {
+        fn endpoints<T: Float>() {
+            let id = identity::<T, 4>();
+            // Both endpoints represent the same global sign; the range includes +pi.
+            for phase in [-T::PI, T::PI] {
+                let e = factor(&id, phase).unwrap();
+                assert_eq!(e.phase.to_f64().to_bits(), T::PI.to_f64().to_bits());
+            }
+            for phase in [-T::TAU, T::ZERO, T::TAU] {
+                let e = factor(&id, phase).unwrap();
+                assert_eq!(e.phase.to_f64().to_bits(), 0.0_f64.to_bits());
+            }
+        }
+        endpoints::<f32>();
+        endpoints::<f64>();
+    }
+
+    #[test]
     fn factor_phase_at_positive_endpoint() {
         let pi = core::f64::consts::PI;
         let e = factor(&identity::<f64, 4>(), pi).unwrap();
