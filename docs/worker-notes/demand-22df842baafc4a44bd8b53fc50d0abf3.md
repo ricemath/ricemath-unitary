@@ -3,3 +3,4 @@ Plan: read mutant sites, write tests in tests/mutants_12_distance_fidelity.rs, d
 mutants run started in background (/tmp/mut1.log); prior rows 6,8,10 listed same mutants as equivalent; checking
 tests+doc written; running gate
 - 2026-12-13T20:37:07Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: docs/mutants/12-distance-fidelity.md, docs/worker-notes/demand-22df842baafc4a44bd8b53fc50d0abf3.md, tests/mutants_12_distance_fidelity.rs.
+- 2026-12-13T20:38:08Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: docs/mutants/12-distance-fidelity.md, docs/worker-notes/demand-22df842baafc4a44bd8b53fc50d0abf3.md, tests/mutants_12_distance_fidelity.rs.
