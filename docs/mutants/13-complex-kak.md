@@ -46,4 +46,8 @@ the production lines, which this row leaves unchanged.
   completion impractical within the session limit.
 - The complete file scan and repeat are pending the long-run input handoff;
   the partial scan does not establish that there are no additional survivors.
-- The repository gate is still running; its final result is pending.
+- `nice -n 10 tools/gate.sh` passed clippy, lint checks, full workspace tests,
+  validation-report comparison, host no_std tests, documentation, microcontroller
+  builds, C smoke tests, WebAssembly replay, and Python ctypes and wheel tests.
+  It was interrupted at the Go step near the session deadline; Go and later
+  gate steps remain unverified, and `GATE GREEN` was not reached.
