@@ -11,7 +11,7 @@ LANGUAGES = (
     "**Languages:** "
     + " | ".join(
         f"[{name}]({url})"
-        for name, url in [
+        for name, url in (
             ("Rust", BASE + "README.md"),
             ("Go", BASE + "go/README.md"),
             ("Python", BASE + "python/README.md"),
@@ -29,7 +29,7 @@ LANGUAGES = (
             ("PHP (under construction)", UC + "php"),
             ("Swift (under construction)", UC + "swift"),
             ("Visual Basic (under construction)", UC + "vb"),
-        ]
+        )
     )
 )
 FOOTER = (
@@ -53,17 +53,17 @@ def norm(name):
 
 def crate_functions(lib):
     names = []
-    for block in re.findall(r"^pub use \w+::(\{[^}]*\}|\w+);", lib, re.M | re.S):
+    for block in re.findall(r"^pub use \w+::(\{[^}]*\}|\w+);", lib, re.MULTILINE | re.DOTALL):
         names += [n for n in re.findall(r"\w+", block) if n[0].islower()]
     return names
 
 
 def sections(text):
     """Return a list of (header, body) for each ### section."""
-    parts = re.split(r"^###\s+(.*)$", text, flags=re.M)
+    parts = re.split(r"^###\s+(.*)$", text, flags=re.MULTILINE)
     out = []
     for i in range(1, len(parts), 2):
-        body = re.split(r"^##\s", parts[i + 1], flags=re.M)[0]
+        body = re.split(r"^##\s", parts[i + 1], flags=re.MULTILINE)[0]
         out.append((parts[i], body))
     return out
 
@@ -114,18 +114,22 @@ def check_page(name, text, funcs, ref):
     if FOOTER not in text:
         faults.append("the footer text is missing or changed")
     base = name.rsplit("/", 1)[-1]
-    if base in SPECIAL:
-        pass
-    elif "\n## Release notes" not in "\n" + text:
+    if base not in SPECIAL and "\n## Release notes" not in "\n" + text:
         faults.append("## Release notes is missing")
     head = text.split("\n## Technical notes")[0] if "\n## Technical notes" in text else text
     low = head.lower()
     faults += [f"banned text: {b}" for b in BANNED if b.lower() in low]
-    if base == "functions.md" or base == "under-construction.md":
+    if base in SPECIAL:
         return faults
+    return faults + check_functions_in_page(text, funcs, ref)
+
+
+def check_functions_in_page(text, funcs, ref):
+    """Check each function is documented with the exact plain words, or skipped."""
+    faults = []
     found = doc_map(text)
     skipped = set()
-    for m in re.finditer(r"^Not in this language:(.*)$", text, re.M):
+    for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
         skipped |= {norm(n) for n in re.findall(r"[A-Za-z0-9_]+", m.group(1))}
     for f in funcs:
         ok, para = lookup(found, f)
@@ -137,19 +141,22 @@ def check_page(name, text, funcs, ref):
     return faults
 
 
+def read(path):
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
 def run(root="."):
-    lib = open(f"{root}/src/lib.rs", encoding="utf-8").read()
-    funcs = crate_functions(lib)
-    fpath = f"{root}/docs/pages/functions.md"
-    ftext = open(fpath, encoding="utf-8").read()
+    funcs = crate_functions(read(f"{root}/src/lib.rs"))
+    ftext = read(f"{root}/docs/pages/functions.md")
     faults = [("docs/pages/functions.md", m) for m in check_functions_page(ftext, funcs)]
     ref = {norm(f): doc_map(ftext).get(norm(f)) for f in funcs}
-    files = list(PAGES)
+    files = PAGES.copy()
     for g in GLOBS:
         files += sorted(p[len(root) + 1:] for p in glob.glob(f"{root}/{g}"))
     for rel in dict.fromkeys(files):
         try:
-            text = open(f"{root}/{rel}", encoding="utf-8").read()
+            text = read(f"{root}/{rel}")
         except OSError:
             continue
         if MARK not in text.split("\n"):
