@@ -35,4 +35,15 @@ the production lines, which this row leaves unchanged.
 
 ## Validation
 
-Validation results are recorded below after the scoped mutation run and gate.
+- Focused tests: 45 library tests passed in 0.10 seconds; the new integration
+  file passed all three tests (including the shared helper test) in 0.07 seconds.
+- cargo-mutants 27.1.0, restricted to the three supplied replacements and the
+  library plus new integration tests: three tested, three `MISSED`, matching
+  the equivalence table above (54 seconds total).
+- The full requested file scan found 261 candidates and passed its unmutated
+  baseline (139 seconds build, 48 seconds test); it was interrupted after two
+  caught candidates because individual builds took 57 and 172 seconds, making
+  completion impractical within the session limit.
+- The complete file scan and repeat are pending the long-run input handoff;
+  the partial scan does not establish that there are no additional survivors.
+- The repository gate is still running; its final result is pending.
