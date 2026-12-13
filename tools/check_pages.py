@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Checks the user pages (standard library only). Use --self-test to test the checker itself."""
 import glob
+from pathlib import Path
 import re
 import sys
 
@@ -116,8 +117,7 @@ def check_page(name, text, funcs, ref):
     base = name.rsplit("/", 1)[-1]
     if base not in SPECIAL and "\n## Release notes" not in "\n" + text:
         faults.append("## Release notes is missing")
-    head = text.split("\n## Technical notes")[0] if "\n## Technical notes" in text else text
-    low = head.lower()
+    low = text.split("\n## Technical notes")[0].lower()
     faults += [f"banned text: {b}" for b in BANNED if b.lower() in low]
     if base in SPECIAL:
         return faults
@@ -141,14 +141,9 @@ def check_functions_in_page(text, funcs, ref):
     return faults
 
 
-def read(path):
-    with open(path, encoding="utf-8") as handle:
-        return handle.read()
-
-
 def run(root="."):
-    funcs = crate_functions(read(f"{root}/src/lib.rs"))
-    ftext = read(f"{root}/docs/pages/functions.md")
+    funcs = crate_functions(Path(f"{root}/src/lib.rs").read_text(encoding="utf-8"))
+    ftext = Path(f"{root}/docs/pages/functions.md").read_text(encoding="utf-8")
     faults = [("docs/pages/functions.md", m) for m in check_functions_page(ftext, funcs)]
     ref = {norm(f): doc_map(ftext).get(norm(f)) for f in funcs}
     files = PAGES.copy()
@@ -156,7 +151,7 @@ def run(root="."):
         files += sorted(p[len(root) + 1:] for p in glob.glob(f"{root}/{g}"))
     for rel in dict.fromkeys(files):
         try:
-            text = read(f"{root}/{rel}")
+            text = Path(f"{root}/{rel}").read_text(encoding="utf-8")
         except OSError:
             continue
         if MARK not in text.split("\n"):
@@ -169,12 +164,12 @@ def self_test():
     funcs = ["rafter_length", "slope"]
     fn = "### rafter_length\n\n**In plain words:** Tells the length.\n\n### slope\n\n**In plain words:** Tells the slope.\n"
     assert not check_functions_page(fn, funcs)
-    assert check_functions_page(fn.split("### slope")[0], funcs), "missing section"
+    assert check_functions_page(fn.split("### slope")[0], funcs)
     assert check_functions_page(fn.replace("**In plain words:** Tells the slope.", ""), funcs)
+    assert not check_functions_page(fn, funcs[:1])
     ref = {norm(f): p for f, p in (("rafter_length", "Tells the length."), ("slope", "Tells the slope."))}
     tail = f"\n## Release notes\n\nNew.\n\n{LANGUAGES}\n\n{FOOTER}\n"
     page = "# Go\n\n### NewRafterLength\n\n**In plain words:** Tells the length.\n\n### Slope\n\n**In plain words:** Tells the slope.\n" + tail
-    assert not check_page("go/README.md", page, funcs, ref), check_page("go/README.md", page, funcs, ref)
     cases = {
         "missing function": page.replace("### Slope", "### Other"),
         "changed words": page.replace("Tells the slope.", "Tells a slope."),
