@@ -40,7 +40,14 @@ fn sorted_diagonal_phases_keep_a_proper_eigenbasis() {
             assert!(common::close(x, y, 0.0));
         }
     }
-    let m = m.map(|row| row.map(|z| Complex::new(<f32 as Float>::from_f64(z.re), <f32 as Float>::from_f64(z.im))));
+    let m = m.map(|row| {
+        row.map(|z| {
+            Complex::new(
+                <f32 as Float>::from_f64(z.re),
+                <f32 as Float>::from_f64(z.im),
+            )
+        })
+    });
     let e = symmetric_unitary_eigen(&m).unwrap();
     for (row, want) in e.o.iter().zip(expected) {
         for (&x, y) in row.iter().zip(want) {
