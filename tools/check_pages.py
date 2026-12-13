@@ -70,11 +70,9 @@ def sections(text):
 
 
 def plain(body):
-    at = body.find(LABEL)
-    if at < 0:
+    if LABEL not in body:
         return None
-    para = body[at + len(LABEL):].split("\n\n")[0]
-    return " ".join(para.split())
+    return " ".join(body.split(LABEL, 1)[1].split("\n\n")[0].split())
 
 
 def doc_map(text):
@@ -87,11 +85,8 @@ def doc_map(text):
 
 
 def lookup(found, name):
-    key = norm(name)
-    for k in (key, "new" + key):
-        if k in found:
-            return True, found[k]
-    return False, None
+    k = next((k for k in (norm(name), "new" + norm(name)) if k in found), None)
+    return k is not None, found.get(k)
 
 
 def check_functions_page(text, funcs):
@@ -180,11 +175,10 @@ def self_test():
     }
     for label, bad in cases.items():
         assert check_page("go/README.md", bad, funcs, ref), label
-    ok = page.replace("### Slope", "### Other") + "\nNot in this language: slope\n"
-    assert not check_page("go/README.md", ok, funcs, ref), "Not in this language line"
-    ok = page + "\n## Technical notes\n\nThe fixture is here.\n"
-    assert not check_page("go/README.md", ok, funcs, ref), "Technical notes section"
-    assert not check_page("docs/pages/functions.md", f"{LANGUAGES}\n\n{FOOTER}\n", funcs, ref)
+    skip = page.replace("### Slope", "### Other") + "\nNot in this language: slope\n"
+    notes = page + "\n## Technical notes\n\nThe fixture is here.\n"
+    for ok in (skip, notes, page):
+        assert not check_page("go/README.md", ok, funcs, ref)
     print("check_pages self-test ok")
 
 
@@ -195,10 +189,8 @@ def main():
     faults, count = run(".")
     for rel, msg in faults:
         print(f"check_pages: {rel}: {msg}")
-    if faults:
-        return 1
-    print(f"check_pages: ok ({count} functions)")
-    return 0
+    print(f"check_pages: ok ({count} functions)" if not faults else "")
+    return 1 if faults else 0
 
 
 if __name__ == "__main__":
