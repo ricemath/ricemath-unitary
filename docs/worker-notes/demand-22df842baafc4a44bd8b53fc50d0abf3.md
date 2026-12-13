@@ -13,3 +13,4 @@ tests+doc written; running gate
 - 2026-12-13T20:45:20Z launcher: no commit for 60 s; 707 s elapsed. Files changed so far: docs/mutants/12-distance-fidelity.md, docs/worker-notes/demand-22df842baafc4a44bd8b53fc50d0abf3.md, tests/mutants_12_distance_fidelity.rs.
 - 2026-12-13T20:46:21Z launcher: no commit for 60 s; 768 s elapsed. Files changed so far: docs/mutants/12-distance-fidelity.md, docs/worker-notes/demand-22df842baafc4a44bd8b53fc50d0abf3.md, tests/mutants_12_distance_fidelity.rs.
 - 2026-12-13T20:47:23Z launcher: no commit for 60 s; 829 s elapsed. Files changed so far: docs/mutants/12-distance-fidelity.md, docs/worker-notes/demand-22df842baafc4a44bd8b53fc50d0abf3.md, tests/mutants_12_distance_fidelity.rs.
+- 2026-12-13T20:48:25Z launcher: no commit for 60 s; 892 s elapsed. Files changed so far: docs/mutants/12-distance-fidelity.md, docs/worker-notes/demand-22df842baafc4a44bd8b53fc50d0abf3.md, tests/mutants_12_distance_fidelity.rs.
