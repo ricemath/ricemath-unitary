@@ -104,11 +104,34 @@ func TestGoReadmeExamplesRunAndMatch(t *testing.T) {
 
 func TestGoReadmeHasASectionForEachFunction(t *testing.T) {
 	readme := goFile(t, "README.md")
-	names := []string{"Rx", "Ry", "Rz", "U3", "CanonicalGate", "Kron", "SpecialUnitary", "MagicBasis",
-		"FromMagicBasis", "SymmetricUnitaryEigen", "UnitarityDefect", "TraceOverlap", "ProcessFidelity",
-		"AverageGateFidelity", "AverageGateInfidelity", "FrobeniusDistance", "PhaseInvariantDistance", "ZyzAngles",
-		"U3Angles", "ZxzAngles", "WeylChamber", "WeylCoordinates", "MakhlinInvariants", "MakhlinFromWeyl",
-		"KakDecompose", "KronFactor"}
+	names := []string{
+		"Rx",
+		"Ry",
+		"Rz",
+		"U3",
+		"CanonicalGate",
+		"Kron",
+		"SpecialUnitary",
+		"MagicBasis",
+		"FromMagicBasis",
+		"SymmetricUnitaryEigen",
+		"UnitarityDefect",
+		"TraceOverlap",
+		"ProcessFidelity",
+		"AverageGateFidelity",
+		"AverageGateInfidelity",
+		"FrobeniusDistance",
+		"PhaseInvariantDistance",
+		"ZyzAngles",
+		"U3Angles",
+		"ZxzAngles",
+		"WeylChamber",
+		"WeylCoordinates",
+		"MakhlinInvariants",
+		"MakhlinFromWeyl",
+		"KakDecompose",
+		"KronFactor",
+	}
 	labels := []string{"**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"}
 	for _, name := range names {
 		start := strings.Index(readme, "\n### `"+name+"`\n")
