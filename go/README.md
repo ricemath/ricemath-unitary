@@ -130,6 +130,7 @@ These functions have a section of their own. Click a name to go to its section.
 ### `Rx`
 
 - **In plain words:** Builds the gate that turns one qubit about the X axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `func Rx[T Float](theta T) (Mat2[T], error)`
 - **Inputs:**
 
@@ -161,6 +162,7 @@ Output:
 ### `Ry`
 
 - **In plain words:** Builds the gate that turns one qubit about the Y axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `func Ry[T Float](theta T) (Mat2[T], error)`
 - **Inputs:**
 
@@ -192,6 +194,7 @@ Output:
 ### `Rz`
 
 - **In plain words:** Builds the gate that turns one qubit about the Z axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `func Rz[T Float](theta T) (Mat2[T], error)`
 - **Inputs:**
 
@@ -223,6 +226,7 @@ Output:
 ### `U3`
 
 - **In plain words:** Builds any one-qubit gate from three angles. You need it when a machine takes gates in the form of three angles.
+
 - **Call:** `func U3[T Float](theta, phi, lambda T) (Mat2[T], error)`
 - **Inputs:**
 
@@ -256,6 +260,7 @@ Output:
 ### `CanonicalGate`
 
 - **In plain words:** Builds the core part of a two-qubit gate from three numbers. You need it to make a test gate, or to put back the core part after a KAK decomposition.
+
 - **Call:** `func CanonicalGate[T Float](a, b, c T) (Mat4[T], error)`
 - **Inputs:**
 
@@ -289,6 +294,7 @@ Output:
 ### `Kron`
 
 - **In plain words:** Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two gates act at the same time on two different qubits.
+
 - **Call:** `func Kron[T Float](a, b Mat2[T]) (Mat4[T], error)`
 - **Inputs:**
 
@@ -323,6 +329,7 @@ Output:
 ### `SpecialUnitary`
 
 - **In plain words:** Removes the global phase of a two-qubit gate, so that its determinant is 1. You need it before work that needs this form. It also cleans a gate that has small rounding errors.
+
 - **Call:** `func SpecialUnitary[T Float](u Mat4[T]) (Mat4[T], T, error)`
 - **Inputs:**
 
@@ -356,6 +363,7 @@ Output:
 ### `MagicBasis`
 
 - **In plain words:** Writes a two-qubit gate in the magic basis. You need it when you study how much a gate entangles the qubits.
+
 - **Call:** `func MagicBasis[T Float](u Mat4[T]) (Mat4[T], error)`
 - **Inputs:**
 
@@ -388,6 +396,7 @@ Output:
 ### `FromMagicBasis`
 
 - **In plain words:** Takes a gate that is written in the magic basis and gives it back in the usual basis. You need it to undo `magic_basis`.
+
 - **Call:** `func FromMagicBasis[T Float](y Mat4[T]) (Mat4[T], error)`
 - **Inputs:**
 
@@ -421,6 +430,7 @@ Output:
 ### `SymmetricUnitaryEigen`
 
 - **In plain words:** Finds the hidden phases of a symmetric two-qubit matrix. You need it as a step to find the Weyl chamber point of a gate.
+
 - **Call:** `func SymmetricUnitaryEigen[T Float](m Mat4[T]) (SymmetricEigen[T], error)`
 - **Inputs:**
 
@@ -455,6 +465,7 @@ Output:
 ### `UnitarityDefect`
 
 - **In plain words:** Tells you how far a matrix is from a valid gate. You need it to see if a matrix is good enough before you use it.
+
 - **Call:** `func UnitarityDefect[T Float](d int, u []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -488,6 +499,7 @@ Output:
 ### `TraceOverlap`
 
 - **In plain words:** Gives one complex number that tells how much two gates agree. You need it as a base for the other scores.
+
 - **Call:** `func TraceOverlap[T Float](d int, u, v []Complex[T]) (Complex[T], error)`
 - **Inputs:**
 
@@ -525,6 +537,7 @@ Output:
 ### `ProcessFidelity`
 
 - **In plain words:** Answers the question "how well does the real gate match the wanted gate?" with a score from 0 to 1. You need it to rate a gate that a machine did.
+
 - **Call:** `func ProcessFidelity[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -562,6 +575,7 @@ Output:
 ### `AverageGateFidelity`
 
 - **In plain words:** Gives the average score of a real gate over all input states. You need it when a paper or a machine report uses this score.
+
 - **Call:** `func AverageGateFidelity[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -599,6 +613,7 @@ Output:
 ### `AverageGateInfidelity`
 
 - **In plain words:** Gives the size of the error of a real gate, as a number near 0 when the gate is good. You need it for small errors, where a fidelity near 1 loses digits.
+
 - **Call:** `func AverageGateInfidelity[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -636,6 +651,7 @@ Output:
 ### `FrobeniusDistance`
 
 - **In plain words:** Tells you how far apart two gates are, as a plain distance. A global phase counts as a difference. You need it when the phase matters.
+
 - **Call:** `func FrobeniusDistance[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -673,6 +689,7 @@ Output:
 ### `PhaseInvariantDistance`
 
 - **In plain words:** Tells you how far apart two gates are, and it ignores the global phase. You need it when two gates that differ only by a global phase are the same for you.
+
 - **Call:** `func PhaseInvariantDistance[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -710,6 +727,7 @@ Output:
 ### `ZyzAngles`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about Y and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `func ZyzAngles[T Float](u Mat2[T]) (EulerAngles[T], error)`
 - **Inputs:**
 
@@ -742,6 +760,7 @@ Output:
 ### `U3Angles`
 
 - **In plain words:** Gives the three angles that you need for the `u3` gate to make the same gate. You need it when a machine takes gates as `u3`.
+
 - **Call:** `func U3Angles[T Float](u Mat2[T]) (EulerAngles[T], error)`
 - **Inputs:**
 
@@ -774,6 +793,7 @@ Output:
 ### `ZxzAngles`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about X and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `func ZxzAngles[T Float](u Mat2[T]) (EulerAngles[T], error)`
 - **Inputs:**
 
@@ -806,6 +826,7 @@ Output:
 ### `WeylChamber`
 
 - **In plain words:** Moves four phases into the Weyl chamber and gives the three coordinates of the gate. You need it when you already have the phases and want the coordinates.
+
 - **Call:** `func WeylChamber[T Float](phases [4]T) (ChamberReduction[T], error)`
 - **Inputs:**
 
@@ -837,6 +858,7 @@ Output:
 ### `WeylCoordinates`
 
 - **In plain words:** Tells where a two-qubit gate is in the Weyl chamber. You need it to know how much the gate entangles the qubits, or to see if two gates are the same up to one-qubit gates.
+
 - **Call:** `func WeylCoordinates[T Float](u Mat4[T]) ([3]T, error)`
 - **Inputs:**
 
@@ -870,6 +892,7 @@ Output:
 ### `MakhlinInvariants`
 
 - **In plain words:** Gives three numbers that are the same for two gates when one-qubit gates around them are the only difference. You need it to test if two two-qubit gates are of the same kind.
+
 - **Call:** `func MakhlinInvariants[T Float](u Mat4[T]) ([3]T, error)`
 - **Inputs:**
 
@@ -902,6 +925,7 @@ Output:
 ### `MakhlinFromWeyl`
 
 - **In plain words:** Turns the three Weyl coordinates of a gate into its three Makhlin numbers. You need it when you have the coordinates and not the matrix.
+
 - **Call:** `func MakhlinFromWeyl[T Float](c [3]T) ([3]T, error)`
 - **Inputs:**
 
@@ -933,6 +957,7 @@ Output:
 ### `KakDecompose`
 
 - **In plain words:** Splits any two-qubit gate into four one-qubit gates, one core part and a global phase. You need it to build a two-qubit gate from the simple parts that a machine can do.
+
 - **Call:** `func KakDecompose[T Float](u Mat4[T]) (KakDecomposition[T], error)`
 - **Inputs:**
 
@@ -966,6 +991,7 @@ Output:
 ### `KronFactor`
 
 - **In plain words:** Splits a two-qubit gate that does not entangle into its two one-qubit gates. You need it to find what each qubit does alone.
+
 - **Call:** `func KronFactor[T Float](u Mat4[T]) (LocalFactors[T], error)`
 - **Inputs:**
 
