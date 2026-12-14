@@ -1,4 +1,9 @@
 //! Runs each example of docs/c-api.md and compares its output with the block after it.
+#![allow(
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    reason = "test code: a panic is a test failure"
+)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
