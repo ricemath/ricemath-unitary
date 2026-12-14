@@ -7,7 +7,7 @@ const METADATA: &str = include_str!("../docs/metadata.toml");
 const LIB: &str = include_str!("../src/lib.rs");
 const THIS: &str = include_str!("doc_examples.rs");
 
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -18,7 +18,7 @@ thread_local! {
 macro_rules! println {
     ($($t:tt)*) => {
         OUT.with(|out| {
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             writeln!(out.borrow_mut(), $($t)*).unwrap();
         })
     };
@@ -26,7 +26,7 @@ macro_rules! println {
 
 /// Compare the text that an example printed with the text block after it in the README.
 fn check(section: &str, end: &str, nth: usize) {
-    let got = OUT.with(|out| std::mem::take(&mut *out.borrow_mut()));
+    let got = OUT.with(|out| core::mem::take(&mut *out.borrow_mut()));
     let part = README
         .split(section)
         .nth(1)
@@ -72,7 +72,7 @@ fn readme_quick_start_error() {
         // A NaN angle is not a valid input.
         match rx(f64::NAN) {
             Err(Error::InvalidInput { name, reason }) => println!("{name}: {reason}"),
-            _ => unreachable!(),
+            _ => println!("no input error"),
         }
     }
     main();

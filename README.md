@@ -87,7 +87,7 @@ fn main() {
     // A NaN angle is not a valid input.
     match rx(f64::NAN) {
         Err(Error::InvalidInput { name, reason }) => println!("{name}: {reason}"),
-        _ => unreachable!(),
+        _ => println!("no input error"),
     }
 }
 ```
