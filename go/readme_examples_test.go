@@ -46,19 +46,15 @@ func readmeExamples(t *testing.T) []readmeExample {
 // runProgram runs source as package main in a temporary folder of this module and returns its output.
 func runProgram(t *testing.T, source string) string {
 	t.Helper()
-	goTool, err := exec.LookPath("go")
-	if err != nil {
+	const dir = "doctmprun"
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		t.Fatal(err)
 	}
-	dir, err := os.MkdirTemp(".", "doctmp")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer os.RemoveAll(dir)
+	defer func() { _ = os.RemoveAll(dir) }()
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command(goTool, "run", "./"+dir).CombinedOutput()
+	out, err := exec.Command("go", "run", "./doctmprun").CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run failed: %v\n%s", err, out)
 	}
