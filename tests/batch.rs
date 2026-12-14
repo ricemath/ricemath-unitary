@@ -10,8 +10,10 @@ use ricemath_unitary::{
 
 const COUNTS: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
+type OperatorPair<T> = (usize, Vec<Complex<T>>, Vec<Complex<T>>);
+
 /// Fixture operator pairs of `function`: (d, u, v), error rows included.
-fn pairs<T: Float>(function: &str) -> Vec<(usize, Vec<Complex<T>>, Vec<Complex<T>>)> {
+fn pairs<T: Float>(function: &str) -> Vec<OperatorPair<T>> {
     let t = common::Table::read::<T>();
     let (cf, ci, ca) = (t.col("function"), t.col("ints"), t.col("args"));
     t.rows
@@ -45,7 +47,7 @@ fn same_complex<T: Float>(a: &Result<Complex<T>, Error>, b: &Result<Complex<T>, 
 
 /// A batch of `n` lanes of dimension `d`, cycling through the fixture rows of that dimension.
 fn lanes<T: Float>(
-    rows: &[(usize, Vec<Complex<T>>, Vec<Complex<T>>)],
+    rows: &[OperatorPair<T>],
     d: usize,
     n: usize,
 ) -> (Vec<Complex<T>>, Vec<Complex<T>>) {
@@ -167,7 +169,7 @@ fn length_errors<T: Float>() {
         out.iter()
             .all(|o| *o == Ok(Complex::real(T::from_f64(7.0))))
     );
-    assert!(!e.to_string().is_empty());
+    assert_ne!(e.to_string(), "");
 }
 
 #[test]
