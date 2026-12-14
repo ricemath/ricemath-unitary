@@ -42,7 +42,11 @@ mod common {
         let Some((settings, steps)) = release.split_once("    steps:\n") else {
             return false;
         };
-        settings.lines().filter(|line| line.trim_start().starts_with("if:")).count() == 1
+        settings
+            .lines()
+            .filter(|line| line.trim_start().starts_with("if:"))
+            .count()
+            == 1
             && settings.lines().any(|line| line == RELEASE_GUARD)
             && settings.contains("    needs: build\n")
             && !build.contains("gh release")
@@ -59,18 +63,37 @@ fn given_workflow_when_read_then_builds_five_targets_with_safe_tag_releases() {
     assert!(common::pinned(&workflow));
     assert!(common::guarded(&workflow));
     for target in common::TARGETS {
-        assert!(workflow.contains(&format!("target: {target}\n")), "{target}");
+        assert!(
+            workflow.contains(&format!("target: {target}\n")),
+            "{target}"
+        );
     }
     for required in [
-        "libricemath_unitary_capi.so", "libricemath_unitary_capi.dylib",
-        "libricemath_unitary_capi.a", "ricemath_unitary_capi.dll",
-        "ricemath_unitary_capi.dll.lib", "ricemath_unitary_capi.lib",
-        "include/ricemath_unitary.h", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE",
-        "cargo build --offline --locked --release --target", "-p ricemath-unitary-capi",
-        "sha256sum", "sha256sum -c SHA256SUMS.txt", "gh release view",
-        "gh release create", "gh release upload --clobber", "contents: write",
-        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}", "${tag#c-}", "${tag#v}",
-        "Cargo.toml", "capi/Cargo.toml", "--version", "merge-multiple: true",
+        "libricemath_unitary_capi.so",
+        "libricemath_unitary_capi.dylib",
+        "libricemath_unitary_capi.a",
+        "ricemath_unitary_capi.dll",
+        "ricemath_unitary_capi.dll.lib",
+        "ricemath_unitary_capi.lib",
+        "include/ricemath_unitary.h",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+        "cargo build --offline --locked --release --target",
+        "-p ricemath-unitary-capi",
+        "sha256sum",
+        "sha256sum -c SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload --clobber",
+        "contents: write",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        "${tag#c-}",
+        "${tag#v}",
+        "Cargo.toml",
+        "capi/Cargo.toml",
+        "--version",
+        "merge-multiple: true",
     ] {
         assert!(workflow.contains(required), "missing {required}");
     }
@@ -87,25 +110,33 @@ fn given_manual_release_or_unpinned_action_when_checked_then_rejected() {
         "    if: true",
         "",
     ] {
-        assert!(!common::guarded(&workflow.replace(common::RELEASE_GUARD, guard)));
+        assert!(!common::guarded(
+            &workflow.replace(common::RELEASE_GUARD, guard)
+        ));
     }
     assert!(common::pinned(&workflow));
-    assert!(!common::pinned(&workflow.replace(
-        "3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1"
-    )));
-    assert!(!common::pinned(&workflow.replace(
-        "@3d3c42e5aac5ba805825da76410c181273ba90b1", ""
-    )));
+    assert!(!common::pinned(
+        &workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1")
+    ));
+    assert!(!common::pinned(
+        &workflow.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "")
+    ));
 }
 
 #[test]
 fn given_c_document_when_read_then_explains_archives_and_verification() {
     let doc = common::read("docs/c-api.md");
     for required in [
-        "## Prebuilt archives", "https://github.com/ricemath/ricemath-unitary/releases",
-        "ricemath-unitary-capi-<version>-<target>", ".tar.gz", ".zip",
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-unitary/releases",
+        "ricemath-unitary-capi-<version>-<target>",
+        ".tar.gz",
+        ".zip",
         "sha256sum -c SHA256SUMS.txt",
-    ].into_iter().chain(common::TARGETS) {
+    ]
+    .into_iter()
+    .chain(common::TARGETS)
+    {
         assert!(doc.contains(required), "missing {required}");
     }
 }
