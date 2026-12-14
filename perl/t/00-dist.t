@@ -14,7 +14,7 @@ use lib "$Bin/../lib";
 my $root = File::Spec->catdir( $Bin, File::Spec->updir );
 
 # Files that a build writes into perl/ and that MANIFEST must not list.
-my %generated = map { $_ => 1 } qw(Makefile Makefile.old pm_to_blib MYMETA.json MYMETA.yml);
+my %generated = map { $_ => 1 } qw(Makefile Makefile.old pm_to_blib MYMETA.json MYMETA.yml META.json META.yml);
 
 sub read_lines {
     my ($path) = @_;
