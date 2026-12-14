@@ -882,6 +882,9 @@ The newest release is first. This list holds only what a Perl user can see. The 
 If something is wrong or unclear, open a ticket on the [issues page](https://github.com/ricemath/ricemath-unitary/issues).
 
 ---
+Not in this language: batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
+The batch functions are in the Rust library only.
+
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.

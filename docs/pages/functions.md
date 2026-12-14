@@ -386,6 +386,60 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It picks the largest block of the matrix, reads one factor from it and then finds the other factor.
 
+## Batch functions
+
+These functions are in the Rust library only. Each one does the work of a single function for many inputs in one call. Each result has the same bits as the single function gives for that input.
+
+### frobenius_distance_batch
+
+**In plain words:** Measures the distance between many pairs of gates in one call. You need it when you compare a long list of gates with a list of target gates.
+
+**Inputs:**
+- `d`: the size of each gate, from 1 to 16.
+- `u` and `v`: the gates, one after the other, each with `d` times `d` entries. Both lists must hold one gate for each place in `out`.
+- `out`: the places for the results, one for each pair.
+
+**Result:** In each place of `out`, the distance, or the error of the single function for that pair.
+
+**It fails when:** `u` or `v` has the wrong length. Then the function returns a length error and writes nothing. A bad gate spoils only its own place.
+
+**Method:** It cuts the list into chunks of at most 64 pairs and calls the single function for each pair.
+
+### trace_overlap_batch
+
+**In plain words:** Finds the overlap number of many pairs of gates in one call. You need it when you compare a long list of gates and want the phase too.
+
+**Inputs:**
+- `d`: the size of each gate, from 1 to 16.
+- `u` and `v`: the gates, one after the other, each with `d` times `d` entries. Both lists must hold one gate for each place in `out`.
+- `out`: the places for the results, one for each pair.
+
+**Result:** In each place of `out`, the overlap, or the error of the single function for that pair.
+
+**It fails when:** `u` or `v` has the wrong length. Then the function returns a length error and writes nothing. A bad gate spoils only its own place.
+
+**Method:** It cuts the list into chunks of at most 64 pairs and calls the single function for each pair.
+
+### kron_batch
+
+**In plain words:** Puts many pairs of one-qubit gates side by side in one call. You need it when you build a long list of two-qubit gates.
+
+**Inputs:**
+- `a` and `b`: the one-qubit gates. Both lists must hold one gate for each place in `out`.
+- `out`: the places for the results, one for each pair.
+
+**Result:** In each place of `out`, the 4 by 4 gate, or the error of the single function for that pair.
+
+**It fails when:** `a` or `b` has the wrong length. Then the function returns a length error and writes nothing. A bad gate spoils only its own place.
+
+**Method:** It cuts the list into chunks of at most 64 pairs and calls the single function for each pair.
+
+### batch_kernel
+
+**In plain words:** Tells you the name of the code that does the batch work. Today the name is "scalar". The name never changes the numbers.
+
+**Result:** The text "scalar".
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
