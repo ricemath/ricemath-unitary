@@ -218,6 +218,9 @@ func TestGoDocumentsHaveValidLinks(t *testing.T) {
 				continue
 			}
 			target, _, _ = strings.Cut(target, "#")
+			if target == "" {
+				continue // a link inside the page
+			}
 			if strings.Contains(target, "://") || filepath.IsAbs(target) || strings.HasPrefix(target, "..") {
 				t.Errorf("go/%s: link %q is not relative to go/ or https", name, match[1])
 				continue
