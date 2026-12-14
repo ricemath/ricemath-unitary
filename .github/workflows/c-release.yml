@@ -98,7 +98,7 @@ jobs:
           $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           if (-not $vs) { throw 'MSVC tools not found' }
           $devcmd = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
-          $command = "`"$devcmd`" -arch=x64 && cl /nologo /W4 /WX /I `"$env:PACKAGE/include`" capi/tests/smoke.c `"$env:PACKAGE/lib/ricemath_unitary_capi.dll.lib`" /Fe:`"$env:PACKAGE/lib/smoke.exe`" && `"$env:PACKAGE/lib/smoke.exe`""
+          $command = "call `"$devcmd`" -arch=x64 && cl /nologo /std:c11 /W4 /WX /I `"$env:PACKAGE/include`" capi/tests/smoke.c `"$env:PACKAGE/lib/ricemath_unitary_capi.dll.lib`" /Fe:`"$env:PACKAGE/lib/smoke.exe`" && `"$env:PACKAGE/lib/smoke.exe`""
           cmd /c $command
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke test failed' }
           Remove-Item "$env:PACKAGE/lib/smoke.exe"
