@@ -9,17 +9,42 @@ function test_docs()
     if numel(marker_at) ~= 1
         error('test:docs', 'line marker missing');
     end
-    matlab_block = fenced_after(document(1:marker_at(1)), 'matlab');
+    before = document(1:marker_at(1));
+    opens = strfind(before, '```matlab');
+    matlab_block = fenced_after(before(opens(end):end), 'matlab');
     if ~strcmp(matlab_block, script)
         error('test:docs', 'line matlab block differs from example.m');
     end
     compare_lines(evalc(script), fenced_after(document(marker_at(1):end), 'text'));
+    check_page_examples(document);
     names = list_names(root);
     for k = 1:numel(names)
         pattern = ['(?<![A-Za-z0-9_])' regexptranslate('escape', names{k}) '(?![A-Za-z0-9_])'];
         if isempty(regexp(document, pattern, 'once'))
             error('test:docs', 'line missing function %s', names{k});
         end
+    end
+end
+
+function check_page_examples(document)
+    % Run each matlab block that ends with "% " result lines, and compare the output.
+    found = regexp(document, '```matlab\n((?:(?!```).)*)```', 'tokens');
+    checked = 0;
+    for block_at = 1:numel(found)
+        lines = split_lines(found{block_at}{1});
+        is_result = cellfun(@(t) strncmp(t, '% ', 2), lines);
+        if ~is_result(end) || is_result(1)
+            continue
+        end
+        first = find(~is_result, 1, 'last') + 1;
+        code = strjoin(lines(1:first - 1), newline_char());
+        shown = cellfun(@(t) t(3:end), lines(first:end), 'UniformOutput', false);
+        expected = strjoin(shown, newline_char());
+        compare_lines(evalc(code), expected);
+        checked = checked + 1;
+    end
+    if checked < 59
+        error('test:docs', 'line only %d examples with a printed result', checked);
     end
 end
 
@@ -49,7 +74,7 @@ function compare_lines(actual, expected)
     count = min(numel(actual_lines), numel(expected_lines));
     for k = 1:count
         if ~strcmp(actual_lines{k}, expected_lines{k})
-            error('test:docs', 'line %d: %s', k, expected_lines{k});
+            error('test:docs', 'line %d: %s (got %s)', k, expected_lines{k}, actual_lines{k});
         end
     end
     if numel(actual_lines) ~= numel(expected_lines)
