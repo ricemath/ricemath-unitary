@@ -254,3 +254,47 @@ test("release workflow publishes on tags only, with trusted publishing", () => {
   assert.equal(actions.length, 5);
   for (const action of actions) assert.match(action, /^[a-z-]+\/[a-z-]+@[0-9a-f]{40} # v[0-9.]+$/);
 });
+
+// Given the offline gate, when setup runs, then every lockfile is fetched.
+function runSetup(source = readFileSync(resolve(".github/workflows/gate-setup.sh"), "utf8"), locks = ["Cargo.lock", "python/pyo3/Cargo.lock"]) {
+  const dir = mkdtempSync(join(tmpdir(), "gate-setup-"));
+  const bin = join(dir, "bin");
+  mkdirSync(bin);
+  // Installers print their arguments so tests need no network or system changes.
+  for (const tool of ["sudo", "rustup", "python3", "go", "npm", "cargo"]) {
+    const path = join(bin, tool);
+    writeFileSync(path, `#!/bin/bash\nprintf '%s' '${tool}'\nprintf ' <%s>' "$@"\nprintf '\\n'\n`);
+    chmodSync(path, 0o755);
+  }
+  writeFileSync(join(bin, "git"), `#!/bin/bash\nprintf '%s\\0' ${locks.map((p) => `'${p.replaceAll("'", "'\\''")}'`).join(" ")}\n`);
+  chmodSync(join(bin, "git"), 0o755);
+  return spawnSync("/bin/bash", ["-c", source], {
+    env: { ...process.env, HOME: dir, PATH: `${bin}:${process.env.PATH}` },
+    encoding: "utf8",
+  });
+}
+
+function assertFetched(result, locks) {
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  for (const lock of locks) {
+    const manifest = lock.replace(/Cargo\.lock$/, "Cargo.toml");
+    assert.ok(result.stdout.includes(`cargo <fetch> <--locked> <--manifest-path> <${manifest}>`),
+      `missing locked fetch for ${manifest}\n${result.stdout}`);
+  }
+}
+
+test("setup fetches root and standalone pyo3 lockfiles before the offline gate", () => {
+  assertFetched(runSetup(), ["Cargo.lock", "python/pyo3/Cargo.lock"]);
+});
+
+test("setup discovers a new lockfile with spaces in its path", () => {
+  const locks = ["Cargo.lock", "python/pyo3/Cargo.lock", "another package/Cargo.lock"];
+  assertFetched(runSetup(undefined, locks), locks);
+});
+
+test("setup installs pinned maturin and Python venv support", () => {
+  const r = runSetup();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /<maturin==1\.16\.0>/);
+  assert.match(r.stdout, /<python3-venv>/);
+});
