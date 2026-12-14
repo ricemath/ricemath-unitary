@@ -34,7 +34,7 @@ Then add this line to your program:
 import pyrmathunitary as unitary
 ```
 
-For more, read the [install guide](https://github.com/ricemath/ricemath-unitary/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-unitary/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-unitary/blob/main/docs/python.md).
+For more, read the [install guide](https://github.com/ricemath/ricemath-unitary/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-unitary/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-unitary/blob/main/docs/python-notes.md).
 
 ## Quick start
 
