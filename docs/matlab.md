@@ -45,8 +45,6 @@ addpath('matlab/src', 'matlab/generated', 'target/matlab');
 
 ## Quick start
 
-Words used on this page are explained in [Words to know](#words-to-know).
-
 A complete program that gets a result:
 
 ```matlab
@@ -54,7 +52,6 @@ x = ricemath.unitary.rx(0.5);
 fidelity = ricemath.unitary.process_fidelity(2, ...
     reshape(transpose(x.m), 1, []), reshape(transpose(eye(2)), 1, []));
 fprintf('process fidelity: %.12g\n', fidelity);
-% Printed result:
 % process fidelity: 0.938791280945
 ```
 
@@ -71,7 +68,6 @@ end
 disp(isempty(result));
 disp(err.kind_name);
 disp(err.field);
-% Printed result:
 % ricemath:unitary:invalid_input
 % invalid input theta: must be finite
 % 1
@@ -133,7 +129,6 @@ The index lists every function. Each name links to its section.
 ```matlab
 r = ricemath.unitary.rx(0.5);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9689+0i 0-0.2474i;0-0.2474i 0.9689+0i]
 ```
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the X turn.
@@ -150,7 +145,6 @@ disp(mat2str(r.m, 4));
 ```matlab
 r = ricemath.unitary.ry(0.5);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9689+0i -0.2474+0i;0.2474+0i 0.9689+0i]
 ```
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the Y turn.
@@ -167,7 +161,6 @@ disp(mat2str(r.m, 4));
 ```matlab
 r = ricemath.unitary.rz(0.5);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9689-0.2474i 0+0i;0+0i 0.9689+0.2474i]
 ```
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them on the diagonal as a phase pair.
@@ -186,7 +179,6 @@ disp(mat2str(r.m, 4));
 ```matlab
 r = ricemath.unitary.u3(0.5, 0.2, 0.1);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9689+0i -0.2462-0.0247i;0.2425+0.04915i 0.9256+0.2863i]
 ```
 - **Method:** It writes the standard three-angle matrix with cos(theta/2), sin(theta/2) and the two phases.
@@ -205,7 +197,6 @@ disp(mat2str(r.m, 4));
 ```matlab
 r = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9506+0.294i 0+0i 0+0i 0.0295-0.09537i;0+0i 0.9127-0.2823i 0.08733+0.2823i 0+0i;0+0i 0.08733+0.2823i 0.9127-0.2823i 0+0i;0.0295-0.09537i 0+0i 0+0i 0.9506+0.294i]
 ```
 - **Method:** It writes the matrix of exp(i (a XX + b YY + c ZZ)) in closed form.
@@ -227,7 +218,6 @@ b = ricemath.unitary.ry(0.25);
 b = b.m;
 r = ricemath.unitary.kron(a, b);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9614+0i -0.1208+0i 0-0.2455i 0+0.03085i;0.1208+0i 0.9614+0i 0-0.03085i 0-0.2455i;0-0.2455i 0+0.03085i 0.9614+0i -0.1208+0i;0-0.03085i 0-0.2455i 0.1208+0i 0.9614+0i]
 ```
 - **Method:** It multiplies each entry of `a` by the whole matrix `b`.
@@ -252,7 +242,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % theta: 0.5
 % phi: 0.2
 % lambda: 0.1
@@ -280,7 +269,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % theta: 0.5
 % phi: 0.2
 % lambda: 0.1
@@ -308,7 +296,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % theta: 0.5
 % phi: 1.7708
 % lambda: -1.4708
@@ -330,7 +317,6 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.magic_basis(g);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9801+0.1987i 0+0i 0+0i 0+0i;0+0i 1+5.551e-17i 0+0i 0+0i;0+0i 0+0i 0.8253-0.5646i 0+0i;0+0i 0+0i 0+0i 0.9211+0.3894i]
 ```
 - **Method:** It multiplies by the fixed change-of-basis matrix on the left and its inverse on the right.
@@ -351,7 +337,6 @@ y = ricemath.unitary.magic_basis(g);
 y = y.m;
 r = ricemath.unitary.from_magic_basis(y);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9506+0.294i 0+0i 0+0i 0.0295-0.09537i;0+0i 0.9127-0.2823i 0.08733+0.2823i 0+0i;0+0i 0.08733+0.2823i 0.9127-0.2823i 0+0i;0.0295-0.09537i 0+0i 0+0i 0.9506+0.294i]
 ```
 - **Method:** It multiplies by the inverse of the change-of-basis matrix on the left and the matrix itself on the right.
@@ -375,7 +360,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % phases: [-0.6;0.1;0.2;0.3]
 % o: [-0 1 0 0;-0 0 1 0;-0 0 0 1;-1 0 0 0]
 ```
@@ -399,7 +383,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % theta: [0.15;0.1;0.05;-0.3]
 % raw: [0.125;-0.1;-0.075]
 % c: [0.125;0.1;0.075]
@@ -422,7 +405,6 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.weyl_coordinates(g);
 disp(mat2str(r, 6));
-% Printed result:
 % [0.3;0.2;0.1]
 ```
 - **Method:** It removes the global phase, changes to the magic basis, finds the phases of the matrix and folds them into the chamber.
@@ -441,7 +423,6 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.makhlin_invariants(g);
 disp(mat2str(r, 6));
-% Printed result:
 % [0.553163;0.0650917;1.98013]
 ```
 - **Method:** It forms the matrix in the magic basis and takes two traces of its symmetric product.
@@ -458,7 +439,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.makhlin_from_weyl([0.3 0.2 0.1]);
 disp(mat2str(r, 6));
-% Printed result:
 % [0.553163;0.0650917;1.98013]
 ```
 - **Method:** It puts the coordinates in the closed formulas for G1 and G2.
@@ -483,7 +463,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % phase: -2.55896e-20
 % a0: [0.707107+0i 0.707107+0i;-0.707107+0i 0.707107+0i]
 % a1: [0.707107+0i 0.707107+0i;-0.707107+0i 0.707107+0i]
@@ -517,7 +496,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % phase: 0
 % a: [0.968912+0i 0-0.247404i;0-0.247404i 0.968912+0i]
 % b: [0.992198+0i -0.124675+0i;0.124675+0i 0.992198+0i]
@@ -550,7 +528,6 @@ u = reshape(transpose(x), 1, []);
 v = reshape(transpose(y), 1, []);
 r = ricemath.unitary.unitarity_defect(2, u);
 disp(mat2str(r, 6));
-% Printed result:
 % 1.11022e-16
 ```
 - **Method:** It finds the largest real or imaginary part of the matrix (U-dagger times U) minus the identity.
@@ -581,7 +558,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % re: 1.88898
 % im: 0
 ```
@@ -607,7 +583,6 @@ u = reshape(transpose(x), 1, []);
 v = reshape(transpose(y), 1, []);
 r = ricemath.unitary.process_fidelity(2, u, v);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.892062
 ```
 - **Method:** It squares the size of the trace overlap and divides by d squared.
@@ -632,7 +607,6 @@ u = reshape(transpose(x), 1, []);
 v = reshape(transpose(y), 1, []);
 r = ricemath.unitary.average_gate_fidelity(2, u, v);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.928041
 ```
 - **Method:** It uses the formula (d times the process fidelity plus 1) divided by (d plus 1).
@@ -657,7 +631,6 @@ u = reshape(transpose(x), 1, []);
 v = reshape(transpose(y), 1, []);
 r = ricemath.unitary.average_gate_infidelity(2, u, v);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.0719589
 ```
 - **Method:** It computes 1 minus the average gate fidelity in a way that keeps the digits when the error is small.
@@ -682,7 +655,6 @@ u = reshape(transpose(x), 1, []);
 v = reshape(transpose(y), 1, []);
 r = ricemath.unitary.frobenius_distance(2, u, v);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.471211
 ```
 - **Method:** It takes the square root of the sum of the squared sizes of the entries of U minus V.
@@ -707,7 +679,6 @@ u = reshape(transpose(x), 1, []);
 v = reshape(transpose(y), 1, []);
 r = ricemath.unitary.phase_invariant_distance(2, u, v);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.471211
 ```
 - **Method:** It computes the square root of 2 times (d minus the size of the trace overlap) in a way that keeps the digits near 0.
@@ -732,7 +703,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % out_x: [0.950564+0.294044i 0+0i 0+0i 0.0295028-0.0953745i;0+0i 0.912668-0.282321i 0.0873322+0.282321i 0+0i;0+0i 0.0873322+0.282321i 0.912668-0.282321i 0+0i;0.0295028-0.0953745i 0+0i 0+0i 0.950564+0.294044i]
 % out_g: -2.55896e-20
 ```
@@ -758,7 +728,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % theta: 0.580919
 % phi: 0.517141
 % lambda: -0.542952
@@ -786,7 +755,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % theta: 0.580919
 % phi: -1.05366
 % lambda: 1.02784
@@ -814,7 +782,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % theta: 0.291672
 % phi: 0.167226
 % lambda: 0.33761
@@ -836,7 +803,6 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1);
 u = u.m;
 r = ricemath.unitary.zsx_angles(u);
 disp(mat2str(r, 6));
-% Printed result:
 % [-2.94159;-2.64159;0.1;1.7208]
 ```
 - **Method:** It finds the U3 angles of the gate and wraps three shifted angles into the range of -pi to pi.
@@ -855,7 +821,6 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1);
 u = u.m;
 r = ricemath.unitary.psx_angles(u);
 disp(mat2str(r, 6));
-% Printed result:
 % [-2.94159;-2.64159;0.1;-1.8208]
 ```
 - **Method:** It finds the U3 angles of the gate and wraps three shifted angles into the range of -pi to pi.
@@ -872,7 +837,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.rxx(0.5);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9689+0i 0+0i 0+0i 0-0.2474i;0+0i 0.9689+0i 0-0.2474i 0+0i;0+0i 0-0.2474i 0.9689+0i 0+0i;0-0.2474i 0+0i 0+0i 0.9689+0i]
 ```
 - **Method:** It uses the formula cos(t/2) I - i sin(t/2) kron(X, X).
@@ -889,7 +853,6 @@ disp(mat2str(r.m, 4));
 ```matlab
 r = ricemath.unitary.ryy(0.5);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9689+0i 0+0i 0+0i 0+0.2474i;0+0i 0.9689+0i 0-0.2474i 0+0i;0+0i 0-0.2474i 0.9689+0i 0+0i;0+0.2474i 0+0i 0+0i 0.9689+0i]
 ```
 - **Method:** It uses the formula cos(t/2) I - i sin(t/2) kron(Y, Y).
@@ -906,7 +869,6 @@ disp(mat2str(r.m, 4));
 ```matlab
 r = ricemath.unitary.rzz(0.5);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9689-0.2474i 0+0i 0+0i 0+0i;0+0i 0.9689+0.2474i 0+0i 0+0i;0+0i 0+0i 0.9689+0.2474i 0+0i;0+0i 0+0i 0+0i 0.9689-0.2474i]
 ```
 - **Method:** It uses the formula cos(t/2) I - i sin(t/2) kron(Z, Z).
@@ -923,7 +885,6 @@ disp(mat2str(r.m, 4));
 ```matlab
 r = ricemath.unitary.cphase(0.5);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [1+0i 0+0i 0+0i 0+0i;0+0i 1+0i 0+0i 0+0i;0+0i 0+0i 1+0i 0+0i;0+0i 0+0i 0+0i 0.8776+0.4794i]
 ```
 - **Method:** It puts exp(i phi) as the last entry of the diagonal matrix diag(1, 1, 1, e^(i phi)).
@@ -941,7 +902,6 @@ disp(mat2str(r.m, 4));
 ```matlab
 r = ricemath.unitary.fsim(0.5, 0.25);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [1+0i 0+0i 0+0i 0+0i;0+0i 0.8776+0i 0-0.4794i 0+0i;0+0i 0-0.4794i 0.8776+0i 0+0i;0+0i 0+0i 0+0i 0.9689-0.2474i]
 ```
 - **Method:** It puts cos(theta), -i sin(theta) and e^(-i phi) in the matrix of the fSim gate.
@@ -960,7 +920,6 @@ a = ricemath.unitary.rx(0.5);
 a = a.m;
 r = ricemath.unitary.controlled(a);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [1+0i 0+0i 0+0i 0+0i;0+0i 1+0i 0+0i 0+0i;0+0i 0+0i 0.9689+0i 0-0.2474i;0+0i 0+0i 0-0.2474i 0.9689+0i]
 ```
 - **Method:** It builds the block matrix diag(I, u).
@@ -977,7 +936,6 @@ disp(mat2str(r.m, 4));
 ```matlab
 r = ricemath.unitary.entangling_power_from_weyl([0.3 0.2 0.1]);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.0984489
 ```
 - **Method:** It adds sine terms of the coordinates: ep = (2/9)(sum s_i - sum s_i s_j) with s_i = sin(2 c_i)^2.
@@ -996,7 +954,6 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.entangling_power(g);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.0984489
 ```
 - **Method:** It uses ep = (2/9)(1 - |G1|), where G1 is the first Makhlin number.
@@ -1023,7 +980,6 @@ k = ricemath.unitary.kron(a, b);
 v = k.m * g;
 r = ricemath.unitary.locally_equivalent(g, v, 1e-9);
 disp(mat2str(r, 6));
-% Printed result:
 % 1
 ```
 - **Method:** It compares the Makhlin numbers of the two gates and accepts them when the largest difference is at most `tol`.
@@ -1040,7 +996,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.operator_schmidt_from_weyl([0.3 0.2 0.1]);
 disp(mat2str(r, 6));
-% Printed result:
 % [0.931634;0.288805;0.191049;0.110226]
 ```
 - **Method:** It takes the square roots of the squared sizes of the Pauli coefficients of the canonical gate, sorted.
@@ -1057,7 +1012,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.operator_entanglement_from_weyl([0.3 0.2 0.1]);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.238239
 ```
 - **Method:** It uses E = 1 - sum s^4 with the operator Schmidt coefficients s.
@@ -1076,7 +1030,6 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.operator_entanglement(g);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.238239
 ```
 - **Method:** It reshuffles the matrix and uses E = 1 - Tr((R R-dagger)^2)/16.
@@ -1098,7 +1051,6 @@ b = ricemath.unitary.ry(0.25);
 b = b.m;
 r = ricemath.unitary.diamond_distance_one_qubit(a, b);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.55064
 ```
 - **Method:** It finds the phases of U-dagger times V and uses 2 sin(a/2), with a = 2 pi minus the largest gap between the phases, or 2 when a is at least pi.
@@ -1122,7 +1074,6 @@ for k = 1:numel(names)
     if iscell(x), x = numel(x); end
     fprintf('%s: %s\n', names{k}, mat2str(x, 6));
 end
-% Printed result:
 % re: 3.995
 % im: -0
 ```
@@ -1141,7 +1092,6 @@ end
 ```matlab
 r = ricemath.unitary.canonical_process_fidelity([0.3 0.2 0.1], [0.25 0.2 0.1]);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.997502
 ```
 - **Method:** It uses prod cos^2 d + prod sin^2 d, with d the difference of the coordinates.
@@ -1159,7 +1109,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.canonical_average_gate_infidelity([0.3 0.2 0.1], [0.25 0.2 0.1]);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.00199833
 ```
 - **Method:** It uses a closed formula of the sines and cosines of the coordinate differences.
@@ -1176,7 +1125,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.three_cnot_angles([0.3 0.2 0.1]);
 disp(mat2str(r, 6));
-% Printed result:
 % [1.3708;-0.970796;1.1708]
 ```
 - **Method:** It uses t = [pi/2 - 2 c2, 2 c0 - pi/2, pi/2 - 2 c1].
@@ -1193,7 +1141,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.three_cnot_circuit([0.1 0.2 0.3]);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.9677-0.04843i 0+0i 0+0i 0.01237+0.2471i;0+0i 0.002498-0.04992i 0.9975+0.04992i 0+0i;0+0i 0.9975+0.04992i 0.002498-0.04992i 0+0i;0.01237+0.2471i 0+0i 0+0i 0.9677-0.04843i]
 ```
 - **Method:** It multiplies the one-qubit turns and the CNOT gates of the circuit.
@@ -1212,7 +1159,6 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.synthesize(g);
 disp(mat2str(r.m, 4));
-% Printed result:
 % [0.8801-0.4642i -8.327e-17+2.131e-36i 1.11e-16+2.776e-17i -0.04658-0.0883i;-1.388e-16+3.551e-36i 0.4457-0.845i 0.2614+0.1379i 2.776e-17-2.776e-17i;-5.551e-17+5.551e-17i 0.2614+0.1379i 0.4457-0.845i -5.551e-17-5.551e-17i;-0.04658-0.0883i -5.551e-17+1.11e-16i -1.665e-16+5.551e-17i 0.8801-0.4642i]
 ```
 - **Method:** It runs the KAK decomposition and puts the one-qubit gates around the three-CNOT circuit.
@@ -1231,7 +1177,6 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.mirror_weyl_coordinates(g);
 disp(mat2str(r, 6));
-% Printed result:
 % [0.685398;0.585398;-0.485398]
 ```
 - **Method:** It takes the Weyl coordinates of the product of the gate and the SWAP gate.
@@ -1248,7 +1193,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.mirror_from_weyl([0.3 0.2 0.1]);
 disp(mat2str(r, 6));
-% Printed result:
 % [0.685398;0.585398;-0.485398]
 ```
 - **Method:** It takes the Weyl coordinates of the canonical gate times the SWAP gate.
@@ -1266,7 +1210,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.cnot_count_from_weyl([0.3 0.2 0.1], 1e-9);
 disp(mat2str(r, 6));
-% Printed result:
 % 3
 ```
 - **Method:** It tests the coordinates against 0 and pi/4 with the tolerance `tol`.
@@ -1286,7 +1229,6 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.cnot_count(g, 1e-9);
 disp(mat2str(r, 6));
-% Printed result:
 % 3
 ```
 - **Method:** It finds the Weyl coordinates and tests them against 0 and pi/4 with the tolerance `tol`.
@@ -1303,7 +1245,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.is_perfect_entangler([pi/4 0 0]);
 disp(mat2str(r, 6));
-% Printed result:
 % 1
 ```
 - **Method:** It tests if 0 is in the convex hull of four points on the unit circle that the coordinates give.
@@ -1320,7 +1261,6 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.diamond_distance_from_phases([0 0.5]);
 disp(mat2str(r, 6));
-% Printed result:
 % 0.494808
 ```
 - **Method:** It uses 2 sin(a/2), with a = 2 pi minus the largest gap between the phases, or 2 when a is at least pi.
@@ -1334,30 +1274,9 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.version();
 disp(r);
-% Printed result:
 % 0.1.1
 ```
 - **Method:** It returns the version string of the C library.
-
-## Words to know
-
-- **Qubit:** the smallest piece of quantum information. It is the quantum form of a bit.
-- **Gate:** one step of a quantum program. It is a table of numbers (a matrix).
-- **Matrix:** a square table of numbers. A one-qubit gate is 2 by 2. A two-qubit gate is 4 by 4.
-- **Complex number:** a number with two parts, a real part and an imaginary part.
-- **Unitary:** a matrix that is a valid gate. It keeps lengths the same. The library accepts a small error: each part of the check value must be at most 2^-10 (about 0.001).
-- **Radian:** a unit for an angle. A half turn is pi radians (about 3.14159).
-- **Global phase:** an angle that turns the whole gate. It has no effect on what you measure.
-- **Euler angles:** three angles that build any one-qubit gate from simple turns, as in "turn about Z, then Y, then Z".
-- **Fidelity:** a score from 0 to 1 that tells how much two gates agree. 1 means the gates are the same.
-- **Infidelity:** 1 minus the fidelity. It is the size of the error.
-- **Weyl chamber:** a small region of space. Each two-qubit gate has a point in it that tells how much the gate entangles the qubits.
-- **Entangle:** link two qubits so that you cannot describe them one by one.
-- **KAK decomposition:** the split of a two-qubit gate into one-qubit gates, one core part and a global phase.
-- **Makhlin invariants:** three numbers that stay the same when you change the one-qubit gates around a two-qubit gate.
-- **Magic basis:** a special way to write a two-qubit gate. It makes some work easier.
-- **Kronecker product:** the way to put two one-qubit gates side by side to make one two-qubit gate.
-- **Row-major:** a way to store a matrix in one list. The list holds the first row, then the second row, and so on.
 
 ## Errors
 
@@ -1425,13 +1344,40 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Technical notes
 
-This part is for maintainers. `ricemath.unitary` calls the C library through one MEX gateway. The Install section gives the build commands for Octave and MATLAB.
+This part is for maintainers. `ricemath.unitary` calls the C library through one MEX gateway.
 
-### Package for Octave
+### Build with Octave
 
-`matlab/pkg/build_pkg.m` writes an Octave package tarball and does not write into the source tree. `out_dir` must sit outside the checkout. The staging folder receives `matlab/src`, `matlab/generated/+ricemath`, the MEX file, `DESCRIPTION`, an `INDEX` built from `python3 -I tools/matlab/gen_mex.py --list`, both licence files, and `COPYING` (the MIT licence text). The archive name is `ricemath-unitary-<version>.tar.gz`. `Version` is the first `version` field of `Cargo.toml`. `Author` and `Maintainer` are the copyright line of `LICENSE-MIT`. `License` is `MIT OR Apache-2.0`. `Depends` is `octave (>= 8.0.0)`. The `INDEX` category line is `ricemath-unitary >> Unitary gate functions`, then one `ricemath.unitary.<name>` entry per listed function.
+From the repository root, build the static library and the MEX file with the
+gate commands:
 
-Install that tarball with a temporary `pkg` prefix and a temporary local list. The prefix keeps the install out of the source tree and out of the default package directory:
+```sh
+cargo build --offline --locked -j 2 --release -p ricemath-unitary-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_unitary_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_unitary_mex.mex
+```
+
+A checkout session adds the gateway, the generated wrappers, and the MEX
+directory:
+
+```octave
+addpath('matlab/src', 'matlab/generated', 'target/matlab');
+```
+
+`matlab/pkg/build_pkg.m` writes an Octave package tarball and does not write
+into the source tree. `out_dir` must sit outside the checkout. The staging
+folder receives `matlab/src`, `matlab/generated/+ricemath`, the MEX file,
+`DESCRIPTION`, an `INDEX` built from `python3 -I tools/matlab/gen_mex.py --list`,
+both licence files, and `COPYING` (the MIT licence text). The archive name is
+`ricemath-unitary-<version>.tar.gz`. `Version` is the first `version` field of
+`Cargo.toml`. `Author` and `Maintainer` are the copyright line of `LICENSE-MIT`.
+`License` is `MIT OR Apache-2.0`. `Depends` is `octave (>= 8.0.0)`. The `INDEX`
+category line is `ricemath-unitary >> Unitary gate functions`, then one
+`ricemath.unitary.<name>` entry per listed function.
+
+Install that tarball with a temporary `pkg` prefix and a temporary local list,
+then load it. The prefix keeps the install out of the source tree and out of
+the default package directory:
 
 ```octave
 addpath('matlab/pkg');
@@ -1445,33 +1391,175 @@ pkg('install', '-local', tarball);
 pkg('load', 'ricemath-unitary');
 ```
 
-`matlab/tests/test_pkg.m` does this, calls `ricemath.unitary.rx(0)`, then uninstalls the package and removes the temporary folders with `onCleanup`.
+`matlab/tests/test_pkg.m` does this, calls `ricemath.unitary.rx(0)`, then
+uninstalls the package and removes the temporary folders with `onCleanup`.
 
-### MATLAB build
+### Build with MATLAB
 
-The gate does not run MATLAB. This host has no MATLAB licence. `checkcode` on the `.m` files is an owner step (D54). The Linux `mex` line uses the separate-complex API (`-R2017b`) because the gateway calls `mxGetImagData`.
+The gate does not run MATLAB. This host has no MATLAB licence. `checkcode` on
+the `.m` files is an owner step (D54). After the same `cargo` build, the Linux
+`mex` line uses the separate-complex API because the gateway calls
+`mxGetImagData`:
+
+```sh
+mex -R2017b CFLAGS="-std=c99 -Wall -Wextra -Werror" -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_unitary_capi.a -ldl -lpthread -lm -output target/matlab/ricemath_unitary_mex
+```
+
+Then `addpath('matlab/src', 'matlab/generated', 'target/matlab')` as above.
 
 ### API
 
-Every wrapper is `ricemath.unitary.<name>`. The f64 C export is `rm_unitary_<name>` and the f32 export is `rm_unitary_<name>_f32`, except `version`, which calls `rm_unitary_version`. Matrices use the MATLAB column-major layout of the C row-major field `m[row][column]`. Any `single` input selects the `_f32` export for the whole call. A call of only `double` inputs selects the unsuffixed export. One C output is returned unwrapped. Two C outputs become one struct whose field names are the C output names. Shape checks in the wrapper throw `ricemath:unitary:invalid_input` before the C call and do not fill `err`. `ricemath:pkg:build` is the package builder. `ricemath:pkg:example` is the example script's own check.
+Every wrapper is `ricemath.unitary.<name>`. The f64 C export is
+`rm_unitary_<name>` and the f32 export is `rm_unitary_<name>_f32`, except
+`version`, which calls `rm_unitary_version` and takes no numeric input.
+Angles and phases are in radians. Other numeric results are dimensionless.
+Matrices use the MATLAB column-major layout of the C row-major field
+`m[row][column]`; the two-qubit basis index is `2 q0 + q1`. A flat slice is a
+row or column of `d * d` complex entries with `d` from 1 through 16.
+
+Inputs are full (not sparse) `double` or `single` arrays and broadcast with
+the `bsxfun` size rules. Any `single` input selects the `_f32` export for the
+whole call, and the numeric results are `single`. A call of only `double`
+inputs selects the unsuffixed export and returns `double`.
+
+One C output is returned unwrapped: a real or complex array, or the C struct
+itself. Two C outputs become one struct whose field names are the C output
+names. Nested `mat2` and `mat4` values expose the field `m`. `moves` is a cell
+column of structs.
+
+| Struct | Fields |
+|---|---|
+| `mat2`, `mat4` | `m` |
+| `euler_angles` | `theta`, `phi`, `lambda`, `phase` |
+| `symmetric_eigen` | `phases`, `o` |
+| `chamber_move` | `kind`, `a`, `b` |
+| `chamber_reduction` | `theta`, `raw`, `c`, `moves`, `count` |
+| `local_factors` | `phase`, `a`, `b` |
+| `kak_decomposition` | `phase`, `a0`, `a1`, `c`, `b0`, `b1` |
+
+Two output forms:
+
+```octave
+result = ricemath.unitary.rx(0.5);
+[result, err] = ricemath.unitary.rx(0.5);
+```
+
+On success, `err` is empty. On a C error, the one-output form throws. The
+identifier is `ricemath:unitary:invalid_input` or `ricemath:unitary:no_value`.
+The message is `invalid input <field>: <reason>` or `no value: <reason>`.
+The two-output form returns an empty `result` and does not throw. `err` has
+`status`, `kind_name`, `code`, `set`, `field`, `reason`, and `message`.
+`status` is the C status: `kind + 256 * (position + 1)` for a known zero-based
+argument, or the kind alone. `code` is the detail code. A failing batch element
+returns no partial result. Shape checks in the wrapper (sparse input, a type
+other than single or double, or the wrong fixed size) throw
+`ricemath:unitary:invalid_input` before the C call and do not fill `err`.
+
+`ricemath:pkg:build` is the package builder. `ricemath:pkg:example` is the
+example script's own check.
+
+| MATLAB call | C export | Arguments | Result fields |
+|---|---|---|---|
+| `ricemath.unitary.rx(theta)` | `rm_unitary_rx`, `rm_unitary_rx_f32` | theta: real scalar | m |
+| `ricemath.unitary.ry(theta)` | `rm_unitary_ry`, `rm_unitary_ry_f32` | theta: real scalar | m |
+| `ricemath.unitary.rz(theta)` | `rm_unitary_rz`, `rm_unitary_rz_f32` | theta: real scalar | m |
+| `ricemath.unitary.u3(theta, phi, lambda)` | `rm_unitary_u3`, `rm_unitary_u3_f32` | theta: real scalar; phi: real scalar; lambda: real scalar | m |
+| `ricemath.unitary.canonical_gate(a, b, c)` | `rm_unitary_canonical_gate`, `rm_unitary_canonical_gate_f32` | a: real scalar; b: real scalar; c: real scalar | m |
+| `ricemath.unitary.kron(a, b)` | `rm_unitary_kron`, `rm_unitary_kron_f32` | a: 2-by-2 matrix; b: 2-by-2 matrix | m |
+| `ricemath.unitary.zyz_angles(u)` | `rm_unitary_zyz_angles`, `rm_unitary_zyz_angles_f32` | u: 2-by-2 matrix | theta, phi, lambda, phase |
+| `ricemath.unitary.u3_angles(u)` | `rm_unitary_u3_angles`, `rm_unitary_u3_angles_f32` | u: 2-by-2 matrix | theta, phi, lambda, phase |
+| `ricemath.unitary.zxz_angles(u)` | `rm_unitary_zxz_angles`, `rm_unitary_zxz_angles_f32` | u: 2-by-2 matrix | theta, phi, lambda, phase |
+| `ricemath.unitary.magic_basis(u)` | `rm_unitary_magic_basis`, `rm_unitary_magic_basis_f32` | u: 4-by-4 matrix | m |
+| `ricemath.unitary.from_magic_basis(y)` | `rm_unitary_from_magic_basis`, `rm_unitary_from_magic_basis_f32` | y: 4-by-4 matrix | m |
+| `ricemath.unitary.symmetric_unitary_eigen(m)` | `rm_unitary_symmetric_unitary_eigen`, `rm_unitary_symmetric_unitary_eigen_f32` | m: 4-by-4 matrix | phases, o |
+| `ricemath.unitary.weyl_chamber(phases)` | `rm_unitary_weyl_chamber`, `rm_unitary_weyl_chamber_f32` | phases: real vector of 4 | theta, raw, c, moves, count |
+| `ricemath.unitary.weyl_coordinates(u)` | `rm_unitary_weyl_coordinates`, `rm_unitary_weyl_coordinates_f32` | u: 4-by-4 matrix | real vector of 3 |
+| `ricemath.unitary.makhlin_invariants(u)` | `rm_unitary_makhlin_invariants`, `rm_unitary_makhlin_invariants_f32` | u: 4-by-4 matrix | real vector of 3 |
+| `ricemath.unitary.makhlin_from_weyl(c)` | `rm_unitary_makhlin_from_weyl`, `rm_unitary_makhlin_from_weyl_f32` | c: real vector of 3 | real vector of 3 |
+| `ricemath.unitary.kak_decompose(u)` | `rm_unitary_kak_decompose`, `rm_unitary_kak_decompose_f32` | u: 4-by-4 matrix | phase, a0, a1, c, b0, b1 |
+| `ricemath.unitary.kron_factor(u)` | `rm_unitary_kron_factor`, `rm_unitary_kron_factor_f32` | u: 4-by-4 matrix | phase, a, b |
+| `ricemath.unitary.unitarity_defect(d, u)` | `rm_unitary_unitarity_defect`, `rm_unitary_unitarity_defect_f32` | d: integer dimension 1 through 16; u: flat row-major complex vector | real scalar |
+| `ricemath.unitary.trace_overlap(d, u, v)` | `rm_unitary_trace_overlap`, `rm_unitary_trace_overlap_f32` | d: integer dimension 1 through 16; u: flat row-major complex vector; v: flat row-major complex vector | complex scalar |
+| `ricemath.unitary.process_fidelity(d, u, v)` | `rm_unitary_process_fidelity`, `rm_unitary_process_fidelity_f32` | d: integer dimension 1 through 16; u: flat row-major complex vector; v: flat row-major complex vector | real scalar |
+| `ricemath.unitary.average_gate_fidelity(d, u, v)` | `rm_unitary_average_gate_fidelity`, `rm_unitary_average_gate_fidelity_f32` | d: integer dimension 1 through 16; u: flat row-major complex vector; v: flat row-major complex vector | real scalar |
+| `ricemath.unitary.average_gate_infidelity(d, u, v)` | `rm_unitary_average_gate_infidelity`, `rm_unitary_average_gate_infidelity_f32` | d: integer dimension 1 through 16; u: flat row-major complex vector; v: flat row-major complex vector | real scalar |
+| `ricemath.unitary.frobenius_distance(d, u, v)` | `rm_unitary_frobenius_distance`, `rm_unitary_frobenius_distance_f32` | d: integer dimension 1 through 16; u: flat row-major complex vector; v: flat row-major complex vector | real scalar |
+| `ricemath.unitary.phase_invariant_distance(d, u, v)` | `rm_unitary_phase_invariant_distance`, `rm_unitary_phase_invariant_distance_f32` | d: integer dimension 1 through 16; u: flat row-major complex vector; v: flat row-major complex vector | real scalar |
+| `ricemath.unitary.special_unitary(u)` | `rm_unitary_special_unitary`, `rm_unitary_special_unitary_f32` | u: 4-by-4 matrix | out_x (m); out_g (real scalar) |
+| `ricemath.unitary.xyx_angles(u)` | `rm_unitary_xyx_angles`, `rm_unitary_xyx_angles_f32` | u: 2-by-2 matrix | theta, phi, lambda, phase |
+| `ricemath.unitary.xzx_angles(u)` | `rm_unitary_xzx_angles`, `rm_unitary_xzx_angles_f32` | u: 2-by-2 matrix | theta, phi, lambda, phase |
+| `ricemath.unitary.yzy_angles(u)` | `rm_unitary_yzy_angles`, `rm_unitary_yzy_angles_f32` | u: 2-by-2 matrix | theta, phi, lambda, phase |
+| `ricemath.unitary.zsx_angles(u)` | `rm_unitary_zsx_angles`, `rm_unitary_zsx_angles_f32` | u: 2-by-2 matrix | real vector of 4 |
+| `ricemath.unitary.psx_angles(u)` | `rm_unitary_psx_angles`, `rm_unitary_psx_angles_f32` | u: 2-by-2 matrix | real vector of 4 |
+| `ricemath.unitary.rxx(theta)` | `rm_unitary_rxx`, `rm_unitary_rxx_f32` | theta: real scalar | m |
+| `ricemath.unitary.ryy(theta)` | `rm_unitary_ryy`, `rm_unitary_ryy_f32` | theta: real scalar | m |
+| `ricemath.unitary.rzz(theta)` | `rm_unitary_rzz`, `rm_unitary_rzz_f32` | theta: real scalar | m |
+| `ricemath.unitary.cphase(phi)` | `rm_unitary_cphase`, `rm_unitary_cphase_f32` | phi: real scalar | m |
+| `ricemath.unitary.fsim(theta, phi)` | `rm_unitary_fsim`, `rm_unitary_fsim_f32` | theta: real scalar; phi: real scalar | m |
+| `ricemath.unitary.controlled(u)` | `rm_unitary_controlled`, `rm_unitary_controlled_f32` | u: 2-by-2 matrix | m |
+| `ricemath.unitary.entangling_power_from_weyl(c)` | `rm_unitary_entangling_power_from_weyl`, `rm_unitary_entangling_power_from_weyl_f32` | c: real vector of 3 | real scalar |
+| `ricemath.unitary.entangling_power(u)` | `rm_unitary_entangling_power`, `rm_unitary_entangling_power_f32` | u: 4-by-4 matrix | real scalar |
+| `ricemath.unitary.locally_equivalent(u, v, tol)` | `rm_unitary_locally_equivalent`, `rm_unitary_locally_equivalent_f32` | u: 4-by-4 matrix; v: 4-by-4 matrix; tol: real scalar | real scalar |
+| `ricemath.unitary.operator_schmidt_from_weyl(c)` | `rm_unitary_operator_schmidt_from_weyl`, `rm_unitary_operator_schmidt_from_weyl_f32` | c: real vector of 3 | real vector of 4 |
+| `ricemath.unitary.operator_entanglement_from_weyl(c)` | `rm_unitary_operator_entanglement_from_weyl`, `rm_unitary_operator_entanglement_from_weyl_f32` | c: real vector of 3 | real scalar |
+| `ricemath.unitary.operator_entanglement(u)` | `rm_unitary_operator_entanglement`, `rm_unitary_operator_entanglement_f32` | u: 4-by-4 matrix | real scalar |
+| `ricemath.unitary.diamond_distance_one_qubit(u, v)` | `rm_unitary_diamond_distance_one_qubit`, `rm_unitary_diamond_distance_one_qubit_f32` | u: 2-by-2 matrix; v: 2-by-2 matrix | real scalar |
+| `ricemath.unitary.canonical_overlap(c, e)` | `rm_unitary_canonical_overlap`, `rm_unitary_canonical_overlap_f32` | c: real vector of 3; e: real vector of 3 | complex scalar |
+| `ricemath.unitary.canonical_process_fidelity(c, e)` | `rm_unitary_canonical_process_fidelity`, `rm_unitary_canonical_process_fidelity_f32` | c: real vector of 3; e: real vector of 3 | real scalar |
+| `ricemath.unitary.canonical_average_gate_infidelity(c, e)` | `rm_unitary_canonical_average_gate_infidelity`, `rm_unitary_canonical_average_gate_infidelity_f32` | c: real vector of 3; e: real vector of 3 | real scalar |
+| `ricemath.unitary.three_cnot_angles(c)` | `rm_unitary_three_cnot_angles`, `rm_unitary_three_cnot_angles_f32` | c: real vector of 3 | real vector of 3 |
+| `ricemath.unitary.three_cnot_circuit(angles)` | `rm_unitary_three_cnot_circuit`, `rm_unitary_three_cnot_circuit_f32` | angles: real vector of 3 | m |
+| `ricemath.unitary.synthesize(u)` | `rm_unitary_synthesize`, `rm_unitary_synthesize_f32` | u: 4-by-4 matrix | m |
+| `ricemath.unitary.mirror_weyl_coordinates(u)` | `rm_unitary_mirror_weyl_coordinates`, `rm_unitary_mirror_weyl_coordinates_f32` | u: 4-by-4 matrix | real vector of 3 |
+| `ricemath.unitary.mirror_from_weyl(c)` | `rm_unitary_mirror_from_weyl`, `rm_unitary_mirror_from_weyl_f32` | c: real vector of 3 | real vector of 3 |
+| `ricemath.unitary.cnot_count_from_weyl(c, tol)` | `rm_unitary_cnot_count_from_weyl`, `rm_unitary_cnot_count_from_weyl_f32` | c: real vector of 3; tol: real scalar | real scalar |
+| `ricemath.unitary.cnot_count(u, tol)` | `rm_unitary_cnot_count`, `rm_unitary_cnot_count_f32` | u: 4-by-4 matrix; tol: real scalar | real scalar |
+| `ricemath.unitary.is_perfect_entangler(c)` | `rm_unitary_is_perfect_entangler`, `rm_unitary_is_perfect_entangler_f32` | c: real vector of 3 | real scalar |
+| `ricemath.unitary.diamond_distance_from_phases(phases)` | `rm_unitary_diamond_distance_from_phases`, `rm_unitary_diamond_distance_from_phases_f32` | phases: real vector | real scalar |
+| `ricemath.unitary.version()` | `rm_unitary_version` | (none) | char vector |
 
 ### Bits
 
-`matlab/tests/test_replay.m` reads `RICEMATH_UNITARY_RESULTS`, the native result stream of 369 f64 rows and 369 f32 rows, and compares values, error codes, and detail fields. Functions that this fixture file does not cover are named in that test. The comparison is for those rows, not a claim about every input.
+A `double` call and a `single` call return the bits of the Rust core at that
+precision, including signed zero. `matlab/tests/test_replay.m` reads
+`RICEMATH_UNITARY_RESULTS`, the native result stream of 369 f64 rows and 369
+f32 rows, and compares values, error codes, and detail fields. Functions that
+this fixture file does not cover are named in that test. The comparison is for
+those rows, not a claim about every input.
 
 ### Lint and tests
 
-`tools/gate.sh` checks the generated files (`python3 -I tools/matlab/gen_mex.py --check`), then the style tools, then the gateway, then the Octave tests. `mh_style`, `mh_lint`, and `mh_metric` run on `matlab/` in `--ci` mode when that flag exists, otherwise `--brief`. Do not edit `matlab/generated/`; its miss_hit config sets `enable: false`. A style exception is a comment with a reason, and the gate rejects it without one:
+`tools/gate.sh` checks the generated files, then the style tools, then the
+gateway, then the Octave tests:
+
+```sh
+python3 -I tools/matlab/gen_mex.py --check
+```
+
+`mh_style`, `mh_lint`, and `mh_metric` run on `matlab/` in `--ci` mode when
+that flag exists, otherwise `--brief`. Do not edit `matlab/generated/`; its
+miss_hit config sets `enable: false`. A style exception is a comment with a
+reason:
 
 ```octave
 % mh:ignore_style -- reason
 %| pragma Justify(mh_metric, "metric", "reason");
 ```
 
-When `mkoctfile` is installed, the gateway file `matlab/src/mex_core.c` is linted with `gcc`, `clang-tidy`, and `cppcheck` if those tools are installed. The include path is `-Icapi/include -Imatlab/src -Imatlab/generated` plus the Octave header directory from `mkoctfile -p OCTINCLUDEDIR`. The test step builds the MEX as in Install, writes the native result file, and runs every `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`:
+The gate rejects either form without a reason. When `mkoctfile` is installed,
+the gateway file `matlab/src/mex_core.c` is linted with `gcc`, `clang-tidy`,
+and `cppcheck` if those tools are installed. The include path is
+`-Icapi/include -Imatlab/src -Imatlab/generated` plus the Octave header
+directory from `mkoctfile -p OCTINCLUDEDIR`.
+
+The test step builds the MEX as in the Octave section, writes the native
+result file, and runs every `matlab/tests/test_*.m` through
+`matlab/tests/run_tests.m`:
 
 ```sh
 RICEMATH_UNITARY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-`test_docs.m` checks this document. `test_pkg.m` installs the tarball. `test_errors.m` checks both output forms. `test_replay.m` checks the fixture bits. `test_part1.m` and `test_shapes.m` check the early binding behaviour.
+`test_docs.m` checks this document. `test_pkg.m` installs the tarball.
+`test_errors.m` checks both output forms. `test_replay.m` checks the fixture
+bits. `test_part1.m` and `test_shapes.m` check the early binding behaviour.
