@@ -132,6 +132,16 @@ fn page_examples_match_the_library() {
 }
 
 #[test]
+fn page_error_example_matches_the_library() {
+    // Given the zero matrix, when zyz_angles runs, then the error names the input `u` as invalid.
+    let zero = [[Complex { re: 0.0f64, im: 0.0 }; 2]; 2];
+    let err = r::zyz_angles(&zero).unwrap_err();
+    assert!(matches!(err, r::Error::InvalidInput { name: "u", .. }));
+    let want = "caught Math::RiceMath::Unitary::Error::InvalidInput: invalid_input u";
+    assert!(PAGE.contains(&format!("```text\n{want}\n```")));
+}
+
+#[test]
 fn page_has_every_section() {
     // Given the page, when its headings are read, then the required sections are in order.
     let mut at = 0;
