@@ -40,7 +40,7 @@ def example_pairs(text: str) -> list[tuple[str, str]]:
     """Return (python block, text block) for each python block that a text block follows."""
     body = r"((?:(?!^```).*\n)*)"
     pattern = rf"^```python\n{body}^```\n\n(?:Output:\n\n)?```text\n{body}^```$"
-    return re.findall(pattern, text, re.DOTALL | re.MULTILINE)
+    return re.findall(pattern, text, re.MULTILINE)
 
 
 def public_functions() -> list[str]:
