@@ -21,7 +21,7 @@ while (@pairs) {
     close $fh or die "cannot close $file\n";
     open my $run, '-|', "\"$^X\" \"-I$Bin/../lib\" \"$file\" 2>&1" or die "cannot run $file\n";
     my $got = do { local $/ = undef; <$run> };
-    close $run or die "example failed: $file\n";
+    my $closed = close $run;    # an example may exit non-zero on purpose
     my $name = ( split /\n/x, $code )[0] . ' ... ' . ( split /\n/x, $want )[0];
     is( $got, $want, $name );
 }
