@@ -1200,42 +1200,7 @@ Move codes and operands are:
 
 Coordinate indices are zero-based. Unused move entries are zero.
 
-### Functions
-
-Each row names the suffix after `rm_unitary_`; both precisions exist.
-In this table `T` means `double` or `float`, and struct names omit `rm_unitary_`
-and the precision suffix. Inputs named `mat2` or `mat4` are const pointers.
-Results describe output storage, before the last `detail` argument.
-`pair` abbreviates `d, u, u_len, v, v_len`, with flat complex arrays `u` and `v`.
-
-| Rust module | Function | Inputs | Result storage |
-|---|---|---|---|
-| gates | `rx` | `T theta` | `mat2 *out` |
-| gates | `ry` | `T theta` | `mat2 *out` |
-| gates | `rz` | `T theta` | `mat2 *out` |
-| gates | `u3` | `T theta, phi, lambda` | `mat2 *out` |
-| gates | `canonical_gate` | `T a, b, c` | `mat4 *out` |
-| gates | `kron` | `mat2 a, b` | `mat4 *out` |
-| euler_zyz | `zyz_angles` | `mat2 u` | `euler_angles *out` |
-| euler_zyz | `u3_angles` | `mat2 u` | `euler_angles *out` |
-| euler_zxz | `zxz_angles` | `mat2 u` | `euler_angles *out` |
-| special | `special_unitary` | `mat4 u` | `mat4 *out_x, T *out_g`: `u = exp(i g) x` after polish |
-| special | `magic_basis` | `mat4 u` | `mat4 *out` |
-| special | `from_magic_basis` | `mat4 y` | `mat4 *out` |
-| symunitary | `symmetric_unitary_eigen` | `mat4 m` (symmetric unitary) | `symmetric_eigen *out` |
-| chamber | `weyl_chamber` | `const T phases[4]` | `chamber_reduction *out` |
-| weyl | `weyl_coordinates` | `mat4 u` | `T out[3]` |
-| invariants | `makhlin_invariants` | `mat4 u` | `T out[3]`: re G1, im G1, G2 |
-| invariants | `makhlin_from_weyl` | `const T c[3]` | `T out[3]`: re G1, im G1, G2 |
-| local | `kron_factor` | `mat4 u` | `local_factors *out` |
-| kak | `kak_decompose` | `mat4 u` | `kak_decomposition *out` |
-| overlap | `unitarity_defect` | `d, u, u_len` | `T *out` |
-| overlap | `trace_overlap` | pair | `complex *out` |
-| fidelity | `process_fidelity` | pair | `T *out` |
-| fidelity | `average_gate_fidelity` | pair | `T *out` |
-| fidelity | `average_gate_infidelity` | pair | `T *out` |
-| distance | `frobenius_distance` | pair | `T *out` |
-| distance | `phase_invariant_distance` | pair | `T *out` |
+### Unitarity limit
 
 For functions requiring unitary inputs, every real and imaginary component of
 `U^dagger U - I` must have magnitude at most `2^-10` (the unitarity defect).
