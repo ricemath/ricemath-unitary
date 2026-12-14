@@ -97,7 +97,7 @@ fn pairs<T: Float, O>(
         return Ok(());
     }
     let width = d * d;
-    let total = out.len().checked_mul(width).unwrap_or(usize::MAX);
+    let total = out.len().saturating_mul(width);
     need("u", u, total)?;
     need("v", v, total)?;
     for ((x, y), o) in u
