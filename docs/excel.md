@@ -216,6 +216,7 @@ defect without requiring unitarity.
 ### `UNITARY.WEYL_CHAMBER`
 
 - **In plain words:** Moves four phases into the Weyl chamber and gives the three coordinates of the gate. You need it when you already have the phases and want the coordinates.
+
 - **Call:** `=UNITARY.WEYL_CHAMBER(phases)`
 - **Inputs:**
 
@@ -240,6 +241,7 @@ defect without requiring unitarity.
 ### `UNITARY.ZXZ_ANGLES`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about X and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `=UNITARY.ZXZ_ANGLES(u)`
 - **Inputs:**
 
@@ -264,6 +266,7 @@ defect without requiring unitarity.
 ### `UNITARY.XYX_ANGLES`
 
 - **In plain words:** Extracts an X-Y-X rotation sequence and global phase. Use it in a cell formula.
+
 - **Call:** `=UNITARY.XYX_ANGLES(u)`
 - **Inputs:**
 
@@ -288,6 +291,7 @@ defect without requiring unitarity.
 ### `UNITARY.XZX_ANGLES`
 
 - **In plain words:** Extracts an X-Z-X rotation sequence and global phase. Use it in a cell formula.
+
 - **Call:** `=UNITARY.XZX_ANGLES(u)`
 - **Inputs:**
 
@@ -312,6 +316,7 @@ defect without requiring unitarity.
 ### `UNITARY.YZY_ANGLES`
 
 - **In plain words:** Extracts YZY angles and global phase. Use it in a cell formula.
+
 - **Call:** `=UNITARY.YZY_ANGLES(u)`
 - **Inputs:**
 
@@ -336,6 +341,7 @@ defect without requiring unitarity.
 ### `UNITARY.ZYZ_ANGLES`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about Y and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `=UNITARY.ZYZ_ANGLES(u)`
 - **Inputs:**
 
@@ -360,6 +366,7 @@ defect without requiring unitarity.
 ### `UNITARY.U3_ANGLES`
 
 - **In plain words:** Gives the three angles that you need for the `u3` gate to make the same gate. You need it when a machine takes gates as `u3`.
+
 - **Call:** `=UNITARY.U3_ANGLES(u)`
 - **Inputs:**
 
@@ -384,6 +391,7 @@ defect without requiring unitarity.
 ### `UNITARY.ZSX_ANGLES`
 
 - **In plain words:** Extracts the ZSX sequence and global phase. Use it in a cell formula.
+
 - **Call:** `=UNITARY.ZSX_ANGLES(u)`
 - **Inputs:**
 
@@ -408,6 +416,7 @@ defect without requiring unitarity.
 ### `UNITARY.PSX_ANGLES`
 
 - **In plain words:** Extracts the PSX sequence and global phase. Use it in a cell formula.
+
 - **Call:** `=UNITARY.PSX_ANGLES(u)`
 - **Inputs:**
 
@@ -432,6 +441,7 @@ defect without requiring unitarity.
 ### `UNITARY.RX`
 
 - **In plain words:** Builds the gate that turns one qubit about the X axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `=UNITARY.RX(theta)`
 - **Inputs:**
 
@@ -455,6 +465,7 @@ defect without requiring unitarity.
 ### `UNITARY.RY`
 
 - **In plain words:** Builds the gate that turns one qubit about the Y axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `=UNITARY.RY(theta)`
 - **Inputs:**
 
@@ -478,6 +489,7 @@ defect without requiring unitarity.
 ### `UNITARY.RZ`
 
 - **In plain words:** Builds the gate that turns one qubit about the Z axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `=UNITARY.RZ(theta)`
 - **Inputs:**
 
@@ -501,6 +513,7 @@ defect without requiring unitarity.
 ### `UNITARY.RXX`
 
 - **In plain words:** Constructs the RXX gate. Use it in a cell formula.
+
 - **Call:** `=UNITARY.RXX(theta)`
 - **Inputs:**
 
@@ -524,6 +537,7 @@ defect without requiring unitarity.
 ### `UNITARY.RYY`
 
 - **In plain words:** Constructs the RYY gate. Use it in a cell formula.
+
 - **Call:** `=UNITARY.RYY(theta)`
 - **Inputs:**
 
@@ -547,6 +561,7 @@ defect without requiring unitarity.
 ### `UNITARY.RZZ`
 
 - **In plain words:** Constructs the RZZ gate. Use it in a cell formula.
+
 - **Call:** `=UNITARY.RZZ(theta)`
 - **Inputs:**
 
@@ -570,6 +585,7 @@ defect without requiring unitarity.
 ### `UNITARY.CPHASE`
 
 - **In plain words:** Constructs the CPHASE gate. Use it in a cell formula.
+
 - **Call:** `=UNITARY.CPHASE(phi)`
 - **Inputs:**
 
@@ -593,6 +609,7 @@ defect without requiring unitarity.
 ### `UNITARY.U3`
 
 - **In plain words:** Builds any one-qubit gate from three angles. You need it when a machine takes gates in the form of three angles.
+
 - **Call:** `=UNITARY.U3(theta, phi, lambda)`
 - **Inputs:**
 
@@ -618,6 +635,7 @@ defect without requiring unitarity.
 ### `UNITARY.CANONICAL_GATE`
 
 - **In plain words:** Builds the core part of a two-qubit gate from three numbers. You need it to make a test gate, or to put back the core part after a KAK decomposition.
+
 - **Call:** `=UNITARY.CANONICAL_GATE(a, b, c)`
 - **Inputs:**
 
@@ -643,6 +661,7 @@ defect without requiring unitarity.
 ### `UNITARY.FSIM`
 
 - **In plain words:** Constructs the fsim gate. Use it in a cell formula.
+
 - **Call:** `=UNITARY.FSIM(theta, phi)`
 - **Inputs:**
 
@@ -667,6 +686,7 @@ defect without requiring unitarity.
 ### `UNITARY.KRON`
 
 - **In plain words:** Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two gates act at the same time on two different qubits.
+
 - **Call:** `=UNITARY.KRON(a, b)`
 - **Inputs:**
 
@@ -691,6 +711,7 @@ defect without requiring unitarity.
 ### `UNITARY.CONTROLLED`
 
 - **In plain words:** Constructs diag(I, u), with qubit zero as control. Use it in a cell formula.
+
 - **Call:** `=UNITARY.CONTROLLED(u)`
 - **Inputs:**
 
@@ -715,6 +736,7 @@ defect without requiring unitarity.
 ### `UNITARY.MAKHLIN_INVARIANTS`
 
 - **In plain words:** Gives three numbers that are the same for two gates when one-qubit gates around them are the only difference. You need it to test if two two-qubit gates are of the same kind.
+
 - **Call:** `=UNITARY.MAKHLIN_INVARIANTS(u)`
 - **Inputs:**
 
@@ -739,6 +761,7 @@ defect without requiring unitarity.
 ### `UNITARY.MAKHLIN_FROM_WEYL`
 
 - **In plain words:** Turns the three Weyl coordinates of a gate into its three Makhlin numbers. You need it when you have the coordinates and not the matrix.
+
 - **Call:** `=UNITARY.MAKHLIN_FROM_WEYL(c)`
 - **Inputs:**
 
@@ -762,6 +785,7 @@ defect without requiring unitarity.
 ### `UNITARY.ENTANGLING_POWER_FROM_WEYL`
 
 - **In plain words:** Computes entangling power from canonical angles. Use it in a cell formula.
+
 - **Call:** `=UNITARY.ENTANGLING_POWER_FROM_WEYL(c)`
 - **Inputs:**
 
@@ -785,6 +809,7 @@ defect without requiring unitarity.
 ### `UNITARY.ENTANGLING_POWER`
 
 - **In plain words:** Computes entangling power. Use it in a cell formula.
+
 - **Call:** `=UNITARY.ENTANGLING_POWER(u)`
 - **Inputs:**
 
@@ -809,6 +834,7 @@ defect without requiring unitarity.
 ### `UNITARY.OPERATOR_SCHMIDT_FROM_WEYL`
 
 - **In plain words:** Computes normalized operator Schmidt coefficients. Use it in a cell formula.
+
 - **Call:** `=UNITARY.OPERATOR_SCHMIDT_FROM_WEYL(c)`
 - **Inputs:**
 
@@ -832,6 +858,7 @@ defect without requiring unitarity.
 ### `UNITARY.OPERATOR_ENTANGLEMENT_FROM_WEYL`
 
 - **In plain words:** Computes operator linear entropy from canonical angles. Use it in a cell formula.
+
 - **Call:** `=UNITARY.OPERATOR_ENTANGLEMENT_FROM_WEYL(c)`
 - **Inputs:**
 
@@ -855,6 +882,7 @@ defect without requiring unitarity.
 ### `UNITARY.OPERATOR_ENTANGLEMENT`
 
 - **In plain words:** Computes operator linear entropy of the unitary polar factor. Use it in a cell formula.
+
 - **Call:** `=UNITARY.OPERATOR_ENTANGLEMENT(u)`
 - **Inputs:**
 
@@ -879,6 +907,7 @@ defect without requiring unitarity.
 ### `UNITARY.LOCALLY_EQUIVALENT`
 
 - **In plain words:** Compares Makhlin invariants up to the absolute tolerance. Use it in a cell formula.
+
 - **Call:** `=UNITARY.LOCALLY_EQUIVALENT(u, v, tol)`
 - **Inputs:**
 
@@ -907,6 +936,7 @@ defect without requiring unitarity.
 ### `UNITARY.KRON_FACTOR`
 
 - **In plain words:** Splits a two-qubit gate that does not entangle into its two one-qubit gates. You need it to find what each qubit does alone.
+
 - **Call:** `=UNITARY.KRON_FACTOR(u)`
 - **Inputs:**
 
@@ -933,6 +963,7 @@ defect without requiring unitarity.
 ### `UNITARY.UNITARITY_DEFECT`
 
 - **In plain words:** Tells you how far a matrix is from a valid gate. You need it to see if a matrix is good enough before you use it.
+
 - **Call:** `=UNITARY.UNITARITY_DEFECT(d, u)`
 - **Inputs:**
 
@@ -960,6 +991,7 @@ defect without requiring unitarity.
 ### `UNITARY.TRACE_OVERLAP`
 
 - **In plain words:** Gives one complex number that tells how much two gates agree. You need it as a base for the other scores.
+
 - **Call:** `=UNITARY.TRACE_OVERLAP(d, u, v)`
 - **Inputs:**
 
@@ -987,6 +1019,7 @@ defect without requiring unitarity.
 ### `UNITARY.FROBENIUS_DISTANCE`
 
 - **In plain words:** Tells you how far apart two gates are, as a plain distance. A global phase counts as a difference. You need it when the phase matters.
+
 - **Call:** `=UNITARY.FROBENIUS_DISTANCE(d, u, v)`
 - **Inputs:**
 
@@ -1014,6 +1047,7 @@ defect without requiring unitarity.
 ### `UNITARY.PHASE_INVARIANT_DISTANCE`
 
 - **In plain words:** Tells you how far apart two gates are, and it ignores the global phase. You need it when two gates that differ only by a global phase are the same for you.
+
 - **Call:** `=UNITARY.PHASE_INVARIANT_DISTANCE(d, u, v)`
 - **Inputs:**
 
@@ -1041,6 +1075,7 @@ defect without requiring unitarity.
 ### `UNITARY.PROCESS_FIDELITY`
 
 - **In plain words:** Answers the question "how well does the real gate match the wanted gate?" with a score from 0 to 1. You need it to rate a gate that a machine did.
+
 - **Call:** `=UNITARY.PROCESS_FIDELITY(d, u, v)`
 - **Inputs:**
 
@@ -1068,6 +1103,7 @@ defect without requiring unitarity.
 ### `UNITARY.AVERAGE_GATE_FIDELITY`
 
 - **In plain words:** Gives the average score of a real gate over all input states. You need it when a paper or a machine report uses this score.
+
 - **Call:** `=UNITARY.AVERAGE_GATE_FIDELITY(d, u, v)`
 - **Inputs:**
 
@@ -1095,6 +1131,7 @@ defect without requiring unitarity.
 ### `UNITARY.AVERAGE_GATE_INFIDELITY`
 
 - **In plain words:** Gives the size of the error of a real gate, as a number near 0 when the gate is good. You need it for small errors, where a fidelity near 1 loses digits.
+
 - **Call:** `=UNITARY.AVERAGE_GATE_INFIDELITY(d, u, v)`
 - **Inputs:**
 
@@ -1122,6 +1159,7 @@ defect without requiring unitarity.
 ### `UNITARY.DIAMOND_DISTANCE_FROM_PHASES`
 
 - **In plain words:** Computes channel diamond distance from relative eigenphases. Use it in a cell formula.
+
 - **Call:** `=UNITARY.DIAMOND_DISTANCE_FROM_PHASES(phases)`
 - **Inputs:**
 
@@ -1145,6 +1183,7 @@ defect without requiring unitarity.
 ### `UNITARY.DIAMOND_DISTANCE_ONE_QUBIT`
 
 - **In plain words:** Computes one-qubit channel diamond distance. Use it in a cell formula.
+
 - **Call:** `=UNITARY.DIAMOND_DISTANCE_ONE_QUBIT(u, v)`
 - **Inputs:**
 
@@ -1170,6 +1209,7 @@ defect without requiring unitarity.
 ### `UNITARY.CANONICAL_OVERLAP`
 
 - **In plain words:** Computes canonical overlap. Use it in a cell formula.
+
 - **Call:** `=UNITARY.CANONICAL_OVERLAP(c, e)`
 - **Inputs:**
 
@@ -1194,6 +1234,7 @@ defect without requiring unitarity.
 ### `UNITARY.CANONICAL_PROCESS_FIDELITY`
 
 - **In plain words:** Computes canonical process fidelity. Use it in a cell formula.
+
 - **Call:** `=UNITARY.CANONICAL_PROCESS_FIDELITY(c, e)`
 - **Inputs:**
 
@@ -1218,6 +1259,7 @@ defect without requiring unitarity.
 ### `UNITARY.CANONICAL_AVERAGE_GATE_INFIDELITY`
 
 - **In plain words:** Computes stable canonical average gate infidelity. Use it in a cell formula.
+
 - **Call:** `=UNITARY.CANONICAL_AVERAGE_GATE_INFIDELITY(c, e)`
 - **Inputs:**
 
@@ -1242,6 +1284,7 @@ defect without requiring unitarity.
 ### `UNITARY.SPECIAL_UNITARY`
 
 - **In plain words:** Removes the global phase of a two-qubit gate, so that its determinant is 1. You need it before work that needs this form. It also cleans a gate that has small rounding errors.
+
 - **Call:** `=UNITARY.SPECIAL_UNITARY(u)`
 - **Inputs:**
 
@@ -1266,6 +1309,7 @@ defect without requiring unitarity.
 ### `UNITARY.MAGIC_BASIS`
 
 - **In plain words:** Writes a two-qubit gate in the magic basis. You need it when you study how much a gate entangles the qubits.
+
 - **Call:** `=UNITARY.MAGIC_BASIS(u)`
 - **Inputs:**
 
@@ -1290,6 +1334,7 @@ defect without requiring unitarity.
 ### `UNITARY.FROM_MAGIC_BASIS`
 
 - **In plain words:** Takes a gate that is written in the magic basis and gives it back in the usual basis. You need it to undo `magic_basis`.
+
 - **Call:** `=UNITARY.FROM_MAGIC_BASIS(y)`
 - **Inputs:**
 
@@ -1314,6 +1359,7 @@ defect without requiring unitarity.
 ### `UNITARY.SYMMETRIC_UNITARY_EIGEN`
 
 - **In plain words:** Finds the hidden phases of a symmetric two-qubit matrix. You need it as a step to find the Weyl chamber point of a gate.
+
 - **Call:** `=UNITARY.SYMMETRIC_UNITARY_EIGEN(m)`
 - **Inputs:**
 
@@ -1338,6 +1384,7 @@ defect without requiring unitarity.
 ### `UNITARY.KAK_DECOMPOSE`
 
 - **In plain words:** Splits any two-qubit gate into four one-qubit gates, one core part and a global phase. You need it to build a two-qubit gate from the simple parts that a machine can do.
+
 - **Call:** `=UNITARY.KAK_DECOMPOSE(u)`
 - **Inputs:**
 
@@ -1362,6 +1409,7 @@ defect without requiring unitarity.
 ### `UNITARY.SYNTHESIZE`
 
 - **In plain words:** Synthesizes the unitary polar factor using three CNOTs. Use it in a cell formula.
+
 - **Call:** `=UNITARY.SYNTHESIZE(u)`
 - **Inputs:**
 
@@ -1386,6 +1434,7 @@ defect without requiring unitarity.
 ### `UNITARY.WEYL_COORDINATES`
 
 - **In plain words:** Tells where a two-qubit gate is in the Weyl chamber. You need it to know how much the gate entangles the qubits, or to see if two gates are the same up to one-qubit gates.
+
 - **Call:** `=UNITARY.WEYL_COORDINATES(u)`
 - **Inputs:**
 
@@ -1410,6 +1459,7 @@ defect without requiring unitarity.
 ### `UNITARY.MIRROR_WEYL_COORDINATES`
 
 - **In plain words:** Computes Weyl coordinates after a qubit swap. Use it in a cell formula.
+
 - **Call:** `=UNITARY.MIRROR_WEYL_COORDINATES(u)`
 - **Inputs:**
 
@@ -1434,6 +1484,7 @@ defect without requiring unitarity.
 ### `UNITARY.THREE_CNOT_ANGLES`
 
 - **In plain words:** Maps canonical coordinates to three-CNOT circuit angles. Use it in a cell formula.
+
 - **Call:** `=UNITARY.THREE_CNOT_ANGLES(c)`
 - **Inputs:**
 
@@ -1457,6 +1508,7 @@ defect without requiring unitarity.
 ### `UNITARY.THREE_CNOT_CIRCUIT`
 
 - **In plain words:** Evaluates the three-CNOT circuit. Use it in a cell formula.
+
 - **Call:** `=UNITARY.THREE_CNOT_CIRCUIT(angles)`
 - **Inputs:**
 
@@ -1480,6 +1532,7 @@ defect without requiring unitarity.
 ### `UNITARY.MIRROR_FROM_WEYL`
 
 - **In plain words:** Computes the mirrored canonical class. Use it in a cell formula.
+
 - **Call:** `=UNITARY.MIRROR_FROM_WEYL(c)`
 - **Inputs:**
 
@@ -1503,6 +1556,7 @@ defect without requiring unitarity.
 ### `UNITARY.CNOT_COUNT_FROM_WEYL`
 
 - **In plain words:** Counts the minimal CNOT gates for a canonical class. Use it in a cell formula.
+
 - **Call:** `=UNITARY.CNOT_COUNT_FROM_WEYL(c, tol)`
 - **Inputs:**
 
@@ -1528,6 +1582,7 @@ defect without requiring unitarity.
 ### `UNITARY.CNOT_COUNT`
 
 - **In plain words:** Counts the minimal CNOT gates for an operator. Use it in a cell formula.
+
 - **Call:** `=UNITARY.CNOT_COUNT(u, tol)`
 - **Inputs:**
 
@@ -1554,6 +1609,7 @@ defect without requiring unitarity.
 ### `UNITARY.IS_PERFECT_ENTANGLER`
 
 - **In plain words:** Tests whether a canonical class can maximally entangle a product state. Use it in a cell formula.
+
 - **Call:** `=UNITARY.IS_PERFECT_ENTANGLER(c)`
 - **Inputs:**
 
