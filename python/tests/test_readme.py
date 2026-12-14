@@ -89,7 +89,7 @@ def test_readme_sections_and_links() -> None:
             anchors.add(link[1:])
         else:
             assert link.startswith("https://"), link
-    functions = {m for m in re.findall(r"^### `(\w+)`$", text, re.MULTILINE)}
+    functions = set(re.findall(r"^### `(\w+)`$", text, re.MULTILINE))
     assert anchors <= functions | {"r"}, anchors - functions
     for word in FORBIDDEN:
         assert word not in text, word
