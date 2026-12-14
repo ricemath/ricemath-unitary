@@ -1163,17 +1163,13 @@ Structs with floating-point fields also have an `_f32` variant, replacing `doubl
 `rm_unitary_chamber_move` and `rm_unitary_error_detail` are shared by both precisions.
 Angles, phases and coordinates are in radians; all other numerical results are dimensionless.
 
-Inputs follow the Rust argument order. Matrices are passed by `const` pointer to
-`rm_unitary_mat2` or `rm_unitary_mat4`. Entries are row-major, `m[row][column]`;
-the two-qubit basis index is `2 q0 + q1`, with the first qubit most significant.
+Inputs follow the Rust argument order. Matrices are passed by `const` pointer.
+Matrix layout and the limit `RM_UNITARY_MAX_DIM` are in Number types above.
 A Rust array `[T; N]` is a pointer to N contiguous scalar values. A dimension-dependent
-operator uses `size_t d`, a pointer to `d * d` complex entries, and a `size_t` length
-in entries, not bytes. `RM_UNITARY_MAX_DIM` is 16, and `d` must be from 1 through 16.
-Use a flat complex array for these slice arguments.
-
-Outputs follow the inputs, then the optional `rm_unitary_error_detail *detail` is last.
+operator uses `size_t d`, a pointer to `d * d` complex entries, and a `size_t` length.
+Outputs follow the inputs. The optional `rm_unitary_error_detail *detail` is last.
 All 56 functions return an `int32_t` status, including the gate constructors.
-The header's coordinate/invariant output arrays are spelled `const double out[3]`
+The header spells coordinate and invariant output arrays as `const double out[3]`
 (or `const float out[3]`); supply writable arrays, since these are result storage.
 
 | Struct (prefix `rm_unitary_`) | Fields and meaning |
