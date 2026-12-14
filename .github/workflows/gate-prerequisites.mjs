@@ -174,7 +174,7 @@ test("CI runs setup, prerequisites and gate on pushes and pull requests", () => 
   assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
   assert.match(workflow, /rustup default 1\.100\.1/);
   assert.ok(!workflow.includes("dtolnay/rust-toolchain"));
-  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /node-version: 22\.22\.1/);
   assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
   assert.match(workflow, /- run: bash \.github\/workflows\/gate-setup\.sh\n      - run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n      - run: nice -n 10 tools\/gate\.sh/);
   const actions = [...workflow.matchAll(/uses: (.*)/g)].map((match) => match[1]);
@@ -337,7 +337,7 @@ function checkSetup(source, gateSource = readFileSync(gate, "utf8")) {
   const workflow = readFileSync(resolve(".github/workflows/ci.yml"), "utf8");
   assert.match(workflow, /--component clippy,rustfmt/);
   assert.match(workflow, /rustup default 1\.100\.1/);
-  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /node-version: 22\.22\.1/);
   assert.match(workflow, /go-version: '1\.26\.11'/);
   for (const tool of ["cargo", "rustup", "rustfmt", "clippy", "node", "go"]) provided.add(tool);
   const required = gateSource.match(/^for tool in (.+); do$/m);
