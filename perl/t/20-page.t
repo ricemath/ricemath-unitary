@@ -19,7 +19,9 @@ while (@pairs) {
     my ( $fh,   $file ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$fh} $code;
     close $fh or die "cannot close $file\n";
-    my $got = qx{"$^X" "-I$Bin/../lib" "$file" 2>&1};
+    open my $run, '-|', "\"$^X\" \"-I$Bin/../lib\" \"$file\" 2>&1" or die "cannot run $file\n";
+    my $got = do { local $/ = undef; <$run> };
+    close $run or die "example failed: $file\n";
     my $name = ( split /\n/x, $code )[0] . ' ... ' . ( split /\n/x, $want )[0];
     is( $got, $want, $name );
 }
