@@ -69,6 +69,23 @@ SKIP: {
         $version, '$VERSION equals the version of Cargo.toml' );
 }
 
+# Repo-only checks of the CPAN publish workflow. The file is not part of the dist.
+SKIP: {
+    my $wf = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+    skip 'the CPAN workflow is not next to the dist', 6 if !-f $wf;
+    my $text = join "\n", read_lines($wf);
+    ok( $text =~ m{^\s{2}push:\n\s{4}tags:\s*\['v\*',\s*'perl-v\*'\]}xm, 'the workflow triggers on v* and perl-v* tags' );
+    ok( $text =~ m{^\s{2}workflow_dispatch:}xm, 'the workflow has a workflow_dispatch trigger' );
+    ok( $text =~ m{environment:\s*cpan\b}x, 'the publish job uses environment cpan' );
+    ok( $text =~ m{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Unitary-}x, 'the workflow checks MetaCPAN for duplicates' );
+    ok( $text =~ m{cargo\s+build\s+--locked\s+--release\s+-p\s+ricemath-unitary-capi}x, 'the workflow builds ricemath-unitary-capi' );
+    ok(
+        $text =~ m{publish:.*?if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs/tags/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)\)}xs
+            && $text =~ m{cpan-upload\s+-u\s+"\$PAUSE_USER"}x,
+        'cpan-upload runs only in the publish job, gated on tag pushes'
+    );
+}
+
 done_testing;
 
 1;
