@@ -9,7 +9,9 @@ function test_docs()
     if numel(marker_at) ~= 1
         error('test:docs', 'line marker missing');
     end
-    matlab_block = fenced_after(document(1:marker_at(1)), 'matlab');
+    before = document(1:marker_at(1));
+    opens = strfind(before, '```matlab');
+    matlab_block = fenced_after(before(opens(end):end), 'matlab');
     if ~strcmp(matlab_block, script)
         error('test:docs', 'line matlab block differs from example.m');
     end
@@ -26,7 +28,7 @@ end
 
 function check_page_examples(document)
     % Run each matlab block that a "Printed result:" text block follows, and compare the output.
-    pattern = '(?s)```matlab\n(.*?)```\n\nPrinted result:\n\n```text\n(.*?)```';
+    pattern = '(?s)```matlab\n((?:(?!```).)*)```\n\nPrinted result:\n\n```text\n((?:(?!```).)*)```';
     found = regexp(document, pattern, 'tokens');
     if numel(found) < 59
         error('test:docs', 'line only %d examples with a printed result', numel(found));
