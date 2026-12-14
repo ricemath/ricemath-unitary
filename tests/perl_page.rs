@@ -6,13 +6,22 @@ use ricemath_unitary::{Complex, Mat2, Mat4};
 const PAGE: &str = include_str!("../docs/perl.md");
 
 fn m2(a: &Mat2<f64>) -> Vec<f64> {
-    a.iter().flatten().flat_map(|z: &Complex<f64>| [z.re, z.im]).collect()
+    a.iter()
+        .flatten()
+        .flat_map(|z: &Complex<f64>| [z.re, z.im])
+        .collect()
 }
 fn m4(a: &Mat4<f64>) -> Vec<f64> {
-    a.iter().flatten().flat_map(|z: &Complex<f64>| [z.re, z.im]).collect()
+    a.iter()
+        .flatten()
+        .flat_map(|z: &Complex<f64>| [z.re, z.im])
+        .collect()
 }
 fn pr(v: &[f64]) -> String {
-    v.iter().map(|x| format!("{x:.6}")).collect::<Vec<_>>().join(" ")
+    v.iter()
+        .map(|x| format!("{x:.6}"))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 fn head(v: &[f64]) -> String {
     pr(&v[..4])
@@ -27,7 +36,9 @@ fn example(name: &str) -> Option<String> {
     let v = r::kron(&g, &h).unwrap();
     let (gm, hm) = (m2(&g), m2(&h));
     let to_c = |m: &[f64]| -> Vec<Complex<f64>> {
-        m.chunks(2).map(|p| Complex { re: p[0], im: p[1] }).collect()
+        m.chunks(2)
+            .map(|p| Complex { re: p[0], im: p[1] })
+            .collect()
     };
     let (gc, hc) = (to_c(&gm), to_c(&hm));
     let e = |x: r::EulerAngles<f64>| pr(&[x.theta, x.phi, x.lambda, x.phase]);
@@ -44,10 +55,12 @@ fn example(name: &str) -> Option<String> {
             format!("{p:.6} {}", head(&m4(&x)))
         }
         "magic_basis" => head(&m4(&r::magic_basis(&u).unwrap())),
-        "from_magic_basis" => head(&m4(&r::from_magic_basis(&r::magic_basis(&u).unwrap()).unwrap())),
-        "symmetric_unitary_eigen" => {
-            pr(&r::symmetric_unitary_eigen(&r::magic_basis(&u).unwrap()).unwrap().phases)
-        }
+        "from_magic_basis" => head(&m4(
+            &r::from_magic_basis(&r::magic_basis(&u).unwrap()).unwrap()
+        )),
+        "symmetric_unitary_eigen" => pr(&r::symmetric_unitary_eigen(&r::magic_basis(&u).unwrap())
+            .unwrap()
+            .phases),
         "unitarity_defect" => one(r::unitarity_defect(2, &gc).unwrap()),
         "trace_overlap" => {
             let z = r::trace_overlap(2, &gc, &hc).unwrap();
@@ -124,7 +137,13 @@ fn page_examples_match_the_library() {
     for part in PAGE.split("\n### ").skip(1) {
         let name = part.lines().next().unwrap().trim_matches('`');
         let Some(want) = example(name) else { continue };
-        let out = part.split("```text\n").nth(1).expect(name).split("```").next().unwrap();
+        let out = part
+            .split("```text\n")
+            .nth(1)
+            .expect(name)
+            .split("```")
+            .next()
+            .unwrap();
         assert_eq!(out.trim_end(), want, "{name}");
         seen += 1;
     }
@@ -134,7 +153,10 @@ fn page_examples_match_the_library() {
 #[test]
 fn page_error_example_matches_the_library() {
     // Given the zero matrix, when zyz_angles runs, then the error names the input `u` as invalid.
-    let zero = [[Complex { re: 0.0f64, im: 0.0 }; 2]; 2];
+    let zero = [[Complex {
+        re: 0.0f64,
+        im: 0.0,
+    }; 2]; 2];
     let err = r::zyz_angles(&zero).unwrap_err();
     assert!(matches!(err, r::Error::InvalidInput { name: "u", .. }));
     let want = "caught Math::RiceMath::Unitary::Error::InvalidInput: invalid_input u";
