@@ -82,7 +82,10 @@ SKIP: {
         'the workflow checks MetaCPAN for duplicates' );
     ok( index( $text, 'cargo build --locked --release -p ricemath-unitary-capi' ) >= 0,
         'the workflow builds ricemath-unitary-capi' );
-    my ($publish) = $text =~ m{^  publish:\n(.*)\z}msx;
+    my ($publish) = $text =~ m{
+        ^ \s{2} publish: \n
+        (.*) \z
+    }msx;
     my $tag_push = q{if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))};
     my $upload   = q{cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD"};
     ok( defined $publish && index( $publish, $tag_push ) >= 0 && index( $publish, $upload ) >= 0,
