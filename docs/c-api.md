@@ -116,6 +116,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `rx`
 
 - **In plain words:** Builds the gate that turns one qubit about the X axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `int32_t rm_unitary_rx(double theta, rm_unitary_mat2 *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_rx_f32(float theta, rm_unitary_mat2_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -148,6 +149,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `ry`
 
 - **In plain words:** Builds the gate that turns one qubit about the Y axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `int32_t rm_unitary_ry(double theta, rm_unitary_mat2 *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_ry_f32(float theta, rm_unitary_mat2_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -180,6 +182,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `rz`
 
 - **In plain words:** Builds the gate that turns one qubit about the Z axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `int32_t rm_unitary_rz(double theta, rm_unitary_mat2 *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_rz_f32(float theta, rm_unitary_mat2_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -212,6 +215,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `u3`
 
 - **In plain words:** Builds any one-qubit gate from three angles. You need it when a machine takes gates in the form of three angles.
+
 - **Call:** `int32_t rm_unitary_u3(double theta, double phi, double lambda, rm_unitary_mat2 *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_u3_f32(float theta, float phi, float lambda, rm_unitary_mat2_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -246,6 +250,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `canonical_gate`
 
 - **In plain words:** Builds the core part of a two-qubit gate from three numbers. You need it to make a test gate, or to put back the core part after a KAK decomposition.
+
 - **Call:** `int32_t rm_unitary_canonical_gate(double a, double b, double c, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_canonical_gate_f32(float a, float b, float c, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -280,6 +285,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `kron`
 
 - **In plain words:** Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two gates act at the same time on two different qubits.
+
 - **Call:** `int32_t rm_unitary_kron(const rm_unitary_mat2 *a, const rm_unitary_mat2 *b, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_kron_f32(const rm_unitary_mat2_f32 *a, const rm_unitary_mat2_f32 *b, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -316,6 +322,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `special_unitary`
 
 - **In plain words:** Removes the global phase of a two-qubit gate, so that its determinant is 1. You need it before work that needs this form. It also cleans a gate that has small rounding errors.
+
 - **Call:** `int32_t rm_unitary_special_unitary(const rm_unitary_mat4 *u, rm_unitary_mat4 *out_x, double *out_g, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_special_unitary_f32(const rm_unitary_mat4_f32 *u, rm_unitary_mat4_f32 *out_x, float *out_g, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -353,6 +360,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `magic_basis`
 
 - **In plain words:** Writes a two-qubit gate in the magic basis. You need it when you study how much a gate entangles the qubits.
+
 - **Call:** `int32_t rm_unitary_magic_basis(const rm_unitary_mat4 *u, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_magic_basis_f32(const rm_unitary_mat4_f32 *u, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -387,6 +395,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `from_magic_basis`
 
 - **In plain words:** Takes a gate that is written in the magic basis and gives it back in the usual basis. You need it to undo `magic_basis`.
+
 - **Call:** `int32_t rm_unitary_from_magic_basis(const rm_unitary_mat4 *y, rm_unitary_mat4 *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_from_magic_basis_f32(const rm_unitary_mat4_f32 *y, rm_unitary_mat4_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -422,6 +431,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `symmetric_unitary_eigen`
 
 - **In plain words:** Finds the hidden phases of a symmetric two-qubit matrix. You need it as a step to find the Weyl chamber point of a gate.
+
 - **Call:** `int32_t rm_unitary_symmetric_unitary_eigen(const rm_unitary_mat4 *m, rm_unitary_symmetric_eigen *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_symmetric_unitary_eigen_f32(const rm_unitary_mat4_f32 *m, rm_unitary_symmetric_eigen_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -458,6 +468,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `unitarity_defect`
 
 - **In plain words:** Tells you how far a matrix is from a valid gate. You need it to see if a matrix is good enough before you use it.
+
 - **Call:** `int32_t rm_unitary_unitarity_defect(size_t d, const rm_unitary_complex *u, size_t u_len, double *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_unitarity_defect_f32(size_t d, const rm_unitary_complex_f32 *u, size_t u_len, float *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -494,6 +505,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `trace_overlap`
 
 - **In plain words:** Gives one complex number that tells how much two gates agree. You need it as a base for the other scores.
+
 - **Call:** `int32_t rm_unitary_trace_overlap(size_t d, const rm_unitary_complex *u, size_t u_len, const rm_unitary_complex *v, size_t v_len, rm_unitary_complex *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_trace_overlap_f32(size_t d, const rm_unitary_complex_f32 *u, size_t u_len, const rm_unitary_complex_f32 *v, size_t v_len, rm_unitary_complex_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -533,6 +545,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `process_fidelity`
 
 - **In plain words:** Answers the question "how well does the real gate match the wanted gate?" with a score from 0 to 1. You need it to rate a gate that a machine did.
+
 - **Call:** `int32_t rm_unitary_process_fidelity(size_t d, const rm_unitary_complex *u, size_t u_len, const rm_unitary_complex *v, size_t v_len, double *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_process_fidelity_f32(size_t d, const rm_unitary_complex_f32 *u, size_t u_len, const rm_unitary_complex_f32 *v, size_t v_len, float *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -572,6 +585,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `average_gate_fidelity`
 
 - **In plain words:** Gives the average score of a real gate over all input states. You need it when a paper or a machine report uses this score.
+
 - **Call:** `int32_t rm_unitary_average_gate_fidelity(size_t d, const rm_unitary_complex *u, size_t u_len, const rm_unitary_complex *v, size_t v_len, double *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_average_gate_fidelity_f32(size_t d, const rm_unitary_complex_f32 *u, size_t u_len, const rm_unitary_complex_f32 *v, size_t v_len, float *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -611,6 +625,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `average_gate_infidelity`
 
 - **In plain words:** Gives the size of the error of a real gate, as a number near 0 when the gate is good. You need it for small errors, where a fidelity near 1 loses digits.
+
 - **Call:** `int32_t rm_unitary_average_gate_infidelity(size_t d, const rm_unitary_complex *u, size_t u_len, const rm_unitary_complex *v, size_t v_len, double *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_average_gate_infidelity_f32(size_t d, const rm_unitary_complex_f32 *u, size_t u_len, const rm_unitary_complex_f32 *v, size_t v_len, float *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -650,6 +665,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `frobenius_distance`
 
 - **In plain words:** Tells you how far apart two gates are, as a plain distance. A global phase counts as a difference. You need it when the phase matters.
+
 - **Call:** `int32_t rm_unitary_frobenius_distance(size_t d, const rm_unitary_complex *u, size_t u_len, const rm_unitary_complex *v, size_t v_len, double *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_frobenius_distance_f32(size_t d, const rm_unitary_complex_f32 *u, size_t u_len, const rm_unitary_complex_f32 *v, size_t v_len, float *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -689,6 +705,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `phase_invariant_distance`
 
 - **In plain words:** Tells you how far apart two gates are, and it ignores the global phase. You need it when two gates that differ only by a global phase are the same for you.
+
 - **Call:** `int32_t rm_unitary_phase_invariant_distance(size_t d, const rm_unitary_complex *u, size_t u_len, const rm_unitary_complex *v, size_t v_len, double *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_phase_invariant_distance_f32(size_t d, const rm_unitary_complex_f32 *u, size_t u_len, const rm_unitary_complex_f32 *v, size_t v_len, float *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -728,6 +745,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `zyz_angles`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about Y and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `int32_t rm_unitary_zyz_angles(const rm_unitary_mat2 *u, rm_unitary_euler_angles *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_zyz_angles_f32(const rm_unitary_mat2_f32 *u, rm_unitary_euler_angles_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -762,6 +780,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `u3_angles`
 
 - **In plain words:** Gives the three angles that you need for the `u3` gate to make the same gate. You need it when a machine takes gates as `u3`.
+
 - **Call:** `int32_t rm_unitary_u3_angles(const rm_unitary_mat2 *u, rm_unitary_euler_angles *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_u3_angles_f32(const rm_unitary_mat2_f32 *u, rm_unitary_euler_angles_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -796,6 +815,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `zxz_angles`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about X and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `int32_t rm_unitary_zxz_angles(const rm_unitary_mat2 *u, rm_unitary_euler_angles *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_zxz_angles_f32(const rm_unitary_mat2_f32 *u, rm_unitary_euler_angles_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -830,6 +850,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `weyl_chamber`
 
 - **In plain words:** Moves four phases into the Weyl chamber and gives the three coordinates of the gate. You need it when you already have the phases and want the coordinates.
+
 - **Call:** `int32_t rm_unitary_weyl_chamber(const double phases[4], rm_unitary_chamber_reduction *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_weyl_chamber_f32(const float phases[4], rm_unitary_chamber_reduction_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -863,6 +884,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `weyl_coordinates`
 
 - **In plain words:** Tells where a two-qubit gate is in the Weyl chamber. You need it to know how much the gate entangles the qubits, or to see if two gates are the same up to one-qubit gates.
+
 - **Call:** `int32_t rm_unitary_weyl_coordinates(const rm_unitary_mat4 *u, const double out[3], rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_weyl_coordinates_f32(const rm_unitary_mat4_f32 *u, const float out[3], rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -898,6 +920,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `makhlin_invariants`
 
 - **In plain words:** Gives three numbers that are the same for two gates when one-qubit gates around them are the only difference. You need it to test if two two-qubit gates are of the same kind.
+
 - **Call:** `int32_t rm_unitary_makhlin_invariants(const rm_unitary_mat4 *u, const double out[3], rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_makhlin_invariants_f32(const rm_unitary_mat4_f32 *u, const float out[3], rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -932,6 +955,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `makhlin_from_weyl`
 
 - **In plain words:** Turns the three Weyl coordinates of a gate into its three Makhlin numbers. You need it when you have the coordinates and not the matrix.
+
 - **Call:** `int32_t rm_unitary_makhlin_from_weyl(const double c[3], const double out[3], rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_makhlin_from_weyl_f32(const float c[3], const float out[3], rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -965,6 +989,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `kak_decompose`
 
 - **In plain words:** Splits any two-qubit gate into four one-qubit gates, one core part and a global phase. You need it to build a two-qubit gate from the simple parts that a machine can do.
+
 - **Call:** `int32_t rm_unitary_kak_decompose(const rm_unitary_mat4 *u, rm_unitary_kak_decomposition *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_kak_decompose_f32(const rm_unitary_mat4_f32 *u, rm_unitary_kak_decomposition_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
@@ -1000,6 +1025,7 @@ The index has one row for each function. Each name links to its section. The nam
 ### `kron_factor`
 
 - **In plain words:** Splits a two-qubit gate that does not entangle into its two one-qubit gates. You need it to find what each qubit does alone.
+
 - **Call:** `int32_t rm_unitary_kron_factor(const rm_unitary_mat4 *u, rm_unitary_local_factors *out, rm_unitary_error_detail *detail);`
 - **Single precision:** `int32_t rm_unitary_kron_factor_f32(const rm_unitary_mat4_f32 *u, rm_unitary_local_factors_f32 *out, rm_unitary_error_detail *detail);`. The meaning is the same. Each `double` becomes `float`, and each struct has the `_f32` suffix.
 - **Inputs:** the last argument is always `rm_unitary_error_detail *detail`. It may be null.
