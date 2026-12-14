@@ -45,8 +45,8 @@ mod page_tests {
                 code
             } else {
                 format!(
-                "#include <stdio.h>\n#include <math.h>\n#include \"ricemath_unitary.h\"\nint main(void) {{\n{code}\nreturn 0;\n}}\n"
-            )
+                    "#include <stdio.h>\n#include <math.h>\n#include \"ricemath_unitary.h\"\nint main(void) {{\n{code}\nreturn 0;\n}}\n"
+                )
             };
             out.push(Example {
                 name,
