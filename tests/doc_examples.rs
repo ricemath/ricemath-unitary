@@ -372,6 +372,8 @@ fn every_readme_rust_block_is_a_test() {
         .split("```rust\n")
         .skip(1)
         .filter(|b| !b.trim_start().starts_with("pub fn"))
+        // The import line of the Install section is one line and has nothing to run.
+        .filter(|b| b.split("```").next().unwrap().lines().count() > 1)
         .collect();
     // Two quick start programs, 26 function examples, the error example and the f32 example.
     assert_eq!(blocks.len(), 30);
