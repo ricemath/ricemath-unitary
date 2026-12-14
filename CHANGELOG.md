@@ -1,39 +1,36 @@
 # Changelog
 
+Release notes for users of `ricemath-unitary`.
+
 ## Unreleased
 
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_unitary.h`, every function in f64 and f32, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/unitary`, private, not published); every fixture row replays under Node with the bits of the native build.
-- Python package `python/ricemath_unitary` (ctypes over the C library, standard library only, not published); every fixture row replays with the bits of the Rust core.
+- No change after the last release.
 
-## 0.1.0
+## 0.1.1 (2026-12-08, Rust crate)
 
-Prepared for the first release; not yet published (`docs/release-checklist-0.1.md`).
+- The Rust crate `ricemath-unitary` has a page for users, with an install step and an example.
+- The crate and the other language packages now use the same version number.
 
-### Functions by module
+## 0.1.0 (2026-12-08, Rust crate)
 
-- `gates`: `rx`, `ry`, `rz`, `u3`, `canonical_gate`, `kron`.
-- `special`: `special_unitary`, `magic_basis`, `from_magic_basis`.
-- `symunitary`: `symmetric_unitary_eigen` (a joint Jacobi method).
-- `chamber`: `weyl_chamber`.
-- `overlap`: `unitarity_defect`, `trace_overlap`.
-- `euler_zyz`: `zyz_angles`, `u3_angles`.
-- `euler_zxz`: `zxz_angles`.
-- `weyl`: `weyl_coordinates`.
-- `invariants`: `makhlin_invariants`, `makhlin_from_weyl`.
-- `fidelity`: `process_fidelity`, `average_gate_fidelity`, `average_gate_infidelity`.
-- `distance`: `frobenius_distance`, `phase_invariant_distance`.
-- `local`: `kron_factor`.
-- `kak`: `kak_decompose`.
+First release of the Rust crate `ricemath-unitary` on crates.io.
 
-### Also in this release
+What is new for a user:
 
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Complex`, `Error` with the input checks and
-  the unitarity rule, the types `Mat2`, `Mat4`, `RealMat4`, `EulerAngles`, `LocalFactors`,
-  `KakDecomposition`, `SymmetricEigen`, `ChamberMove`, `ChamberReduction` and the constants `MAX_DIM`,
-  `MAX_MOVES`, `VERSION`.
-- All 26 functions re-exported at the crate root.
-- Specs, fixtures for all 26 functions (an mpmath oracle, an independent mpmath route, numpy and scipy
-  values), unit tests and the replay of every fixture row (f64 and f32).
-- `examples/validation_report.rs` and `docs/validation-report.json`, checked by the gate.
-- Gate with fixture, spec and lint checks (lint standard v1), licences and rules.
+- Gates: `rx`, `ry`, `rz`, `u3`, `canonical_gate` and `kron`.
+- Change of form: `special_unitary`, `magic_basis`, `from_magic_basis` and `symmetric_unitary_eigen`.
+- One-qubit angles: `zyz_angles`, `u3_angles` and `zxz_angles`.
+- Two-qubit gates: `weyl_chamber`, `weyl_coordinates`, `makhlin_invariants`, `makhlin_from_weyl`, `kak_decompose` and `kron_factor`.
+- Checks and scores: `unitarity_defect`, `trace_overlap`, `process_fidelity`, `average_gate_fidelity`, `average_gate_infidelity`, `frobenius_distance` and `phase_invariant_distance`.
+- All 26 functions work with `f32` and `f64`, and the crate works without `std`.
+- The crate does not allocate memory, has no unsafe code and uses `libm` as its only dependency.
+- Every function gives the same bits on every platform.
+- The types `Complex`, `Error`, `Mat2`, `Mat4`, `EulerAngles`, `LocalFactors`, `KakDecomposition`, `SymmetricEigen` and `ChamberReduction` are in the crate.
+
+## Python package 0.1.1 (2026-12-13)
+
+First release of `pyrmathunitary` on PyPI. It uses only the standard library and gives the same results as the Rust crate.
+
+## JavaScript package 0.1.1 (2026-12-12)
+
+First release of `@ricemath/unitary` on npm. It runs the WebAssembly build and gives the same results as the Rust crate.
