@@ -170,6 +170,11 @@ Each function returns `Result<_, Error>`.
 | [`trace_overlap`](#trace_overlap) | `Complex<T>`, dimensionless | `d`, unitary `u`, `v` | `Tr(U^dagger V)` |
 | [`unitarity_defect`](#unitarity_defect) | `T`, dimensionless | `d`, `u` (any finite entries) | largest part of `U^dagger U - I` |
 
+| [`frobenius_distance_batch`](#frobenius_distance_batch) | results in `out`, dimensionless | `d`, lists of `u`, `v` | distance for each pair |
+| [`trace_overlap_batch`](#trace_overlap_batch) | complex results in `out`, dimensionless | `d`, lists of `u`, `v` | overlap for each pair |
+| [`kron_batch`](#kron_batch) | `Mat4` results in `out`, dimensionless | lists of `Mat2` pairs | Kronecker product for each pair |
+| [`batch_kernel`](#batch_kernel) | kernel name | none | returns `"scalar"` |
+
 The module `ricemath_unitary::euler_zxz` also has `xyx_angles`, `xzx_angles` and `yzy_angles`.
 They calculate XYX, XZX and YZY Euler angles in radians of a unitary `Mat2`.
 The crate root does not re-export them.
@@ -1267,6 +1272,60 @@ assert!(matches!(
     Err(Error::NoValue { .. })
 ));
 ```
+
+## Batch functions
+
+The batch functions are in the Rust library only. Each result has the same bits as its scalar function.
+
+### `frobenius_distance_batch`
+
+**In plain words:** Measures the distance between many pairs of gates in one call. You need it when you compare a long list of gates with a list of target gates.
+
+**Inputs:**
+- `d`: the size of each gate, from 1 to 16.
+- `u` and `v`: the gates, one after the other, each with `d` times `d` entries. Both lists must hold one gate for each place in `out`.
+- `out`: the places for the results, one for each pair.
+
+**Result:** In each place of `out`, the distance, or the error of the single function for that pair.
+
+**It fails when:** `u` or `v` has the wrong length. Then the function returns a length error and writes nothing. A bad gate spoils only its own place.
+
+**Method:** It cuts the list into chunks of at most 64 pairs and calls the single function for each pair.
+
+### `trace_overlap_batch`
+
+**In plain words:** Finds the overlap number of many pairs of gates in one call. You need it when you compare a long list of gates and want the phase too.
+
+**Inputs:**
+- `d`: the size of each gate, from 1 to 16.
+- `u` and `v`: the gates, one after the other, each with `d` times `d` entries. Both lists must hold one gate for each place in `out`.
+- `out`: the places for the results, one for each pair.
+
+**Result:** In each place of `out`, the overlap, or the error of the single function for that pair.
+
+**It fails when:** `u` or `v` has the wrong length. Then the function returns a length error and writes nothing. A bad gate spoils only its own place.
+
+**Method:** It cuts the list into chunks of at most 64 pairs and calls the single function for each pair.
+
+### `kron_batch`
+
+**In plain words:** Puts many pairs of one-qubit gates side by side in one call. You need it when you build a long list of two-qubit gates.
+
+**Inputs:**
+- `a` and `b`: the one-qubit gates. Both lists must hold one gate for each place in `out`.
+- `out`: the places for the results, one for each pair.
+
+**Result:** In each place of `out`, the 4 by 4 gate, or the error of the single function for that pair.
+
+**It fails when:** `a` or `b` has the wrong length. Then the function returns a length error and writes nothing. A bad gate spoils only its own place.
+
+**Method:** It cuts the list into chunks of at most 64 pairs and calls the single function for each pair.
+
+### `batch_kernel`
+
+**In plain words:** Tells you the name of the code that does the batch work. Today the name is "scalar". The name never changes the numbers.
+
+**Result:** The text "scalar".
 
 ## Number types
 

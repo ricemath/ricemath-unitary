@@ -71,6 +71,7 @@ mod float;
 mod linalg;
 mod types;
 
+pub mod batch;
 pub mod chamber;
 pub mod distance;
 pub mod euler_zxz;
@@ -85,6 +86,9 @@ pub mod special;
 pub mod symunitary;
 pub mod weyl;
 
+pub use batch::{
+    BatchError, batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch,
+};
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
