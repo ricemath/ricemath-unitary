@@ -1149,12 +1149,10 @@ The header [capi/include/ricemath_unitary.h](../capi/include/ricemath_unitary.h)
 is generated, not edited by hand:
 
 ```sh
-python3 -I tools/gen_capi.py
 python3 -I tools/gen_capi.py --check
 ```
 
-The gate checks the generated header, compiles C checks, and compares the example below
-when the C compiler is available.
+The gate checks the header, compiles C checks and compares the example below.
 
 ### Names, arguments and layout
 
@@ -1198,11 +1196,10 @@ Coordinate indices are zero-based. Unused move entries are zero.
 
 ### Unitarity limit
 
-For functions requiring unitary inputs, every real and imaginary component of
-`U^dagger U - I` must have magnitude at most `2^-10` (the unitarity defect).
-Non-finite entries are rejected. Accepted near-unitary inputs are polished to their
-unitary polar factor where required by the Rust function. `unitarity_defect` itself
-measures the defect rather than requiring unitarity. See the Rust specs for each input rule.
+Each real and imaginary component of `U^dagger U - I` must have magnitude at most `2^-10`
+(the unitarity defect). Non-finite entries are rejected. Near-unitary inputs are polished
+to their unitary polar factor where the Rust function requires it.
+`unitarity_defect` itself measures the defect.
 
 ### Status and error details
 
@@ -1264,18 +1261,16 @@ extent. Inputs are copied before outputs. Distinct outputs must not overlap each
 Result outputs are written only on success and remain unchanged on error;
 the optional detail is written on both success and error.
 
-With `std`, internal unwinding panics are caught and returned as kind 4; they do not
-unwind across the C boundary. Invalid non-null pointers cannot be caught this way.
+With `std`, internal panics are caught and returned as kind 4; they do not unwind
+across the C boundary. Invalid non-null pointers cannot be caught this way.
 Without `std`, the supplied panic handler loops instead of returning a panic code.
-There is no stored error state and no last-error accessor. Calls may run concurrently
-on any threads. Each call in progress uses its own detail struct and writable outputs;
-read-only inputs can be shared.
+There is no last-error accessor. Calls may run concurrently on any threads, each with
+its own detail struct and writable outputs; read-only inputs can be shared.
 
 ### Example
 
 Source: [capi/examples/example.c](../capi/examples/example.c) (C99, standard library only).
-The gate builds it against both the static and shared host libraries and compares
-both outputs with this block. The final line demonstrates the invalid dimension `d = 17`.
+The gate compares its output with this block. The final line shows the invalid dimension `d = 17`.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -1291,7 +1286,6 @@ error: 257 1 1 invalid_input d must be in 1 ..= MAX_DIM
 
 Both precisions use the same pointer, output and detail rules above.
 Boolean results use `int32_t` (0 or 1); four-value arrays need four writable scalars.
-
 | Module | Function | Inputs | Output |
 |---|---|---|---|
 | euler_zxz | `xyx_angles` | `u: Mat2` | `EulerAngles` |
