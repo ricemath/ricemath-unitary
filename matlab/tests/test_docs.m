@@ -33,8 +33,10 @@ function check_page_examples(document)
     if numel(found) < 59
         error('test:docs', 'line only %d examples with a printed result', numel(found));
     end
-    for k = 1:numel(found)
-        compare_lines(evalc(found{k}{1}), found{k}{2});
+    example_codes = cellfun(@(t) t{1}, found, 'UniformOutput', false);
+    example_texts = cellfun(@(t) t{2}, found, 'UniformOutput', false);
+    for example_at = 1:numel(found)
+        compare_lines(evalc(example_codes{example_at}), example_texts{example_at});
     end
 end
 
@@ -64,7 +66,7 @@ function compare_lines(actual, expected)
     count = min(numel(actual_lines), numel(expected_lines));
     for k = 1:count
         if ~strcmp(actual_lines{k}, expected_lines{k})
-            error('test:docs', 'line %d: %s', k, expected_lines{k});
+            error('test:docs', 'line %d: %s (got %s)', k, expected_lines{k}, actual_lines{k});
         end
     end
     if numel(actual_lines) ~= numel(expected_lines)
