@@ -389,3 +389,18 @@ test("Ubuntu packages use a fixed snapshot for update and install", () => {
       `${operation} must use the fixed Ubuntu snapshot`);
   }
 });
+
+test("setup fetches every tracked Cargo.lock in this repository", () => {
+  const r = spawnSync("git", ["ls-files", "-z", "--", "Cargo.lock", "**/Cargo.lock"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const locks = r.stdout.split("\0").filter(Boolean);
+  assert.ok(locks.includes("python/pyo3/Cargo.lock"));
+  assertFetched(runSetup(undefined, locks), locks);
+});
+
+for (const target of TARGETS) {
+  test(`setup audit rejects removed target ${target}`, () => {
+    const source = readFileSync(resolve(".github/workflows/gate-setup.sh"), "utf8").replace(target, "");
+    assert.throws(() => checkSetup(source), (error) => error.message.includes(target));
+  });
+}
