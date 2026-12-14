@@ -39,7 +39,11 @@ pub struct BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "batch length {}: need {}, got {}", self.name, self.expected, self.got)
+        write!(
+            f,
+            "batch length {}: need {}, got {}",
+            self.name, self.expected, self.got
+        )
     }
 }
 
@@ -70,7 +74,11 @@ fn need<A>(name: &'static str, s: &[A], expected: usize) -> Result<(), BatchErro
     if s.len() == expected {
         Ok(())
     } else {
-        Err(BatchError { name, expected, got: s.len() })
+        Err(BatchError {
+            name,
+            expected,
+            got: s.len(),
+        })
     }
 }
 
@@ -215,7 +223,9 @@ pub fn kron_batch<T: Float>(
     {
         run_chunk(1, x, y, o, &|p, q| match (p.first(), q.first()) {
             (Some(p), Some(q)) => kron(p, q),
-            _ => Err(Error::NoValue { reason: "empty lane" }),
+            _ => Err(Error::NoValue {
+                reason: "empty lane",
+            }),
         });
     }
     Ok(())
