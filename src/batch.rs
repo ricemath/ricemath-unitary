@@ -27,7 +27,6 @@ use kernel::{LANES, run_chunk};
 
 /// A slice has the wrong length for the batch. Nothing was written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[non_exhaustive]
 pub struct BatchError {
     /// The name of the argument, as in the signature.
     pub name: &'static str,

@@ -19,7 +19,8 @@ fn pairs<T: Float>(function: &str) -> Vec<(usize, Vec<Complex<T>>, Vec<Complex<T
         .filter(|r| r[cf] == function)
         .map(|r| {
             let d = common::ints(&r[ci])[0];
-            let (u, v) = common::split(&common::args::<T>(&r[ca]), 2 * d * d);
+            let all = common::args::<T>(&r[ca]);
+            let (u, v) = common::split(&all, 2 * d * d);
             (d, common::cm(u), common::cm(v))
         })
         .collect()
@@ -48,7 +49,11 @@ fn lanes<T: Float>(
     d: usize,
     n: usize,
 ) -> (Vec<Complex<T>>, Vec<Complex<T>>) {
-    let same: Vec<_> = rows.iter().filter(|r| r.0 == d).collect();
+    let w = d * d;
+    let same: Vec<_> = rows
+        .iter()
+        .filter(|r| r.0 == d && r.1.len() == w && r.2.len() == w)
+        .collect();
     let (mut u, mut v) = (Vec::new(), Vec::new());
     for k in 0..n {
         let r = &same[k % same.len()];
@@ -63,7 +68,10 @@ fn distance_and_overlap<T: Float>() {
     let tr = pairs::<T>("trace_overlap");
     for d in [1, 2, 4, 8] {
         for n in COUNTS {
-            if fro.iter().all(|r| r.0 != d) || tr.iter().all(|r| r.0 != d) {
+            if [&fro, &tr].iter().any(|s| {
+                s.iter()
+                    .all(|r| r.0 != d || r.1.len() != d * d || r.2.len() != d * d)
+            }) {
                 continue;
             }
             let (u, v) = lanes(&fro, d, n);
@@ -180,7 +188,8 @@ fn kron_lanes<T: Float>() {
         .iter()
         .filter(|r| r[cf] == "kron")
         .map(|r| {
-            let (a, b) = common::split(&common::args::<T>(&r[ca]), 8);
+            let all = common::args::<T>(&r[ca]);
+            let (a, b) = common::split(&all, 8);
             (common::m2(a), common::m2(b))
         })
         .collect();
