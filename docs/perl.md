@@ -11,7 +11,20 @@ It calls the C library of `ricemath-unitary` through `FFI::Platypus`.
 
 ## Install
 
-Perl has no registry package yet. You build the library from a checkout of the repository.
+The module is on CPAN. Install it with cpanm:
+
+```text
+cpanm Math::RiceMath::Unitary
+```
+
+The CPAN page is at https://metacpan.org/pod/Math::RiceMath::Unitary.
+
+The module needs the C library `libricemath_unitary_capi`. Use one of these ways to give it to Perl:
+
+- Download a prebuilt C library from https://github.com/ricemath/ricemath-unitary/releases. Set the environment variable `RICEMATH_UNITARY_LIB` to the path of the downloaded file.
+- Install the C library into a system directory. Perl then finds it without `RICEMATH_UNITARY_LIB`.
+
+To build from source instead, use these steps:
 
 - Supported: Perl 5.20 or newer, on Linux and macOS. The module `FFI::Platypus` 2.00 or newer must be installed.
 - Build the C library: `cargo build --release -p ricemath-unitary-capi`. This makes `target/release/libricemath_unitary_capi.so` (`.dylib` on macOS).
