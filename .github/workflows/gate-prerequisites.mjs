@@ -388,7 +388,7 @@ test("Ubuntu packages use a fixed snapshot for update and install", () => {
   assert.ok(snapshot, "setup pins the Ubuntu snapshot");
   const r = runSetup();
   for (const operation of ["update", "install"]) {
-    assert.ok(r.stdout.includes(`sudo <apt-get> <--snapshot> <${snapshot[1]}> <${operation}>`),
+    assert.ok(r.stdout.includes(`sudo <apt-get> <--snapshot> <${snapshot[1]}> <-o> <Acquire::Check-Valid-Until=false> <${operation}>`),
       `${operation} must use the fixed Ubuntu snapshot`);
   }
 });
