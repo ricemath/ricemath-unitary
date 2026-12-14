@@ -36,7 +36,7 @@ await test("Given the guide, when checked, then every function and required sect
     "How it works",
     "Build and sideload",
     "Lint and tests",
-    "Example",
+    "Example source",
   ])
     assert.ok(doc.includes(`## ${section}\n`), section);
   assert.match(doc, /Owner steps/);
