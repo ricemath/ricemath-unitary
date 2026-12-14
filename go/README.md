@@ -1052,15 +1052,15 @@ Output:
 
 ### Other functions
 
-These functions have no section above. Each one has the same form of call and the same errors as the functions above. The table gives the call and the use.
+These functions have no section above. Each one that returns an `error` gives the same two kinds of error as the functions above. The table gives the call and the use.
 
 | Name | Call | Use |
 |---|---|---|
-| `NewComplex` | `func NewComplex[T Float](re, im T) Complex[T]` |  |
-| `ComplexReal` | `func ComplexReal[T Float](re T) Complex[T]` |  |
-| `ComplexZero` | `func ComplexZero[T Float]() Complex[T]` |  |
-| `ComplexOne` | `func ComplexOne[T Float]() Complex[T]` |  |
-| `ComplexCis` | `func ComplexCis[T Float](t T) Complex[T]` |  |
+| `NewComplex` | `func NewComplex[T Float](re, im T) Complex[T]` | Makes a complex number from a real and an imaginary part (no error) |
+| `ComplexReal` | `func ComplexReal[T Float](re T) Complex[T]` | Makes a complex number with a zero imaginary part (no error) |
+| `ComplexZero` | `func ComplexZero[T Float]() Complex[T]` | The complex number 0 (no error) |
+| `ComplexOne` | `func ComplexOne[T Float]() Complex[T]` | The complex number 1 (no error) |
+| `ComplexCis` | `func ComplexCis[T Float](t T) Complex[T]` | The complex number cos(t) + i sin(t) (no error) |
 | `DiamondDistanceFromPhases` | `func DiamondDistanceFromPhases[T Float](phases []T) (T, error)` | Distances |
 | `DiamondDistanceOneQubit` | `func DiamondDistanceOneQubit[T Float](u, v Mat2[T]) (T, error)` | Distances |
 | `XyxAngles` | `func XyxAngles[T Float](u Mat2[T]) (EulerAngles[T], error)` | Euler angles of a one-qubit gate |
