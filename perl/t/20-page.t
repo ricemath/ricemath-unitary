@@ -16,7 +16,7 @@ ok( @pairs >= 2 * 28, 'the page has the example blocks' );
 
 while (@pairs) {
     my ( $code, $want ) = splice @pairs, 0, 2;
-    my ( $fh,   $file ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+    my ( $fh, $file ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$fh} $code;
     close $fh or die "cannot close $file\n";
     open my $run, '-|', "\"$^X\" \"-I$Bin/../lib\" \"$file\" 2>&1" or die "cannot run $file\n";
