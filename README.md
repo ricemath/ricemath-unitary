@@ -74,7 +74,8 @@ fn main() {
 ```
 
 ```text
-TODO
+theta 0.3 phi 0
+lambda 0 phase 0
 ```
 
 This program shows an error. A function gives an error when an input is not valid.
@@ -92,7 +93,7 @@ fn main() {
 ```
 
 ```text
-TODO
+theta: must be finite
 ```
 
 ## Functions
@@ -120,8 +121,6 @@ Each function has its own section below. Use the index to find it.
 - **Row-major:** a way to store a matrix in one list. The list holds the first row, then the second row, and so on.
 
 **Guides by task**
-
-[Guide index: Which function do I need?](https://github.com/ricemath/ricemath-unitary/blob/main/docs/guide/index.md)
 
 [Guide index: Which function do I need?](https://github.com/ricemath/ricemath-unitary/blob/main/docs/guide/index.md)
 
@@ -207,7 +206,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.968912 -0.247404
   ```
 
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the X turn.
@@ -244,7 +243,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.968912 0.247404
   ```
 
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the Y turn.
@@ -281,7 +280,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.968912 -0.247404
   ```
 
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them on the diagonal as a phase pair.
@@ -320,7 +319,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.239713 0.061209
   ```
 
 - **Method:** It writes the standard three-angle matrix with cos(theta/2), sin(theta/2) and the two phases.
@@ -359,7 +358,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.961353 -0.120799
   ```
 
 - **Method:** It writes the matrix of exp(i (a XX + b YY + c ZZ)) in closed form.
@@ -399,7 +398,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.961353 0.000000
   ```
 
 - **Method:** It multiplies each entry of `a` by the whole matrix `b`.
@@ -438,7 +437,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.000000
   ```
 
 - **Method:** It cleans the matrix with a repeated step and then divides by the fourth root of its determinant.
@@ -476,7 +475,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.992198 0.124675
   ```
 
 - **Method:** It multiplies by the fixed change-of-basis matrix on the left and its inverse on the right.
@@ -515,7 +514,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.000000
   ```
 
 - **Method:** It multiplies by the inverse of the change-of-basis matrix on the left and the matrix itself on the right.
@@ -560,7 +559,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  -0.625000 -0.375000 0.125000 0.875000
   ```
 
 - **Method:** It runs a joint Jacobi method on the real part and the imaginary part at the same time.
@@ -600,7 +599,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  1.956e-3
   ```
 
 - **Method:** It finds the largest real or imaginary part of the matrix (U-dagger times U) minus the identity.
@@ -641,7 +640,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  1.984395 0.000000
   ```
 
 - **Method:** It sums the diagonal of (U-dagger times V).
@@ -682,7 +681,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.984456
   ```
 
 - **Method:** It squares the size of the trace overlap and divides by d squared.
@@ -723,7 +722,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.989637
   ```
 
 - **Method:** It uses the formula (d times the process fidelity plus 1) divided by (d plus 1).
@@ -764,7 +763,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.010363
   ```
 
 - **Method:** It computes 1 minus the average gate fidelity in a way that keeps the digits when the error is small.
@@ -805,7 +804,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.176662
   ```
 
 - **Method:** It takes the square root of the sum of the squared sizes of the entries of U minus V.
@@ -846,7 +845,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.176662
   ```
 
 - **Method:** It computes the square root of 2 times (d minus the size of the trace overlap) in a way that keeps the digits near 0.
@@ -891,7 +890,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.500000 0.250000 -0.125000 0.062500
   ```
 
 - **Method:** It removes the global phase with the determinant and reads the angles from the entries.
@@ -929,7 +928,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.500000 0.250000 -0.125000 0.000000
   ```
 
 - **Method:** It takes the Z-Y-Z angles and moves a part of the phase into the global phase.
@@ -967,7 +966,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.500000 1.820796 -1.695796 0.062500
   ```
 
 - **Method:** It uses the Z-Y-Z split and moves the axis of the middle turn from Y to X.
@@ -1019,7 +1018,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.125000 0.050000 0.025000 2
   ```
 
 - **Method:** It applies a short list of steps that fold the point into the chamber.
@@ -1058,7 +1057,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.500000 0.250000 -0.125000
   ```
 
 - **Method:** It removes the global phase, changes to the magic basis, finds the phases of the matrix and folds them into the chamber.
@@ -1096,7 +1095,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.201104 -0.091708 1.001738
   ```
 
 - **Method:** It forms the matrix in the magic basis and takes two traces of its symmetric product.
@@ -1133,7 +1132,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.201104 -0.091708 1.001738
   ```
 
 - **Method:** It puts the coordinates in the closed formulas for G1 and G2.
@@ -1181,7 +1180,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.500000 0.250000 -0.125000 0.000000
   ```
 
 - **Method:** It removes the global phase, finds the Weyl coordinates and then solves for the one-qubit gates on each side.
@@ -1226,7 +1225,7 @@ The crate root does not re-export them.
   ```
 
   ```text
-  TODO
+  0.000000 0.968912 0.992198
   ```
 
 - **Method:** It picks the largest block of the matrix, reads one factor from it and then finds the other factor.
@@ -1289,7 +1288,7 @@ assert!((c[2] - 0.125).abs() < 1e-5);
 ```
 
 ```text
-TODO
+0.50000 0.25000 0.12500
 ```
 
 ## Accuracy

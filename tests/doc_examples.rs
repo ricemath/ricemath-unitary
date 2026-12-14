@@ -29,7 +29,10 @@ fn check(section: &str, end: &str, nth: usize) {
     let got = OUT.with(|out| std::mem::take(&mut *out.borrow_mut()));
     let part = README.split(section).nth(1).unwrap().split(end).next().unwrap();
     let want = part.split("```text\n").nth(nth + 1).unwrap().split("```").next().unwrap();
-    let trim = |t: &str| t.lines().map(|l| l.trim().to_string()).collect::<Vec<_>>().join("\n");
+    let trim = |t: &str| {
+        let lines: Vec<String> = t.lines().map(|l| l.trim().to_string()).collect();
+        lines.join("\n").trim().to_string()
+    };
     assert_eq!(trim(&got), trim(want), "GOT[{section}|{nth}]=<<{got}>>");
 }
 
@@ -364,7 +367,12 @@ fn flat(text: &str) -> String {
 #[test]
 fn every_readme_rust_block_is_a_test() {
     let tests = flat(THIS);
-    let blocks: Vec<&str> = README.split("```rust\n").skip(1).collect();
+    // The Call blocks of the function sections show a signature: they are not programs.
+    let blocks: Vec<&str> = README
+        .split("```rust\n")
+        .skip(1)
+        .filter(|b| !b.trim_start().starts_with("pub fn"))
+        .collect();
     // Two quick start programs, 26 function examples, the error example and the f32 example.
     assert_eq!(blocks.len(), 30);
     for block in blocks {
