@@ -27,16 +27,23 @@ function test_docs()
 end
 
 function check_page_examples(document)
-    % Run each matlab block that a "Printed result:" text block follows, and compare the output.
-    pattern = '(?s)```matlab\n((?:(?!```).)*)```\n\nPrinted result:\n\n```text\n((?:(?!```).)*)```';
-    found = regexp(document, pattern, 'tokens');
-    if numel(found) < 59
-        error('test:docs', 'line only %d examples with a printed result', numel(found));
+    % Run each matlab block that ends with "% " result lines, and compare the output.
+    found = regexp(document, '```matlab\n((?:(?!```).)*)```', 'tokens');
+    checked = 0;
+    for block_at = 1:numel(found)
+        lines = split_lines(found{block_at}{1});
+        is_result = cellfun(@(t) strncmp(t, '% ', 2), lines);
+        if ~is_result(end) || is_result(1)
+            continue
+        end
+        first = find(~is_result, 1, 'last') + 1;
+        code = strjoin(lines(1:first - 1), newline_char());
+        expected = strjoin(cellfun(@(t) t(3:end), lines(first:end), 'UniformOutput', false), newline_char());
+        compare_lines(evalc(code), expected);
+        checked = checked + 1;
     end
-    example_codes = cellfun(@(t) t{1}, found, 'UniformOutput', false);
-    example_texts = cellfun(@(t) t{2}, found, 'UniformOutput', false);
-    for example_at = 1:numel(found)
-        compare_lines(evalc(example_codes{example_at}), example_texts{example_at});
+    if checked < 59
+        error('test:docs', 'line only %d examples with a printed result', checked);
     end
 end
 
