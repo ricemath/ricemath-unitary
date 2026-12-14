@@ -2,3 +2,4 @@ Plan: rewrite python/README.md with one section per function, copied plain words
 Why: the PyPI page listed only names. Built capi lib, ran each example to get its real output.
 Next: update python/tests/test_readme.py (run every example), pyproject.toml fields, run gate checks.
 - 2026-12-14T09:17:46Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-53b0b21d464a453faf8bc7eb78edaa97.md.
+- 2026-12-14T09:19:48Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-53b0b21d464a453faf8bc7eb78edaa97.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
