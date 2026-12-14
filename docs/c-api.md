@@ -33,6 +33,48 @@ Compile and link your program like this:
 cc -std=c99 -I capi/include prog.c target/release/libricemath_unitary_capi.a -ldl -lpthread -lm -o prog
 ```
 
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-unitary/releases).
+A `v<version>` or `c-v<version>` tag builds the C archives.
+A manual workflow run only builds workflow artifacts.
+It does not upload release assets.
+
+The archive name is `ricemath-unitary-capi-<version>-<target>.tar.gz`.
+On Windows, the name is `ricemath-unitary-capi-<version>-<target>.zip`.
+These targets are supported:
+
+| Target | System |
+|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
+| `aarch64-unknown-linux-gnu` | Linux, AArch64, glibc |
+| `x86_64-apple-darwin` | macOS, Intel |
+| `aarch64-apple-darwin` | macOS, Apple silicon |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+
+Each archive has one folder with the same name as the archive, without its extension.
+The folder contains `include/ricemath_unitary.h`, the libraries in `lib/`,
+and `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+Linux and macOS archives contain shared and static libraries.
+The Windows archive contains the DLL and its `.dll.lib` import library.
+It also contains the static `.lib` library when the build produces it.
+Use the import library to link a program that loads the DLL.
+Keep the DLL next to the program or on its library search path.
+
+Download `SHA256SUMS.txt` and all five archives from the same release into one folder.
+Run this command in that folder:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+Do not use an archive if its checksum fails.
+Extract the archive for your target.
+Use its `include/` folder for headers and its `lib/` folder for linking.
+The Linux archives are built on Ubuntu 24.04.
+Use a system with compatible glibc and system libraries.
+
 ## Quick start
 
 A program that gets a result. It finds the Weyl coordinates of a two-qubit gate:
