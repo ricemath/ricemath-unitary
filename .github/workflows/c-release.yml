@@ -119,7 +119,7 @@ jobs:
           root = Path(os.environ['PACKAGE'])
           files = sorted(path for path in root.rglob('*') if path.is_file())
           dist = Path('dist')
-          dist.mkdir()
+          dist.mkdir(exist_ok=True)
           if os.environ['TARGET'].endswith('windows-msvc'):
               archive = dist / (root.name + '.zip')
               with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as out:
