@@ -113,6 +113,7 @@ The index lists every function. Each name links to its section.
 
 ### `rx`
 - **In plain words:** Builds the gate that turns one qubit about the X axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `ricemath.unitary.rx(theta)` or `[result, err] = ricemath.unitary.rx(theta)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -128,6 +129,7 @@ r = ricemath.unitary.rx(0.5); disp(mat2str(r.m, 4));
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the X turn.
 ### `ry`
 - **In plain words:** Builds the gate that turns one qubit about the Y axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `ricemath.unitary.ry(theta)` or `[result, err] = ricemath.unitary.ry(theta)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -143,6 +145,7 @@ r = ricemath.unitary.ry(0.5); disp(mat2str(r.m, 4));
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the Y turn.
 ### `rz`
 - **In plain words:** Builds the gate that turns one qubit about the Z axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `ricemath.unitary.rz(theta)` or `[result, err] = ricemath.unitary.rz(theta)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -158,6 +161,7 @@ r = ricemath.unitary.rz(0.5); disp(mat2str(r.m, 4));
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them on the diagonal as a phase pair.
 ### `u3`
 - **In plain words:** Builds any one-qubit gate from three angles. You need it when a machine takes gates in the form of three angles.
+
 - **Call:** `ricemath.unitary.u3(theta, phi, lambda)` or `[result, err] = ricemath.unitary.u3(theta, phi, lambda)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -175,6 +179,7 @@ r = ricemath.unitary.u3(0.5, 0.2, 0.1); disp(mat2str(r.m, 4));
 - **Method:** It writes the standard three-angle matrix with cos(theta/2), sin(theta/2) and the two phases.
 ### `canonical_gate`
 - **In plain words:** Builds the core part of a two-qubit gate from three numbers. You need it to make a test gate, or to put back the core part after a KAK decomposition.
+
 - **Call:** `ricemath.unitary.canonical_gate(a, b, c)` or `[result, err] = ricemath.unitary.canonical_gate(a, b, c)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -192,6 +197,7 @@ r = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); disp(mat2str(r.m, 4));
 - **Method:** It writes the matrix of exp(i (a XX + b YY + c ZZ)) in closed form.
 ### `kron`
 - **In plain words:** Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two gates act at the same time on two different qubits.
+
 - **Call:** `ricemath.unitary.kron(a, b)` or `[result, err] = ricemath.unitary.kron(a, b)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -208,6 +214,7 @@ a = ricemath.unitary.rx(0.5); a = a.m; b = ricemath.unitary.ry(0.25); b = b.m; r
 - **Method:** It multiplies each entry of `a` by the whole matrix `b`.
 ### `zyz_angles`
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about Y and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `ricemath.unitary.zyz_angles(u)` or `[result, err] = ricemath.unitary.zyz_angles(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -227,6 +234,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It removes the global phase with the determinant and reads the angles from the entries.
 ### `u3_angles`
 - **In plain words:** Gives the three angles that you need for the `u3` gate to make the same gate. You need it when a machine takes gates as `u3`.
+
 - **Call:** `ricemath.unitary.u3_angles(u)` or `[result, err] = ricemath.unitary.u3_angles(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -246,6 +254,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It takes the Z-Y-Z angles and moves a part of the phase into the global phase.
 ### `zxz_angles`
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about X and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `ricemath.unitary.zxz_angles(u)` or `[result, err] = ricemath.unitary.zxz_angles(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -265,6 +274,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It uses the Z-Y-Z split and moves the axis of the middle turn from Y to X.
 ### `magic_basis`
 - **In plain words:** Writes a two-qubit gate in the magic basis. You need it when you study how much a gate entangles the qubits.
+
 - **Call:** `ricemath.unitary.magic_basis(u)` or `[result, err] = ricemath.unitary.magic_basis(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -280,6 +290,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitar
 - **Method:** It multiplies by the fixed change-of-basis matrix on the left and its inverse on the right.
 ### `from_magic_basis`
 - **In plain words:** Takes a gate that is written in the magic basis and gives it back in the usual basis. You need it to undo `magic_basis`.
+
 - **Call:** `ricemath.unitary.from_magic_basis(y)` or `[result, err] = ricemath.unitary.from_magic_basis(y)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -296,6 +307,7 @@ disp(mat2str(r.m, 4));
 - **Method:** It multiplies by the inverse of the change-of-basis matrix on the left and the matrix itself on the right.
 ### `symmetric_unitary_eigen`
 - **In plain words:** Finds the hidden phases of a symmetric two-qubit matrix. You need it as a step to find the Weyl chamber point of a gate.
+
 - **Call:** `ricemath.unitary.symmetric_unitary_eigen(m)` or `[result, err] = ricemath.unitary.symmetric_unitary_eigen(m)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -313,6 +325,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It runs a joint Jacobi method on the real part and the imaginary part at the same time.
 ### `weyl_chamber`
 - **In plain words:** Moves four phases into the Weyl chamber and gives the three coordinates of the gate. You need it when you already have the phases and want the coordinates.
+
 - **Call:** `ricemath.unitary.weyl_chamber(phases)` or `[result, err] = ricemath.unitary.weyl_chamber(phases)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -333,6 +346,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It applies a short list of steps that fold the point into the chamber.
 ### `weyl_coordinates`
 - **In plain words:** Tells where a two-qubit gate is in the Weyl chamber. You need it to know how much the gate entangles the qubits, or to see if two gates are the same up to one-qubit gates.
+
 - **Call:** `ricemath.unitary.weyl_coordinates(u)` or `[result, err] = ricemath.unitary.weyl_coordinates(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -348,6 +362,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitar
 - **Method:** It removes the global phase, changes to the magic basis, finds the phases of the matrix and folds them into the chamber.
 ### `makhlin_invariants`
 - **In plain words:** Gives three numbers that are the same for two gates when one-qubit gates around them are the only difference. You need it to test if two two-qubit gates are of the same kind.
+
 - **Call:** `ricemath.unitary.makhlin_invariants(u)` or `[result, err] = ricemath.unitary.makhlin_invariants(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -363,6 +378,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitar
 - **Method:** It forms the matrix in the magic basis and takes two traces of its symmetric product.
 ### `makhlin_from_weyl`
 - **In plain words:** Turns the three Weyl coordinates of a gate into its three Makhlin numbers. You need it when you have the coordinates and not the matrix.
+
 - **Call:** `ricemath.unitary.makhlin_from_weyl(c)` or `[result, err] = ricemath.unitary.makhlin_from_weyl(c)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -378,6 +394,7 @@ r = ricemath.unitary.makhlin_from_weyl([0.3 0.2 0.1]); disp(mat2str(r, 6));
 - **Method:** It puts the coordinates in the closed formulas for G1 and G2.
 ### `kak_decompose`
 - **In plain words:** Splits any two-qubit gate into four one-qubit gates, one core part and a global phase. You need it to build a two-qubit gate from the simple parts that a machine can do.
+
 - **Call:** `ricemath.unitary.kak_decompose(u)` or `[result, err] = ricemath.unitary.kak_decompose(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -399,6 +416,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It removes the global phase, finds the Weyl coordinates and then solves for the one-qubit gates on each side.
 ### `kron_factor`
 - **In plain words:** Splits a two-qubit gate that does not entangle into its two one-qubit gates. You need it to find what each qubit does alone.
+
 - **Call:** `ricemath.unitary.kron_factor(u)` or `[result, err] = ricemath.unitary.kron_factor(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -418,6 +436,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 
 ### `unitarity_defect`
 - **In plain words:** Tells you how far a matrix is from a valid gate. You need it to see if a matrix is good enough before you use it.
+
 - **Call:** `ricemath.unitary.unitarity_defect(d, u)` or `[result, err] = ricemath.unitary.unitarity_defect(d, u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -435,6 +454,7 @@ r = ricemath.unitary.unitarity_defect(2, u); disp(mat2str(r, 6));
 - **Method:** It finds the largest real or imaginary part of the matrix (U-dagger times U) minus the identity.
 ### `trace_overlap`
 - **In plain words:** Gives one complex number that tells how much two gates agree. You need it as a base for the other scores.
+
 - **Call:** `ricemath.unitary.trace_overlap(d, u, v)` or `[result, err] = ricemath.unitary.trace_overlap(d, u, v)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -455,6 +475,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It sums the diagonal of (U-dagger times V).
 ### `process_fidelity`
 - **In plain words:** Answers the question "how well does the real gate match the wanted gate?" with a score from 0 to 1. You need it to rate a gate that a machine did.
+
 - **Call:** `ricemath.unitary.process_fidelity(d, u, v)` or `[result, err] = ricemath.unitary.process_fidelity(d, u, v)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -473,6 +494,7 @@ r = ricemath.unitary.process_fidelity(2, u, v); disp(mat2str(r, 6));
 - **Method:** It squares the size of the trace overlap and divides by d squared.
 ### `average_gate_fidelity`
 - **In plain words:** Gives the average score of a real gate over all input states. You need it when a paper or a machine report uses this score.
+
 - **Call:** `ricemath.unitary.average_gate_fidelity(d, u, v)` or `[result, err] = ricemath.unitary.average_gate_fidelity(d, u, v)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -491,6 +513,7 @@ r = ricemath.unitary.average_gate_fidelity(2, u, v); disp(mat2str(r, 6));
 - **Method:** It uses the formula (d times the process fidelity plus 1) divided by (d plus 1).
 ### `average_gate_infidelity`
 - **In plain words:** Gives the size of the error of a real gate, as a number near 0 when the gate is good. You need it for small errors, where a fidelity near 1 loses digits.
+
 - **Call:** `ricemath.unitary.average_gate_infidelity(d, u, v)` or `[result, err] = ricemath.unitary.average_gate_infidelity(d, u, v)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -509,6 +532,7 @@ r = ricemath.unitary.average_gate_infidelity(2, u, v); disp(mat2str(r, 6));
 - **Method:** It computes 1 minus the average gate fidelity in a way that keeps the digits when the error is small.
 ### `frobenius_distance`
 - **In plain words:** Tells you how far apart two gates are, as a plain distance. A global phase counts as a difference. You need it when the phase matters.
+
 - **Call:** `ricemath.unitary.frobenius_distance(d, u, v)` or `[result, err] = ricemath.unitary.frobenius_distance(d, u, v)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -527,6 +551,7 @@ r = ricemath.unitary.frobenius_distance(2, u, v); disp(mat2str(r, 6));
 - **Method:** It takes the square root of the sum of the squared sizes of the entries of U minus V.
 ### `phase_invariant_distance`
 - **In plain words:** Tells you how far apart two gates are, and it ignores the global phase. You need it when two gates that differ only by a global phase are the same for you.
+
 - **Call:** `ricemath.unitary.phase_invariant_distance(d, u, v)` or `[result, err] = ricemath.unitary.phase_invariant_distance(d, u, v)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -545,6 +570,7 @@ r = ricemath.unitary.phase_invariant_distance(2, u, v); disp(mat2str(r, 6));
 - **Method:** It computes the square root of 2 times (d minus the size of the trace overlap) in a way that keeps the digits near 0.
 ### `special_unitary`
 - **In plain words:** Removes the global phase of a two-qubit gate, so that its determinant is 1. You need it before work that needs this form. It also cleans a gate that has small rounding errors.
+
 - **Call:** `ricemath.unitary.special_unitary(u)` or `[result, err] = ricemath.unitary.special_unitary(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -562,6 +588,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It cleans the matrix with a repeated step and then divides by the fourth root of its determinant.
 ### `xyx_angles`
 - **In plain words:** Splits a one-qubit gate into a turn about X, a turn about Y and a second turn about X. You need it when a machine can do only these turns.
+
 - **Call:** `ricemath.unitary.xyx_angles(u)` or `[result, err] = ricemath.unitary.xyx_angles(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -581,6 +608,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It turns the gate with a fixed one-qubit change of basis and then reads the angles as for the Z, Y, Z split.
 ### `xzx_angles`
 - **In plain words:** Splits a one-qubit gate into a turn about X, a turn about Z and a second turn about X. You need it when a machine can do only these turns.
+
 - **Call:** `ricemath.unitary.xzx_angles(u)` or `[result, err] = ricemath.unitary.xzx_angles(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -600,6 +628,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It turns the gate with a fixed one-qubit change of basis and then reads the angles as for the Z, Y, Z split.
 ### `yzy_angles`
 - **In plain words:** Splits a one-qubit gate into a turn about Y, a turn about Z and a second turn about Y. You need it when a machine can do only these turns.
+
 - **Call:** `ricemath.unitary.yzy_angles(u)` or `[result, err] = ricemath.unitary.yzy_angles(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -619,6 +648,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It turns the gate with a fixed one-qubit change of basis and then reads the angles as for the Z, Y, Z split.
 ### `zsx_angles`
 - **In plain words:** Writes a one-qubit gate as a circuit of Z turns and two square-root-of-X gates. You need it when a machine has only these gates.
+
 - **Call:** `ricemath.unitary.zsx_angles(u)` or `[result, err] = ricemath.unitary.zsx_angles(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -634,6 +664,7 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.zsx_angles
 - **Method:** It finds the U3 angles of the gate and wraps three shifted angles into the range of -pi to pi.
 ### `psx_angles`
 - **In plain words:** Writes a one-qubit gate as a circuit of phase gates and two square-root-of-X gates. You need it when a machine has only these gates.
+
 - **Call:** `ricemath.unitary.psx_angles(u)` or `[result, err] = ricemath.unitary.psx_angles(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -649,6 +680,7 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.psx_angles
 - **Method:** It finds the U3 angles of the gate and wraps three shifted angles into the range of -pi to pi.
 ### `rxx`
 - **In plain words:** Builds the two-qubit gate that turns both qubits about the X axis together by an angle that you give.
+
 - **Call:** `ricemath.unitary.rxx(theta)` or `[result, err] = ricemath.unitary.rxx(theta)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -664,6 +696,7 @@ r = ricemath.unitary.rxx(0.5); disp(mat2str(r.m, 4));
 - **Method:** It uses the formula cos(t/2) I - i sin(t/2) kron(X, X).
 ### `ryy`
 - **In plain words:** Builds the two-qubit gate that turns both qubits about the Y axis together by an angle that you give.
+
 - **Call:** `ricemath.unitary.ryy(theta)` or `[result, err] = ricemath.unitary.ryy(theta)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -679,6 +712,7 @@ r = ricemath.unitary.ryy(0.5); disp(mat2str(r.m, 4));
 - **Method:** It uses the formula cos(t/2) I - i sin(t/2) kron(Y, Y).
 ### `rzz`
 - **In plain words:** Builds the two-qubit gate that turns both qubits about the Z axis together by an angle that you give.
+
 - **Call:** `ricemath.unitary.rzz(theta)` or `[result, err] = ricemath.unitary.rzz(theta)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -694,6 +728,7 @@ r = ricemath.unitary.rzz(0.5); disp(mat2str(r.m, 4));
 - **Method:** It uses the formula cos(t/2) I - i sin(t/2) kron(Z, Z).
 ### `cphase`
 - **In plain words:** Builds the two-qubit gate that adds a phase to the state where both qubits are 1.
+
 - **Call:** `ricemath.unitary.cphase(phi)` or `[result, err] = ricemath.unitary.cphase(phi)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -709,6 +744,7 @@ r = ricemath.unitary.cphase(0.5); disp(mat2str(r.m, 4));
 - **Method:** It puts exp(i phi) as the last entry of the diagonal matrix diag(1, 1, 1, e^(i phi)).
 ### `fsim`
 - **In plain words:** Builds the fSim gate. It mixes the states 01 and 10 by an angle and adds a phase to the state 11.
+
 - **Call:** `ricemath.unitary.fsim(theta, phi)` or `[result, err] = ricemath.unitary.fsim(theta, phi)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -725,6 +761,7 @@ r = ricemath.unitary.fsim(0.5, 0.25); disp(mat2str(r.m, 4));
 - **Method:** It puts cos(theta), -i sin(theta) and e^(-i phi) in the matrix of the fSim gate.
 ### `controlled`
 - **In plain words:** Builds the two-qubit gate that applies a one-qubit gate to the second qubit when the first qubit is 1.
+
 - **Call:** `ricemath.unitary.controlled(u)` or `[result, err] = ricemath.unitary.controlled(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -740,6 +777,7 @@ a = ricemath.unitary.rx(0.5); a = a.m; r = ricemath.unitary.controlled(a); disp(
 - **Method:** It builds the block matrix diag(I, u).
 ### `entangling_power_from_weyl`
 - **In plain words:** Tells how much a two-qubit gate entangles the qubits, from its three Weyl coordinates. A value of 0 means that the gate does not entangle.
+
 - **Call:** `ricemath.unitary.entangling_power_from_weyl(c)` or `[result, err] = ricemath.unitary.entangling_power_from_weyl(c)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -755,6 +793,7 @@ r = ricemath.unitary.entangling_power_from_weyl([0.3 0.2 0.1]); disp(mat2str(r, 
 - **Method:** It adds sine terms of the coordinates: ep = (2/9)(sum s_i - sum s_i s_j) with s_i = sin(2 c_i)^2.
 ### `entangling_power`
 - **In plain words:** Tells how much a two-qubit gate entangles the qubits, from the matrix of the gate. A value of 0 means that the gate does not entangle.
+
 - **Call:** `ricemath.unitary.entangling_power(u)` or `[result, err] = ricemath.unitary.entangling_power(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -770,6 +809,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitar
 - **Method:** It uses ep = (2/9)(1 - |G1|), where G1 is the first Makhlin number.
 ### `locally_equivalent`
 - **In plain words:** Tells if two two-qubit gates are the same up to one-qubit gates around them.
+
 - **Call:** `ricemath.unitary.locally_equivalent(u, v, tol)` or `[result, err] = ricemath.unitary.locally_equivalent(u, v, tol)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -788,6 +828,7 @@ k = ricemath.unitary.kron(a, b); v = k.m * g; r = ricemath.unitary.locally_equiv
 - **Method:** It compares the Makhlin numbers of the two gates and accepts them when the largest difference is at most `tol`.
 ### `operator_schmidt_from_weyl`
 - **In plain words:** Gives the four operator Schmidt coefficients of a two-qubit gate from its Weyl coordinates. They tell how the gate splits into one-qubit parts.
+
 - **Call:** `ricemath.unitary.operator_schmidt_from_weyl(c)` or `[result, err] = ricemath.unitary.operator_schmidt_from_weyl(c)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -803,6 +844,7 @@ r = ricemath.unitary.operator_schmidt_from_weyl([0.3 0.2 0.1]); disp(mat2str(r, 
 - **Method:** It takes the square roots of the squared sizes of the Pauli coefficients of the canonical gate, sorted.
 ### `operator_entanglement_from_weyl`
 - **In plain words:** Tells how much a two-qubit gate entangles the qubits as an operator, from its three Weyl coordinates.
+
 - **Call:** `ricemath.unitary.operator_entanglement_from_weyl(c)` or `[result, err] = ricemath.unitary.operator_entanglement_from_weyl(c)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -818,6 +860,7 @@ r = ricemath.unitary.operator_entanglement_from_weyl([0.3 0.2 0.1]); disp(mat2st
 - **Method:** It uses E = 1 - sum s^4 with the operator Schmidt coefficients s.
 ### `operator_entanglement`
 - **In plain words:** Tells how much a two-qubit gate entangles the qubits as an operator, from the matrix of the gate.
+
 - **Call:** `ricemath.unitary.operator_entanglement(u)` or `[result, err] = ricemath.unitary.operator_entanglement(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -833,6 +876,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitar
 - **Method:** It reshuffles the matrix and uses E = 1 - Tr((R R-dagger)^2)/16.
 ### `diamond_distance_one_qubit`
 - **In plain words:** Tells how far apart two one-qubit gates are, as a number from 0 to 2. It is the worst case over all input states.
+
 - **Call:** `ricemath.unitary.diamond_distance_one_qubit(u, v)` or `[result, err] = ricemath.unitary.diamond_distance_one_qubit(u, v)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -849,6 +893,7 @@ a = ricemath.unitary.rx(0.5); a = a.m; b = ricemath.unitary.ry(0.25); b = b.m; r
 - **Method:** It finds the phases of U-dagger times V and uses 2 sin(a/2), with a = 2 pi minus the largest gap between the phases, or 2 when a is at least pi.
 ### `canonical_overlap`
 - **In plain words:** Gives one complex number that tells how much two canonical gates agree. You give the Weyl coordinates, not the matrices.
+
 - **Call:** `ricemath.unitary.canonical_overlap(c, e)` or `[result, err] = ricemath.unitary.canonical_overlap(c, e)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -867,6 +912,7 @@ names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x),
 - **Method:** It uses 4(prod cos d + i prod sin d), with d the difference of the coordinates.
 ### `canonical_process_fidelity`
 - **In plain words:** Tells how much two canonical gates agree, as a score from 0 to 1. You give the Weyl coordinates, not the matrices.
+
 - **Call:** `ricemath.unitary.canonical_process_fidelity(c, e)` or `[result, err] = ricemath.unitary.canonical_process_fidelity(c, e)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -883,6 +929,7 @@ r = ricemath.unitary.canonical_process_fidelity([0.3 0.2 0.1], [0.25 0.2 0.1]); 
 - **Method:** It uses prod cos^2 d + prod sin^2 d, with d the difference of the coordinates.
 ### `canonical_average_gate_infidelity`
 - **In plain words:** Tells the size of the error between two canonical gates, as a number near 0. You give the Weyl coordinates, not the matrices.
+
 - **Call:** `ricemath.unitary.canonical_average_gate_infidelity(c, e)` or `[result, err] = ricemath.unitary.canonical_average_gate_infidelity(c, e)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -899,6 +946,7 @@ r = ricemath.unitary.canonical_average_gate_infidelity([0.3 0.2 0.1], [0.25 0.2 
 - **Method:** It uses a closed formula of the sines and cosines of the coordinate differences.
 ### `three_cnot_angles`
 - **In plain words:** Gives the three angles that a circuit with three CNOT gates needs to build the gate of the given Weyl coordinates.
+
 - **Call:** `ricemath.unitary.three_cnot_angles(c)` or `[result, err] = ricemath.unitary.three_cnot_angles(c)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -914,6 +962,7 @@ r = ricemath.unitary.three_cnot_angles([0.3 0.2 0.1]); disp(mat2str(r, 6));
 - **Method:** It uses t = [pi/2 - 2 c2, 2 c0 - pi/2, pi/2 - 2 c1].
 ### `three_cnot_circuit`
 - **In plain words:** Builds the matrix of the circuit with three CNOT gates and the three given angles.
+
 - **Call:** `ricemath.unitary.three_cnot_circuit(angles)` or `[result, err] = ricemath.unitary.three_cnot_circuit(angles)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -929,6 +978,7 @@ r = ricemath.unitary.three_cnot_circuit([0.1 0.2 0.3]); disp(mat2str(r.m, 4));
 - **Method:** It multiplies the one-qubit turns and the CNOT gates of the circuit.
 ### `synthesize`
 - **In plain words:** Rebuilds a two-qubit gate from its KAK parts, with the three-CNOT circuit as the core. The result equals the input up to a global phase.
+
 - **Call:** `ricemath.unitary.synthesize(u)` or `[result, err] = ricemath.unitary.synthesize(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -944,6 +994,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitar
 - **Method:** It runs the KAK decomposition and puts the one-qubit gates around the three-CNOT circuit.
 ### `mirror_weyl_coordinates`
 - **In plain words:** Gives the Weyl coordinates of a two-qubit gate after you swap the two qubits at the output.
+
 - **Call:** `ricemath.unitary.mirror_weyl_coordinates(u)` or `[result, err] = ricemath.unitary.mirror_weyl_coordinates(u)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -959,6 +1010,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitar
 - **Method:** It takes the Weyl coordinates of the product of the gate and the SWAP gate.
 ### `mirror_from_weyl`
 - **In plain words:** Gives the Weyl coordinates of the mirror gate from the coordinates of the gate itself.
+
 - **Call:** `ricemath.unitary.mirror_from_weyl(c)` or `[result, err] = ricemath.unitary.mirror_from_weyl(c)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -974,6 +1026,7 @@ r = ricemath.unitary.mirror_from_weyl([0.3 0.2 0.1]); disp(mat2str(r, 6));
 - **Method:** It takes the Weyl coordinates of the canonical gate times the SWAP gate.
 ### `cnot_count_from_weyl`
 - **In plain words:** Tells how many CNOT gates a circuit needs for a two-qubit gate, from its Weyl coordinates. The answer is 0, 1, 2 or 3.
+
 - **Call:** `ricemath.unitary.cnot_count_from_weyl(c, tol)` or `[result, err] = ricemath.unitary.cnot_count_from_weyl(c, tol)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -990,6 +1043,7 @@ r = ricemath.unitary.cnot_count_from_weyl([0.3 0.2 0.1], 1e-9); disp(mat2str(r, 
 - **Method:** It tests the coordinates against 0 and pi/4 with the tolerance `tol`.
 ### `cnot_count`
 - **In plain words:** Tells how many CNOT gates a circuit needs for a two-qubit gate, from its matrix. The answer is 0, 1, 2 or 3.
+
 - **Call:** `ricemath.unitary.cnot_count(u, tol)` or `[result, err] = ricemath.unitary.cnot_count(u, tol)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -1006,6 +1060,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitar
 - **Method:** It finds the Weyl coordinates and tests them against 0 and pi/4 with the tolerance `tol`.
 ### `is_perfect_entangler`
 - **In plain words:** Tells if a two-qubit gate can turn a state without entanglement into a state with the most entanglement.
+
 - **Call:** `ricemath.unitary.is_perfect_entangler(c)` or `[result, err] = ricemath.unitary.is_perfect_entangler(c)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -1021,6 +1076,7 @@ r = ricemath.unitary.is_perfect_entangler([pi/4 0 0]); disp(mat2str(r, 6));
 - **Method:** It tests if 0 is in the convex hull of four points on the unit circle that the coordinates give.
 ### `diamond_distance_from_phases`
 - **In plain words:** Tells how far apart two unitary gates are, as a number from 0 to 2, from the phases of U-dagger times V.
+
 - **Call:** `ricemath.unitary.diamond_distance_from_phases(phases)` or `[result, err] = ricemath.unitary.diamond_distance_from_phases(phases)`
 - **Inputs:**
   | Name | Class and size | Unit | Meaning | Limits |
@@ -1036,6 +1092,7 @@ r = ricemath.unitary.diamond_distance_from_phases([0 0.5]); disp(mat2str(r, 6));
 - **Method:** It uses 2 sin(a/2), with a = 2 pi minus the largest gap between the phases, or 2 when a is at least pi.
 ### `version`
 - **In plain words:** Gives the version text of the library.
+
 - **Call:** `ricemath.unitary.version()` or `[result, err] = ricemath.unitary.version()`
 - **Inputs:** none.
 - **Result:** A character vector. A character vector.
@@ -1070,15 +1127,6 @@ result = ricemath.unitary.rx(0.5); [result, err] = ricemath.unitary.rx(0.5);
 - **Matrices:** a 2-by-2 or 4-by-4 matrix is a normal MATLAB matrix in column-major layout, and the two-qubit basis index is `2 q0 + q1`.
 - **Flat lists:** the functions with a dimension `d` take a row or column of `d * d` complex entries in row-major order. `d` is from 1 through 16. Make one from a matrix with `reshape(transpose(m), 1, [])`.
 - **Results:** a function with one output returns a plain array or a struct. A function with two outputs in C returns a struct whose field names are the C output names. A matrix that is nested in a struct has the field `m`. `moves` is a cell column of structs.
-
-| Struct | Fields |
-|---|---|
-| matrix | `m` |
-| Euler angles | `theta`, `phi`, `lambda`, `phase` |
-| `symmetric_unitary_eigen` | `phases`, `o` |
-| `weyl_chamber` | `theta`, `raw`, `c`, `moves`, `count` (each move has `kind`, `a`, `b`) |
-| `kron_factor` | `phase`, `a`, `b` |
-| `kak_decompose` | `phase`, `a0`, `a1`, `c`, `b0`, `b1` |
 
 ## What differs between MATLAB and Octave
 
