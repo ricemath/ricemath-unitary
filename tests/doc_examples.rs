@@ -27,8 +27,20 @@ macro_rules! println {
 /// Compare the text that an example printed with the text block after it in the README.
 fn check(section: &str, end: &str, nth: usize) {
     let got = OUT.with(|out| std::mem::take(&mut *out.borrow_mut()));
-    let part = README.split(section).nth(1).unwrap().split(end).next().unwrap();
-    let want = part.split("```text\n").nth(nth + 1).unwrap().split("```").next().unwrap();
+    let part = README
+        .split(section)
+        .nth(1)
+        .unwrap()
+        .split(end)
+        .next()
+        .unwrap();
+    let want = part
+        .split("```text\n")
+        .nth(nth + 1)
+        .unwrap()
+        .split("```")
+        .next()
+        .unwrap();
     let trim = |t: &str| {
         let lines: Vec<String> = t.lines().map(|l| l.trim().to_string()).collect();
         lines.join("\n").trim().to_string()
@@ -161,7 +173,10 @@ fn readme_example_symmetric_unitary_eigen() {
     let g = canonical_gate(0.5_f64, 0.25, -0.125).unwrap();
     let m = magic_basis(&g).unwrap();
     let e = symmetric_unitary_eigen(&m).unwrap();
-    println!("{:.6} {:.6} {:.6} {:.6}", e.phases[0], e.phases[1], e.phases[2], e.phases[3]);
+    println!(
+        "{:.6} {:.6} {:.6} {:.6}",
+        e.phases[0], e.phases[1], e.phases[2], e.phases[3]
+    );
     check("### `symmetric_unitary_eigen`\n", "\n### ", 0);
 }
 
@@ -178,7 +193,7 @@ fn readme_example_unitarity_defect() {
 
 #[test]
 fn readme_example_trace_overlap() {
-    use ricemath_unitary::{trace_overlap, ry};
+    use ricemath_unitary::{ry, trace_overlap};
 
     let target = ry(0.5_f64).unwrap();
     let actual = ry(0.25_f64).unwrap();
@@ -415,7 +430,10 @@ fn function_index_lists_every_root_function() {
             // Types and constants start with a capital letter.
             if name.starts_with(|c: char| c.is_ascii_lowercase()) {
                 count += 1;
-                assert!(index.contains(&format!("\n| [`{name}`](#{name}) |")), "{name}");
+                assert!(
+                    index.contains(&format!("\n| [`{name}`](#{name}) |")),
+                    "{name}"
+                );
             }
         }
     }
@@ -623,11 +641,17 @@ fn readme_and_guide_links_resolve_to_repository_files() {
             }
             // The README uses absolute links, so that the page works on crates.io.
             let Some(local) = link.strip_prefix(BASE) else {
-                assert!(link.starts_with('#') || link.starts_with("https://"), "{link}");
+                assert!(
+                    link.starts_with('#') || link.starts_with("https://"),
+                    "{link}"
+                );
                 continue;
             };
             // The Languages line is fixed by the page check and links to other pages.
-            if !text.lines().any(|l| l.starts_with("**Languages:**") && l.contains(link)) {
+            if !text
+                .lines()
+                .any(|l| l.starts_with("**Languages:**") && l.contains(link))
+            {
                 assert!(repository_file(&path, local), "{local}");
             }
         }
@@ -667,7 +691,11 @@ fn guide_index_covers_readme_tasks_and_maps_questions() {
         .join("\n");
     let map = index.split("## Which function do I need?").nth(1).unwrap();
     for link in links(&tasks) {
-        let name = link.strip_prefix(BASE).unwrap().strip_prefix("docs/guide/").unwrap();
+        let name = link
+            .strip_prefix(BASE)
+            .unwrap()
+            .strip_prefix("docs/guide/")
+            .unwrap();
         assert!(
             links(&index).any(|target| target == name),
             "{name}: missing task"
