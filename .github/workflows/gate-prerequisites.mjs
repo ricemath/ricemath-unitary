@@ -378,3 +378,14 @@ test("setup audit rejects an unprovisioned tool added to the gate", () => {
   const source = readFileSync(gate, "utf8").replace("for tool in c++", "for tool in new-gate-tool c++");
   assert.throws(() => checkSetup(undefined, source), /gate tool new-gate-tool has no setup or image provider/);
 });
+
+test("Ubuntu packages use a fixed snapshot for update and install", () => {
+  const source = readFileSync(resolve(".github/workflows/gate-setup.sh"), "utf8");
+  const snapshot = source.match(/^APT_SNAPSHOT=(\d{8}T\d{6}Z)$/m);
+  assert.ok(snapshot, "setup pins the Ubuntu snapshot");
+  const r = runSetup();
+  for (const operation of ["update", "install"]) {
+    assert.ok(r.stdout.includes(`sudo <apt-get> <--snapshot> <${snapshot[1]}> <${operation}>`),
+      `${operation} must use the fixed Ubuntu snapshot`);
+  }
+});

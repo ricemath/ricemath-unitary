@@ -4,8 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/go/bin"
 export CARGO_BUILD_JOBS=2 GOMAXPROCS=2 GOFLAGS=-p=2
-sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
+# Fix the Ubuntu package set at this snapshot. Keep package selection in this script.
+APT_SNAPSHOT=20261201T000000Z
+sudo apt-get --snapshot "$APT_SNAPSHOT" update
+sudo apt-get --snapshot "$APT_SNAPSHOT" install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
   octave perltidy python3-venv wine wine64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
