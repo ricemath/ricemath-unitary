@@ -29,9 +29,9 @@ ok( defined $pod, 'the module has POD after __END__' ) or bail_out('no POD');
 
 # Given the main module, when its =head1 lines are read, then the 13 sections are in order.
 my @want = (
-    'NAME',                       'VERSION', 'SYNOPSIS',   'DESCRIPTION',
-    'INSTALLATION',               'EXPORTS', 'FUNCTIONS',  'ERRORS',
-    'NUMBER TYPES AND ACCURACY',  'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
     'COPYRIGHT AND LICENSE',
 );
 my @got = $pod =~ m{^=head1[ ]+(.+?)\s*$}gmx;
@@ -42,8 +42,8 @@ like( $pod, qr{https://justanyone[.]com}x, 'the copyright section names the auth
 require Math::RiceMath::Unitary;
 my %body;
 for my $part ( split m{^(?==head2[ ])}mx, $pod ) {
-    next if $part !~ m{\A=head2[ ]+([^\n]+)\n(.*)\z}sx;
-    my ( $title, $rest ) = ( $1, $2 );
+    my ( $title, $rest ) = $part =~ m{\A=head2[ ]+([^\n]+)\n(.*)\z}sx;
+    next if !defined $rest;
     $rest =~ s{^=head1.*}{}msx;
     $body{$_} = $rest for $title =~ m{(\w+)}gx;
 }
@@ -53,12 +53,13 @@ for my $name (@Math::RiceMath::Unitary::EXPORT_OK) {
 }
 
 # Given the SYNOPSIS code block, when it runs, then it exits 0 and prints text.
-my ($syn) = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)^=head1}msx;
+my ($syn)   = $pod =~ m{^=head1[ ]SYNOPSIS\n(.*?)^=head1}msx;
 my ($block) = $syn =~ m{((?:^[ ]{4}[^\n]*\n|^\n)+)}mx;
 $block =~ s{^[ ]{4}}{}gmx;
 unlike( $block, qr{\A\s*(?:print|say)[^\n]*\$VERSION}x, 'the SYNOPSIS is not a version print' );
-unlike( $block, qr{\$VERSION}x, 'the SYNOPSIS does not use $VERSION' );
-my $have_lib = eval { require Math::RiceMath::Unitary::FFI; Math::RiceMath::Unitary::FFI::find_library(); 1 };
+unlike( $block, qr{\$VERSION}x,                         'the SYNOPSIS does not use $VERSION' );
+my $have_lib
+    = eval { require Math::RiceMath::Unitary::FFI; Math::RiceMath::Unitary::FFI::find_library(); 1 };
 SKIP: {
     skip 'no native library on this machine', 2 if !$have_lib;
     my ( $fh, $file ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );

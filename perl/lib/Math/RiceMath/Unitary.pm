@@ -265,7 +265,7 @@ Inputs: C<phases> is an array reference of 4 numbers.
 
 Returns: a hash reference with the keys C<theta>, C<raw>, C<c>, C<moves> and C<count>.
 
-Example: C<my $result = weyl_chamber(phases);>
+Example: C<my $result = weyl_chamber($phases);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -279,7 +279,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
 
-Example: C<my $result = zxz_angles(u);>
+Example: C<my $result = zxz_angles($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -293,7 +293,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
 
-Example: C<my $result = xyx_angles(u);>
+Example: C<my $result = xyx_angles($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -307,7 +307,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
 
-Example: C<my $result = xzx_angles(u);>
+Example: C<my $result = xzx_angles($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -321,7 +321,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
 
-Example: C<my $result = yzy_angles(u);>
+Example: C<my $result = yzy_angles($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -335,7 +335,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
 
-Example: C<my $result = zyz_angles(u);>
+Example: C<my $result = zyz_angles($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -349,7 +349,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
 
-Example: C<my $result = u3_angles(u);>
+Example: C<my $result = u3_angles($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -363,7 +363,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: an array reference of 4 numbers.
 
-Example: C<my $result = zsx_angles(u);>
+Example: C<my $result = zsx_angles($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -377,7 +377,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: an array reference of 4 numbers.
 
-Example: C<my $result = psx_angles(u);>
+Example: C<my $result = psx_angles($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -391,7 +391,7 @@ Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 8 numbers.
 
-Example: C<my $result = rx(theta);>
+Example: C<my $result = rx($theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -405,7 +405,7 @@ Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 8 numbers.
 
-Example: C<my $result = ry(theta);>
+Example: C<my $result = ry($theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -419,7 +419,7 @@ Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 8 numbers.
 
-Example: C<my $result = rz(theta);>
+Example: C<my $result = rz($theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -433,7 +433,7 @@ Inputs: C<theta> is a finite number; C<phi> is a finite number; C<lambda> is a f
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 8 numbers.
 
-Example: C<my $result = u3(theta, phi, lambda);>
+Example: C<my $result = u3($theta, $phi, $lambda);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -447,7 +447,7 @@ Inputs: C<a> is a finite number; C<b> is a finite number; C<c> is a finite numbe
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = canonical_gate(a, b, c);>
+Example: C<my $result = canonical_gate($a, $b, $c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -461,7 +461,7 @@ Inputs: C<a> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = kron(a, b);>
+Example: C<my $result = kron($a, $b);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -475,7 +475,7 @@ Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = rxx(theta);>
+Example: C<my $result = rxx($theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -489,7 +489,7 @@ Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = ryy(theta);>
+Example: C<my $result = ryy($theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -503,7 +503,7 @@ Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = rzz(theta);>
+Example: C<my $result = rzz($theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -517,7 +517,7 @@ Inputs: C<phi> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = cphase(phi);>
+Example: C<my $result = cphase($phi);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -531,7 +531,7 @@ Inputs: C<theta> is a finite number; C<phi> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = fsim(theta, phi);>
+Example: C<my $result = fsim($theta, $phi);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -545,7 +545,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = controlled(u);>
+Example: C<my $result = controlled($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -559,7 +559,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: an array reference of 3 numbers.
 
-Example: C<my $result = makhlin_invariants(u);>
+Example: C<my $result = makhlin_invariants($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -573,7 +573,7 @@ Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: an array reference of 3 numbers.
 
-Example: C<my $result = makhlin_from_weyl(c);>
+Example: C<my $result = makhlin_from_weyl($c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -587,7 +587,7 @@ Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: a number.
 
-Example: C<my $result = entangling_power_from_weyl(c);>
+Example: C<my $result = entangling_power_from_weyl($c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -601,7 +601,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a number.
 
-Example: C<my $result = entangling_power(u);>
+Example: C<my $result = entangling_power($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -615,7 +615,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a number (the boolean result).
 
-Example: C<my $result = locally_equivalent(u, v, tol);>
+Example: C<my $result = locally_equivalent($u, $v, $tol);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -629,7 +629,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a hash reference with the keys C<phase>, C<a> and C<b>.
 
-Example: C<my $result = kron_factor(u);>
+Example: C<my $result = kron_factor($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::NoValue> when the gate entangles. A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -643,7 +643,7 @@ Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: an array reference of 4 numbers.
 
-Example: C<my $result = operator_schmidt_from_weyl(c);>
+Example: C<my $result = operator_schmidt_from_weyl($c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -657,7 +657,7 @@ Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: a number.
 
-Example: C<my $result = operator_entanglement_from_weyl(c);>
+Example: C<my $result = operator_entanglement_from_weyl($c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -671,7 +671,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a number.
 
-Example: C<my $result = operator_entanglement(u);>
+Example: C<my $result = operator_entanglement($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -685,7 +685,7 @@ Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of int
 
 Returns: a number.
 
-Example: C<my $result = unitarity_defect(d, u);>
+Example: C<my $result = unitarity_defect($d, $u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -699,7 +699,7 @@ Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of int
 
 Returns: a hash reference with the keys C<re> and C<im>.
 
-Example: C<my $result = trace_overlap(d, u, v);>
+Example: C<my $result = trace_overlap($d, $u, $v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -713,7 +713,7 @@ Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of int
 
 Returns: a number.
 
-Example: C<my $result = frobenius_distance(d, u, v);>
+Example: C<my $result = frobenius_distance($d, $u, $v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -727,7 +727,7 @@ Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of int
 
 Returns: a number.
 
-Example: C<my $result = phase_invariant_distance(d, u, v);>
+Example: C<my $result = phase_invariant_distance($d, $u, $v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -741,7 +741,7 @@ Inputs: C<phases> is an array reference of 1 to 16 real numbers.
 
 Returns: a number.
 
-Example: C<my $result = diamond_distance_from_phases(phases);>
+Example: C<my $result = diamond_distance_from_phases($phases);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -755,7 +755,7 @@ Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imagina
 
 Returns: a number.
 
-Example: C<my $result = diamond_distance_one_qubit(u, v);>
+Example: C<my $result = diamond_distance_one_qubit($u, $v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -769,7 +769,7 @@ Inputs: C<c> is an array reference of 3 numbers; C<e> is an array reference of 3
 
 Returns: a hash reference with the keys C<re> and C<im>.
 
-Example: C<my $result = canonical_overlap(c, e);>
+Example: C<my $result = canonical_overlap($c, $e);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -783,7 +783,7 @@ Inputs: C<c> is an array reference of 3 numbers; C<e> is an array reference of 3
 
 Returns: a number.
 
-Example: C<my $result = canonical_process_fidelity(c, e);>
+Example: C<my $result = canonical_process_fidelity($c, $e);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -797,7 +797,7 @@ Inputs: C<c> is an array reference of 3 numbers; C<e> is an array reference of 3
 
 Returns: a number.
 
-Example: C<my $result = canonical_average_gate_infidelity(c, e);>
+Example: C<my $result = canonical_average_gate_infidelity($c, $e);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -811,7 +811,7 @@ Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of int
 
 Returns: a number.
 
-Example: C<my $result = process_fidelity(d, u, v);>
+Example: C<my $result = process_fidelity($d, $u, $v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -825,7 +825,7 @@ Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of int
 
 Returns: a number.
 
-Example: C<my $result = average_gate_fidelity(d, u, v);>
+Example: C<my $result = average_gate_fidelity($d, $u, $v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -839,7 +839,7 @@ Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of int
 
 Returns: a number.
 
-Example: C<my $result = average_gate_infidelity(d, u, v);>
+Example: C<my $result = average_gate_infidelity($d, $u, $v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -853,7 +853,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a hash reference with the keys C<x> (a matrix hash reference) and C<g> (a phase in radians).
 
-Example: C<my $result = special_unitary(u);>
+Example: C<my $result = special_unitary($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -867,7 +867,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = magic_basis(u);>
+Example: C<my $result = magic_basis($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -881,7 +881,7 @@ Inputs: C<y> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = from_magic_basis(y);>
+Example: C<my $result = from_magic_basis($y);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -895,7 +895,7 @@ Inputs: C<m> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a hash reference with the keys C<phases> and C<o>.
 
-Example: C<my $result = symmetric_unitary_eigen(m);>
+Example: C<my $result = symmetric_unitary_eigen($m);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -909,7 +909,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a hash reference with the keys C<phase>, C<a0>, C<a1>, C<c>, C<b0> and C<b1>.
 
-Example: C<my $result = kak_decompose(u);>
+Example: C<my $result = kak_decompose($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -923,7 +923,7 @@ Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: an array reference of 3 numbers.
 
-Example: C<my $result = three_cnot_angles(c);>
+Example: C<my $result = three_cnot_angles($c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -937,7 +937,7 @@ Inputs: C<angles> is an array reference of 3 numbers.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = three_cnot_circuit(angles);>
+Example: C<my $result = three_cnot_circuit($angles);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -951,7 +951,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
 
-Example: C<my $result = synthesize(u);>
+Example: C<my $result = synthesize($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -965,7 +965,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: an array reference of 3 numbers.
 
-Example: C<my $result = weyl_coordinates(u);>
+Example: C<my $result = weyl_coordinates($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -979,7 +979,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: an array reference of 3 numbers.
 
-Example: C<my $result = mirror_weyl_coordinates(u);>
+Example: C<my $result = mirror_weyl_coordinates($u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -993,7 +993,7 @@ Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: an array reference of 3 numbers.
 
-Example: C<my $result = mirror_from_weyl(c);>
+Example: C<my $result = mirror_from_weyl($c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1007,7 +1007,7 @@ Inputs: C<c> is an array reference of 3 numbers; C<tol> is a finite number.
 
 Returns: a number (a count).
 
-Example: C<my $result = cnot_count_from_weyl(c, tol);>
+Example: C<my $result = cnot_count_from_weyl($c, $tol);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1021,7 +1021,7 @@ Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imagin
 
 Returns: a number (a count).
 
-Example: C<my $result = cnot_count(u, tol);>
+Example: C<my $result = cnot_count($u, $tol);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1035,7 +1035,7 @@ Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: a number (the boolean result).
 
-Example: C<my $result = is_perfect_entangler(c);>
+Example: C<my $result = is_perfect_entangler($c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
