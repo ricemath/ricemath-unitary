@@ -555,7 +555,8 @@ The crate root does not re-export them.
   let g = canonical_gate(0.5_f64, 0.25, -0.125).unwrap();
   let m = magic_basis(&g).unwrap();
   let e = symmetric_unitary_eigen(&m).unwrap();
-  println!("{:.6} {:.6} {:.6} {:.6}", e.phases[0], e.phases[1], e.phases[2], e.phases[3]);
+  let p = e.phases;
+  println!("{:.6} {:.6} {:.6} {:.6}", p[0], p[1], p[2], p[3]);
   ```
 
   ```text
@@ -631,7 +632,7 @@ The crate root does not re-export them.
 - **Example:**
 
   ```rust
-  use ricemath_unitary::{trace_overlap, ry};
+  use ricemath_unitary::{ry, trace_overlap};
 
   let target = ry(0.5_f64).unwrap();
   let actual = ry(0.25_f64).unwrap();

@@ -173,10 +173,8 @@ fn readme_example_symmetric_unitary_eigen() {
     let g = canonical_gate(0.5_f64, 0.25, -0.125).unwrap();
     let m = magic_basis(&g).unwrap();
     let e = symmetric_unitary_eigen(&m).unwrap();
-    println!(
-        "{:.6} {:.6} {:.6} {:.6}",
-        e.phases[0], e.phases[1], e.phases[2], e.phases[3]
-    );
+    let p = e.phases;
+    println!("{:.6} {:.6} {:.6} {:.6}", p[0], p[1], p[2], p[3]);
     check("### `symmetric_unitary_eigen`\n", "\n### ", 0);
 }
 
