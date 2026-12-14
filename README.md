@@ -1236,6 +1236,45 @@ The crate root does not re-export them.
 
 - **Method:** It picks the largest block of the matrix, reads one factor from it and then finds the other factor.
 
+## Errors
+
+A function returns `ricemath_unitary::Error` when it has no value.
+`Error` is an enum with two variants.
+
+- `Error::InvalidInput { name, reason }` reports a bad input. `name` is the first argument that fails.
+  - An angle or entry is NaN or infinite.
+  - A matrix is not unitary.
+  - A matrix is not symmetric (`symmetric_unitary_eigen`).
+  - `d` is outside 1 to 16.
+  - A slice has the wrong length.
+  - Phases do not belong to a determinant-1 matrix (`weyl_chamber`).
+- `Error::NoValue { reason }` reports that there is no result.
+  - `kron_factor` returns it for a gate that is not a product of one-qubit gates.
+  - `kak_decompose`, `weyl_coordinates` and `special_unitary` return it when an iteration does not converge.
+  - `symmetric_unitary_eigen` and `kron_factor` also return it in that case.
+
+`Error` implements `Display` and `core::error::Error`.
+
+A matrix is unitary when each entry of `U^dagger U - I` is small.
+Its real and imaginary parts must be at most `2^-10`.
+
+```rust
+use ricemath_unitary::{Error, canonical_gate, kron_factor, rx};
+
+let bad = rx(f64::NAN);
+assert!(matches!(
+    bad,
+    Err(Error::InvalidInput { name: "theta", .. })
+));
+let entangling = canonical_gate(0.5_f64, 0.25, 0.125).unwrap();
+assert!(matches!(
+    kron_factor(&entangling),
+    Err(Error::NoValue { .. })
+));
+```
+
+## Batch functions
+
 The batch functions are in the Rust library only. Each result has the same bits as its scalar function.
 
 ### `frobenius_distance_batch`
@@ -1287,43 +1326,6 @@ The batch functions are in the Rust library only. Each result has the same bits 
 **In plain words:** Tells you the name of the code that does the batch work. Today the name is "scalar". The name never changes the numbers.
 
 **Result:** The text "scalar".
-
-## Errors
-
-A function returns `ricemath_unitary::Error` when it has no value.
-`Error` is an enum with two variants.
-
-- `Error::InvalidInput { name, reason }` reports a bad input. `name` is the first argument that fails.
-  - An angle or entry is NaN or infinite.
-  - A matrix is not unitary.
-  - A matrix is not symmetric (`symmetric_unitary_eigen`).
-  - `d` is outside 1 to 16.
-  - A slice has the wrong length.
-  - Phases do not belong to a determinant-1 matrix (`weyl_chamber`).
-- `Error::NoValue { reason }` reports that there is no result.
-  - `kron_factor` returns it for a gate that is not a product of one-qubit gates.
-  - `kak_decompose`, `weyl_coordinates` and `special_unitary` return it when an iteration does not converge.
-  - `symmetric_unitary_eigen` and `kron_factor` also return it in that case.
-
-`Error` implements `Display` and `core::error::Error`.
-
-A matrix is unitary when each entry of `U^dagger U - I` is small.
-Its real and imaginary parts must be at most `2^-10`.
-
-```rust
-use ricemath_unitary::{Error, canonical_gate, kron_factor, rx};
-
-let bad = rx(f64::NAN);
-assert!(matches!(
-    bad,
-    Err(Error::InvalidInput { name: "theta", .. })
-));
-let entangling = canonical_gate(0.5_f64, 0.25, 0.125).unwrap();
-assert!(matches!(
-    kron_factor(&entangling),
-    Err(Error::NoValue { .. })
-));
-```
 
 ## Number types
 
