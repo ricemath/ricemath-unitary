@@ -3,13 +3,13 @@
 mod common {
     use std::path::Path;
 
-    pub fn read(path: &str) -> String {
+    pub(super) fn read(path: &str) -> String {
         std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path))
             .expect("release input exists")
     }
 
-    pub const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-    pub const TARGETS: [&str; 5] = [
+    pub(super) const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
+    pub(super) const TARGETS: [&str; 5] = [
         "x86_64-unknown-linux-gnu",
         "aarch64-unknown-linux-gnu",
         "x86_64-apple-darwin",
@@ -17,7 +17,7 @@ mod common {
         "x86_64-pc-windows-msvc",
     ];
 
-    pub fn pinned(text: &str) -> bool {
+    pub(super) fn pinned(text: &str) -> bool {
         let mut count = 0;
         for line in text.lines() {
             let line = line.trim().trim_start_matches("- ");
@@ -35,7 +35,7 @@ mod common {
         count >= 4
     }
 
-    pub fn guarded(text: &str) -> bool {
+    pub(super) fn guarded(text: &str) -> bool {
         let Some((build, release)) = text.split_once("\n  release:\n") else {
             return false;
         };
