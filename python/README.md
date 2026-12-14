@@ -67,7 +67,7 @@ import pyrmathunitary as unitary
 try:
     unitary.rx(float("nan"))
 except unitary.InvalidInputError as error:
-    print(error.status_name, error.position, error.reason)
+    print(error.status_name, error.position, error.name, error.reason)
 ```
 
 Output:
