@@ -1,5 +1,5 @@
-// The npm page of @ricemath/unitary is wasm/js/README.md. This test runs its first "Example (Node)" block
-// against the built module, checks the output given in the comments, the section order and the links.
+// The npm page of @ricemath/unitary is wasm/js/README.md. This test runs each example block
+// against the built module, compares the output with the text block after it, and checks the section order and the links.
 // Run: node --test wasm/tests/readme.mjs (after the build; the module is target/wasm/ricemath_unitary_wasm.wasm,
 // or the file named by RICEMATH_UNITARY_WASM). Under 1 second.
 import assert from 'node:assert/strict';
@@ -15,20 +15,24 @@ const js = join(root, 'wasm', 'js');
 const wasm = process.env.RICEMATH_UNITARY_WASM ?? join(root, 'target', 'wasm', 'ricemath_unitary_wasm.wasm');
 
 const sections = [
-  '# @ricemath/unitary', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence',
+  '# @ricemath/unitary, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes',
 ];
 
-/** @param {string} text @param {string} wanted Heading line. Returns the first fenced js block after it. */
-const firstBlock = (text, wanted) => {
+/** @param {string} text Returns each fenced js block with the fenced text block right after it ("Printed result:" between). */
+const examples = (text) => {
   const lines = text.split('\n');
-  const start = lines.indexOf(wanted);
-  assert.ok(start >= 0, `README has the section ${wanted}`);
-  const open = lines.findIndex((l, i) => i > start && l === '```js');
-  assert.ok(open > start, `section ${wanted} has a js block`);
-  const close = lines.findIndex((l, i) => i > open && l === '```');
-  assert.ok(close > open, 'the js block is closed');
-  return lines.slice(open + 1, close);
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i] !== '```js') continue;
+    const close = lines.indexOf('```', i + 1);
+    assert.ok(close > i, 'the js block is closed');
+    if (lines[close + 1] !== '' || lines[close + 2] !== 'Printed result:' || lines[close + 4] !== '```text') continue;
+    const end = lines.indexOf('```', close + 5);
+    assert.ok(end > close, 'the text block is closed');
+    out.push({ line: i + 1, code: lines.slice(i + 1, close).join('\n'), expected: lines.slice(close + 5, end) });
+  }
+  return out;
 };
 
 /** @param {string} text Returns the problems found: names of ricemath-unitary-rust and links not starting with https://. */
@@ -38,26 +42,43 @@ export const linkProblems = (text) => {
     if (line.includes('ricemath-unitary-rust')) problems.push(`line ${i + 1} names ricemath-unitary-rust: ${line}`);
     const targets = [...line.matchAll(/\]\(([^)]*)\)/g)].map((m) => m[1]);
     targets.push(...[...line.matchAll(/\bhttp:\/\/\S+/g)].map((m) => m[0]));
-    for (const t of targets) if (!t.startsWith('https://')) problems.push(`line ${i + 1} has a link that does not start with https://: ${t}`);
+    for (const t of targets) if (!t.startsWith('https://') && !t.startsWith('#')) problems.push(`line ${i + 1} has a link that does not start with https://: ${t}`);
   });
   return problems;
 };
 
-test('the first Node example runs on the built module and prints the output of its comments', () => {
+test('every example of the page runs on the built module and prints the block that follows it', () => {
   assert.ok(existsSync(wasm), `built module present: ${wasm} (run the WebAssembly build step first)`);
-  const block = firstBlock(readFileSync(join(js, 'README.md'), 'utf8'), '## Example (Node)');
-  const expected = block.flatMap((l) => (l.includes('// prints: ') ? [l.slice(l.indexOf('// prints: ') + 11)] : []));
-  assert.ok(expected.length >= 2, 'the example gives expected output in comments');
+  const list = examples(readFileSync(join(js, 'README.md'), 'utf8'));
+  assert.ok(list.length >= 28, `the page has an example for each of the 26 functions and the quick start (found ${list.length})`);
   const dir = mkdtempSync(join(tmpdir(), 'unitary-readme-'));
   try {
     copyFileSync(join(js, 'unitary.js'), join(dir, 'unitary.js'));
     copyFileSync(wasm, join(dir, 'ricemath_unitary_wasm.wasm'));
-    writeFileSync(join(dir, 'example.mjs'), block.join('\n').replace("'@ricemath/unitary'", "'./unitary.js'") + '\n');
-    const r = spawnSync(process.execPath, [join(dir, 'example.mjs')], { cwd: dir, encoding: 'utf8' });
-    assert.equal(r.status, 0, `example failed:\n${r.stderr}`);
-    assert.deepEqual(r.stdout.trimEnd().split('\n'), expected);
+    for (const ex of list) {
+      writeFileSync(join(dir, 'example.mjs'), ex.code.replace("'@ricemath/unitary'", "'./unitary.js'") + '\n');
+      const r = spawnSync(process.execPath, [join(dir, 'example.mjs')], { cwd: dir, encoding: 'utf8' });
+      assert.equal(r.status, 0, `example at line ${ex.line} failed:\n${r.stderr}`);
+      assert.deepEqual(r.stdout.trimEnd().split('\n'), ex.expected, `example at line ${ex.line}`);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('each function of the library has its own section with the parts of the form', () => {
+  const text = readFileSync(join(js, 'README.md'), 'utf8');
+  const names = ['rx', 'ry', 'rz', 'u3', 'canonicalGate', 'kron', 'specialUnitary', 'magicBasis', 'fromMagicBasis',
+    'symmetricUnitaryEigen', 'unitarityDefect', 'traceOverlap', 'processFidelity', 'averageGateFidelity',
+    'averageGateInfidelity', 'frobeniusDistance', 'phaseInvariantDistance', 'zyzAngles', 'u3Angles', 'zxzAngles',
+    'weylChamber', 'weylCoordinates', 'makhlinInvariants', 'makhlinFromWeyl', 'kakDecompose', 'kronFactor'];
+  const parts = text.split('\n### ').slice(1);
+  for (const n of names) {
+    const part = parts.find((p) => p.startsWith(`\`${n}\`\n`));
+    assert.ok(part, `section for ${n}`);
+    for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Single precision', 'Example', 'Method']) {
+      assert.ok(part.includes(`- **${label}:**`), `${n} has ${label}`);
+    }
   }
 });
 
@@ -69,7 +90,7 @@ test('the sections are in the order of the row', () => {
 
 test('every link starts with https:// and no line names ricemath-unitary-rust', () => {
   assert.deepEqual(linkProblems(readFileSync(join(js, 'README.md'), 'utf8')), []);
-  assert.ok(readFileSync(join(js, 'README.md'), 'utf8').includes('https://github.com/ricemath/ricemath-unitary/blob/HEAD/docs/wasm.md'));
+  assert.ok(readFileSync(join(js, 'README.md'), 'utf8').includes('https://github.com/ricemath/ricemath-unitary/blob/main/docs/wasm.md'));
 });
 
 test('a line that names ricemath-unitary-rust fails and the problem names the line', () => {
