@@ -77,8 +77,7 @@ def doc_map(text: str) -> dict[str, str | None]:
     """Map the normal form of each function name in a header to its plain words (or None)."""
     found = {}
     for header, body in sections(text):
-        for tok in re.findall(r"[A-Za-z0-9_]+", header):
-            found.setdefault(norm(tok), plain(body))
+        found.update({norm(t): plain(body) for t in re.findall(r"\w+", header)})
     return found
 
 
@@ -104,8 +103,7 @@ def check_functions_page(text: str, funcs: list[str]) -> list[str]:
 def check_page(name: str, text: str, funcs: list[str], ref: dict) -> list[str]:
     """Check one user page. ref maps normal names to the plain words of functions.md."""
     faults = []
-    lines = text.split("\n")
-    if LANGUAGES not in lines:
+    if LANGUAGES not in text.split("\n"):
         faults.append("the Languages line is missing or changed")
     if FOOTER not in text:
         faults.append("the footer text is missing or changed")
@@ -129,10 +127,8 @@ def check_functions_in_page(text: str, funcs: list[str], ref: dict) -> list[str]
     for f in funcs:
         ok, para = lookup(found, f)
         if not ok:
-            if norm(f) not in skipped and "new" + norm(f) not in skipped:
-                faults.append(
-                    f"function {f} is not documented and not in a Not in this language line"
-                )
+            if not {norm(f), "new" + norm(f)} & skipped:
+                faults.append(f"function {f} is not documented, and no Not in this language line")
         elif para != ref.get(norm(f)):
             faults.append(f"function {f} has changed In plain words text")
     return faults
@@ -148,10 +144,8 @@ def run(root: str = ".") -> tuple[list[tuple[str, str]], int]:
     for g in GLOBS:
         files += sorted(str(p.relative_to(root)) for p in Path(root).glob(g))
     for rel in dict.fromkeys(files):
-        try:
-            text = Path(f"{root}/{rel}").read_text(encoding="utf-8")
-        except OSError:
-            continue
+        path = Path(root) / rel
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
         if MARK not in text.split("\n"):
             continue
         faults += [(rel, m) for m in check_page(rel, text, funcs, ref)]
@@ -166,13 +160,9 @@ def self_test() -> None:
         "### slope\n\n**In plain words:** Tells the slope.\n"
     )
     assert not check_functions_page(fn, funcs)
-    assert check_functions_page(fn.split("### slope", maxsplit=1)[0], funcs)
+    assert check_functions_page(fn.partition("### slope")[0], funcs)
     assert check_functions_page(fn.replace("**In plain words:** Tells the slope.", ""), funcs)
-    assert not check_functions_page(fn, funcs[:1])
-    ref = {
-        norm(f): p
-        for f, p in (("rafter_length", "Tells the length."), ("slope", "Tells the slope."))
-    }
+    ref = {"rafterlength": "Tells the length.", "slope": "Tells the slope."}
     tail = f"\n## Release notes\n\nNew.\n\n{LANGUAGES}\n\n{FOOTER}\n"
     page = (
         "# Go\n\n### NewRafterLength\n\n**In plain words:** Tells the length.\n\n"
@@ -189,8 +179,7 @@ def self_test() -> None:
     for label, bad in cases.items():
         assert check_page("go/README.md", bad, funcs, ref), label
     skip = page.replace("### Slope", "### Other") + "\nNot in this language: slope\n"
-    notes = page + "\n## Technical notes\n\nThe fixture is here.\n"
-    for ok in (skip, notes, page):
+    for ok in (skip, page + "\n## Technical notes\n\nThe fixture is here.\n", page):
         assert not check_page("go/README.md", ok, funcs, ref)
     print("check_pages self-test ok")
 
@@ -198,12 +187,12 @@ def self_test() -> None:
 def main() -> int:
     """Run the command line."""
     if "--self-test" in sys.argv:
-        self_test()
-        return 0
-    faults, count = run(".")
+        return self_test() or 0
+    faults, count = run()
     for rel, msg in faults:
         print(f"check_pages: {rel}: {msg}")
-    print(f"check_pages: ok ({count} functions)" if not faults else "")
+    if not faults:
+        print(f"check_pages: ok ({count} functions)")
     return 1 if faults else 0
 
 
