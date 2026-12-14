@@ -2,15 +2,15 @@
 
 Sources an agent may read for this repository. Add a row here first, after a licence check.
 
-| Source | Version | Licence | May read | Use |
-|---|---|---|---|---|
-| mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
-| numpy | 2.5.5 | BSD-3-Clause | documentation | route X values (float64), random inputs and the float64 and float32 mirror of the methods in the generator (tolerance factors) |
-| scipy | 1.18.1 | BSD-3-Clause | documentation | route X values: `scipy.linalg.expm`, `scipy.linalg.polar` |
-| Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information | as published | book (cite) | text | gates, Euler angles, fidelities; not read for the seed (`read: none`) |
-| Tucci (2005), Vatan and Williams (2004), Zhang, Vala, Sastry and Whaley (2003), Makhlin (2002), Nielsen (2002) | as published | papers (cite) | text | the KAK decomposition, the magic basis, the Weyl chamber, the local invariants, the average gate fidelity; not read for the seed (`read: none`) |
-| Higham, N. J., Functions of Matrices; Cardoso and Souloumiac (1996) | as published | book and paper (cite) | text | the Newton-Schulz polar iteration, joint Jacobi diagonalization; not read for the seed (`read: none`) |
-| Qiskit, Cirq, toqito | not installed | Apache-2.0, Apache-2.0, MIT | nothing | named by the plan as comparison packages; not installed, not read, not called |
+| Source | Version | Licence | May read | Use | Read |
+|---|---|---|---|---|---|
+| mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` | none (called for values; source not read) |
+| numpy | 2.5.5 | BSD-3-Clause | documentation | route X values (float64), random inputs and the float64 and float32 mirror of the methods in the generator (tolerance factors) | none (called for values; source not read) |
+| scipy | 1.18.1 | BSD-3-Clause | documentation | route X values: `scipy.linalg.expm`, `scipy.linalg.polar` | none (called for values; source not read) |
+| Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information | as published | book (cite) | text | gates, Euler angles, fidelities; not read for the seed (`read: none`) | none |
+| Tucci (2005), Vatan and Williams (2004), Zhang, Vala, Sastry and Whaley (2003), Makhlin (2002), Nielsen (2002) | as published | papers (cite) | text | the KAK decomposition, the magic basis, the Weyl chamber, the local invariants, the average gate fidelity; not read for the seed (`read: none`) | none |
+| Higham, N. J., Functions of Matrices; Cardoso and Souloumiac (1996) | as published | book and paper (cite) | text | the Newton-Schulz polar iteration, joint Jacobi diagonalization; not read for the seed (`read: none`) | none |
+| Qiskit, Cirq, toqito | not installed | Apache-2.0, Apache-2.0, MIT | nothing | named by the plan as comparison packages; not installed, not read, not called | none |
 
 The Rust code is written new from the mathematical definitions. The method details (the unitarity rule
 `2^-10`, the Newton-Schulz polish, the joint Jacobi rotation and its stop rule, the chamber steps and the
