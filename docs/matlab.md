@@ -236,12 +236,7 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1);
 u = u.m;
 r = ricemath.unitary.zyz_angles(u);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.5
 % phi: 0.2
 % lambda: 0.1
@@ -263,12 +258,7 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1);
 u = u.m;
 r = ricemath.unitary.u3_angles(u);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.5
 % phi: 0.2
 % lambda: 0.1
@@ -290,12 +280,7 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1);
 u = u.m;
 r = ricemath.unitary.zxz_angles(u);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.5
 % phi: 1.7708
 % lambda: -1.4708
@@ -354,12 +339,7 @@ disp(mat2str(r.m, 4));
 m = diag(exp(1i * [0.1 0.2 0.3 -0.6]));
 r = ricemath.unitary.symmetric_unitary_eigen(m);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % phases: [-0.6;0.1;0.2;0.3]
 % o: [-0 1 0 0;-0 0 1 0;-0 0 0 1;-1 0 0 0]
 ```
@@ -377,12 +357,7 @@ end
 ```matlab
 r = ricemath.unitary.weyl_chamber([0.3 0.2 0.1 -0.6]);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: [0.15;0.1;0.05;-0.3]
 % raw: [0.125;-0.1;-0.075]
 % c: [0.125;0.1;0.075]
@@ -457,12 +432,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.kak_decompose(g);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % phase: -2.55896e-20
 % a0: [0.707107+0i 0.707107+0i;-0.707107+0i 0.707107+0i]
 % a1: [0.707107+0i 0.707107+0i;-0.707107+0i 0.707107+0i]
@@ -490,12 +460,7 @@ u = ricemath.unitary.kron(a, b);
 u = u.m;
 r = ricemath.unitary.kron_factor(u);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % phase: 0
 % a: [0.968912+0i 0-0.247404i;0-0.247404i 0.968912+0i]
 % b: [0.992198+0i -0.124675+0i;0.124675+0i 0.992198+0i]
@@ -552,12 +517,7 @@ u = reshape(transpose(x), 1, []);
 v = reshape(transpose(y), 1, []);
 r = ricemath.unitary.trace_overlap(2, u, v);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % re: 1.88898
 % im: 0
 ```
@@ -697,12 +657,7 @@ g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
 g = g.m;
 r = ricemath.unitary.special_unitary(g);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % out_x: [0.950564+0.294044i 0+0i 0+0i 0.0295028-0.0953745i;0+0i 0.912668-0.282321i 0.0873322+0.282321i 0+0i;0+0i 0.0873322+0.282321i 0.912668-0.282321i 0+0i;0.0295028-0.0953745i 0+0i 0+0i 0.950564+0.294044i]
 % out_g: -2.55896e-20
 ```
@@ -722,12 +677,7 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1);
 u = u.m;
 r = ricemath.unitary.xyx_angles(u);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.580919
 % phi: 0.517141
 % lambda: -0.542952
@@ -749,12 +699,7 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1);
 u = u.m;
 r = ricemath.unitary.xzx_angles(u);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.580919
 % phi: -1.05366
 % lambda: 1.02784
@@ -776,12 +721,7 @@ u = ricemath.unitary.u3(0.5, 0.2, 0.1);
 u = u.m;
 r = ricemath.unitary.yzy_angles(u);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.291672
 % phi: 0.167226
 % lambda: 0.33761
@@ -1068,12 +1008,7 @@ disp(mat2str(r, 6));
 ```matlab
 r = ricemath.unitary.canonical_overlap([0.3 0.2 0.1], [0.25 0.2 0.1]);
 names = fieldnames(r);
-for k = 1:numel(names)
-    x = r.(names{k});
-    if isstruct(x), x = x.m; end
-    if iscell(x), x = numel(x); end
-    fprintf('%s: %s\n', names{k}, mat2str(x, 6));
-end
+for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % re: 3.995
 % im: -0
 ```
