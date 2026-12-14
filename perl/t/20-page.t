@@ -1,7 +1,7 @@
 package main;
 use strict;
 use warnings;
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use File::Temp qw(tempfile);
 use Test2::V0;
 
