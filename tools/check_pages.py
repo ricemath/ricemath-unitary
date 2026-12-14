@@ -84,7 +84,9 @@ def doc_map(text: str) -> dict[str, str | None]:
 def lookup(found: dict[str, str | None], name: str) -> tuple[bool, str | None]:
     """Find a function by its compare form, with an optional New prefix."""
     k = next((k for k in (norm(name), "new" + norm(name)) if k in found), None)
-    return k is not None, found.get(k)
+    if k is None:
+        return False, None
+    return True, found.get(k)
 
 
 def check_functions_page(text: str, funcs: list[str]) -> list[str]:
