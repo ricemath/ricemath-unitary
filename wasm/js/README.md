@@ -124,6 +124,7 @@ The package also exports `KIND`, `UnitaryError`, `WASM_FILE` and `load`.
 ### `rx`
 
 - **In plain words:** Builds the gate that turns one qubit about the X axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `m.f64.rx(theta)`. The same call exists as `m.f32.rx(...)`.
 - **Inputs:**
 
@@ -156,6 +157,7 @@ Printed result:
 ### `ry`
 
 - **In plain words:** Builds the gate that turns one qubit about the Y axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `m.f64.ry(theta)`. The same call exists as `m.f32.ry(...)`.
 - **Inputs:**
 
@@ -188,6 +190,7 @@ Printed result:
 ### `rz`
 
 - **In plain words:** Builds the gate that turns one qubit about the Z axis by an angle that you give. You need it when you build a circuit from simple turns.
+
 - **Call:** `m.f64.rz(theta)`. The same call exists as `m.f32.rz(...)`.
 - **Inputs:**
 
@@ -220,6 +223,7 @@ Printed result:
 ### `u3`
 
 - **In plain words:** Builds any one-qubit gate from three angles. You need it when a machine takes gates in the form of three angles.
+
 - **Call:** `m.f64.u3(theta, phi, lambda)`. The same call exists as `m.f32.u3(...)`.
 - **Inputs:**
 
@@ -254,6 +258,7 @@ Printed result:
 ### `canonicalGate`
 
 - **In plain words:** Builds the core part of a two-qubit gate from three numbers. You need it to make a test gate, or to put back the core part after a KAK decomposition.
+
 - **Call:** `m.f64.canonicalGate(a, b, c)`. The same call exists as `m.f32.canonicalGate(...)`.
 - **Inputs:**
 
@@ -288,6 +293,7 @@ Printed result:
 ### `kron`
 
 - **In plain words:** Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two gates act at the same time on two different qubits.
+
 - **Call:** `m.f64.kron(a, b)`. The same call exists as `m.f32.kron(...)`.
 - **Inputs:**
 
@@ -325,6 +331,7 @@ Printed result:
 ### `specialUnitary`
 
 - **In plain words:** Removes the global phase of a two-qubit gate, so that its determinant is 1. You need it before work that needs this form. It also cleans a gate that has small rounding errors.
+
 - **Call:** `m.f64.specialUnitary(u)`. The same call exists as `m.f32.specialUnitary(...)`.
 - **Inputs:**
 
@@ -361,6 +368,7 @@ Printed result:
 ### `magicBasis`
 
 - **In plain words:** Writes a two-qubit gate in the magic basis. You need it when you study how much a gate entangles the qubits.
+
 - **Call:** `m.f64.magicBasis(u)`. The same call exists as `m.f32.magicBasis(...)`.
 - **Inputs:**
 
@@ -396,6 +404,7 @@ Printed result:
 ### `fromMagicBasis`
 
 - **In plain words:** Takes a gate that is written in the magic basis and gives it back in the usual basis. You need it to undo `magic_basis`.
+
 - **Call:** `m.f64.fromMagicBasis(y)`. The same call exists as `m.f32.fromMagicBasis(...)`.
 - **Inputs:**
 
@@ -430,6 +439,7 @@ true
 ### `symmetricUnitaryEigen`
 
 - **In plain words:** Finds the hidden phases of a symmetric two-qubit matrix. You need it as a step to find the Weyl chamber point of a gate.
+
 - **Call:** `m.f64.symmetricUnitaryEigen(m)`. The same call exists as `m.f32.symmetricUnitaryEigen(...)`.
 - **Inputs:**
 
@@ -468,6 +478,7 @@ Printed result:
 ### `unitarityDefect`
 
 - **In plain words:** Tells you how far a matrix is from a valid gate. You need it to see if a matrix is good enough before you use it.
+
 - **Call:** `m.f64.unitarityDefect(d, u)`. The same call exists as `m.f32.unitarityDefect(...)`.
 - **Inputs:**
 
@@ -503,6 +514,7 @@ true
 ### `traceOverlap`
 
 - **In plain words:** Gives one complex number that tells how much two gates agree. You need it as a base for the other scores.
+
 - **Call:** `m.f64.traceOverlap(d, u, v)`. The same call exists as `m.f32.traceOverlap(...)`.
 - **Inputs:**
 
@@ -543,6 +555,7 @@ Printed result:
 ### `processFidelity`
 
 - **In plain words:** Answers the question "how well does the real gate match the wanted gate?" with a score from 0 to 1. You need it to rate a gate that a machine did.
+
 - **Call:** `m.f64.processFidelity(d, u, v)`. The same call exists as `m.f32.processFidelity(...)`.
 - **Inputs:**
 
@@ -582,6 +595,7 @@ Printed result:
 ### `averageGateFidelity`
 
 - **In plain words:** Gives the average score of a real gate over all input states. You need it when a paper or a machine report uses this score.
+
 - **Call:** `m.f64.averageGateFidelity(d, u, v)`. The same call exists as `m.f32.averageGateFidelity(...)`.
 - **Inputs:**
 
@@ -621,6 +635,7 @@ Printed result:
 ### `averageGateInfidelity`
 
 - **In plain words:** Gives the size of the error of a real gate, as a number near 0 when the gate is good. You need it for small errors, where a fidelity near 1 loses digits.
+
 - **Call:** `m.f64.averageGateInfidelity(d, u, v)`. The same call exists as `m.f32.averageGateInfidelity(...)`.
 - **Inputs:**
 
@@ -660,6 +675,7 @@ Printed result:
 ### `frobeniusDistance`
 
 - **In plain words:** Tells you how far apart two gates are, as a plain distance. A global phase counts as a difference. You need it when the phase matters.
+
 - **Call:** `m.f64.frobeniusDistance(d, u, v)`. The same call exists as `m.f32.frobeniusDistance(...)`.
 - **Inputs:**
 
@@ -699,6 +715,7 @@ Printed result:
 ### `phaseInvariantDistance`
 
 - **In plain words:** Tells you how far apart two gates are, and it ignores the global phase. You need it when two gates that differ only by a global phase are the same for you.
+
 - **Call:** `m.f64.phaseInvariantDistance(d, u, v)`. The same call exists as `m.f32.phaseInvariantDistance(...)`.
 - **Inputs:**
 
@@ -740,6 +757,7 @@ Printed result:
 ### `zyzAngles`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about Y and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `m.f64.zyzAngles(u)`. The same call exists as `m.f32.zyzAngles(...)`.
 - **Inputs:**
 
@@ -775,6 +793,7 @@ theta=0.500000 phi=0.200000 lambda=0.100000 phase=0.150000
 ### `u3Angles`
 
 - **In plain words:** Gives the three angles that you need for the `u3` gate to make the same gate. You need it when a machine takes gates as `u3`.
+
 - **Call:** `m.f64.u3Angles(u)`. The same call exists as `m.f32.u3Angles(...)`.
 - **Inputs:**
 
@@ -810,6 +829,7 @@ theta=0.500000 phi=0.200000 lambda=0.100000 phase=0.000000
 ### `zxzAngles`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about X and a second turn about Z. You need it when a machine can do only these turns.
+
 - **Call:** `m.f64.zxzAngles(u)`. The same call exists as `m.f32.zxzAngles(...)`.
 - **Inputs:**
 
@@ -847,6 +867,7 @@ theta=0.500000 phi=1.770796 lambda=-1.470796 phase=0.150000
 ### `weylChamber`
 
 - **In plain words:** Moves four phases into the Weyl chamber and gives the three coordinates of the gate. You need it when you already have the phases and want the coordinates.
+
 - **Call:** `m.f64.weylChamber(phases)`. The same call exists as `m.f32.weylChamber(...)`.
 - **Inputs:**
 
@@ -882,6 +903,7 @@ Printed result:
 ### `weylCoordinates`
 
 - **In plain words:** Tells where a two-qubit gate is in the Weyl chamber. You need it to know how much the gate entangles the qubits, or to see if two gates are the same up to one-qubit gates.
+
 - **Call:** `m.f64.weylCoordinates(u)`. The same call exists as `m.f32.weylCoordinates(...)`.
 - **Inputs:**
 
@@ -918,6 +940,7 @@ Printed result:
 ### `makhlinInvariants`
 
 - **In plain words:** Gives three numbers that are the same for two gates when one-qubit gates around them are the only difference. You need it to test if two two-qubit gates are of the same kind.
+
 - **Call:** `m.f64.makhlinInvariants(u)`. The same call exists as `m.f32.makhlinInvariants(...)`.
 - **Inputs:**
 
@@ -953,6 +976,7 @@ Printed result:
 ### `makhlinFromWeyl`
 
 - **In plain words:** Turns the three Weyl coordinates of a gate into its three Makhlin numbers. You need it when you have the coordinates and not the matrix.
+
 - **Call:** `m.f64.makhlinFromWeyl(c)`. The same call exists as `m.f32.makhlinFromWeyl(...)`.
 - **Inputs:**
 
@@ -986,6 +1010,7 @@ Printed result:
 ### `kakDecompose`
 
 - **In plain words:** Splits any two-qubit gate into four one-qubit gates, one core part and a global phase. You need it to build a two-qubit gate from the simple parts that a machine can do.
+
 - **Call:** `m.f64.kakDecompose(u)`. The same call exists as `m.f32.kakDecompose(...)`.
 - **Inputs:**
 
@@ -1023,6 +1048,7 @@ Printed result:
 ### `kronFactor`
 
 - **In plain words:** Splits a two-qubit gate that does not entangle into its two one-qubit gates. You need it to find what each qubit does alone.
+
 - **Call:** `m.f64.kronFactor(u)`. The same call exists as `m.f32.kronFactor(...)`.
 - **Inputs:**
 
