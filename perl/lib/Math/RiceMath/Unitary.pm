@@ -261,17 +261,11 @@ Moves a set of 1 to 16 phases into the Weyl chamber and reports the moves.
 
 Call: C<weyl_chamber(phases)>. The single precision call is C<weyl_chamber_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<phases>
-
-An array reference of 4 numbers.
-
-=back
+Inputs: C<phases> is an array reference of 4 numbers.
 
 Returns: a hash reference with the keys C<theta>, C<raw>, C<c>, C<moves> and C<count>.
+
+Example: C<my $result = weyl_chamber(phases);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -281,17 +275,11 @@ Finds the ZXZ Euler angles of a one-qubit gate.
 
 Call: C<zxz_angles(u)>. The single precision call is C<zxz_angles_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
+
+Example: C<my $result = zxz_angles(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -301,17 +289,11 @@ Finds the XYX Euler angles of a one-qubit gate.
 
 Call: C<xyx_angles(u)>. The single precision call is C<xyx_angles_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
+
+Example: C<my $result = xyx_angles(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -321,17 +303,11 @@ Finds the XZX Euler angles of a one-qubit gate.
 
 Call: C<xzx_angles(u)>. The single precision call is C<xzx_angles_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
+
+Example: C<my $result = xzx_angles(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -341,17 +317,11 @@ Finds the YZY Euler angles of a one-qubit gate.
 
 Call: C<yzy_angles(u)>. The single precision call is C<yzy_angles_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
+
+Example: C<my $result = yzy_angles(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -361,17 +331,11 @@ Finds the ZYZ Euler angles of a one-qubit gate.
 
 Call: C<zyz_angles(u)>. The single precision call is C<zyz_angles_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
+
+Example: C<my $result = zyz_angles(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -381,17 +345,11 @@ Finds the U3 angles of a one-qubit gate.
 
 Call: C<u3_angles(u)>. The single precision call is C<u3_angles_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<theta>, C<phi>, C<lambda> and C<phase>.
+
+Example: C<my $result = u3_angles(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -401,17 +359,11 @@ Finds the angles of a one-qubit gate in the ZSX form.
 
 Call: C<zsx_angles(u)>. The single precision call is C<zsx_angles_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: an array reference of 4 numbers.
+
+Example: C<my $result = zsx_angles(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -421,17 +373,11 @@ Finds the angles of a one-qubit gate in the PSX form.
 
 Call: C<psx_angles(u)>. The single precision call is C<psx_angles_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: an array reference of 4 numbers.
+
+Example: C<my $result = psx_angles(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -441,17 +387,11 @@ Builds the gate that turns one qubit about the X axis.
 
 Call: C<rx(theta)>. The single precision call is C<rx_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<theta>
-
-A finite number.
-
-=back
+Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 8 numbers.
+
+Example: C<my $result = rx(theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -461,17 +401,11 @@ Builds the gate that turns one qubit about the Y axis.
 
 Call: C<ry(theta)>. The single precision call is C<ry_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<theta>
-
-A finite number.
-
-=back
+Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 8 numbers.
+
+Example: C<my $result = ry(theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -481,17 +415,11 @@ Builds the gate that turns one qubit about the Z axis.
 
 Call: C<rz(theta)>. The single precision call is C<rz_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<theta>
-
-A finite number.
-
-=back
+Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 8 numbers.
+
+Example: C<my $result = rz(theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -501,25 +429,11 @@ Builds a one-qubit gate from the three U3 angles.
 
 Call: C<u3(theta, phi, lambda)>. The single precision call is C<u3_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<theta>
-
-A finite number.
-
-=item C<phi>
-
-A finite number.
-
-=item C<lambda>
-
-A finite number.
-
-=back
+Inputs: C<theta> is a finite number; C<phi> is a finite number; C<lambda> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 8 numbers.
+
+Example: C<my $result = u3(theta, phi, lambda);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -529,25 +443,11 @@ Builds the canonical two-qubit gate from three Weyl coordinates.
 
 Call: C<canonical_gate(a, b, c)>. The single precision call is C<canonical_gate_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<a>
-
-A finite number.
-
-=item C<b>
-
-A finite number.
-
-=item C<c>
-
-A finite number.
-
-=back
+Inputs: C<a> is a finite number; C<b> is a finite number; C<c> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = canonical_gate(a, b, c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -557,21 +457,11 @@ Builds the two-qubit gate that is the Kronecker product of two one-qubit gates.
 
 Call: C<kron(a, b)>. The single precision call is C<kron_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<a>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=item C<b>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<a> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved); C<b> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = kron(a, b);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -581,17 +471,11 @@ Builds the two-qubit XX turn gate.
 
 Call: C<rxx(theta)>. The single precision call is C<rxx_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<theta>
-
-A finite number.
-
-=back
+Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = rxx(theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -601,17 +485,11 @@ Builds the two-qubit YY turn gate.
 
 Call: C<ryy(theta)>. The single precision call is C<ryy_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<theta>
-
-A finite number.
-
-=back
+Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = ryy(theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -621,17 +499,11 @@ Builds the two-qubit ZZ turn gate.
 
 Call: C<rzz(theta)>. The single precision call is C<rzz_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<theta>
-
-A finite number.
-
-=back
+Inputs: C<theta> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = rzz(theta);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -641,17 +513,11 @@ Builds the two-qubit controlled-phase gate.
 
 Call: C<cphase(phi)>. The single precision call is C<cphase_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<phi>
-
-A finite number.
-
-=back
+Inputs: C<phi> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = cphase(phi);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -661,21 +527,11 @@ Builds the two-qubit fSim gate.
 
 Call: C<fsim(theta, phi)>. The single precision call is C<fsim_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<theta>
-
-A finite number.
-
-=item C<phi>
-
-A finite number.
-
-=back
+Inputs: C<theta> is a finite number; C<phi> is a finite number.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = fsim(theta, phi);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -685,17 +541,11 @@ Builds the two-qubit controlled version of a one-qubit gate.
 
 Call: C<controlled(u)>. The single precision call is C<controlled_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = controlled(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -705,17 +555,11 @@ Computes the three Makhlin invariants of a two-qubit gate.
 
 Call: C<makhlin_invariants(u)>. The single precision call is C<makhlin_invariants_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: an array reference of 3 numbers.
+
+Example: C<my $result = makhlin_invariants(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -725,17 +569,11 @@ Computes the three Makhlin invariants from Weyl coordinates.
 
 Call: C<makhlin_from_weyl(c)>. The single precision call is C<makhlin_from_weyl_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: an array reference of 3 numbers.
+
+Example: C<my $result = makhlin_from_weyl(c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -745,17 +583,11 @@ Computes the entangling power from Weyl coordinates.
 
 Call: C<entangling_power_from_weyl(c)>. The single precision call is C<entangling_power_from_weyl_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: a number.
+
+Example: C<my $result = entangling_power_from_weyl(c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -765,17 +597,11 @@ Computes the entangling power of a two-qubit gate.
 
 Call: C<entangling_power(u)>. The single precision call is C<entangling_power_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: a number.
+
+Example: C<my $result = entangling_power(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -785,25 +611,11 @@ Tells if two two-qubit gates are equal up to one-qubit gates, within a tolerance
 
 Call: C<locally_equivalent(u, v, tol)>. The single precision call is C<locally_equivalent_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=item C<v>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=item C<tol>
-
-A finite number.
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved); C<v> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved); C<tol> is a finite number.
 
 Returns: a number (the boolean result).
+
+Example: C<my $result = locally_equivalent(u, v, tol);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -813,17 +625,11 @@ Splits a two-qubit gate into two one-qubit gates and a phase, when the gate does
 
 Call: C<kron_factor(u)>. The single precision call is C<kron_factor_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<phase>, C<a> and C<b>.
+
+Example: C<my $result = kron_factor(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::NoValue> when the gate entangles. A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -833,17 +639,11 @@ Computes the four operator Schmidt values from Weyl coordinates.
 
 Call: C<operator_schmidt_from_weyl(c)>. The single precision call is C<operator_schmidt_from_weyl_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: an array reference of 4 numbers.
+
+Example: C<my $result = operator_schmidt_from_weyl(c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -853,17 +653,11 @@ Computes the operator entanglement from Weyl coordinates.
 
 Call: C<operator_entanglement_from_weyl(c)>. The single precision call is C<operator_entanglement_from_weyl_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: a number.
+
+Example: C<my $result = operator_entanglement_from_weyl(c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -873,17 +667,11 @@ Computes the operator entanglement of a two-qubit gate.
 
 Call: C<operator_entanglement(u)>. The single precision call is C<operator_entanglement_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: a number.
+
+Example: C<my $result = operator_entanglement(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -893,21 +681,11 @@ Measures how far a matrix is from unitary. 0 means exactly unitary.
 
 Call: C<unitarity_defect(d, u)>. The single precision call is C<unitarity_defect_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<d>
-
-The matrix dimension, a count.
-
-=item C<u>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=back
+Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of interleaved real and imaginary numbers (an even count).
 
 Returns: a number.
+
+Example: C<my $result = unitarity_defect(d, u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -917,25 +695,11 @@ Computes the complex trace overlap of two matrices.
 
 Call: C<trace_overlap(d, u, v)>. The single precision call is C<trace_overlap_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<d>
-
-The matrix dimension, a count.
-
-=item C<u>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=item C<v>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=back
+Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of interleaved real and imaginary numbers (an even count); C<v> is an array reference of interleaved real and imaginary numbers (an even count).
 
 Returns: a hash reference with the keys C<re> and C<im>.
+
+Example: C<my $result = trace_overlap(d, u, v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -945,25 +709,11 @@ Computes the Frobenius distance of two matrices.
 
 Call: C<frobenius_distance(d, u, v)>. The single precision call is C<frobenius_distance_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<d>
-
-The matrix dimension, a count.
-
-=item C<u>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=item C<v>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=back
+Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of interleaved real and imaginary numbers (an even count); C<v> is an array reference of interleaved real and imaginary numbers (an even count).
 
 Returns: a number.
+
+Example: C<my $result = frobenius_distance(d, u, v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -973,25 +723,11 @@ Computes the distance of two matrices when a global phase is ignored.
 
 Call: C<phase_invariant_distance(d, u, v)>. The single precision call is C<phase_invariant_distance_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<d>
-
-The matrix dimension, a count.
-
-=item C<u>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=item C<v>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=back
+Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of interleaved real and imaginary numbers (an even count); C<v> is an array reference of interleaved real and imaginary numbers (an even count).
 
 Returns: a number.
+
+Example: C<my $result = phase_invariant_distance(d, u, v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1001,17 +737,11 @@ Computes the diamond distance from a set of phases.
 
 Call: C<diamond_distance_from_phases(phases)>. The single precision call is C<diamond_distance_from_phases_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<phases>
-
-An array reference of 1 to 16 real numbers.
-
-=back
+Inputs: C<phases> is an array reference of 1 to 16 real numbers.
 
 Returns: a number.
+
+Example: C<my $result = diamond_distance_from_phases(phases);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1021,21 +751,11 @@ Computes the diamond distance of two one-qubit gates.
 
 Call: C<diamond_distance_one_qubit(u, v)>. The single precision call is C<diamond_distance_one_qubit_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=item C<v>
-
-A matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved); C<v> is a matrix hash reference with 8 numbers (2 by 2, real and imaginary parts interleaved).
 
 Returns: a number.
+
+Example: C<my $result = diamond_distance_one_qubit(u, v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1045,21 +765,11 @@ Computes the complex overlap of two canonical gates from their Weyl coordinates.
 
 Call: C<canonical_overlap(c, e)>. The single precision call is C<canonical_overlap_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=item C<e>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers; C<e> is an array reference of 3 numbers.
 
 Returns: a hash reference with the keys C<re> and C<im>.
+
+Example: C<my $result = canonical_overlap(c, e);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1069,21 +779,11 @@ Computes the process fidelity of two canonical gates from their Weyl coordinates
 
 Call: C<canonical_process_fidelity(c, e)>. The single precision call is C<canonical_process_fidelity_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=item C<e>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers; C<e> is an array reference of 3 numbers.
 
 Returns: a number.
+
+Example: C<my $result = canonical_process_fidelity(c, e);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1093,21 +793,11 @@ Computes the average gate infidelity of two canonical gates from their Weyl coor
 
 Call: C<canonical_average_gate_infidelity(c, e)>. The single precision call is C<canonical_average_gate_infidelity_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=item C<e>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers; C<e> is an array reference of 3 numbers.
 
 Returns: a number.
+
+Example: C<my $result = canonical_average_gate_infidelity(c, e);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1117,25 +807,11 @@ Computes the process fidelity of two matrices.
 
 Call: C<process_fidelity(d, u, v)>. The single precision call is C<process_fidelity_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<d>
-
-The matrix dimension, a count.
-
-=item C<u>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=item C<v>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=back
+Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of interleaved real and imaginary numbers (an even count); C<v> is an array reference of interleaved real and imaginary numbers (an even count).
 
 Returns: a number.
+
+Example: C<my $result = process_fidelity(d, u, v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1145,25 +821,11 @@ Computes the average gate fidelity of two matrices.
 
 Call: C<average_gate_fidelity(d, u, v)>. The single precision call is C<average_gate_fidelity_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<d>
-
-The matrix dimension, a count.
-
-=item C<u>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=item C<v>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=back
+Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of interleaved real and imaginary numbers (an even count); C<v> is an array reference of interleaved real and imaginary numbers (an even count).
 
 Returns: a number.
+
+Example: C<my $result = average_gate_fidelity(d, u, v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1173,25 +835,11 @@ Computes the average gate infidelity of two matrices.
 
 Call: C<average_gate_infidelity(d, u, v)>. The single precision call is C<average_gate_infidelity_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<d>
-
-The matrix dimension, a count.
-
-=item C<u>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=item C<v>
-
-An array reference of interleaved real and imaginary numbers (an even count).
-
-=back
+Inputs: C<d> is the matrix dimension, a count; C<u> is an array reference of interleaved real and imaginary numbers (an even count); C<v> is an array reference of interleaved real and imaginary numbers (an even count).
 
 Returns: a number.
+
+Example: C<my $result = average_gate_infidelity(d, u, v);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1201,17 +849,11 @@ Splits a two-qubit gate into a special unitary matrix and a phase.
 
 Call: C<special_unitary(u)>. The single precision call is C<special_unitary_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<x> (a matrix hash reference) and C<g> (a phase in radians).
+
+Example: C<my $result = special_unitary(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1221,17 +863,11 @@ Moves a two-qubit gate into the magic basis.
 
 Call: C<magic_basis(u)>. The single precision call is C<magic_basis_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = magic_basis(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1241,17 +877,11 @@ Moves a two-qubit gate back from the magic basis.
 
 Call: C<from_magic_basis(y)>. The single precision call is C<from_magic_basis_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<y>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<y> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = from_magic_basis(y);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1261,17 +891,11 @@ Finds the eigen phases and the real orthogonal matrix of a symmetric unitary mat
 
 Call: C<symmetric_unitary_eigen(m)>. The single precision call is C<symmetric_unitary_eigen_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<m>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<m> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<phases> and C<o>.
+
+Example: C<my $result = symmetric_unitary_eigen(m);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1281,17 +905,11 @@ Computes the KAK decomposition of a two-qubit gate.
 
 Call: C<kak_decompose(u)>. The single precision call is C<kak_decompose_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: a hash reference with the keys C<phase>, C<a0>, C<a1>, C<c>, C<b0> and C<b1>.
+
+Example: C<my $result = kak_decompose(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1301,17 +919,11 @@ Computes the three angles of a three-CNOT circuit from Weyl coordinates.
 
 Call: C<three_cnot_angles(c)>. The single precision call is C<three_cnot_angles_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: an array reference of 3 numbers.
+
+Example: C<my $result = three_cnot_angles(c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1321,17 +933,11 @@ Builds the gate of a three-CNOT circuit from three angles.
 
 Call: C<three_cnot_circuit(angles)>. The single precision call is C<three_cnot_circuit_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<angles>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<angles> is an array reference of 3 numbers.
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = three_cnot_circuit(angles);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1341,17 +947,11 @@ Builds a two-qubit gate again from its KAK decomposition.
 
 Call: C<synthesize(u)>. The single precision call is C<synthesize_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: a matrix hash reference C<{ m =E<gt> [...] }> with 32 numbers.
+
+Example: C<my $result = synthesize(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1361,17 +961,11 @@ Computes the three Weyl coordinates of a two-qubit gate.
 
 Call: C<weyl_coordinates(u)>. The single precision call is C<weyl_coordinates_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: an array reference of 3 numbers.
+
+Example: C<my $result = weyl_coordinates(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1381,17 +975,11 @@ Computes the mirror Weyl coordinates of a two-qubit gate.
 
 Call: C<mirror_weyl_coordinates(u)>. The single precision call is C<mirror_weyl_coordinates_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
 
 Returns: an array reference of 3 numbers.
+
+Example: C<my $result = mirror_weyl_coordinates(u);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1401,17 +989,11 @@ Computes the mirror coordinates from Weyl coordinates.
 
 Call: C<mirror_from_weyl(c)>. The single precision call is C<mirror_from_weyl_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: an array reference of 3 numbers.
+
+Example: C<my $result = mirror_from_weyl(c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1421,21 +1003,11 @@ Counts the CNOT gates that a gate needs, from Weyl coordinates and a tolerance.
 
 Call: C<cnot_count_from_weyl(c, tol)>. The single precision call is C<cnot_count_from_weyl_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=item C<tol>
-
-A finite number.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers; C<tol> is a finite number.
 
 Returns: a number (a count).
+
+Example: C<my $result = cnot_count_from_weyl(c, tol);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1445,21 +1017,11 @@ Counts the CNOT gates that a two-qubit gate needs, within a tolerance.
 
 Call: C<cnot_count(u, tol)>. The single precision call is C<cnot_count_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<u>
-
-A matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved).
-
-=item C<tol>
-
-A finite number.
-
-=back
+Inputs: C<u> is a matrix hash reference with 32 numbers (4 by 4, real and imaginary parts interleaved); C<tol> is a finite number.
 
 Returns: a number (a count).
+
+Example: C<my $result = cnot_count(u, tol);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
@@ -1469,17 +1031,11 @@ Tells if the gate with these Weyl coordinates is a perfect entangler.
 
 Call: C<is_perfect_entangler(c)>. The single precision call is C<is_perfect_entangler_f32>.
 
-Inputs:
-
-=over 4
-
-=item C<c>
-
-An array reference of 3 numbers.
-
-=back
+Inputs: C<c> is an array reference of 3 numbers.
 
 Returns: a number (the boolean result).
+
+Example: C<my $result = is_perfect_entangler(c);>
 
 Throws C<Math::RiceMath::Unitary::Error::InvalidInput> when an input is not valid (for example NaN or not unitary). A wrong Perl shape or a wrong count of arguments throws before the library runs.
 
