@@ -1084,7 +1084,7 @@ Printed result:
 
 #### Other functions of this package
 
-These functions are in `f64` and `f32` too. The 26 functions above have a full section. The functions below have a short line each. A full section for each one is not written yet.
+These functions are in `f64` and `f32` too. The 26 functions of the library above have a full section. The functions below are extra helpers of this package. They have a short line each.
 
 | Call | Result | What it does |
 |---|---|---|

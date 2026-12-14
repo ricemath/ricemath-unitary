@@ -1,0 +1,2 @@
+Plan: the page wasm/js/README.md already has install, quick start, functions. Check which required sections are missing (Errors, Number types, Accuracy, Release notes, Help, Technical notes) and add them; run check_pages and wasm/tests/readme.mjs.
+Page already has all sections; check_pages ok; readme.mjs tests 2,3 pass, test 1 needs the wasm build (gate does it). Reworded the helper-table intro. Done.
