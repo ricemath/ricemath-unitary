@@ -30,7 +30,7 @@ fn check(section: &str, end: &str, nth: usize) {
     let part = README.split(section).nth(1).unwrap().split(end).next().unwrap();
     let want = part.split("```text\n").nth(nth + 1).unwrap().split("```").next().unwrap();
     let trim = |t: &str| t.lines().map(|l| l.trim().to_string()).collect::<Vec<_>>().join("\n");
-    assert_eq!(trim(&got), trim(want), "GOT[{section}]=<<{got}>>");
+    assert_eq!(trim(&got), trim(want), "GOT[{section}|{nth}]=<<{got}>>");
 }
 
 #[test]
