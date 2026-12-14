@@ -45,7 +45,11 @@ fn examples(page: &str) -> Vec<Example> {
                 "#include <stdio.h>\n#include <math.h>\n#include \"ricemath_unitary.h\"\nint main(void) {{\n{code}\nreturn 0;\n}}\n"
             )
         };
-        out.push(Example { name, source, expect });
+        out.push(Example {
+            name,
+            source,
+            expect,
+        });
     }
     out
 }
@@ -55,7 +59,13 @@ fn library(root: &Path) -> PathBuf {
     if !lib.exists() {
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
         let ok = Command::new(cargo)
-            .args(["build", "--offline", "--release", "-p", "ricemath-unitary-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--release",
+                "-p",
+                "ricemath-unitary-capi",
+            ])
             .current_dir(root)
             .status()
             .expect("cargo runs");
@@ -69,7 +79,11 @@ fn every_c_page_example_prints_what_the_page_shows() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let page = std::fs::read_to_string(root.join("docs/c-api.md")).expect("page");
     let list = examples(&page);
-    assert!(list.len() >= 26, "the page has its examples: {}", list.len());
+    assert!(
+        list.len() >= 26,
+        "the page has its examples: {}",
+        list.len()
+    );
     let lib = library(&root);
     let dir = std::env::temp_dir().join(format!("c_page_examples_{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
@@ -86,9 +100,19 @@ fn every_c_page_example_prints_what_the_page_shows() {
             .arg(&exe)
             .output()
             .expect("cc runs");
-        assert!(built.status.success(), "{} compiles: {}", e.name, String::from_utf8_lossy(&built.stderr));
+        assert!(
+            built.status.success(),
+            "{} compiles: {}",
+            e.name,
+            String::from_utf8_lossy(&built.stderr)
+        );
         let run = Command::new(&exe).output().expect("example runs");
         let got = String::from_utf8_lossy(&run.stdout);
-        assert_eq!(got.trim_end(), e.expect.trim_end(), "example {} output", e.name);
+        assert_eq!(
+            got.trim_end(),
+            e.expect.trim_end(),
+            "example {} output",
+            e.name
+        );
     }
 }
