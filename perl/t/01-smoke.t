@@ -10,13 +10,16 @@ use Math::RiceMath::Unitary::FFI;
 # Given a platform name, when the loader lists file names, then they match the platform.
 is( [ Math::RiceMath::Unitary::FFI::library_names('MSWin32') ],
     [qw(ricemath_unitary_capi.dll libricemath_unitary_capi.dll)],
-    'Windows names' );
+    'Windows names'
+);
 is( [ Math::RiceMath::Unitary::FFI::library_names('darwin') ],
     ['libricemath_unitary_capi.dylib'],
-    'macOS name' );
+    'macOS name'
+);
 is( [ Math::RiceMath::Unitary::FFI::library_names('linux') ],
     ['libricemath_unitary_capi.so'],
-    'Linux name' );
+    'Linux name'
+);
 
 # Given the strict version, then version::is_strict is true.
 require version;
@@ -28,8 +31,11 @@ ok( version::is_strict($Math::RiceMath::Unitary::VERSION), 'the version is stric
     my $error = dies { Math::RiceMath::Unitary::FFI::find_library() };
     isa_ok( $error, ['Math::RiceMath::Unitary::Error::LibraryNotFound'], 'error class' );
     like( "$error", qr{RICEMATH_UNITARY_LIB}x, 'the message names the variable' );
-    like( "$error", qr{https://github[.]com/ricemath/ricemath-unitary/releases}x,
-        'the message names the releases page' );
+    like(
+        "$error",
+        qr{https://github[.]com/ricemath/ricemath-unitary/releases}x,
+        'the message names the releases page'
+    );
 }
 
 # Given a native library, when two functions run, then they return values.

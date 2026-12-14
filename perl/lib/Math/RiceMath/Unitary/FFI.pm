@@ -32,7 +32,7 @@ sub _first_in_dirs {
 
 sub _env_dirs {
     my ($os) = @_;
-    my $sep  = $os eq 'MSWin32' ? q{;} : q{:};
+    my $sep  = $os eq 'MSWin32' ? q{;}     : q{:};
     my @vars = $os eq 'MSWin32' ? qw(PATH) : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my @dirs = map { split /\Q$sep\E/x, $ENV{$_} // q{} } @vars;
     return @dirs;
@@ -46,12 +46,14 @@ sub find_library {
     if ( defined $env && $env ne q{} ) {
         return $env if -f $env;
         Math::RiceMath::Unitary::Error::LibraryNotFound->throw(
-            { message => "Library missing: RICEMATH_UNITARY_LIB=$env is not a file; see $RELEASES" } );
+            {   message => "Library missing: RICEMATH_UNITARY_LIB=$env is not a file; see $RELEASES"
+            }
+        );
     }
     my $found;
     if ( eval { require Alien::RiceMath; 1 } ) {
         my @dirs = eval { Alien::RiceMath->dynamic_libs } // ();
-        ($found) = grep { -f } @dirs;
+        ($found) = grep {-f} @dirs;
         return $found if $found;
     }
     $found = _first_in_dirs( \@names, map {"$_/auto/share/dist/Math-RiceMath-Unitary"} @INC );
@@ -60,13 +62,14 @@ sub find_library {
         $found = eval { FFI::CheckLib::find_lib( lib => 'ricemath_unitary_capi' ) };
         return $found if $found && -f $found;
     }
-    $found = _first_in_dirs( \@names, _env_dirs($os), qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    $found
+        = _first_in_dirs( \@names, _env_dirs($os), qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $found if $found;
     my $root = dirname( dirname( dirname( dirname( dirname( dirname( abs_path(__FILE__) ) ) ) ) ) );
     $found = _first_in_dirs( \@names, "$root/target/release" );
     return $found if $found;
     Math::RiceMath::Unitary::Error::LibraryNotFound->throw(
-        {   message => 'Library missing: set RICEMATH_UNITARY_LIB to the path of '
+        {         message => 'Library missing: set RICEMATH_UNITARY_LIB to the path of '
                 . $names[0]
                 . "; prebuilt archives: $RELEASES"
         }

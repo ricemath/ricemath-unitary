@@ -7,6 +7,8 @@ use lib "$Bin/../lib", "$Bin/lib";
 use Replay qw(read_rows replay_row function_names);
 
 my $path = $ENV{RICEMATH_UNITARY_RESULTS};
+plan( skip_all => 'repository checkout required' )
+    if ( !defined $path || $path eq q{} ) && !-e "$Bin/../../.git";
 die "RICEMATH_UNITARY_RESULTS must name the native replay file\n"
     if !defined $path || $path eq q{};
 
