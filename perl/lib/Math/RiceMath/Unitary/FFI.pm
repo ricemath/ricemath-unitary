@@ -9,17 +9,77 @@ use File::Spec;
 use Math::RiceMath::Unitary::Error;
 our $FFI;
 
+my $RELEASES = 'https://github.com/ricemath/ricemath-unitary/releases';
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_unitary_capi.dll libricemath_unitary_capi.dll) if $os eq 'MSWin32';
+    return qw(libricemath_unitary_capi.dylib)                         if $os eq 'darwin';
+    return qw(libricemath_unitary_capi.so);
+}
+
+sub _first_in_dirs {
+    my ( $names, @dirs ) = @_;
+    for my $dir ( grep { defined && $_ ne q{} } @dirs ) {
+        for my $name ( @{$names} ) {
+            my $file = File::Spec->catfile( $dir, $name );
+            return $file if -f $file;
+        }
+    }
+    return;
+}
+
+sub _env_dirs {
+    my ($os) = @_;
+    my $sep  = $os eq 'MSWin32' ? q{;}     : q{:};
+    my @vars = $os eq 'MSWin32' ? qw(PATH) : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my @dirs = map { split /\Q$sep\E/x, $ENV{$_} // q{} } @vars;
+    return @dirs;
+}
+
+sub find_library {
+    my ($os) = @_;
+    $os //= $^O;
+    my @names = library_names($os);
+    my $env   = $ENV{RICEMATH_UNITARY_LIB};
+    if ( defined $env && $env ne q{} ) {
+        return $env if -f $env;
+        Math::RiceMath::Unitary::Error::LibraryNotFound->throw(
+            {   message => "Library missing: RICEMATH_UNITARY_LIB=$env is not a file; see $RELEASES"
+            }
+        );
+    }
+    my $found;
+    if ( eval { require Alien::RiceMath; 1 } ) {
+        my @dirs = eval { Alien::RiceMath->dynamic_libs } // ();
+        ($found) = grep {-f} @dirs;
+        return $found if $found;
+    }
+    $found = _first_in_dirs( \@names, map {"$_/auto/share/dist/Math-RiceMath-Unitary"} @INC );
+    return $found if $found;
+    if ( eval { require FFI::CheckLib; 1 } ) {
+        $found = eval { FFI::CheckLib::find_lib( lib => 'ricemath_unitary_capi' ) };
+        return $found if $found && -f $found;
+    }
+    $found
+        = _first_in_dirs( \@names, _env_dirs($os), qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    return $found if $found;
+    my $root = dirname( dirname( dirname( dirname( dirname( dirname( abs_path(__FILE__) ) ) ) ) ) );
+    $found = _first_in_dirs( \@names, "$root/target/release" );
+    return $found if $found;
+    Math::RiceMath::Unitary::Error::LibraryNotFound->throw(
+        {         message => 'Library missing: set RICEMATH_UNITARY_LIB to the path of '
+                . $names[0]
+                . "; prebuilt archives: $RELEASES"
+        }
+    );
+    return;
+}
+
 sub instance {
     return $FFI if $FFI;
-    my $root = dirname( dirname( dirname( dirname( dirname( dirname( abs_path(__FILE__) ) ) ) ) ) );
-    my $fallback = File::Spec->rel2abs(
-        "$root/target/release/libricemath_unitary_capi" . ( $^O eq 'darwin' ? '.dylib' : '.so' ) );
-    my $path = $ENV{RICEMATH_UNITARY_LIB} // $fallback;
-    if ( !-f $path ) {
-        Math::RiceMath::Unitary::Error::LibraryNotFound->throw(
-            { message => "Library missing: RICEMATH_UNITARY_LIB=$path; fallback=$fallback" } );
-    }
-    return $FFI = FFI::Platypus->new( api => 2, lib => $path );
+    return $FFI = FFI::Platypus->new( api => 2, lib => find_library() );
 }
 
 package Math::RiceMath::Unitary::FFI::Mat264;

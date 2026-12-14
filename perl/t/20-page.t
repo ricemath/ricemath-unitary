@@ -7,6 +7,7 @@ use Test2::V0;
 
 # Given docs/perl.md, when each example runs, then its output equals the text block after it.
 my $page = "$Bin/../../docs/perl.md";
+plan( skip_all => 'repository checkout required' ) if !-f $page;
 open my $in, '<', $page or die "cannot read $page\n";
 my $text = do { local $/ = undef; <$in> };
 close $in or die "cannot close $page\n";

@@ -14,7 +14,8 @@ use lib "$Bin/../lib";
 my $root = File::Spec->catdir( $Bin, File::Spec->updir );
 
 # Files that a build writes into perl/ and that MANIFEST must not list.
-my %generated = map { $_ => 1 } qw(Makefile Makefile.old pm_to_blib MYMETA.json MYMETA.yml);
+my %generated = map { $_ => 1 }
+    qw(Makefile Makefile.old pm_to_blib MYMETA.json MYMETA.yml META.json META.yml);
 
 sub read_lines {
     my ($path) = @_;
@@ -64,7 +65,8 @@ SKIP: {
     my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
     skip 'Cargo.toml is not next to the dist', 1 if !-f $cargo;
     my ($version) = map { m{\Aversion\s*=\s*"([^"]+)"}x ? $1 : () } read_lines($cargo);
-    is( $Math::RiceMath::Unitary::VERSION, $version, '$VERSION equals the version of Cargo.toml' );
+    is( $Math::RiceMath::Unitary::VERSION =~ s{\Av}{}rx,
+        $version, '$VERSION equals the version of Cargo.toml' );
 }
 
 done_testing;

@@ -158,7 +158,11 @@ for my $name (@Math::RiceMath::Unitary::EXPORT_OK) {
         or croak "child: $!";
     my $message = do { local $/ = undef; <$child> };
     close $child or croak "child close: $!";
-    like( $message, qr/LibraryNotFound.*missing.*fallback=/x, 'missing library names both paths' );
+    like(
+        $message,
+        qr/LibraryNotFound.*missing.*RICEMATH_UNITARY_LIB.*releases/x,
+        'missing library names the variable and releases'
+    );
 }
 done_testing;
 1;
