@@ -1355,6 +1355,9 @@ The appended exports include `diamond_distance_from_phases(phases, phases_len)`,
 Each has an `_f32` twin. Phases holds 1 to 16 real scalars with a `size_t` length.
 Counts write `uint32_t`, the predicate writes `int32_t` (0 or 1), and overlap writes `rm_unitary_complex`.
 
+Not in this language: batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
+The batch functions are in the Rust library only.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
