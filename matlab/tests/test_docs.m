@@ -38,7 +38,8 @@ function check_page_examples(document)
         end
         first = find(~is_result, 1, 'last') + 1;
         code = strjoin(lines(1:first - 1), newline_char());
-        expected = strjoin(cellfun(@(t) t(3:end), lines(first:end), 'UniformOutput', false), newline_char());
+        shown = cellfun(@(t) t(3:end), lines(first:end), 'UniformOutput', false);
+        expected = strjoin(shown, newline_char());
         compare_lines(evalc(code), expected);
         checked = checked + 1;
     end
