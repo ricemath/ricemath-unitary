@@ -74,16 +74,18 @@ SKIP: {
     my $wf = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
     skip 'the CPAN workflow is not next to the dist', 6 if !-f $wf;
     my $text = join "\n", read_lines($wf);
-    my $tag_patterns = qr{^\s{4}tags:\s*\['v\*',\s*'perl-v\*'\]}m;
+    my $tag_patterns = qr{^    tags: \['v\*', 'perl-v\*'\]$}m;
     ok( $text =~ $tag_patterns, 'the workflow triggers on v* and perl-v* tags' );
     ok( $text =~ m{^\s{2}workflow_dispatch:}xm, 'the workflow has a workflow_dispatch trigger' );
-    ok( $text =~ m{environment:\s*cpan\b}, 'the publish job uses environment cpan' );
-    ok( $text =~ m{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Unitary-}, 'the workflow checks MetaCPAN for duplicates' );
-    ok( $text =~ m{cargo\s+build\s+--locked\s+--release\s+-p\s+ricemath-unitary-capi}, 'the workflow builds ricemath-unitary-capi' );
-    my ($publish) = $text =~ m{^  publish:.*?(?=^  [A-Za-z_-]+:|\z)}ms;
-    my $tag_push = qr{github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs/tags/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)\)};
-    my $upload = qr{cpan-upload\s+-u\s+"\$PAUSE_USER"};
-    ok( defined $publish && $publish =~ $tag_push && $publish =~ $upload,
+    ok( index( $text, 'environment: cpan' ) >= 0, 'the publish job uses environment cpan' );
+    ok( index( $text, 'https://fastapi.metacpan.org/v1/release/Math-RiceMath-Unitary-' ) >= 0,
+        'the workflow checks MetaCPAN for duplicates' );
+    ok( index( $text, 'cargo build --locked --release -p ricemath-unitary-capi' ) >= 0,
+        'the workflow builds ricemath-unitary-capi' );
+    my ($publish) = $text =~ m{^  publish:\n(.*)\z}msx;
+    my $tag_push = q{if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))};
+    my $upload   = q{cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD"};
+    ok( defined $publish && index( $publish, $tag_push ) >= 0 && index( $publish, $upload ) >= 0,
         'cpan-upload runs only in the publish job, gated on tag pushes' );
 }
 
