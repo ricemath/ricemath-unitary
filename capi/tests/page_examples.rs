@@ -1,6 +1,7 @@
 //! Runs each example of docs/c-api.md and compares its output with the block after it.
 #[cfg(test)]
 mod page_tests {
+    use std::path::{Path, PathBuf};
     use std::process::Command;
 
     struct Example {
