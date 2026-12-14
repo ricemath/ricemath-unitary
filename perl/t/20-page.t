@@ -11,7 +11,7 @@ open my $in, '<', $page or die "cannot read $page\n";
 my $text = do { local $/ = undef; <$in> };
 close $in or die "cannot close $page\n";
 
-my @pairs = $text =~ m{```perl\n(.*?)```\n\n```text\n(.*?)```}gsx;
+my @pairs = $text =~ m{```perl\n((?:(?!```).)*?)```\n\n```text\n((?:(?!```).)*?)```}gsx;
 ok( @pairs >= 2 * 28, 'the page has the example blocks' );
 
 while (@pairs) {
