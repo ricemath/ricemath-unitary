@@ -256,7 +256,7 @@ test("release workflow publishes on tags only, with trusted publishing", () => {
 });
 
 // Given the offline gate, when setup runs, then every lockfile is fetched.
-function runSetup(source = readFileSync(resolve(".github/workflows/gate-setup.sh"), "utf8"), locks = ["Cargo.lock", "python/pyo3/Cargo.lock"]) {
+function runSetup(source = readFileSync(resolve(".github/workflows/gate-setup.sh"), "utf8"), locks = ["Cargo.lock", "python/pyo3/Cargo.lock"], { cargoExit = 0, gitExit = 0 } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "gate-setup-"));
   const bin = join(dir, "bin");
   mkdirSync(bin);
@@ -264,9 +264,12 @@ function runSetup(source = readFileSync(resolve(".github/workflows/gate-setup.sh
   for (const tool of ["sudo", "rustup", "python3", "go", "npm", "cargo"]) {
     const path = join(bin, tool);
     writeFileSync(path, `#!/bin/bash\nprintf '%s' '${tool}'\nprintf ' <%s>' "$@"\nprintf '\\n'\n`);
+    if (tool === "cargo") {
+      writeFileSync(path, `#!/bin/bash\nprintf '%s' cargo\nprintf ' <%s>' "$@"\nprintf '\\n'\nexit ${cargoExit}\n`);
+    }
     chmodSync(path, 0o755);
   }
-  writeFileSync(join(bin, "git"), `#!/bin/bash\nprintf '%s\\0' ${locks.map((p) => `'${p.replaceAll("'", "'\\''")}'`).join(" ")}\n`);
+  writeFileSync(join(bin, "git"), `#!/bin/bash\nprintf '%s\\0' ${locks.map((p) => `'${p.replaceAll("'", "'\\''")}'`).join(" ")}\nexit ${gitExit}\n`);
   chmodSync(join(bin, "git"), 0o755);
   return spawnSync("/bin/bash", ["-c", source], {
     env: { ...process.env, HOME: dir, PATH: `${bin}:${process.env.PATH}` },
@@ -404,3 +407,13 @@ for (const target of TARGETS) {
     assert.throws(() => checkSetup(source), (error) => error.message.includes(target));
   });
 }
+
+test("setup stops when a locked fetch fails", () => {
+  const r = runSetup(undefined, undefined, { cargoExit: 73 });
+  assert.equal(r.status, 73, r.stdout + r.stderr);
+});
+
+test("setup stops when lockfile discovery fails", () => {
+  const r = runSetup(undefined, undefined, { gitExit: 74 });
+  assert.equal(r.status, 74, r.stdout + r.stderr);
+});
