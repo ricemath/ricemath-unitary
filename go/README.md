@@ -96,7 +96,7 @@ error: invalid input theta: must be finite
 
 ## Functions
 
-Each function returns its result and an `error`. Check the error before you use the result. Angles are in radians. A matrix is stored row-major, and the first qubit is the most significant. Each function takes the type `T` (`float32` or `float64`) from its arguments. See [Number types](#number-types).
+Each function returns its result and an `error`. Check the error before you use the result. Angles are in radians. A matrix is stored row-major, and the first qubit is the most significant. Each function takes the type `T` (`float32` or `float64`) from its arguments. **Single precision:** in every section below, pass `float32` values. The result then has the `float32` form of each type shown, and the same limits apply. See [Number types](#number-types).
 
 These functions have a section of their own. Click a name to go to its section.
 
@@ -130,7 +130,6 @@ These functions have a section of their own. Click a name to go to its section.
 ### `Rx`
 
 - **In plain words:** Builds the gate that turns one qubit about the X axis by an angle that you give. You need it when you build a circuit from simple turns.
-
 - **Call:** `func Rx[T Float](theta T) (Mat2[T], error)`
 - **Inputs:**
 
@@ -157,13 +156,11 @@ Output:
 0.707107 -0.707107
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the X turn.
 
 ### `Ry`
 
 - **In plain words:** Builds the gate that turns one qubit about the Y axis by an angle that you give. You need it when you build a circuit from simple turns.
-
 - **Call:** `func Ry[T Float](theta T) (Mat2[T], error)`
 - **Inputs:**
 
@@ -190,13 +187,11 @@ Output:
 0.707107 0.707107
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the Y turn.
 
 ### `Rz`
 
 - **In plain words:** Builds the gate that turns one qubit about the Z axis by an angle that you give. You need it when you build a circuit from simple turns.
-
 - **Call:** `func Rz[T Float](theta T) (Mat2[T], error)`
 - **Inputs:**
 
@@ -223,13 +218,11 @@ Output:
 -0.707107 0.707107
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them on the diagonal as a phase pair.
 
 ### `U3`
 
 - **In plain words:** Builds any one-qubit gate from three angles. You need it when a machine takes gates in the form of three angles.
-
 - **Call:** `func U3[T Float](theta, phi, lambda T) (Mat2[T], error)`
 - **Inputs:**
 
@@ -258,13 +251,11 @@ Output:
 0.707107 -0.707107
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It writes the standard three-angle matrix with cos(theta/2), sin(theta/2) and the two phases.
 
 ### `CanonicalGate`
 
 - **In plain words:** Builds the core part of a two-qubit gate from three numbers. You need it to make a test gate, or to put back the core part after a KAK decomposition.
-
 - **Call:** `func CanonicalGate[T Float](a, b, c T) (Mat4[T], error)`
 - **Inputs:**
 
@@ -293,13 +284,11 @@ Output:
 0.990033 0.099335
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It writes the matrix of exp(i (a XX + b YY + c ZZ)) in closed form.
 
 ### `Kron`
 
 - **In plain words:** Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two gates act at the same time on two different qubits.
-
 - **Call:** `func Kron[T Float](a, b Mat2[T]) (Mat4[T], error)`
 - **Inputs:**
 
@@ -329,13 +318,11 @@ Output:
 -0.245474 0.030845
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It multiplies each entry of `a` by the whole matrix `b`.
 
 ### `SpecialUnitary`
 
 - **In plain words:** Removes the global phase of a two-qubit gate, so that its determinant is 1. You need it before work that needs this form. It also cleans a gate that has small rounding errors.
-
 - **Call:** `func SpecialUnitary[T Float](u Mat4[T]) (Mat4[T], T, error)`
 - **Inputs:**
 
@@ -364,13 +351,11 @@ Output:
 0.990033 0.000000
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It cleans the matrix with a repeated step and then divides by the fourth root of its determinant.
 
 ### `MagicBasis`
 
 - **In plain words:** Writes a two-qubit gate in the magic basis. You need it when you study how much a gate entangles the qubits.
-
 - **Call:** `func MagicBasis[T Float](u Mat4[T]) (Mat4[T], error)`
 - **Inputs:**
 
@@ -398,13 +383,11 @@ Output:
 0.980067 0.198669
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It multiplies by the fixed change-of-basis matrix on the left and its inverse on the right.
 
 ### `FromMagicBasis`
 
 - **In plain words:** Takes a gate that is written in the magic basis and gives it back in the usual basis. You need it to undo `magic_basis`.
-
 - **Call:** `func FromMagicBasis[T Float](y Mat4[T]) (Mat4[T], error)`
 - **Inputs:**
 
@@ -433,13 +416,11 @@ Output:
 0.990033 0.099335
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It multiplies by the inverse of the change-of-basis matrix on the left and the matrix itself on the right.
 
 ### `SymmetricUnitaryEigen`
 
 - **In plain words:** Finds the hidden phases of a symmetric two-qubit matrix. You need it as a step to find the Weyl chamber point of a gate.
-
 - **Call:** `func SymmetricUnitaryEigen[T Float](m Mat4[T]) (SymmetricEigen[T], error)`
 - **Inputs:**
 
@@ -469,13 +450,11 @@ Output:
 -0.600000 0.400000
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It runs a joint Jacobi method on the real part and the imaginary part at the same time.
 
 ### `UnitarityDefect`
 
 - **In plain words:** Tells you how far a matrix is from a valid gate. You need it to see if a matrix is good enough before you use it.
-
 - **Call:** `func UnitarityDefect[T Float](d int, u []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -504,13 +483,11 @@ Output:
 4.56557e-08
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It finds the largest real or imaginary part of the matrix (U-dagger times U) minus the identity.
 
 ### `TraceOverlap`
 
 - **In plain words:** Gives one complex number that tells how much two gates agree. You need it as a base for the other scores.
-
 - **Call:** `func TraceOverlap[T Float](d int, u, v []Complex[T]) (Complex[T], error)`
 - **Inputs:**
 
@@ -543,13 +520,11 @@ Output:
 1.999975 0.000000
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It sums the diagonal of (U-dagger times V).
 
 ### `ProcessFidelity`
 
 - **In plain words:** Answers the question "how well does the real gate match the wanted gate?" with a score from 0 to 1. You need it to rate a gate that a machine did.
-
 - **Call:** `func ProcessFidelity[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -582,13 +557,11 @@ Output:
 0.99997500
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It squares the size of the trace overlap and divides by d squared.
 
 ### `AverageGateFidelity`
 
 - **In plain words:** Gives the average score of a real gate over all input states. You need it when a paper or a machine report uses this score.
-
 - **Call:** `func AverageGateFidelity[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -621,13 +594,11 @@ Output:
 0.99998333
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It uses the formula (d times the process fidelity plus 1) divided by (d plus 1).
 
 ### `AverageGateInfidelity`
 
 - **In plain words:** Gives the size of the error of a real gate, as a number near 0 when the gate is good. You need it for small errors, where a fidelity near 1 loses digits.
-
 - **Call:** `func AverageGateInfidelity[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -660,13 +631,11 @@ Output:
 1.66665e-05
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It computes 1 minus the average gate fidelity in a way that keeps the digits when the error is small.
 
 ### `FrobeniusDistance`
 
 - **In plain words:** Tells you how far apart two gates are, as a plain distance. A global phase counts as a difference. You need it when the phase matters.
-
 - **Call:** `func FrobeniusDistance[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -699,13 +668,11 @@ Output:
 0.007071
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It takes the square root of the sum of the squared sizes of the entries of U minus V.
 
 ### `PhaseInvariantDistance`
 
 - **In plain words:** Tells you how far apart two gates are, and it ignores the global phase. You need it when two gates that differ only by a global phase are the same for you.
-
 - **Call:** `func PhaseInvariantDistance[T Float](d int, u, v []Complex[T]) (T, error)`
 - **Inputs:**
 
@@ -738,13 +705,11 @@ Output:
 0.007071
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It computes the square root of 2 times (d minus the size of the trace overlap) in a way that keeps the digits near 0.
 
 ### `ZyzAngles`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about Y and a second turn about Z. You need it when a machine can do only these turns.
-
 - **Call:** `func ZyzAngles[T Float](u Mat2[T]) (EulerAngles[T], error)`
 - **Inputs:**
 
@@ -772,13 +737,11 @@ Output:
 0.700000 0.400000 0.200000 0.300000
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It removes the global phase with the determinant and reads the angles from the entries.
 
 ### `U3Angles`
 
 - **In plain words:** Gives the three angles that you need for the `u3` gate to make the same gate. You need it when a machine takes gates as `u3`.
-
 - **Call:** `func U3Angles[T Float](u Mat2[T]) (EulerAngles[T], error)`
 - **Inputs:**
 
@@ -806,13 +769,11 @@ Output:
 0.700000 0.400000 0.200000 0.000000
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It takes the Z-Y-Z angles and moves a part of the phase into the global phase.
 
 ### `ZxzAngles`
 
 - **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about X and a second turn about Z. You need it when a machine can do only these turns.
-
 - **Call:** `func ZxzAngles[T Float](u Mat2[T]) (EulerAngles[T], error)`
 - **Inputs:**
 
@@ -840,13 +801,11 @@ Output:
 0.700000 1.970796 -1.370796 0.300000
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It uses the Z-Y-Z split and moves the axis of the middle turn from Y to X.
 
 ### `WeylChamber`
 
 - **In plain words:** Moves four phases into the Weyl chamber and gives the three coordinates of the gate. You need it when you already have the phases and want the coordinates.
-
 - **Call:** `func WeylChamber[T Float](phases [4]T) (ChamberReduction[T], error)`
 - **Inputs:**
 
@@ -873,13 +832,11 @@ Output:
 0.000000 0.000000 0.000000
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It applies a short list of steps that fold the point into the chamber.
 
 ### `WeylCoordinates`
 
 - **In plain words:** Tells where a two-qubit gate is in the Weyl chamber. You need it to know how much the gate entangles the qubits, or to see if two gates are the same up to one-qubit gates.
-
 - **Call:** `func WeylCoordinates[T Float](u Mat4[T]) ([3]T, error)`
 - **Inputs:**
 
@@ -908,13 +865,11 @@ Output:
 0.300000 0.200000 0.100000
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It removes the global phase, changes to the magic basis, finds the phases of the matrix and folds them into the chamber.
 
 ### `MakhlinInvariants`
 
 - **In plain words:** Gives three numbers that are the same for two gates when one-qubit gates around them are the only difference. You need it to test if two two-qubit gates are of the same kind.
-
 - **Call:** `func MakhlinInvariants[T Float](u Mat4[T]) ([3]T, error)`
 - **Inputs:**
 
@@ -942,13 +897,11 @@ Output:
 0.553163 0.065092 1.980125
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It forms the matrix in the magic basis and takes two traces of its symmetric product.
 
 ### `MakhlinFromWeyl`
 
 - **In plain words:** Turns the three Weyl coordinates of a gate into its three Makhlin numbers. You need it when you have the coordinates and not the matrix.
-
 - **Call:** `func MakhlinFromWeyl[T Float](c [3]T) ([3]T, error)`
 - **Inputs:**
 
@@ -975,13 +928,11 @@ Output:
 0.553163 0.065092 1.980125
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It puts the coordinates in the closed formulas for G1 and G2.
 
 ### `KakDecompose`
 
 - **In plain words:** Splits any two-qubit gate into four one-qubit gates, one core part and a global phase. You need it to build a two-qubit gate from the simple parts that a machine can do.
-
 - **Call:** `func KakDecompose[T Float](u Mat4[T]) (KakDecomposition[T], error)`
 - **Inputs:**
 
@@ -1010,13 +961,11 @@ Output:
 0.000000 0.300000 0.200000 0.100000
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It removes the global phase, finds the Weyl coordinates and then solves for the one-qubit gates on each side.
 
 ### `KronFactor`
 
 - **In plain words:** Splits a two-qubit gate that does not entangle into its two one-qubit gates. You need it to find what each qubit does alone.
-
 - **Call:** `func KronFactor[T Float](u Mat4[T]) (LocalFactors[T], error)`
 - **Inputs:**
 
@@ -1047,7 +996,6 @@ Output:
 0.000000 0.980067
 ```
 
-- **Single precision:** pass `float32` values. The result then has the `float32` form of each type above, and the same limits apply.
 - **Method:** It picks the largest block of the matrix, reads one factor from it and then finds the other factor.
 
 ### Other functions
