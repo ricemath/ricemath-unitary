@@ -50,8 +50,7 @@ A complete program that gets a result:
 ```matlab
 x = ricemath.unitary.rx(0.5);
 fidelity = ricemath.unitary.process_fidelity(2, ...
-    reshape(transpose(x.m), 1, []), reshape(transpose(eye(2)), 1, []));
-fprintf('process fidelity: %.12g\n', fidelity);
+    reshape(transpose(x.m), 1, []), reshape(transpose(eye(2)), 1, [])); fprintf('process fidelity: %.12g\n', fidelity);
 % process fidelity: 0.938791280945
 ```
 
@@ -61,13 +60,9 @@ A complete program that shows an error. The first call throws, and the program c
 try
     ricemath.unitary.rx(Inf);
 catch err
-    disp(err.identifier);
-    disp(err.message);
+    disp(err.identifier);     disp(err.message);
 end
-[result, err] = ricemath.unitary.rx(Inf);
-disp(isempty(result));
-disp(err.kind_name);
-disp(err.field);
+[result, err] = ricemath.unitary.rx(Inf); disp(isempty(result)); disp(err.kind_name); disp(err.field);
 % ricemath:unitary:invalid_input
 % invalid input theta: must be finite
 % 1
@@ -127,8 +122,7 @@ The index lists every function. Each name links to its section.
 - **Errors:** `theta` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.rx(0.5);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.rx(0.5); disp(mat2str(r.m, 4));
 % [0.9689+0i 0-0.2474i;0-0.2474i 0.9689+0i]
 ```
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the X turn.
@@ -143,8 +137,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** `theta` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.ry(0.5);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.ry(0.5); disp(mat2str(r.m, 4));
 % [0.9689+0i -0.2474+0i;0.2474+0i 0.9689+0i]
 ```
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the Y turn.
@@ -159,8 +152,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** `theta` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.rz(0.5);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.rz(0.5); disp(mat2str(r.m, 4));
 % [0.9689-0.2474i 0+0i;0+0i 0.9689+0.2474i]
 ```
 - **Method:** It forms cos(theta/2) and sin(theta/2) and puts them on the diagonal as a phase pair.
@@ -177,8 +169,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** One of the three angles is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.u3(0.5, 0.2, 0.1);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.u3(0.5, 0.2, 0.1); disp(mat2str(r.m, 4));
 % [0.9689+0i -0.2462-0.0247i;0.2425+0.04915i 0.9256+0.2863i]
 ```
 - **Method:** It writes the standard three-angle matrix with cos(theta/2), sin(theta/2) and the two phases.
@@ -195,8 +186,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** One of the three numbers is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); disp(mat2str(r.m, 4));
 % [0.9506+0.294i 0+0i 0+0i 0.0295-0.09537i;0+0i 0.9127-0.2823i 0.08733+0.2823i 0+0i;0+0i 0.08733+0.2823i 0.9127-0.2823i 0+0i;0.0295-0.09537i 0+0i 0+0i 0.9506+0.294i]
 ```
 - **Method:** It writes the matrix of exp(i (a XX + b YY + c ZZ)) in closed form.
@@ -212,12 +202,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** An entry of `a` or `b` is NaN or infinite. The function does not check that the matrices are unitary. Correct the value and call again.
 - **Example:**
 ```matlab
-a = ricemath.unitary.rx(0.5);
-a = a.m;
-b = ricemath.unitary.ry(0.25);
-b = b.m;
-r = ricemath.unitary.kron(a, b);
-disp(mat2str(r.m, 4));
+a = ricemath.unitary.rx(0.5); a = a.m; b = ricemath.unitary.ry(0.25); b = b.m; r = ricemath.unitary.kron(a, b); disp(mat2str(r.m, 4));
 % [0.9614+0i -0.1208+0i 0-0.2455i 0+0.03085i;0.1208+0i 0.9614+0i 0-0.03085i 0-0.2455i;0-0.2455i 0+0.03085i 0.9614+0i -0.1208+0i;0-0.03085i 0-0.2455i 0.1208+0i 0.9614+0i]
 ```
 - **Method:** It multiplies each entry of `a` by the whole matrix `b`.
@@ -232,11 +217,8 @@ disp(mat2str(r.m, 4));
 - **Errors:** An entry is NaN or infinite, or when the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-u = ricemath.unitary.u3(0.5, 0.2, 0.1);
-u = u.m;
-r = ricemath.unitary.zyz_angles(u);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.zyz_angles(u);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.5
 % phi: 0.2
 % lambda: 0.1
@@ -254,11 +236,8 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** An entry is NaN or infinite, or when the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-u = ricemath.unitary.u3(0.5, 0.2, 0.1);
-u = u.m;
-r = ricemath.unitary.u3_angles(u);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.u3_angles(u);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.5
 % phi: 0.2
 % lambda: 0.1
@@ -276,11 +255,8 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** An entry is NaN or infinite, or when the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-u = ricemath.unitary.u3(0.5, 0.2, 0.1);
-u = u.m;
-r = ricemath.unitary.zxz_angles(u);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.zxz_angles(u);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.5
 % phi: 1.7708
 % lambda: -1.4708
@@ -298,10 +274,7 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** An entry of `u` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.magic_basis(g);
-disp(mat2str(r.m, 4));
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.magic_basis(g); disp(mat2str(r.m, 4));
 % [0.9801+0.1987i 0+0i 0+0i 0+0i;0+0i 1+5.551e-17i 0+0i 0+0i;0+0i 0+0i 0.8253-0.5646i 0+0i;0+0i 0+0i 0+0i 0.9211+0.3894i]
 ```
 - **Method:** It multiplies by the fixed change-of-basis matrix on the left and its inverse on the right.
@@ -316,11 +289,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** An entry of `y` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-y = ricemath.unitary.magic_basis(g);
-y = y.m;
-r = ricemath.unitary.from_magic_basis(y);
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; y = ricemath.unitary.magic_basis(g); y = y.m; r = ricemath.unitary.from_magic_basis(y);
 disp(mat2str(r.m, 4));
 % [0.9506+0.294i 0+0i 0+0i 0.0295-0.09537i;0+0i 0.9127-0.2823i 0.08733+0.2823i 0+0i;0+0i 0.08733+0.2823i 0.9127-0.2823i 0+0i;0.0295-0.09537i 0+0i 0+0i 0.9506+0.294i]
 ```
@@ -336,10 +305,8 @@ disp(mat2str(r.m, 4));
 - **Errors:** An entry is NaN or infinite, when the matrix is not unitary within 2^-10, or when it is not symmetric within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-m = diag(exp(1i * [0.1 0.2 0.3 -0.6]));
-r = ricemath.unitary.symmetric_unitary_eigen(m);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+m = diag(exp(1i * [0.1 0.2 0.3 -0.6])); r = ricemath.unitary.symmetric_unitary_eigen(m);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % phases: [-0.6;0.1;0.2;0.3]
 % o: [-0 1 0 0;-0 0 1 0;-0 0 0 1;-1 0 0 0]
 ```
@@ -356,8 +323,7 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Example:**
 ```matlab
 r = ricemath.unitary.weyl_chamber([0.3 0.2 0.1 -0.6]);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: [0.15;0.1;0.05;-0.3]
 % raw: [0.125;-0.1;-0.075]
 % c: [0.125;0.1;0.075]
@@ -376,10 +342,7 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** An entry is NaN or infinite, when the matrix is not unitary within 2^-10, or when a step does not converge. Correct the value and call again. The error identifier is `ricemath:unitary:invalid_input` for a bad input and `ricemath:unitary:no_value` when no result exists. A sparse array, a class other than `single` or `double`, or a wrong size gives the same identifier before the C call.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.weyl_coordinates(g);
-disp(mat2str(r, 6));
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.weyl_coordinates(g); disp(mat2str(r, 6));
 % [0.3;0.2;0.1]
 ```
 - **Method:** It removes the global phase, changes to the magic basis, finds the phases of the matrix and folds them into the chamber.
@@ -394,10 +357,7 @@ disp(mat2str(r, 6));
 - **Errors:** An entry is NaN or infinite, or when the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.makhlin_invariants(g);
-disp(mat2str(r, 6));
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.makhlin_invariants(g); disp(mat2str(r, 6));
 % [0.553163;0.0650917;1.98013]
 ```
 - **Method:** It forms the matrix in the magic basis and takes two traces of its symmetric product.
@@ -412,8 +372,7 @@ disp(mat2str(r, 6));
 - **Errors:** One of the three numbers is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.makhlin_from_weyl([0.3 0.2 0.1]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.makhlin_from_weyl([0.3 0.2 0.1]); disp(mat2str(r, 6));
 % [0.553163;0.0650917;1.98013]
 ```
 - **Method:** It puts the coordinates in the closed formulas for G1 and G2.
@@ -428,11 +387,8 @@ disp(mat2str(r, 6));
 - **Errors:** An entry is NaN or infinite, when the matrix is not unitary within 2^-10, or when a step does not converge. Correct the value and call again. The error identifier is `ricemath:unitary:invalid_input` for a bad input and `ricemath:unitary:no_value` when no result exists. A sparse array, a class other than `single` or `double`, or a wrong size gives the same identifier before the C call.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.kak_decompose(g);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.kak_decompose(g);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % phase: -2.55896e-20
 % a0: [0.707107+0i 0.707107+0i;-0.707107+0i 0.707107+0i]
 % a1: [0.707107+0i 0.707107+0i;-0.707107+0i 0.707107+0i]
@@ -452,27 +408,14 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** An entry is NaN or infinite, when the matrix is not unitary within 2^-10, or when the gate is not a product of two one-qubit gates (for example the CNOT gate). Correct the value and call again. The error identifier is `ricemath:unitary:invalid_input` for a bad input and `ricemath:unitary:no_value` when no result exists. A sparse array, a class other than `single` or `double`, or a wrong size gives the same identifier before the C call.
 - **Example:**
 ```matlab
-a = ricemath.unitary.rx(0.5);
-a = a.m;
-b = ricemath.unitary.ry(0.25);
-b = b.m;
-u = ricemath.unitary.kron(a, b);
-u = u.m;
-r = ricemath.unitary.kron_factor(u);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+a = ricemath.unitary.rx(0.5); a = a.m; b = ricemath.unitary.ry(0.25); b = b.m; u = ricemath.unitary.kron(a, b); u = u.m; r = ricemath.unitary.kron_factor(u);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % phase: 0
 % a: [0.968912+0i 0-0.247404i;0-0.247404i 0.968912+0i]
 % b: [0.992198+0i -0.124675+0i;0.124675+0i 0.992198+0i]
 ```
 - **Method:** It picks the largest block of the matrix, reads one factor from it and then finds the other factor.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 ### `unitarity_defect`
 - **In plain words:** Tells you how far a matrix is from a valid gate. You need it to see if a matrix is good enough before you use it.
 - **Call:** `ricemath.unitary.unitarity_defect(d, u)` or `[result, err] = ricemath.unitary.unitarity_defect(d, u)`
@@ -485,14 +428,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Errors:** `d` is 0 or more than 16, when the length of `u` is not d times d, or when an entry is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-x = ricemath.unitary.rx(0.5);
-x = x.m;
-y = ricemath.unitary.ry(0.45);
-y = y.m;
-u = reshape(transpose(x), 1, []);
-v = reshape(transpose(y), 1, []);
-r = ricemath.unitary.unitarity_defect(2, u);
-disp(mat2str(r, 6));
+x = ricemath.unitary.rx(0.5); x = x.m; y = ricemath.unitary.ry(0.45); y = y.m; u = reshape(transpose(x), 1, []); v = reshape(transpose(y), 1, []);
+r = ricemath.unitary.unitarity_defect(2, u); disp(mat2str(r, 6));
 % 1.11022e-16
 ```
 - **Method:** It finds the largest real or imaginary part of the matrix (U-dagger times U) minus the identity.
@@ -509,15 +446,9 @@ disp(mat2str(r, 6));
 - **Errors:** `d` is outside 1 to 16, when a list has the wrong length, when an entry is NaN or infinite, or when a matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-x = ricemath.unitary.rx(0.5);
-x = x.m;
-y = ricemath.unitary.ry(0.45);
-y = y.m;
-u = reshape(transpose(x), 1, []);
-v = reshape(transpose(y), 1, []);
+x = ricemath.unitary.rx(0.5); x = x.m; y = ricemath.unitary.ry(0.45); y = y.m; u = reshape(transpose(x), 1, []); v = reshape(transpose(y), 1, []);
 r = ricemath.unitary.trace_overlap(2, u, v);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % re: 1.88898
 % im: 0
 ```
@@ -535,14 +466,8 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** `d` is outside 1 to 16, when a list has the wrong length, when an entry is NaN or infinite, or when a matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-x = ricemath.unitary.rx(0.5);
-x = x.m;
-y = ricemath.unitary.ry(0.45);
-y = y.m;
-u = reshape(transpose(x), 1, []);
-v = reshape(transpose(y), 1, []);
-r = ricemath.unitary.process_fidelity(2, u, v);
-disp(mat2str(r, 6));
+x = ricemath.unitary.rx(0.5); x = x.m; y = ricemath.unitary.ry(0.45); y = y.m; u = reshape(transpose(x), 1, []); v = reshape(transpose(y), 1, []);
+r = ricemath.unitary.process_fidelity(2, u, v); disp(mat2str(r, 6));
 % 0.892062
 ```
 - **Method:** It squares the size of the trace overlap and divides by d squared.
@@ -559,14 +484,8 @@ disp(mat2str(r, 6));
 - **Errors:** `d` is outside 1 to 16, when a list has the wrong length, when an entry is NaN or infinite, or when a matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-x = ricemath.unitary.rx(0.5);
-x = x.m;
-y = ricemath.unitary.ry(0.45);
-y = y.m;
-u = reshape(transpose(x), 1, []);
-v = reshape(transpose(y), 1, []);
-r = ricemath.unitary.average_gate_fidelity(2, u, v);
-disp(mat2str(r, 6));
+x = ricemath.unitary.rx(0.5); x = x.m; y = ricemath.unitary.ry(0.45); y = y.m; u = reshape(transpose(x), 1, []); v = reshape(transpose(y), 1, []);
+r = ricemath.unitary.average_gate_fidelity(2, u, v); disp(mat2str(r, 6));
 % 0.928041
 ```
 - **Method:** It uses the formula (d times the process fidelity plus 1) divided by (d plus 1).
@@ -583,14 +502,8 @@ disp(mat2str(r, 6));
 - **Errors:** `d` is outside 1 to 16, when a list has the wrong length, when an entry is NaN or infinite, or when a matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-x = ricemath.unitary.rx(0.5);
-x = x.m;
-y = ricemath.unitary.ry(0.45);
-y = y.m;
-u = reshape(transpose(x), 1, []);
-v = reshape(transpose(y), 1, []);
-r = ricemath.unitary.average_gate_infidelity(2, u, v);
-disp(mat2str(r, 6));
+x = ricemath.unitary.rx(0.5); x = x.m; y = ricemath.unitary.ry(0.45); y = y.m; u = reshape(transpose(x), 1, []); v = reshape(transpose(y), 1, []);
+r = ricemath.unitary.average_gate_infidelity(2, u, v); disp(mat2str(r, 6));
 % 0.0719589
 ```
 - **Method:** It computes 1 minus the average gate fidelity in a way that keeps the digits when the error is small.
@@ -607,14 +520,8 @@ disp(mat2str(r, 6));
 - **Errors:** `d` is outside 1 to 16, when a list has the wrong length, when an entry is NaN or infinite, or when a matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-x = ricemath.unitary.rx(0.5);
-x = x.m;
-y = ricemath.unitary.ry(0.45);
-y = y.m;
-u = reshape(transpose(x), 1, []);
-v = reshape(transpose(y), 1, []);
-r = ricemath.unitary.frobenius_distance(2, u, v);
-disp(mat2str(r, 6));
+x = ricemath.unitary.rx(0.5); x = x.m; y = ricemath.unitary.ry(0.45); y = y.m; u = reshape(transpose(x), 1, []); v = reshape(transpose(y), 1, []);
+r = ricemath.unitary.frobenius_distance(2, u, v); disp(mat2str(r, 6));
 % 0.471211
 ```
 - **Method:** It takes the square root of the sum of the squared sizes of the entries of U minus V.
@@ -631,14 +538,8 @@ disp(mat2str(r, 6));
 - **Errors:** `d` is outside 1 to 16, when a list has the wrong length, when an entry is NaN or infinite, or when a matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-x = ricemath.unitary.rx(0.5);
-x = x.m;
-y = ricemath.unitary.ry(0.45);
-y = y.m;
-u = reshape(transpose(x), 1, []);
-v = reshape(transpose(y), 1, []);
-r = ricemath.unitary.phase_invariant_distance(2, u, v);
-disp(mat2str(r, 6));
+x = ricemath.unitary.rx(0.5); x = x.m; y = ricemath.unitary.ry(0.45); y = y.m; u = reshape(transpose(x), 1, []); v = reshape(transpose(y), 1, []);
+r = ricemath.unitary.phase_invariant_distance(2, u, v); disp(mat2str(r, 6));
 % 0.471211
 ```
 - **Method:** It computes the square root of 2 times (d minus the size of the trace overlap) in a way that keeps the digits near 0.
@@ -653,11 +554,8 @@ disp(mat2str(r, 6));
 - **Errors:** An entry is NaN or infinite, when the matrix is not unitary within 2^-10, or when the clean-up does not converge. Correct the value and call again. The error identifier is `ricemath:unitary:invalid_input` for a bad input and `ricemath:unitary:no_value` when no result exists. A sparse array, a class other than `single` or `double`, or a wrong size gives the same identifier before the C call.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.special_unitary(g);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.special_unitary(g);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % out_x: [0.950564+0.294044i 0+0i 0+0i 0.0295028-0.0953745i;0+0i 0.912668-0.282321i 0.0873322+0.282321i 0+0i;0+0i 0.0873322+0.282321i 0.912668-0.282321i 0+0i;0.0295028-0.0953745i 0+0i 0+0i 0.950564+0.294044i]
 % out_g: -2.55896e-20
 ```
@@ -673,11 +571,8 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** An entry is NaN or infinite, or the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-u = ricemath.unitary.u3(0.5, 0.2, 0.1);
-u = u.m;
-r = ricemath.unitary.xyx_angles(u);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.xyx_angles(u);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.580919
 % phi: 0.517141
 % lambda: -0.542952
@@ -695,11 +590,8 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** An entry is NaN or infinite, or the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-u = ricemath.unitary.u3(0.5, 0.2, 0.1);
-u = u.m;
-r = ricemath.unitary.xzx_angles(u);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.xzx_angles(u);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.580919
 % phi: -1.05366
 % lambda: 1.02784
@@ -717,11 +609,8 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** An entry is NaN or infinite, or the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-u = ricemath.unitary.u3(0.5, 0.2, 0.1);
-u = u.m;
-r = ricemath.unitary.yzy_angles(u);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.yzy_angles(u);
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % theta: 0.291672
 % phi: 0.167226
 % lambda: 0.33761
@@ -739,10 +628,7 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** An entry is NaN or infinite, or the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-u = ricemath.unitary.u3(0.5, 0.2, 0.1);
-u = u.m;
-r = ricemath.unitary.zsx_angles(u);
-disp(mat2str(r, 6));
+u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.zsx_angles(u); disp(mat2str(r, 6));
 % [-2.94159;-2.64159;0.1;1.7208]
 ```
 - **Method:** It finds the U3 angles of the gate and wraps three shifted angles into the range of -pi to pi.
@@ -757,10 +643,7 @@ disp(mat2str(r, 6));
 - **Errors:** An entry is NaN or infinite, or the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-u = ricemath.unitary.u3(0.5, 0.2, 0.1);
-u = u.m;
-r = ricemath.unitary.psx_angles(u);
-disp(mat2str(r, 6));
+u = ricemath.unitary.u3(0.5, 0.2, 0.1); u = u.m; r = ricemath.unitary.psx_angles(u); disp(mat2str(r, 6));
 % [-2.94159;-2.64159;0.1;-1.8208]
 ```
 - **Method:** It finds the U3 angles of the gate and wraps three shifted angles into the range of -pi to pi.
@@ -775,8 +658,7 @@ disp(mat2str(r, 6));
 - **Errors:** `theta` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.rxx(0.5);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.rxx(0.5); disp(mat2str(r.m, 4));
 % [0.9689+0i 0+0i 0+0i 0-0.2474i;0+0i 0.9689+0i 0-0.2474i 0+0i;0+0i 0-0.2474i 0.9689+0i 0+0i;0-0.2474i 0+0i 0+0i 0.9689+0i]
 ```
 - **Method:** It uses the formula cos(t/2) I - i sin(t/2) kron(X, X).
@@ -791,8 +673,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** `theta` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.ryy(0.5);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.ryy(0.5); disp(mat2str(r.m, 4));
 % [0.9689+0i 0+0i 0+0i 0+0.2474i;0+0i 0.9689+0i 0-0.2474i 0+0i;0+0i 0-0.2474i 0.9689+0i 0+0i;0+0.2474i 0+0i 0+0i 0.9689+0i]
 ```
 - **Method:** It uses the formula cos(t/2) I - i sin(t/2) kron(Y, Y).
@@ -807,8 +688,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** `theta` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.rzz(0.5);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.rzz(0.5); disp(mat2str(r.m, 4));
 % [0.9689-0.2474i 0+0i 0+0i 0+0i;0+0i 0.9689+0.2474i 0+0i 0+0i;0+0i 0+0i 0.9689+0.2474i 0+0i;0+0i 0+0i 0+0i 0.9689-0.2474i]
 ```
 - **Method:** It uses the formula cos(t/2) I - i sin(t/2) kron(Z, Z).
@@ -823,8 +703,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** `phi` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.cphase(0.5);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.cphase(0.5); disp(mat2str(r.m, 4));
 % [1+0i 0+0i 0+0i 0+0i;0+0i 1+0i 0+0i 0+0i;0+0i 0+0i 1+0i 0+0i;0+0i 0+0i 0+0i 0.8776+0.4794i]
 ```
 - **Method:** It puts exp(i phi) as the last entry of the diagonal matrix diag(1, 1, 1, e^(i phi)).
@@ -840,8 +719,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** `theta` or `phi` is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.fsim(0.5, 0.25);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.fsim(0.5, 0.25); disp(mat2str(r.m, 4));
 % [1+0i 0+0i 0+0i 0+0i;0+0i 0.8776+0i 0-0.4794i 0+0i;0+0i 0-0.4794i 0.8776+0i 0+0i;0+0i 0+0i 0+0i 0.9689-0.2474i]
 ```
 - **Method:** It puts cos(theta), -i sin(theta) and e^(-i phi) in the matrix of the fSim gate.
@@ -856,10 +734,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** An entry is NaN or infinite, or the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-a = ricemath.unitary.rx(0.5);
-a = a.m;
-r = ricemath.unitary.controlled(a);
-disp(mat2str(r.m, 4));
+a = ricemath.unitary.rx(0.5); a = a.m; r = ricemath.unitary.controlled(a); disp(mat2str(r.m, 4));
 % [1+0i 0+0i 0+0i 0+0i;0+0i 1+0i 0+0i 0+0i;0+0i 0+0i 0.9689+0i 0-0.2474i;0+0i 0+0i 0-0.2474i 0.9689+0i]
 ```
 - **Method:** It builds the block matrix diag(I, u).
@@ -874,8 +749,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** A coordinate is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.entangling_power_from_weyl([0.3 0.2 0.1]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.entangling_power_from_weyl([0.3 0.2 0.1]); disp(mat2str(r, 6));
 % 0.0984489
 ```
 - **Method:** It adds sine terms of the coordinates: ep = (2/9)(sum s_i - sum s_i s_j) with s_i = sin(2 c_i)^2.
@@ -890,10 +764,7 @@ disp(mat2str(r, 6));
 - **Errors:** An entry is NaN or infinite, or the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.entangling_power(g);
-disp(mat2str(r, 6));
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.entangling_power(g); disp(mat2str(r, 6));
 % 0.0984489
 ```
 - **Method:** It uses ep = (2/9)(1 - |G1|), where G1 is the first Makhlin number.
@@ -910,16 +781,8 @@ disp(mat2str(r, 6));
 - **Errors:** An entry is NaN or infinite, a matrix is not unitary within 2^-10, or `tol` is NaN, infinite or negative. Correct the value and call again.
 - **Example:**
 ```matlab
-a = ricemath.unitary.rx(0.5);
-a = a.m;
-b = ricemath.unitary.ry(0.25);
-b = b.m;
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-k = ricemath.unitary.kron(a, b);
-v = k.m * g;
-r = ricemath.unitary.locally_equivalent(g, v, 1e-9);
-disp(mat2str(r, 6));
+a = ricemath.unitary.rx(0.5); a = a.m; b = ricemath.unitary.ry(0.25); b = b.m; g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m;
+k = ricemath.unitary.kron(a, b); v = k.m * g; r = ricemath.unitary.locally_equivalent(g, v, 1e-9); disp(mat2str(r, 6));
 % 1
 ```
 - **Method:** It compares the Makhlin numbers of the two gates and accepts them when the largest difference is at most `tol`.
@@ -934,8 +797,7 @@ disp(mat2str(r, 6));
 - **Errors:** A coordinate is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.operator_schmidt_from_weyl([0.3 0.2 0.1]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.operator_schmidt_from_weyl([0.3 0.2 0.1]); disp(mat2str(r, 6));
 % [0.931634;0.288805;0.191049;0.110226]
 ```
 - **Method:** It takes the square roots of the squared sizes of the Pauli coefficients of the canonical gate, sorted.
@@ -950,8 +812,7 @@ disp(mat2str(r, 6));
 - **Errors:** A coordinate is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.operator_entanglement_from_weyl([0.3 0.2 0.1]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.operator_entanglement_from_weyl([0.3 0.2 0.1]); disp(mat2str(r, 6));
 % 0.238239
 ```
 - **Method:** It uses E = 1 - sum s^4 with the operator Schmidt coefficients s.
@@ -966,10 +827,7 @@ disp(mat2str(r, 6));
 - **Errors:** An entry is NaN or infinite, or the matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.operator_entanglement(g);
-disp(mat2str(r, 6));
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.operator_entanglement(g); disp(mat2str(r, 6));
 % 0.238239
 ```
 - **Method:** It reshuffles the matrix and uses E = 1 - Tr((R R-dagger)^2)/16.
@@ -985,12 +843,7 @@ disp(mat2str(r, 6));
 - **Errors:** An entry is NaN or infinite, or a matrix is not unitary within 2^-10. Correct the value and call again.
 - **Example:**
 ```matlab
-a = ricemath.unitary.rx(0.5);
-a = a.m;
-b = ricemath.unitary.ry(0.25);
-b = b.m;
-r = ricemath.unitary.diamond_distance_one_qubit(a, b);
-disp(mat2str(r, 6));
+a = ricemath.unitary.rx(0.5); a = a.m; b = ricemath.unitary.ry(0.25); b = b.m; r = ricemath.unitary.diamond_distance_one_qubit(a, b); disp(mat2str(r, 6));
 % 0.55064
 ```
 - **Method:** It finds the phases of U-dagger times V and uses 2 sin(a/2), with a = 2 pi minus the largest gap between the phases, or 2 when a is at least pi.
@@ -1007,8 +860,7 @@ disp(mat2str(r, 6));
 - **Example:**
 ```matlab
 r = ricemath.unitary.canonical_overlap([0.3 0.2 0.1], [0.25 0.2 0.1]);
-names = fieldnames(r);
-for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
+names = fieldnames(r); for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscell(x), x = numel(x); end; fprintf('%s: %s\n', names{k}, mat2str(x, 6)); end
 % re: 3.995
 % im: -0
 ```
@@ -1025,8 +877,7 @@ for k = 1:numel(names), x = r.(names{k}); if isstruct(x), x = x.m; end; if iscel
 - **Errors:** A coordinate is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.canonical_process_fidelity([0.3 0.2 0.1], [0.25 0.2 0.1]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.canonical_process_fidelity([0.3 0.2 0.1], [0.25 0.2 0.1]); disp(mat2str(r, 6));
 % 0.997502
 ```
 - **Method:** It uses prod cos^2 d + prod sin^2 d, with d the difference of the coordinates.
@@ -1042,8 +893,7 @@ disp(mat2str(r, 6));
 - **Errors:** A coordinate is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.canonical_average_gate_infidelity([0.3 0.2 0.1], [0.25 0.2 0.1]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.canonical_average_gate_infidelity([0.3 0.2 0.1], [0.25 0.2 0.1]); disp(mat2str(r, 6));
 % 0.00199833
 ```
 - **Method:** It uses a closed formula of the sines and cosines of the coordinate differences.
@@ -1058,8 +908,7 @@ disp(mat2str(r, 6));
 - **Errors:** A coordinate is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.three_cnot_angles([0.3 0.2 0.1]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.three_cnot_angles([0.3 0.2 0.1]); disp(mat2str(r, 6));
 % [1.3708;-0.970796;1.1708]
 ```
 - **Method:** It uses t = [pi/2 - 2 c2, 2 c0 - pi/2, pi/2 - 2 c1].
@@ -1074,8 +923,7 @@ disp(mat2str(r, 6));
 - **Errors:** An angle is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.three_cnot_circuit([0.1 0.2 0.3]);
-disp(mat2str(r.m, 4));
+r = ricemath.unitary.three_cnot_circuit([0.1 0.2 0.3]); disp(mat2str(r.m, 4));
 % [0.9677-0.04843i 0+0i 0+0i 0.01237+0.2471i;0+0i 0.002498-0.04992i 0.9975+0.04992i 0+0i;0+0i 0.9975+0.04992i 0.002498-0.04992i 0+0i;0.01237+0.2471i 0+0i 0+0i 0.9677-0.04843i]
 ```
 - **Method:** It multiplies the one-qubit turns and the CNOT gates of the circuit.
@@ -1090,10 +938,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** An entry is NaN or infinite, the matrix is not unitary within 2^-10, or a step does not converge. Correct the value and call again. The error identifier is `ricemath:unitary:invalid_input` for a bad input and `ricemath:unitary:no_value` when no result exists. A sparse array, a class other than `single` or `double`, or a wrong size gives the same identifier before the C call.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.synthesize(g);
-disp(mat2str(r.m, 4));
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.synthesize(g); disp(mat2str(r.m, 4));
 % [0.8801-0.4642i -8.327e-17+2.131e-36i 1.11e-16+2.776e-17i -0.04658-0.0883i;-1.388e-16+3.551e-36i 0.4457-0.845i 0.2614+0.1379i 2.776e-17-2.776e-17i;-5.551e-17+5.551e-17i 0.2614+0.1379i 0.4457-0.845i -5.551e-17-5.551e-17i;-0.04658-0.0883i -5.551e-17+1.11e-16i -1.665e-16+5.551e-17i 0.8801-0.4642i]
 ```
 - **Method:** It runs the KAK decomposition and puts the one-qubit gates around the three-CNOT circuit.
@@ -1108,10 +953,7 @@ disp(mat2str(r.m, 4));
 - **Errors:** An entry is NaN or infinite, the matrix is not unitary within 2^-10, or a step does not converge. Correct the value and call again. The error identifier is `ricemath:unitary:invalid_input` for a bad input and `ricemath:unitary:no_value` when no result exists. A sparse array, a class other than `single` or `double`, or a wrong size gives the same identifier before the C call.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.mirror_weyl_coordinates(g);
-disp(mat2str(r, 6));
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.mirror_weyl_coordinates(g); disp(mat2str(r, 6));
 % [0.685398;0.585398;-0.485398]
 ```
 - **Method:** It takes the Weyl coordinates of the product of the gate and the SWAP gate.
@@ -1126,8 +968,7 @@ disp(mat2str(r, 6));
 - **Errors:** A coordinate is NaN or infinite, or the point is not in the Weyl chamber. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.mirror_from_weyl([0.3 0.2 0.1]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.mirror_from_weyl([0.3 0.2 0.1]); disp(mat2str(r, 6));
 % [0.685398;0.585398;-0.485398]
 ```
 - **Method:** It takes the Weyl coordinates of the canonical gate times the SWAP gate.
@@ -1143,8 +984,7 @@ disp(mat2str(r, 6));
 - **Errors:** A coordinate is NaN or infinite, the point is not in the Weyl chamber, or `tol` is NaN, infinite or negative. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.cnot_count_from_weyl([0.3 0.2 0.1], 1e-9);
-disp(mat2str(r, 6));
+r = ricemath.unitary.cnot_count_from_weyl([0.3 0.2 0.1], 1e-9); disp(mat2str(r, 6));
 % 3
 ```
 - **Method:** It tests the coordinates against 0 and pi/4 with the tolerance `tol`.
@@ -1160,10 +1000,7 @@ disp(mat2str(r, 6));
 - **Errors:** An entry is NaN or infinite, the matrix is not unitary within 2^-10, a step does not converge, or `tol` is NaN, infinite or negative. Correct the value and call again. The error identifier is `ricemath:unitary:invalid_input` for a bad input and `ricemath:unitary:no_value` when no result exists. A sparse array, a class other than `single` or `double`, or a wrong size gives the same identifier before the C call.
 - **Example:**
 ```matlab
-g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3);
-g = g.m;
-r = ricemath.unitary.cnot_count(g, 1e-9);
-disp(mat2str(r, 6));
+g = ricemath.unitary.canonical_gate(0.1, 0.2, 0.3); g = g.m; r = ricemath.unitary.cnot_count(g, 1e-9); disp(mat2str(r, 6));
 % 3
 ```
 - **Method:** It finds the Weyl coordinates and tests them against 0 and pi/4 with the tolerance `tol`.
@@ -1178,8 +1015,7 @@ disp(mat2str(r, 6));
 - **Errors:** A coordinate is NaN or infinite, or the point is not in the Weyl chamber. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.is_perfect_entangler([pi/4 0 0]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.is_perfect_entangler([pi/4 0 0]); disp(mat2str(r, 6));
 % 1
 ```
 - **Method:** It tests if 0 is in the convex hull of four points on the unit circle that the coordinates give.
@@ -1194,8 +1030,7 @@ disp(mat2str(r, 6));
 - **Errors:** The vector has no entry or more than 16 entries, or a phase is NaN or infinite. Correct the value and call again.
 - **Example:**
 ```matlab
-r = ricemath.unitary.diamond_distance_from_phases([0 0.5]);
-disp(mat2str(r, 6));
+r = ricemath.unitary.diamond_distance_from_phases([0 0.5]); disp(mat2str(r, 6));
 % 0.494808
 ```
 - **Method:** It uses 2 sin(a/2), with a = 2 pi minus the largest gap between the phases, or 2 when a is at least pi.
@@ -1207,8 +1042,7 @@ disp(mat2str(r, 6));
 - **Errors:** none. This function takes no input.
 - **Example:**
 ```matlab
-r = ricemath.unitary.version();
-disp(r);
+r = ricemath.unitary.version(); disp(r);
 % 0.1.1
 ```
 - **Method:** It returns the version string of the C library.
@@ -1218,8 +1052,7 @@ disp(r);
 A function gives an error in one of two forms.
 
 ```matlab
-result = ricemath.unitary.rx(0.5);
-[result, err] = ricemath.unitary.rx(0.5);
+result = ricemath.unitary.rx(0.5); [result, err] = ricemath.unitary.rx(0.5);
 ```
 
 - **One output:** a bad call throws an error. Catch it with `try` and `catch`, and read `err.identifier` and `err.message`.
@@ -1281,41 +1114,13 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 This part is for maintainers. `ricemath.unitary` calls the C library through one MEX gateway (`matlab/src/mex_core.c`). The wrappers in `matlab/generated/+ricemath` come from `tools/matlab/gen_mex.py`. Do not edit them.
 
-### Build with Octave
+### Build
 
-```sh
-cargo build --offline --locked -j 2 --release -p ricemath-unitary-capi
-mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_unitary_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_unitary_mex.mex
-```
-
-```octave
-addpath('matlab/src', 'matlab/generated', 'target/matlab');
-```
-
-`matlab/pkg/build_pkg.m` writes the Octave package tarball `ricemath-unitary-<version>.tar.gz`. `out_dir` must sit outside the checkout. `Version` is the first `version` field of `Cargo.toml`. `License` is `MIT OR Apache-2.0`. `Depends` is `octave (>= 8.0.0)`. The `INDEX` comes from `python3 -I tools/matlab/gen_mex.py --list`. `matlab/tests/test_pkg.m` installs the tarball with a temporary `pkg` prefix and calls `ricemath.unitary.rx(0)`.
-
-### Build with MATLAB
-
-The gate does not run MATLAB, and `checkcode` is an owner step (D54). After the same `cargo` build, use the separate-complex API, because the gateway calls `mxGetImagData`:
-
-```sh
-mex -R2017b CFLAGS="-std=c99 -Wall -Wextra -Werror" -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_unitary_capi.a -ldl -lpthread -lm -output target/matlab/ricemath_unitary_mex
-```
+The install steps above are the gate commands. `matlab/pkg/build_pkg.m` writes the Octave package tarball `ricemath-unitary-<version>.tar.gz`; `out_dir` must sit outside the checkout. `Version` is the first `version` field of `Cargo.toml`. `License` is `MIT OR Apache-2.0`. `Depends` is `octave (>= 8.0.0)`. `matlab/tests/test_pkg.m` installs the tarball with a temporary `pkg` prefix and calls `ricemath.unitary.rx(0)`. The gate does not run MATLAB, and `checkcode` is an owner step (D54). The MATLAB `mex` line uses the separate-complex API, because the gateway calls `mxGetImagData`.
 
 ### API
 
 The f64 C export is `rm_unitary_<name>`. The f32 export is `rm_unitary_<name>_f32`. `version` has no f32 export. Matrices use the MATLAB column-major layout of the C row-major field `m[row][column]`. The two-qubit basis index is `2 q0 + q1`. Any `single` input selects the `_f32` export for the whole call. One C output is returned unwrapped. Two C outputs become one struct. `moves` is a cell column of structs.
-
-| Struct | Fields |
-|---|---|
-| `mat2`, `mat4` | `m` |
-| `euler_angles` | `theta`, `phi`, `lambda`, `phase` |
-| `symmetric_eigen` | `phases`, `o` |
-| `chamber_move` | `kind`, `a`, `b` |
-| `chamber_reduction` | `theta`, `raw`, `c`, `moves`, `count` |
-| `local_factors` | `phase`, `a`, `b` |
-| `kak_decomposition` | `phase`, `a0`, `a1`, `c`, `b0`, `b1` |
 
 The two-output form returns `err` with `status`, `kind_name`, `code`, `set`, `field`, `reason`, and `message`. `status` is `kind + 256 * (position + 1)` for a known zero-based argument, or the kind alone. Shape checks in the wrapper throw `ricemath:unitary:invalid_input` before the C call and do not fill `err`. `ricemath:pkg:build` is the package builder error. `ricemath:pkg:example` is the example script check.
 
