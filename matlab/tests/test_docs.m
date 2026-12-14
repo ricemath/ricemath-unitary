@@ -14,12 +14,25 @@ function test_docs()
         error('test:docs', 'line matlab block differs from example.m');
     end
     compare_lines(evalc(script), fenced_after(document(marker_at(1):end), 'text'));
+    check_page_examples(document);
     names = list_names(root);
     for k = 1:numel(names)
         pattern = ['(?<![A-Za-z0-9_])' regexptranslate('escape', names{k}) '(?![A-Za-z0-9_])'];
         if isempty(regexp(document, pattern, 'once'))
             error('test:docs', 'line missing function %s', names{k});
         end
+    end
+end
+
+function check_page_examples(document)
+    % Run each matlab block that a "Printed result:" text block follows, and compare the output.
+    pattern = '(?s)```matlab\n(.*?)```\n\nPrinted result:\n\n```text\n(.*?)```';
+    found = regexp(document, pattern, 'tokens');
+    if numel(found) < 59
+        error('test:docs', 'line only %d examples with a printed result', numel(found));
+    end
+    for k = 1:numel(found)
+        compare_lines(evalc(found{k}{1}), found{k}{2});
     end
 end
 
