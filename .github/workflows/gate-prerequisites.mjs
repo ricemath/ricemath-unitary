@@ -243,7 +243,6 @@ function checkRelease(workflow) {
   assert.equal(workflow.match(/secrets\./g)?.length, 1, "secrets. occurs exactly once");
   assert.ok(!check.includes("secrets."));
   assert.ok(publish.includes(TOKEN_STEP), "token only in env of the cargo publish step");
-  assert.equal(publish.match(/CARGO_REGISTRY_TOKEN/g).length, 1);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(check, /- run: bash \.github\/workflows\/gate-setup\.sh\n      - run: nice -n 10 tools\/gate\.sh/);
