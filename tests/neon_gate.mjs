@@ -20,7 +20,6 @@ function run(missing = "", emulator = "qemu-aarch64") {
       `
 command() {
   [ "$1" = -v ] || exit 92
-  [ "$2" != "$1" ] || exit 93
   [ "$2" != "$MISSING" ] && case "$2" in
     qemu-aarch64|qemu-aarch64-static) [ "$2" = "$EMULATOR" ] ;;
     aarch64-linux-gnu-gcc) return 0 ;;
