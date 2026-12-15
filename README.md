@@ -55,7 +55,7 @@ ricemath-unitary = { version = "0.1", features = ["simd"] }
 The batch results have the same bits as the scalar functions.
 The feature permits unsafe code only in the SIMD module.
 Other processors use the scalar kernel. The `batch_kernel()` function reports the selected kernel.
-Speed depends on the function and input size. See the [measured results](docs/benchmarks.md).
+Speed depends on the function and input size. See the [measured results](https://github.com/ricemath/ricemath-unitary/blob/main/docs/benchmarks.md).
 
 Supported versions and platforms:
 
