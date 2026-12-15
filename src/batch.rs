@@ -72,6 +72,10 @@ pub fn batch_kernel() -> &'static str {
 /// Forces the scalar kernel (`true`) or lets the processor check choose (`false`). A test hook:
 /// the bits of a result do not depend on it.
 ///
+/// # Usage
+///
+/// Call it with `true` before a test to run the scalar kernel. Call it with `false` to undo it.
+///
 /// # Examples
 ///
 /// ```
