@@ -12,6 +12,10 @@ pub(crate) fn name() -> &'static str {
     if crate::simd::avx2() {
         return "avx2";
     }
+    #[cfg(feature = "simd")]
+    if crate::simd::neon() {
+        return "neon";
+    }
     "scalar"
 }
 
