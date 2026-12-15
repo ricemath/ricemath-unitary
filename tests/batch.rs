@@ -234,7 +234,73 @@ fn kron_lanes_f32() {
     kron_lanes::<f32>();
 }
 
+#[cfg(not(feature = "simd"))]
 #[test]
 fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
+}
+
+/// Entries that stress the bits: signs, zeros, tiny, huge (overflow) and a bad entry.
+fn stress<T: Float>() -> Vec<Mat2<T>> {
+    let v = [0.0, -0.0, 1.0, -1.5, 0.1, 1e-30, 3e38, -2e38, 7.25];
+    (0..40)
+        .map(|k| {
+            let z = |i: usize| {
+                Complex::new(
+                    T::from_f64(v[(k * 3 + i) % 9]),
+                    T::from_f64(v[(k + 5 * i) % 9]),
+                )
+            };
+            let mut m = [[z(0), z(1)], [z(2), z(3)]];
+            if k % 13 == 12 {
+                m[1][0] = Complex::new(T::NAN, T::ONE);
+            }
+            m
+        })
+        .collect()
+}
+
+fn stress_lanes<T: Float>() {
+    let a = stress::<T>();
+    let b: Vec<Mat2<T>> = a.iter().rev().copied().collect();
+    let mut out = vec![Err(Error::NoValue { reason: "" }); a.len()];
+    kron_batch(&a, &b, &mut out).unwrap();
+    for k in 0..a.len() {
+        let want = kron(&a[k], &b[k]);
+        match (&out[k], &want) {
+            (Ok(x), Ok(y)) => assert_eq!(
+                common::flat4(x)
+                    .iter()
+                    .map(|v| v.to_f64().to_bits())
+                    .collect::<Vec<_>>(),
+                common::flat4(y)
+                    .iter()
+                    .map(|v| v.to_f64().to_bits())
+                    .collect::<Vec<_>>()
+            ),
+            _ => assert_eq!(out[k], want),
+        }
+    }
+}
+
+#[test]
+fn stress_lanes_both_floats() {
+    stress_lanes::<f64>();
+    stress_lanes::<f32>();
+}
+
+#[cfg(feature = "simd")]
+#[test]
+fn kernel_names_and_forced_scalar() {
+    use ricemath_unitary::force_scalar_kernel;
+    let avx2 = std::arch::is_x86_feature_detected!("avx2");
+    force_scalar_kernel(false);
+    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    kron_lanes::<f64>();
+    kron_lanes::<f32>();
+    stress_lanes::<f64>();
+    stress_lanes::<f32>();
+    force_scalar_kernel(false);
 }
