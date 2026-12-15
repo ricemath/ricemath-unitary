@@ -662,8 +662,8 @@ The crate root does not re-export them.
       trace_overlap(
           2,
           target.as_flattened(),
-          actual.as_flattened()).unwrap(,
-      );
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6} {:.6}", t.re, t.im);
   ```
 
@@ -710,8 +710,8 @@ The crate root does not re-export them.
       process_fidelity(
           2,
           target.as_flattened(),
-          actual.as_flattened()).unwrap(,
-      );
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
@@ -758,8 +758,8 @@ The crate root does not re-export them.
       average_gate_fidelity(
           2,
           target.as_flattened(),
-          actual.as_flattened()).unwrap(,
-      );
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
@@ -806,8 +806,8 @@ The crate root does not re-export them.
       average_gate_infidelity(
           2,
           target.as_flattened(),
-          actual.as_flattened()).unwrap(,
-      );
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
@@ -854,8 +854,8 @@ The crate root does not re-export them.
       frobenius_distance(
           2,
           target.as_flattened(),
-          actual.as_flattened()).unwrap(,
-      );
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
@@ -902,8 +902,8 @@ The crate root does not re-export them.
       phase_invariant_distance(
           2,
           target.as_flattened(),
-          actual.as_flattened()).unwrap(,
-      );
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
