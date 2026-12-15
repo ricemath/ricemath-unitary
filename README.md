@@ -20,7 +20,7 @@ It also calculates Weyl chamber coordinates, Makhlin invariants and average gate
 
 - The crate is `no_std`.
 - It does not allocate memory.
-- It has no unsafe code.
+- It has no unsafe code with the default features.
 - It works with `f32` and `f64`.
 - All transcendental math goes through `libm`, the only dependency.
 - Results are the same bits on every platform.
@@ -44,6 +44,18 @@ For `no_std`, turn off the default feature `std` with `default-features = false`
 ```toml
 ricemath-unitary = { version = "0.1", default-features = false }
 ```
+
+The optional feature `simd` uses AVX2 on x86-64 and NEON on ARM64 for the batch functions.
+It is off by default. Enable it in `Cargo.toml`:
+
+```toml
+ricemath-unitary = { version = "0.1", features = ["simd"] }
+```
+
+The batch results have the same bits as the scalar functions.
+The feature permits unsafe code only in the SIMD module.
+Other processors use the scalar kernel. The `batch_kernel()` function reports the selected kernel.
+Speed depends on the function and input size. See the [measured results](https://github.com/ricemath/ricemath-unitary/blob/main/docs/benchmarks.md).
 
 Supported versions and platforms:
 
