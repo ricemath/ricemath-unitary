@@ -48,6 +48,23 @@ python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py "$PIN_DIR"
 if [ -n "${GATE_PINS_ONLY:-}" ]; then echo "pins ok"; exit 0; fi
 
+# Keep the pin-only check independent of cross-compilation prerequisites.
+QEMU_AARCH64=qemu-aarch64
+if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
+  QEMU_AARCH64=qemu-aarch64-static
+fi
+for tool in "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+AARCH64_LIBC=$(aarch64-linux-gnu-gcc -print-file-name=libc.so.6)
+[ -f "$AARCH64_LIBC" ] || fail "aarch64-linux-gnu-gcc cannot locate ARM64 libc.so.6"
+AARCH64_SYSROOT=$(dirname "$(dirname "$AARCH64_LIBC")")
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_AARCH64 -L $AARCH64_SYSROOT"
+
 step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
@@ -201,6 +218,12 @@ cargo run --offline --locked $J --example validation_report | diff - docs/valida
 step "cargo test --features simd (AVX2 kernels, bit-identical to the scalar kernels)"
 cargo test --offline --locked $J --features simd --test batch
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
+step "ARM64 NEON: clippy and batch tests under QEMU"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch -- --test-threads=1
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch -- --test-threads=1
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
