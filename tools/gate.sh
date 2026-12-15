@@ -198,6 +198,10 @@ cargo test --offline --locked $J --workspace
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
 
+step "cargo test --features simd (AVX2 kernels, bit-identical to the scalar kernels)"
+cargo test --offline --locked $J --features simd --test batch
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 

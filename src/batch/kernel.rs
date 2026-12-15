@@ -8,6 +8,10 @@ pub(crate) const LANES: usize = 64;
 
 /// The name of the kernel in use.
 pub(crate) fn name() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::avx2() {
+        return "avx2";
+    }
     "scalar"
 }
 

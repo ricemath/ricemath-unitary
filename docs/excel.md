@@ -1739,7 +1739,7 @@ Source: [excel/examples/example.ts](https://github.com/ricemath/ricemath-unitary
 The page example output above comes from this file. The test `excel/tests/docs.test.ts` runs it and compares its output with the page.
 The test `excel/tests/page.test.ts` replays every example of the function sections through the add-in code and compares each result with the page.
 
-Not in this language: batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
+Not in this language: batch_kernel, force_scalar_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
 The batch functions are in the Rust library only.
 
 ---

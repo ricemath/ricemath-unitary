@@ -176,6 +176,7 @@ Each function returns `Result<_, Error>`.
 | [`trace_overlap_batch`](#trace_overlap_batch) | complex results in `out`, dimensionless | `d`, lists of `u`, `v` | overlap for each pair |
 | [`kron_batch`](#kron_batch) | `Mat4` results in `out`, dimensionless | lists of `Mat2` pairs | Kronecker product for each pair |
 | [`batch_kernel`](#batch_kernel) | kernel name | none | returns `"scalar"` |
+| [`force_scalar_kernel`](#force_scalar_kernel) | none | `on` flag | forces the scalar kernel |
 
 The module `ricemath_unitary::euler_zxz` also has `xyx_angles`, `xzx_angles` and `yzy_angles`.
 They calculate XYX, XZX and YZY Euler angles in radians of a unitary `Mat2`.
@@ -1328,6 +1329,12 @@ The batch functions are in the Rust library only. Each result has the same bits 
 **In plain words:** Tells you the name of the code that does the batch work. Today the name is "scalar". The name never changes the numbers.
 
 **Result:** The text "scalar".
+
+### `force_scalar_kernel`
+
+**In plain words:** Turns the scalar code on for the batch work, for tests. It never changes the numbers.
+
+**Result:** Nothing. The call `force_scalar_kernel(true)` makes `batch_kernel` return "scalar".
 
 ## Number types
 

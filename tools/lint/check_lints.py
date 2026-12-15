@@ -102,7 +102,13 @@ TSCONFIG_OPTIONS = {
 # Marker texts are built from parts, so that this file does not hold them itself.
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
-FORBID = "#![forbid(" + "unsafe_code)]"
+FORBID = '#![cfg_attr(not(feature = "simd"), forbid(' + "unsafe_code))]"
+DENY = '#![cfg_attr(feature = "simd", deny(' + "unsafe_code))]"
+EXPECT_UNSAFE = re.compile(r"expect\(\s*" + "unsafe_code")
+SIMD_MOD = re.compile(
+    r'#\[cfg\(feature = "simd"\)\]\s*#\[cfg_attr\(\s*'
+    r'any\(target_arch = "x86_64", target_arch = "aarch64"\),\s*expect\(\s*'
+    r'unsafe_code,\s*reason = "[^"]+",?\s*\),?\s*\)\]\s*mod simd;')
 ATTR = re.compile(r'#!?\[\s*((?:cfg_attr|allow|expect)\s*\('
                   r'(?:[^"\]]|"(?:\\.|[^"\\])*")*)\]', re.DOTALL)
 DIRECTIVE = re.compile(r"(?:^|[(,])\s*(allow|expect)\s*\(")
@@ -153,8 +159,14 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
         if re.search(r"^\[lints\.", text, re.MULTILINE):
             faults.append(f"{rel}: has its own [lints.*] table")
     lib = root / "src" / "lib.rs"
-    if FORBID not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs " + FORBID)
+    lib_text = lib.read_text(encoding="utf-8")
+    lib_lines = [ln.strip() for ln in lib_text.splitlines()]
+    faults.extend("src/lib.rs: needs " + want for want in (FORBID, DENY) if want not in lib_lines)
+    holders = [str(p.relative_to(root)) for p in files(root / "src", {".rs"})
+               if EXPECT_UNSAFE.search(p.read_text(encoding="utf-8"))]
+    if holders != ["src/lib.rs"] or not SIMD_MOD.search(lib_text):
+        faults.append("src: needs exactly one unsafe_code expect, on mod simd; in src/lib.rs"
+                      " after the simd feature cfg")
 
 
 def rule_2(root: pathlib.Path, faults: list[str]) -> None:
@@ -335,6 +347,15 @@ def self_test() -> list[str]:
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
              'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
+        ]
+        other = copy / "src" / "float.rs"
+        changes += [
+            (other, lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nconst _Z: u8 = 0;\n',
+             "an unsafe_code expect in another file"),
+            (lib, lambda t: t.replace(DENY, "#![deny(" + "unsafe_code)]"), "the old deny line"),
+            (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(',
+                                      "#[cfg_attr("), "a missing simd cfg"),
+            (lib, lambda t: t.replace(DENY + "\n", ""), "a missing deny line"),
         ]
         for path, change, what in changes:
             before = path.read_text(encoding="utf-8")
