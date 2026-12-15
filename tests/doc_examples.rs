@@ -429,13 +429,13 @@ fn function_index_lists_every_root_function() {
             if name.starts_with(|c: char| c.is_ascii_lowercase()) {
                 count += 1;
                 assert!(
-                    index.contains(&format!("\n| [`{name}`](#{name}) |")),
+                    index.contains(&format!("\n- [`{name}`](#{name}): returns ")),
                     "{name}"
                 );
             }
         }
     }
-    let rows = index.lines().filter(|l| l.starts_with("| [`")).count();
+    let rows = index.lines().filter(|l| l.starts_with("- [`")).count();
     assert_eq!(rows, count);
 }
 
