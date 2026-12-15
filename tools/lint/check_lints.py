@@ -353,8 +353,8 @@ def self_test() -> list[str]:
             (other, lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nconst _Z: u8 = 0;\n',
              "an unsafe_code expect in another file"),
             (lib, lambda t: t.replace(DENY, "#![deny(" + "unsafe_code)]"), "the old deny line"),
-            (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(any',
-                                      "#[cfg_attr(any"), "a missing simd cfg"),
+            (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(',
+                                      "#[cfg_attr("), "a missing simd cfg"),
             (lib, lambda t: t.replace(DENY + "\n", ""), "a missing deny line"),
         ]
         for path, change, what in changes:
