@@ -100,7 +100,8 @@ use ricemath_unitary::{Error, rx};
 fn main() {
     // A NaN angle is not a valid input.
     match rx(f64::NAN) {
-        Err(Error::InvalidInput { name, reason }) => println!("{name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) =>
+            println!("{name}: {reason}"),
         _ => println!("no input error"),
     }
 }
@@ -155,40 +156,38 @@ Fidelities, distances, invariants and matrix entries have no unit.
 With `d`, the inputs `u` and `v` are slices of `d * d` entries.
 Each function returns `Result<_, Error>`.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`rx`](#rx) | `Mat2`, dimensionless | `theta` (rad) | rotation about X |
-| [`ry`](#ry) | `Mat2`, dimensionless | `theta` (rad) | rotation about Y |
-| [`rz`](#rz) | `Mat2`, dimensionless | `theta` (rad) | rotation about Z |
-| [`u3`](#u3) | `Mat2`, dimensionless | `theta`, `phi`, `lambda` (rad) | the `U3` gate |
-| [`canonical_gate`](#canonical_gate) | `Mat4`, dimensionless | `a`, `b`, `c` (rad) | `exp(i (a XX + b YY + c ZZ))` |
-| [`kron`](#kron) | `Mat4`, dimensionless | two `Mat2`, dimensionless | Kronecker (tensor) product |
-| [`zyz_angles`](#zyz_angles) | `EulerAngles`: angles and phase (rad) | unitary `Mat2` | ZYZ Euler decomposition |
-| [`zxz_angles`](#zxz_angles) | `EulerAngles`: angles and phase (rad) | unitary `Mat2` | ZXZ Euler decomposition |
-| [`u3_angles`](#u3_angles) | `EulerAngles`: angles and phase (rad) | unitary `Mat2` | parameters of `U3` |
-| [`kak_decompose`](#kak_decompose) | `KakDecomposition`: phase and `c` (rad), four `Mat2` | unitary `Mat4` | KAK (Cartan) decomposition |
-| [`weyl_coordinates`](#weyl_coordinates) | `[T; 3]` (rad) | unitary `Mat4` | `pi/4 >= c0 >= c1 >= \|c2\|` |
-| [`weyl_chamber`](#weyl_chamber) | `ChamberReduction`: coordinates (rad) and steps | four magic-basis phases (rad) | reduction to the Weyl chamber |
-| [`makhlin_invariants`](#makhlin_invariants) | `[T; 3]`, dimensionless | unitary `Mat4` | Makhlin local invariants |
-| [`makhlin_from_weyl`](#makhlin_from_weyl) | `[T; 3]`, dimensionless | `c`: three Weyl coordinates (rad) | invariants from coordinates |
-| [`kron_factor`](#kron_factor) | `LocalFactors`: phase (rad), two `Mat2` | unitary `Mat4` that is a product | factors of a tensor product |
-| [`special_unitary`](#special_unitary) | `(Mat4, T)`: matrix and phase (rad) | unitary `Mat4` | determinant-1 part |
-| [`magic_basis`](#magic_basis) | `Mat4`, dimensionless | `Mat4` | `Q^dagger u Q` |
-| [`from_magic_basis`](#from_magic_basis) | `Mat4`, dimensionless | `Mat4` | `Q y Q^dagger` |
-| [`symmetric_unitary_eigen`](#symmetric_unitary_eigen) | `SymmetricEigen`: phases (rad), real matrix | symmetric unitary `Mat4` | joint Jacobi method |
-| [`process_fidelity`](#process_fidelity) | `T`, dimensionless | `d`, unitary `u`, `v` | process (entanglement) fidelity |
-| [`average_gate_fidelity`](#average_gate_fidelity) | `T`, dimensionless | `d`, unitary `u`, `v` | average gate fidelity |
-| [`average_gate_infidelity`](#average_gate_infidelity) | `T`, dimensionless | `d`, unitary `u`, `v` | 1 minus the fidelity, stable form |
-| [`frobenius_distance`](#frobenius_distance) | `T`, dimensionless | `d`, unitary `u`, `v` | Frobenius norm of `U - V` |
-| [`phase_invariant_distance`](#phase_invariant_distance) | `T`, dimensionless | `d`, unitary `u`, `v` | distance up to a global phase |
-| [`trace_overlap`](#trace_overlap) | `Complex<T>`, dimensionless | `d`, unitary `u`, `v` | `Tr(U^dagger V)` |
-| [`unitarity_defect`](#unitarity_defect) | `T`, dimensionless | `d`, `u` (any finite entries) | largest part of `U^dagger U - I` |
+- [`rx`](#rx): returns `Mat2`, dimensionless; inputs `theta` (rad). Rotation about X.
+- [`ry`](#ry): returns `Mat2`, dimensionless; inputs `theta` (rad). Rotation about Y.
+- [`rz`](#rz): returns `Mat2`, dimensionless; inputs `theta` (rad). Rotation about Z.
+- [`u3`](#u3): returns `Mat2`, dimensionless; inputs `theta`, `phi`, `lambda` (rad). The `U3` gate.
+- [`canonical_gate`](#canonical_gate): returns `Mat4`, dimensionless; inputs `a`, `b`, `c` (rad). `exp(i (a XX + b YY + c ZZ))`.
+- [`kron`](#kron): returns `Mat4`, dimensionless; inputs two `Mat2`, dimensionless. Kronecker (tensor) product.
+- [`zyz_angles`](#zyz_angles): returns `EulerAngles`: angles and phase (rad); inputs unitary `Mat2`. ZYZ Euler decomposition.
+- [`zxz_angles`](#zxz_angles): returns `EulerAngles`: angles and phase (rad); inputs unitary `Mat2`. ZXZ Euler decomposition.
+- [`u3_angles`](#u3_angles): returns `EulerAngles`: angles and phase (rad); inputs unitary `Mat2`. Parameters of `U3`.
+- [`kak_decompose`](#kak_decompose): returns `KakDecomposition`: phase and `c` (rad), four `Mat2`; inputs unitary `Mat4`. KAK (Cartan) decomposition.
+- [`weyl_coordinates`](#weyl_coordinates): returns `[T; 3]` (rad); inputs unitary `Mat4`. `pi/4 >= c0 >= c1 >= |c2|`.
+- [`weyl_chamber`](#weyl_chamber): returns `ChamberReduction`: coordinates (rad) and steps; inputs four magic-basis phases (rad). Reduction to the Weyl chamber.
+- [`makhlin_invariants`](#makhlin_invariants): returns `[T; 3]`, dimensionless; inputs unitary `Mat4`. Makhlin local invariants.
+- [`makhlin_from_weyl`](#makhlin_from_weyl): returns `[T; 3]`, dimensionless; inputs `c`: three Weyl coordinates (rad). Invariants from coordinates.
+- [`kron_factor`](#kron_factor): returns `LocalFactors`: phase (rad), two `Mat2`; inputs unitary `Mat4` that is a product. Factors of a tensor product.
+- [`special_unitary`](#special_unitary): returns `(Mat4, T)`: matrix and phase (rad); inputs unitary `Mat4`. Determinant-1 part.
+- [`magic_basis`](#magic_basis): returns `Mat4`, dimensionless; inputs `Mat4`. `Q^dagger u Q`.
+- [`from_magic_basis`](#from_magic_basis): returns `Mat4`, dimensionless; inputs `Mat4`. `Q y Q^dagger`.
+- [`symmetric_unitary_eigen`](#symmetric_unitary_eigen): returns `SymmetricEigen`: phases (rad), real matrix; inputs symmetric unitary `Mat4`. Joint Jacobi method.
+- [`process_fidelity`](#process_fidelity): returns `T`, dimensionless; inputs `d`, unitary `u`, `v`. Process (entanglement) fidelity.
+- [`average_gate_fidelity`](#average_gate_fidelity): returns `T`, dimensionless; inputs `d`, unitary `u`, `v`. Average gate fidelity.
+- [`average_gate_infidelity`](#average_gate_infidelity): returns `T`, dimensionless; inputs `d`, unitary `u`, `v`. 1 minus the fidelity, stable form.
+- [`frobenius_distance`](#frobenius_distance): returns `T`, dimensionless; inputs `d`, unitary `u`, `v`. Frobenius norm of `U - V`.
+- [`phase_invariant_distance`](#phase_invariant_distance): returns `T`, dimensionless; inputs `d`, unitary `u`, `v`. Distance up to a global phase.
+- [`trace_overlap`](#trace_overlap): returns `Complex<T>`, dimensionless; inputs `d`, unitary `u`, `v`. `Tr(U^dagger V)`.
+- [`unitarity_defect`](#unitarity_defect): returns `T`, dimensionless; inputs `d`, `u` (any finite entries). Largest part of `U^dagger U - I`.
 
-| [`frobenius_distance_batch`](#frobenius_distance_batch) | results in `out`, dimensionless | `d`, lists of `u`, `v` | distance for each pair |
-| [`trace_overlap_batch`](#trace_overlap_batch) | complex results in `out`, dimensionless | `d`, lists of `u`, `v` | overlap for each pair |
-| [`kron_batch`](#kron_batch) | `Mat4` results in `out`, dimensionless | lists of `Mat2` pairs | Kronecker product for each pair |
-| [`batch_kernel`](#batch_kernel) | kernel name | none | returns `"scalar"` |
-| [`force_scalar_kernel`](#force_scalar_kernel) | none | `on` flag | forces the scalar kernel |
+- [`frobenius_distance_batch`](#frobenius_distance_batch): returns results in `out`, dimensionless; inputs `d`, lists of `u`, `v`. Distance for each pair.
+- [`trace_overlap_batch`](#trace_overlap_batch): returns complex results in `out`, dimensionless; inputs `d`, lists of `u`, `v`. Overlap for each pair.
+- [`kron_batch`](#kron_batch): returns `Mat4` results in `out`, dimensionless; inputs lists of `Mat2` pairs. Kronecker product for each pair.
+- [`batch_kernel`](#batch_kernel): returns kernel name; inputs none. Returns `"scalar"`.
+- [`force_scalar_kernel`](#force_scalar_kernel): returns none; inputs `on` flag. Forces the scalar kernel.
 
 The module `ricemath_unitary::euler_zxz` also has `xyx_angles`, `xzx_angles` and `yzy_angles`.
 They calculate XYX, XZX and YZY Euler angles in radians of a unitary `Mat2`.
@@ -504,7 +503,8 @@ The crate root does not re-export them.
 - **Call:**
 
   ```rust
-  pub fn from_magic_basis<T: Float>(y: &Mat4<T>) -> Result<Mat4<T>, Error>
+  pub fn from_magic_basis<T: Float>(y: &Mat4<T>)
+      -> Result<Mat4<T>, Error>
   ```
 
 - **Inputs:**
@@ -565,7 +565,11 @@ The crate root does not re-export them.
 - **Example:**
 
   ```rust
-  use ricemath_unitary::{canonical_gate, magic_basis, symmetric_unitary_eigen};
+  use ricemath_unitary::{
+      canonical_gate,
+      magic_basis,
+      symmetric_unitary_eigen,
+  };
 
   let g = canonical_gate(0.5_f64, 0.25, -0.125).unwrap();
   let m = magic_basis(&g).unwrap();
@@ -654,7 +658,12 @@ The crate root does not re-export them.
 
   let target = ry(0.5_f64).unwrap();
   let actual = ry(0.25_f64).unwrap();
-  let t = trace_overlap(2, target.as_flattened(), actual.as_flattened()).unwrap();
+  let t =
+      trace_overlap(
+          2,
+          target.as_flattened(),
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6} {:.6}", t.re, t.im);
   ```
 
@@ -697,7 +706,12 @@ The crate root does not re-export them.
 
   let target = ry(0.5_f64).unwrap();
   let actual = ry(0.25_f64).unwrap();
-  let x = process_fidelity(2, target.as_flattened(), actual.as_flattened()).unwrap();
+  let x =
+      process_fidelity(
+          2,
+          target.as_flattened(),
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
@@ -740,7 +754,12 @@ The crate root does not re-export them.
 
   let target = ry(0.5_f64).unwrap();
   let actual = ry(0.25_f64).unwrap();
-  let x = average_gate_fidelity(2, target.as_flattened(), actual.as_flattened()).unwrap();
+  let x =
+      average_gate_fidelity(
+          2,
+          target.as_flattened(),
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
@@ -783,7 +802,12 @@ The crate root does not re-export them.
 
   let target = ry(0.5_f64).unwrap();
   let actual = ry(0.25_f64).unwrap();
-  let x = average_gate_infidelity(2, target.as_flattened(), actual.as_flattened()).unwrap();
+  let x =
+      average_gate_infidelity(
+          2,
+          target.as_flattened(),
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
@@ -826,7 +850,12 @@ The crate root does not re-export them.
 
   let target = ry(0.5_f64).unwrap();
   let actual = ry(0.25_f64).unwrap();
-  let x = frobenius_distance(2, target.as_flattened(), actual.as_flattened()).unwrap();
+  let x =
+      frobenius_distance(
+          2,
+          target.as_flattened(),
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
@@ -869,7 +898,12 @@ The crate root does not re-export them.
 
   let target = ry(0.5_f64).unwrap();
   let actual = ry(0.25_f64).unwrap();
-  let x = phase_invariant_distance(2, target.as_flattened(), actual.as_flattened()).unwrap();
+  let x =
+      phase_invariant_distance(
+          2,
+          target.as_flattened(),
+          actual.as_flattened(),
+      ).unwrap();
   println!("{:.6}", x);
   ```
 
@@ -915,7 +949,13 @@ The crate root does not re-export them.
 
   let u = u3(0.5_f64, 0.25, -0.125).unwrap();
   let e = zyz_angles(&u).unwrap();
-  println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase);
+  println!(
+      "{:.6} {:.6} {:.6} {:.6}",
+      e.theta,
+      e.phi,
+      e.lambda,
+      e.phase,
+  );
   ```
 
   ```text
@@ -931,7 +971,8 @@ The crate root does not re-export them.
 - **Call:**
 
   ```rust
-  pub fn u3_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error>
+  pub fn u3_angles<T: Float>(u: &Mat2<T>)
+      -> Result<EulerAngles<T>, Error>
   ```
 
 - **Inputs:**
@@ -951,7 +992,13 @@ The crate root does not re-export them.
 
   let u = u3(0.5_f64, 0.25, -0.125).unwrap();
   let e = u3_angles(&u).unwrap();
-  println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase);
+  println!(
+      "{:.6} {:.6} {:.6} {:.6}",
+      e.theta,
+      e.phi,
+      e.lambda,
+      e.phase,
+  );
   ```
 
   ```text
@@ -989,7 +1036,13 @@ The crate root does not re-export them.
 
   let u = u3(0.5_f64, 0.25, -0.125).unwrap();
   let e = zxz_angles(&u).unwrap();
-  println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase);
+  println!(
+      "{:.6} {:.6} {:.6} {:.6}",
+      e.theta,
+      e.phi,
+      e.lambda,
+      e.phase,
+  );
   ```
 
   ```text
@@ -1057,7 +1110,8 @@ The crate root does not re-export them.
 - **Call:**
 
   ```rust
-  pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error>
+  pub fn weyl_coordinates<T: Float>(u: &Mat4<T>)
+      -> Result<[T; 3], Error>
   ```
 
 - **Inputs:**

@@ -261,7 +261,7 @@ fn readme_example_zyz_angles() {
 
     let u = u3(0.5_f64, 0.25, -0.125).unwrap();
     let e = zyz_angles(&u).unwrap();
-    println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase);
+    println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase,);
     check("### `zyz_angles`\n", "\n### ", 0);
 }
 
@@ -271,7 +271,7 @@ fn readme_example_u3_angles() {
 
     let u = u3(0.5_f64, 0.25, -0.125).unwrap();
     let e = u3_angles(&u).unwrap();
-    println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase);
+    println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase,);
     check("### `u3_angles`\n", "\n### ", 0);
 }
 
@@ -281,7 +281,7 @@ fn readme_example_zxz_angles() {
 
     let u = u3(0.5_f64, 0.25, -0.125).unwrap();
     let e = zxz_angles(&u).unwrap();
-    println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase);
+    println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase,);
     check("### `zxz_angles`\n", "\n### ", 0);
 }
 
@@ -377,9 +377,15 @@ fn flat(text: &str) -> String {
     lines.collect::<Vec<_>>().join("\n")
 }
 
+/// Layout does not matter for the README: a line may be broken at 72 characters.
+fn squash(text: &str) -> String {
+    let text: String = text.split_whitespace().collect();
+    text.replace(",)", ")").replace(",}", "}")
+}
+
 #[test]
 fn every_readme_rust_block_is_a_test() {
-    let tests = flat(THIS);
+    let tests = squash(THIS);
     // The Call blocks of the function sections show a signature: they are not programs.
     let blocks: Vec<&str> = README
         .split("```rust\n")
@@ -391,7 +397,7 @@ fn every_readme_rust_block_is_a_test() {
     // Two quick start programs, 26 function examples, the error example and the f32 example.
     assert_eq!(blocks.len(), 30);
     for block in blocks {
-        let body = flat(block.split("```").next().unwrap());
+        let body = squash(block.split("```").next().unwrap());
         assert!(tests.contains(&body), "block without a test:\n{body}");
     }
 }
@@ -429,13 +435,13 @@ fn function_index_lists_every_root_function() {
             if name.starts_with(|c: char| c.is_ascii_lowercase()) {
                 count += 1;
                 assert!(
-                    index.contains(&format!("\n| [`{name}`](#{name}) |")),
+                    index.contains(&format!("\n- [`{name}`](#{name}): returns ")),
                     "{name}"
                 );
             }
         }
     }
-    let rows = index.lines().filter(|l| l.starts_with("| [`")).count();
+    let rows = index.lines().filter(|l| l.starts_with("- [`")).count();
     assert_eq!(rows, count);
 }
 
