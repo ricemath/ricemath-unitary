@@ -71,7 +71,8 @@ fn readme_quick_start_error() {
     fn main() {
         // A NaN angle is not a valid input.
         match rx(f64::NAN) {
-            Err(Error::InvalidInput { name, reason }) => println!("{name}: {reason}"),
+            Err(Error::InvalidInput { name, reason }) =>
+            println!("{name}: {reason}"),
             _ => println!("no input error"),
         }
     }
@@ -168,7 +169,11 @@ fn readme_example_from_magic_basis() {
 
 #[test]
 fn readme_example_symmetric_unitary_eigen() {
-    use ricemath_unitary::{canonical_gate, magic_basis, symmetric_unitary_eigen};
+    use ricemath_unitary::{
+    canonical_gate,
+    magic_basis,
+    symmetric_unitary_eigen,
+    };
 
     let g = canonical_gate(0.5_f64, 0.25, -0.125).unwrap();
     let m = magic_basis(&g).unwrap();
@@ -195,7 +200,12 @@ fn readme_example_trace_overlap() {
 
     let target = ry(0.5_f64).unwrap();
     let actual = ry(0.25_f64).unwrap();
-    let t = trace_overlap(2, target.as_flattened(), actual.as_flattened()).unwrap();
+    let t =
+    trace_overlap(
+    2,
+    target.as_flattened(),
+    actual.as_flattened()).unwrap(,
+    );
     println!("{:.6} {:.6}", t.re, t.im);
     check("### `trace_overlap`\n", "\n### ", 0);
 }
@@ -206,7 +216,12 @@ fn readme_example_process_fidelity() {
 
     let target = ry(0.5_f64).unwrap();
     let actual = ry(0.25_f64).unwrap();
-    let x = process_fidelity(2, target.as_flattened(), actual.as_flattened()).unwrap();
+    let x =
+    process_fidelity(
+    2,
+    target.as_flattened(),
+    actual.as_flattened()).unwrap(,
+    );
     println!("{:.6}", x);
     check("### `process_fidelity`\n", "\n### ", 0);
 }
@@ -217,7 +232,12 @@ fn readme_example_average_gate_fidelity() {
 
     let target = ry(0.5_f64).unwrap();
     let actual = ry(0.25_f64).unwrap();
-    let x = average_gate_fidelity(2, target.as_flattened(), actual.as_flattened()).unwrap();
+    let x =
+    average_gate_fidelity(
+    2,
+    target.as_flattened(),
+    actual.as_flattened()).unwrap(,
+    );
     println!("{:.6}", x);
     check("### `average_gate_fidelity`\n", "\n### ", 0);
 }
@@ -228,7 +248,12 @@ fn readme_example_average_gate_infidelity() {
 
     let target = ry(0.5_f64).unwrap();
     let actual = ry(0.25_f64).unwrap();
-    let x = average_gate_infidelity(2, target.as_flattened(), actual.as_flattened()).unwrap();
+    let x =
+    average_gate_infidelity(
+    2,
+    target.as_flattened(),
+    actual.as_flattened()).unwrap(,
+    );
     println!("{:.6}", x);
     check("### `average_gate_infidelity`\n", "\n### ", 0);
 }
@@ -239,7 +264,12 @@ fn readme_example_frobenius_distance() {
 
     let target = ry(0.5_f64).unwrap();
     let actual = ry(0.25_f64).unwrap();
-    let x = frobenius_distance(2, target.as_flattened(), actual.as_flattened()).unwrap();
+    let x =
+    frobenius_distance(
+    2,
+    target.as_flattened(),
+    actual.as_flattened()).unwrap(,
+    );
     println!("{:.6}", x);
     check("### `frobenius_distance`\n", "\n### ", 0);
 }
@@ -250,7 +280,12 @@ fn readme_example_phase_invariant_distance() {
 
     let target = ry(0.5_f64).unwrap();
     let actual = ry(0.25_f64).unwrap();
-    let x = phase_invariant_distance(2, target.as_flattened(), actual.as_flattened()).unwrap();
+    let x =
+    phase_invariant_distance(
+    2,
+    target.as_flattened(),
+    actual.as_flattened()).unwrap(,
+    );
     println!("{:.6}", x);
     check("### `phase_invariant_distance`\n", "\n### ", 0);
 }
@@ -261,7 +296,13 @@ fn readme_example_zyz_angles() {
 
     let u = u3(0.5_f64, 0.25, -0.125).unwrap();
     let e = zyz_angles(&u).unwrap();
-    println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase);
+    println!(
+    "{:.6} {:.6} {:.6} {:.6}",
+    e.theta,
+    e.phi,
+    e.lambda,
+    e.phase,
+    );
     check("### `zyz_angles`\n", "\n### ", 0);
 }
 
@@ -271,7 +312,13 @@ fn readme_example_u3_angles() {
 
     let u = u3(0.5_f64, 0.25, -0.125).unwrap();
     let e = u3_angles(&u).unwrap();
-    println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase);
+    println!(
+    "{:.6} {:.6} {:.6} {:.6}",
+    e.theta,
+    e.phi,
+    e.lambda,
+    e.phase,
+    );
     check("### `u3_angles`\n", "\n### ", 0);
 }
 
@@ -281,7 +328,13 @@ fn readme_example_zxz_angles() {
 
     let u = u3(0.5_f64, 0.25, -0.125).unwrap();
     let e = zxz_angles(&u).unwrap();
-    println!("{:.6} {:.6} {:.6} {:.6}", e.theta, e.phi, e.lambda, e.phase);
+    println!(
+    "{:.6} {:.6} {:.6} {:.6}",
+    e.theta,
+    e.phi,
+    e.lambda,
+    e.phase,
+    );
     check("### `zxz_angles`\n", "\n### ", 0);
 }
 
