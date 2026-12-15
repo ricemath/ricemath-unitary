@@ -7,7 +7,9 @@ mod common;
 #[test]
 fn measured_table_has_all_cases() {
     let doc = std::fs::read_to_string("docs/benchmarks.md").unwrap();
-    assert!(doc.contains("| Function | Type | Elements | Scalar loop (us) | Scalar batch (us) | SIMD batch (us) |"));
+    assert!(doc.contains(
+        "| Function | Type | Elements | Scalar loop (us) | Scalar batch (us) | SIMD batch (us) |"
+    ));
     let rows: Vec<_> = doc.lines().filter(|line| line.starts_with("| ")).collect();
     assert_eq!(rows.len(), 19);
     for function in ["frobenius_distance", "trace_overlap", "kron"] {
@@ -40,8 +42,9 @@ fn readme_explains_simd_bits() {
 #[cfg(feature = "simd")]
 mod measure {
     use core::hint::black_box;
+    use core::time::Duration;
     use std::io::{self, Write};
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
 
     use ricemath_unitary::{
         Complex, Error, Float, batch_kernel, force_scalar_kernel, frobenius_distance,
@@ -69,27 +72,25 @@ mod measure {
         a.max(b.min(c)).min(b.max(c))
     }
 
-    fn row(
-        name: &str,
-        float: &str,
-        n: usize,
-        mut run: impl FnMut(bool),
-    ) -> io::Result<()> {
+    fn row(name: &str, float: &str, n: usize, mut run: impl FnMut(bool)) -> io::Result<()> {
         force_scalar_kernel(true);
         let scalar = time(|| run(false));
         let batch = time(|| run(true));
         force_scalar_kernel(false);
         let simd = time(|| run(true));
-        writeln!(io::stdout().lock(), "| {name} | {float} | {n} | {scalar:.3} | {batch:.3} | {simd:.3} |")
+        writeln!(
+            io::stdout().lock(),
+            "| {name} | {float} | {n} | {scalar:.3} | {batch:.3} | {simd:.3} |"
+        )
     }
 
-    fn floats<T: Float>(float: &str) -> Result<(), Box<dyn std::error::Error>> {
+    fn floats<T: Float>(float: &str) -> Result<(), Box<dyn core::error::Error>> {
         for n in [64, 1_000, 100_000] {
             let a: Vec<_> = (0..n)
-                .map(|i| ry(T::from_f64(f64::from(u32::try_from(i % 17).unwrap()) / 32.0)))
+                .map(|i| ry(T::from_usize(i % 17) / T::from_f64(32.0)))
                 .collect::<Result<_, _>>()?;
             let b: Vec<_> = (0..n)
-                .map(|i| rz(T::from_f64(f64::from(u32::try_from(i % 13).unwrap()) / 16.0)))
+                .map(|i| rz(T::from_usize(i % 13) / T::from_f64(16.0)))
                 .collect::<Result<_, _>>()?;
             let u: Vec<_> = a.iter().flatten().flatten().copied().collect();
             let v: Vec<_> = b.iter().flatten().flatten().copied().collect();
@@ -97,9 +98,11 @@ mod measure {
             row("frobenius_distance", float, n, |batch| {
                 let (u, v) = (black_box(&u), black_box(&v));
                 if batch {
-                    frobenius_distance_batch(2, u, v, &mut distances).unwrap();
+                    assert!(frobenius_distance_batch(2, u, v, &mut distances).is_ok());
                 } else {
-                    for ((x, y), out) in u.chunks_exact(4).zip(v.chunks_exact(4)).zip(&mut distances) {
+                    for ((x, y), out) in
+                        u.chunks_exact(4).zip(v.chunks_exact(4)).zip(&mut distances)
+                    {
                         *out = frobenius_distance(2, x, y);
                     }
                 }
@@ -109,19 +112,25 @@ mod measure {
             row("trace_overlap", float, n, |batch| {
                 let (u, v) = (black_box(&u), black_box(&v));
                 if batch {
-                    trace_overlap_batch(2, u, v, &mut overlaps).unwrap();
+                    assert!(trace_overlap_batch(2, u, v, &mut overlaps).is_ok());
                 } else {
-                    for ((x, y), out) in u.chunks_exact(4).zip(v.chunks_exact(4)).zip(&mut overlaps) {
+                    for ((x, y), out) in u.chunks_exact(4).zip(v.chunks_exact(4)).zip(&mut overlaps)
+                    {
                         *out = trace_overlap(2, x, y);
                     }
                 }
                 black_box(&overlaps);
             })?;
-            let mut products = vec![Err(Error::NoValue { reason: "not measured" }); n];
+            let mut products = vec![
+                Err(Error::NoValue {
+                    reason: "not measured"
+                });
+                n
+            ];
             row("kron", float, n, |batch| {
                 let (a, b) = (black_box(&a), black_box(&b));
                 if batch {
-                    kron_batch(a, b, &mut products).unwrap();
+                    assert!(kron_batch(a, b, &mut products).is_ok());
                 } else {
                     for ((x, y), out) in a.iter().zip(b).zip(&mut products) {
                         *out = kron(x, y);
@@ -135,10 +144,13 @@ mod measure {
 
     #[test]
     #[ignore = "manual release benchmark; see docs/benchmarks.md"]
-    fn benchmark() -> Result<(), Box<dyn std::error::Error>> {
+    fn benchmark() -> Result<(), Box<dyn core::error::Error>> {
         force_scalar_kernel(false);
         let selected = batch_kernel();
-        assert_ne!(selected, "scalar", "this run requires an available SIMD kernel");
+        assert_ne!(
+            selected, "scalar",
+            "this run requires an available SIMD kernel"
+        );
         writeln!(io::stdout().lock(), "Kernel: {selected}")?;
         floats::<f32>("f32")?;
         floats::<f64>("f64")?;
