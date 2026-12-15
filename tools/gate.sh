@@ -467,4 +467,8 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_unitary.xll target/xll/fixture_results.tsv tests/fixtures
+step "ARM64 prerequisite regression tests"
+node --test tests/neon_gate.mjs
+step "ARM64 NEON: optimized rounding stress test under QEMU"
+cargo test --offline --locked $J --release --target aarch64-unknown-linux-gnu --features simd --test batch stress_lanes_both_floats -- --test-threads=1
 printf '\nGATE GREEN\n'
