@@ -242,15 +242,27 @@ fn kernel_is_scalar() {
 
 /// Entries that stress the bits: signs, zeros, tiny, huge (overflow) and a bad entry.
 fn stress<T: Float>() -> Vec<Mat2<T>> {
-    let v = [0.0, -0.0, 1.0, -1.5, 0.1, 1e-30, 3e38, -2e38, 7.25];
-    (0..40)
+    let v = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        T::from_f64(-1.5),
+        T::from_f64(0.1),
+        T::from_f64(1e-30),
+        T::from_f64(3e38),
+        T::from_f64(-2e38),
+        T::from_f64(7.25),
+        T::ONE + T::EPSILON,
+        T::ONE - T::EPSILON,
+        T::from_f64(1e-40),
+        T::from_f64(2e-308),
+        T::from_f64(1e300),
+        T::INFINITY,
+        -T::INFINITY,
+    ];
+    (0..65)
         .map(|k| {
-            let z = |i: usize| {
-                Complex::new(
-                    T::from_f64(v[(k * 3 + i) % 9]),
-                    T::from_f64(v[(k + 5 * i) % 9]),
-                )
-            };
+            let z = |i: usize| Complex::new(v[(k * 3 + i) % v.len()], v[(k + 5 * i) % v.len()]);
             let mut m = [[z(0), z(1)], [z(2), z(3)]];
             if k % 13 == 12 {
                 m[1][0] = Complex::new(T::NAN, T::ONE);
@@ -293,9 +305,18 @@ fn stress_lanes_both_floats() {
 #[test]
 fn kernel_names_and_forced_scalar() {
     use ricemath_unitary::force_scalar_kernel;
-    let avx2 = std::arch::is_x86_feature_detected!("avx2");
+    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    let expected = if std::arch::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    #[cfg(target_arch = "aarch64")]
+    let expected = "neon";
+    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
+    let expected = "scalar";
     force_scalar_kernel(false);
-    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    assert_eq!(batch_kernel(), expected);
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     kron_lanes::<f64>();

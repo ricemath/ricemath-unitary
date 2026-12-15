@@ -8,6 +8,8 @@ use core::sync::atomic::{AtomicBool, Ordering};
 
 use crate::types::{Mat2, Mat4};
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
@@ -30,21 +32,34 @@ pub(crate) fn avx2() -> bool {
     }
 }
 
-/// The AVX2 `kron` of one lane in f64, or `None` for the scalar function.
+/// True when ARM64 NEON kernels are enabled and the scalar kernel is not forced.
+pub(crate) fn neon() -> bool {
+    cfg!(target_arch = "aarch64") && !FORCE_SCALAR.load(Ordering::Relaxed)
+}
+
+/// The SIMD `kron` of one lane in f64, or `None` for the scalar function.
 pub(crate) fn kron_f64(a: &Mat2<f64>, b: &Mat2<f64>) -> Option<Mat4<f64>> {
     #[cfg(target_arch = "x86_64")]
     if avx2() {
         return x86_64::kron_f64(a, b);
     }
+    #[cfg(target_arch = "aarch64")]
+    if neon() {
+        return aarch64::kron_f64(a, b);
+    }
     let _ = (a, b);
     None
 }
 
-/// The AVX2 `kron` of one lane in f32, or `None` for the scalar function.
+/// The SIMD `kron` of one lane in f32, or `None` for the scalar function.
 pub(crate) fn kron_f32(a: &Mat2<f32>, b: &Mat2<f32>) -> Option<Mat4<f32>> {
     #[cfg(target_arch = "x86_64")]
     if avx2() {
         return x86_64::kron_f32(a, b);
+    }
+    #[cfg(target_arch = "aarch64")]
+    if neon() {
+        return aarch64::kron_f32(a, b);
     }
     let _ = (a, b);
     None

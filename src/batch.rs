@@ -49,7 +49,7 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the kernel that the batch functions use: `"scalar"`, or `"avx2"` with the
-/// feature `simd` on a processor with AVX2.
+/// feature `simd` on a processor with AVX2, or `"neon"` on ARM64.
 ///
 /// # Usage
 ///
@@ -58,7 +58,7 @@ impl core::error::Error for BatchError {}
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_unitary::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_unitary::batch_kernel()));
 /// ```
 ///
 /// # See also
