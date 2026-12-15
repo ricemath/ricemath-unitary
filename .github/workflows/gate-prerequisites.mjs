@@ -230,17 +230,19 @@ test("failing cargo fails the crates.io step", () => {
   assert.ok(r.stderr.includes("cargo package --list failed"), r.stderr);
 });
 
-test("release workflow publishes on tags only, with trusted publishing", () => {
-  const workflow = readFileSync(resolve(".github/workflows/release.yml"), "utf8");
+const TOKEN_STEP = "      - if: steps.exists.outputs.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}";
+
+function checkRelease(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\n/m);
-  assert.ok(!workflow.includes("secrets."));
   assert.ok(!workflow.includes("pull_request"));
-  assert.match(workflow, /^# This file has never run\./);
+  assert.ok(!workflow.includes("id-token"));
+  assert.ok(!workflow.includes("crates-io-auth-action"));
   const [check, publish] = workflow.split(/^  publish-crate:$/m);
   assert.ok(publish, "job publish-crate exists");
-  assert.ok(!check.includes("id-token"));
-  assert.equal(publish.match(/id-token: write/g).length, 1);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1, "secrets. occurs exactly once");
+  assert.ok(!check.includes("secrets."));
+  assert.ok(publish.includes(TOKEN_STEP), "token only in env of the cargo publish step");
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(check, /- run: bash \.github\/workflows\/gate-setup\.sh\n      - run: nice -n 10 tools\/gate\.sh/);
@@ -248,11 +250,25 @@ test("release workflow publishes on tags only, with trusted publishing", () => {
   assert.match(check, /cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists/);
   assert.match(publish, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-unitary/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n        if: steps\.exists\.outputs\.found == 'false'\n        id: auth/);
-  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
   const actions = [...workflow.matchAll(/uses: (.*)/g)].map((match) => match[1]);
-  assert.equal(actions.length, 5);
+  assert.equal(actions.length, 4);
   for (const action of actions) assert.match(action, /^[a-z-]+\/[a-z-]+@[0-9a-f]{40} # v[0-9.]+$/);
+}
+
+const RELEASE = () => readFileSync(resolve(".github/workflows/release.yml"), "utf8");
+
+test("release workflow publishes on tags only, with the organisation token", () => {
+  checkRelease(RELEASE());
+});
+
+test("release workflow with the token at job level fails the check", () => {
+  const w = RELEASE().replace("    environment: crates-io\n", "    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n");
+  assert.throws(() => checkRelease(w));
+});
+
+test("release workflow with the token in a second step fails the check", () => {
+  const w = `${RELEASE()}      - run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ secrets.CARGO_REGISTRY_TOKEN }}\n`;
+  assert.throws(() => checkRelease(w));
 });
 
 // Given the offline gate, when setup runs, then every lockfile is fetched.
