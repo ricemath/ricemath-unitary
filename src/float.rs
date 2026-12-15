@@ -54,6 +54,12 @@ pub trait Float:
     /// The number of significand bits, the hidden bit included (24 or 53).
     const MANTISSA_DIGITS: u32;
 
+    /// The AVX2 kernel of [`kron`](crate::kron) for one lane, or `None` for the scalar function.
+    #[doc(hidden)]
+    fn kron_simd(_a: &crate::Mat2<Self>, _b: &crate::Mat2<Self>) -> Option<crate::Mat4<Self>> {
+        None
+    }
+
     /// The value nearest to `v`.
     fn from_f64(v: f64) -> Self;
     /// The value of an unsigned integer (exact for `f64`; nearest for `f32` when `v > 2^24`).
@@ -193,6 +199,10 @@ impl Float for f32 {
     fn to_f64(self) -> f64 {
         f64::from(self)
     }
+    #[cfg(feature = "simd")]
+    fn kron_simd(a: &crate::Mat2<f32>, b: &crate::Mat2<f32>) -> Option<crate::Mat4<f32>> {
+        crate::simd::kron_f32(a, b)
+    }
 }
 
 impl Float for f64 {
@@ -213,6 +223,10 @@ impl Float for f64 {
     #[inline]
     fn to_f64(self) -> f64 {
         self
+    }
+    #[cfg(feature = "simd")]
+    fn kron_simd(a: &crate::Mat2<f64>, b: &crate::Mat2<f64>) -> Option<crate::Mat4<f64>> {
+        crate::simd::kron_f64(a, b)
     }
 }
 
