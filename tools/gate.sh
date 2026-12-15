@@ -156,6 +156,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: function sections, plain words, Languages line, footer, banned text"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public functions have Usage, Examples, See also and applicable Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -278,7 +282,7 @@ wheels=(target/wheels/*.whl)
 [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
 wheel_file="$PWD/${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmathunitary-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathunitary-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel is not an abi3 pyo3 wheel: $wheel_file" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
@@ -317,7 +321,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
   test "$(go list -m)" = ricemath.com/unitary &&
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
@@ -347,6 +352,13 @@ cargo build --offline --locked $J --release -p ricemath-unitary-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-unitary-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" RICEMATH_UNITARY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball test"
+PERL_SRC=$(mktemp -d)
+PERL_OUT=$(mktemp -d)
+cp -R perl/. "$PERL_SRC/"
+(cd "$PERL_SRC" && perl Makefile.PL && make distcheck && make dist) || fail "perl dist build failed"
+tar -xzf "$PERL_SRC/Math-RiceMath-Unitary-v0.1.2.tar.gz" -C "$PERL_OUT"
+(cd "$PERL_OUT/Math-RiceMath-Unitary-v0.1.2" && perl Makefile.PL && RICEMATH_UNITARY_LIB="$OLDPWD/target/release/libricemath_unitary_capi.so" make test) || fail "standalone tarball test failed"
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"

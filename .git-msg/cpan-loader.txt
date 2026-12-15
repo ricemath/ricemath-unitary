@@ -1,0 +1,3 @@
+UNITARY-CPAN-FFI-LOADER-STANDALONE: cross-platform loader, CPAN metadata, standalone tarball test
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

@@ -114,8 +114,8 @@ func goFile(t *testing.T, name string) string {
 func TestGoReadmeHasTheSectionsInOrder(t *testing.T) {
 	readme := goFile(t, "README.md")
 	want := []string{
-		"# unitary", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"# unitary, for Go", "## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	badge := "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/unitary.svg)](https://pkg.go.dev/ricemath.com/unitary)"
 	if !strings.Contains(readme, badge) {
@@ -157,6 +157,9 @@ func fenceBlock(t *testing.T, doc, kind string) (lines []string, first int) {
 	all := strings.Split(doc, "\n")
 	for i, line := range all {
 		if line != "```"+kind {
+			continue
+		}
+		if kind == "go" && !strings.Contains(strings.Join(all[i:min(i+40, len(all))], "\n"), "func main() {") {
 			continue
 		}
 		for j := i + 1; j < len(all); j++ {
@@ -215,6 +218,9 @@ func TestGoDocumentsHaveValidLinks(t *testing.T) {
 				continue
 			}
 			target, _, _ = strings.Cut(target, "#")
+			if target == "" {
+				continue // a link inside the page
+			}
 			if strings.Contains(target, "://") || filepath.IsAbs(target) || strings.HasPrefix(target, "..") {
 				t.Errorf("go/%s: link %q is not relative to go/ or https", name, match[1])
 				continue

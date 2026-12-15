@@ -71,6 +71,7 @@ mod float;
 mod linalg;
 mod types;
 
+pub mod batch;
 pub mod chamber;
 pub mod distance;
 pub mod euler_zxz;
@@ -85,6 +86,9 @@ pub mod special;
 pub mod symunitary;
 pub mod weyl;
 
+pub use batch::{
+    BatchError, batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch,
+};
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
@@ -115,11 +119,11 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert_eq!(super::VERSION, "0.1.1");
-        assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.1\n"));
+        assert_eq!(super::VERSION, "0.1.2");
+        assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.2\n"));
         assert!(
             include_str!("../Cargo.lock")
-                .contains("name = \"ricemath-unitary\"\nversion = \"0.1.1\"\n")
+                .contains("name = \"ricemath-unitary\"\nversion = \"0.1.2\"\n")
         );
     }
 }
