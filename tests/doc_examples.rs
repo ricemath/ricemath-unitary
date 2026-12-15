@@ -373,14 +373,19 @@ fn readme_handle_errors() {
 
 /// The text without indentation and empty lines, so a block matches its test body.
 fn flat(text: &str) -> String {
-    // Layout does not matter: a README line may be broken at 72 characters, rustfmt may join it.
+    let lines = text.lines().map(str::trim).filter(|l| !l.is_empty());
+    lines.collect::<Vec<_>>().join("\n")
+}
+
+/// Layout does not matter for the README: a line may be broken at 72 characters.
+fn squash(text: &str) -> String {
     let text: String = text.split_whitespace().collect();
     text.replace(",)", ")").replace(",}", "}")
 }
 
 #[test]
 fn every_readme_rust_block_is_a_test() {
-    let tests = flat(THIS);
+    let tests = squash(THIS);
     // The Call blocks of the function sections show a signature: they are not programs.
     let blocks: Vec<&str> = README
         .split("```rust\n")
@@ -392,7 +397,7 @@ fn every_readme_rust_block_is_a_test() {
     // Two quick start programs, 26 function examples, the error example and the f32 example.
     assert_eq!(blocks.len(), 30);
     for block in blocks {
-        let body = flat(block.split("```").next().unwrap());
+        let body = squash(block.split("```").next().unwrap());
         assert!(tests.contains(&body), "block without a test:\n{body}");
     }
 }
