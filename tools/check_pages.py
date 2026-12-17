@@ -38,7 +38,10 @@ BANNED = (
     *("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"),
     *("route O", "route X", "not yet published", "names no overlap"),
 )
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md"]
+PAGES = [
+    *("README.md", "python/README.md", "wasm/js/README.md"),
+    *("go/README.md", "r/README.md", "cobol/README.md"),
+]
 GLOBS = ["docs/*.md", "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
 LABEL = "**In plain words:**"
