@@ -1,0 +1,7 @@
+# UNITARY-COBOL-BINDING-IN-COBOL-DIRECTORY
+
+Will add a GnuCOBOL binding under cobol/ over capi/include/ricemath_unitary.h: copybooks for structs, status codes and constants, CALL each C function, COMP-2/COMP-1 for float types, BY VALUE for scalars, PROCEDURE-POINTER callbacks where possible. Tests replay repository fixtures. Gate script requires cobc (GnuCOBOL 3+). User page cobol/README.md wired into check_pages like the other language pages.
+
+Why: owner request 2026-12-16; cobc 3.2 is installed and permitted. Write from the header and this repo only. No GPL. No push.
+
+Next: read AGENTS.md, PLAN.md, the header, python/ and go/ layout, gate.sh, and check cobc --version.
