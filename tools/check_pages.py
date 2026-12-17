@@ -10,7 +10,7 @@ UC = BASE + "docs/pages/under-construction.md#"
 MARK = "<!-- user-page -->"
 _LANGS = (
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
-    "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=#r;Perl=docs/perl.md;"
+    "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=r/README.md;Perl=docs/perl.md;"
     "Java=#java;Ada=#ada;Kotlin=#kotlin;Fortran=#fortran;MATLAB and Octave=docs/matlab.md;"
     "C# and .NET=#csharp;Excel=docs/excel.md;PHP=#php;Swift=#swift;Visual Basic=#vb"
 )
@@ -37,7 +37,7 @@ BANNED = (
     *("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"),
     *("route O", "route X", "not yet published", "names no overlap"),
 )
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 GLOBS = ["docs/*.md", "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
 LABEL = "**In plain words:**"
