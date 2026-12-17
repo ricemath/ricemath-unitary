@@ -67,7 +67,7 @@ SKIP: {
 
 SKIP: {
     my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-    skip 'the module does not load', 1 if !$loaded;
+    skip 'the module does not load',           1 if !$loaded;
     skip 'Cargo.toml is not next to the dist', 1 if !-f $cargo;
     my ($version) = map { m{\Aversion\s*=\s*"([^"]+)"}x ? $1 : () } read_lines($cargo);
     is( $Math::RiceMath::Unitary::VERSION =~ s{\Av}{}rx,

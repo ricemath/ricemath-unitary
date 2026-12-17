@@ -77,12 +77,15 @@ SKIP: {
 }
 
 # Given the dist folder, when Changes is read, then it names the current version.
-my $version = $Math::RiceMath::Unitary::VERSION;
-$version =~ s{\Av}{}x;
-open my $ch, '<', "$Bin/../Changes" or die "cannot read Changes\n";
-my $changes = do { local $/ = undef; <$ch> };
-close $ch or die "cannot close Changes\n";
-like( $changes, qr{^v?\Q$version\E\b}mx, 'Changes names the version' );
+SKIP: {
+    skip "Math::RiceMath::Unitary does not load: $module_why", 1 if !$module_ok;
+    my $version = $Math::RiceMath::Unitary::VERSION;
+    $version =~ s{\Av}{}x;
+    open my $ch, '<', "$Bin/../Changes" or die "cannot read Changes\n";
+    my $changes = do { local $/ = undef; <$ch> };
+    close $ch or die "cannot close Changes\n";
+    like( $changes, qr{^v?\Q$version\E\b}mx, 'Changes names the version' );
+}
 
 done_testing;
 
