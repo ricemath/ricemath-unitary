@@ -78,7 +78,11 @@ NULL
   matrix(complex(real = odd, imaginary = even), nrow = n, ncol = n, byrow = TRUE)
 }
 
-.euler <- function(v) stats::setNames(v[1:4], c("theta", "phi", "lambda", "phase"))
+.euler <- function(v) {
+  x <- v[1:4]
+  names(x) <- c("theta", "phi", "lambda", "phase")
+  x
+}
 
 #' Load the C library from a file
 #'
