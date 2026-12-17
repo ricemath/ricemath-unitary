@@ -1,5 +1,5 @@
-      * Structs of the C library, single precision (COMP-1), for the _f32 functions.
-      * Each 01 item has the byte layout of the C struct of the same name.
+*> Structs of the C library, single precision (COMP-1), for the _f32 functions.
+*> Each 01 item has the byte layout of the C struct of the same name.
        01 RM-COMPLEX-F32.
           05 RM-COMPLEX-F32-RE COMP-1.
           05 RM-COMPLEX-F32-IM COMP-1.

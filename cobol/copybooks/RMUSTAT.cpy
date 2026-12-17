@@ -1,5 +1,5 @@
-      * Status codes, limits and flags of capi/include/ricemath_unitary.h.
-      * A status is 0, or kind + 256 * (position + 1), or the kind alone.
+*> Status codes, limits and flags of capi/include/ricemath_unitary.h.
+*> A status is 0, or kind + 256 * (position + 1), or the kind alone.
        78 RM-UNITARY-OK VALUE 0.
        78 RM-UNITARY-INVALID-INPUT VALUE 1.
        78 RM-UNITARY-NO-VALUE VALUE 2.

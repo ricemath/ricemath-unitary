@@ -1,6 +1,6 @@
-      * Structs of the C library, double precision (COMP-2).
-      * Each 01 item has the byte layout of the C struct of the same name.
-      * Matrices are row-major: RM-MAT2-M(row, column).
+*> Structs of the C library, double precision (COMP-2).
+*> Each 01 item has the byte layout of the C struct of the same name.
+*> Matrices are row-major: RM-MAT2-M(row, column).
        01 RM-ERROR-DETAIL.
           05 RM-DETAIL-CODE BINARY-LONG.
           05 RM-DETAIL-SET BINARY-LONG UNSIGNED.
