@@ -5,6 +5,15 @@ mod common;
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
 
+/// True when `python3` cannot start; the test then skips with a reason.
+fn python3_missing() -> bool {
+    let missing = Command::new("python3").arg("--version").output().is_err();
+    if missing {
+        eprintln!("skipped: python3 is not installed");
+    }
+    missing
+}
+
 const SECTIONS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
 fn check(source: &str) -> Output {
@@ -26,6 +35,9 @@ fn check(source: &str) -> Output {
 
 #[test]
 fn missing_sections_report_function_and_line() {
+    if python3_missing() {
+        return;
+    }
     // Given an undocumented public function, when checked, then all missing sections are reported.
     let result = check("pub fn missing() {}\n");
     assert_eq!(result.status.code(), Some(1));
@@ -39,6 +51,9 @@ fn missing_sections_report_function_and_line() {
 
 #[test]
 fn result_returns_require_errors_but_result_arguments_do_not() {
+    if python3_missing() {
+        return;
+    }
     // Given multiline Result returns, when checked, then Errors is required only for the return.
     for returned in ["Result<(), Error>", "core::result::Result<(), Error>"] {
         let source = format!("{SECTIONS}pub fn fallible(\nx: [T; 4])\n -> {returned}\n{{}}\n");
@@ -53,6 +68,9 @@ fn result_returns_require_errors_but_result_arguments_do_not() {
 
 #[test]
 fn attributes_and_const_methods_keep_their_docs() {
+    if python3_missing() {
+        return;
+    }
     // Given attached docs and nested attributes, when checked, then public methods pass.
     let source = format!(
         "impl C {{\n{SECTIONS}#[cfg_attr(feature = \"std\", must_use)]\n#[inline]\npub const fn new() -> Self {{}}\n}}"
@@ -64,6 +82,9 @@ fn attributes_and_const_methods_keep_their_docs() {
 
 #[test]
 fn unrelated_docs_comments_and_strings_do_not_count() {
+    if python3_missing() {
+        return;
+    }
     // Given comments, strings and detached docs, when checked, then only actual functions count.
     let source = "/* nested /* comment */\npub fn fake() {}\n*/\nconst S: &str = r##\"\npub fn fake() {}\n\"##;\npub(crate) fn internal() {}\n// pub fn fake() {}\n";
     assert!(check(source).status.success());
@@ -86,6 +107,9 @@ fn rx_states_numeric_policy_and_missing_locator() {
 
 #[test]
 fn crate_and_gate_enforce_function_documentation() {
+    if python3_missing() {
+        return;
+    }
     // Given the crate and gate, when checked, then section and broken-link checks are enabled.
     let result = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])

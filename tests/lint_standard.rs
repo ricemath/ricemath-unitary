@@ -3,9 +3,23 @@
 #[cfg(test)]
 mod common;
 
+use std::process::Command;
+
+/// True when `python3` cannot start; the test then skips with a reason.
+fn python3_missing() -> bool {
+    let missing = Command::new("python3").arg("--version").output().is_err();
+    if missing {
+        eprintln!("skipped: python3 is not installed");
+    }
+    missing
+}
+
 #[test]
 fn lint_standard_self_test() {
-    let output = std::process::Command::new("python3")
+    if python3_missing() {
+        return;
+    }
+    let output = Command::new("python3")
         .args(["-I", "tools/lint/check_lints.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
