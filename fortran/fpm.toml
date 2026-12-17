@@ -9,6 +9,7 @@ homepage = "https://github.com/ricemath/ricemath-unitary/tree/main/fortran"
 auto-executables = false
 auto-tests = true
 auto-examples = false
+link = ["ricemath_unitary_capi"]
 
 [library]
 source-dir = "src"

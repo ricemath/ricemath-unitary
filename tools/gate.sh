@@ -391,7 +391,7 @@ tar -xzf "$PERL_SRC/Math-RiceMath-Unitary-v0.1.1.tar.gz" -C "$PERL_OUT"
 (cd "$PERL_OUT/Math-RiceMath-Unitary-v0.1.1" && perl Makefile.PL && RICEMATH_UNITARY_LIB="$OLDPWD/target/release/libricemath_unitary_capi.so" make test) || fail "standalone tarball test failed"
 step "Fortran: fpm builds and tests fortran/ against the C library"
 FORTRAN_ROOT="$PWD"
-(cd fortran && RICEMATH_UNITARY_RESULTS="$FORTRAN_ROOT/target/perl/fixture_results.tsv" fpm test --link-flag "-L$FORTRAN_ROOT/target/release -lricemath_unitary_capi -Wl,-rpath,$FORTRAN_ROOT/target/release") || fail "Fortran tests failed"
+(cd fortran && RICEMATH_UNITARY_RESULTS="$FORTRAN_ROOT/target/perl/fixture_results.tsv" LIBRARY_PATH="$FORTRAN_ROOT/target/release" LD_LIBRARY_PATH="$FORTRAN_ROOT/target/release" fpm test) || fail "Fortran tests failed"
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
