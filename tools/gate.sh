@@ -27,7 +27,14 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-Rscript -e "library(testthat)" >/dev/null 2>&1 || fail "required R package testthat is missing"
+# A system R earlier on PATH has no testthat: prefer the R of $HOME/.local/rlang.
+R_CMD=R
+RSCRIPT=Rscript
+if [ -x "$HOME/.local/rlang/bin/Rscript" ]; then
+  R_CMD="$HOME/.local/rlang/bin/R"
+  RSCRIPT="$HOME/.local/rlang/bin/Rscript"
+fi
+"$RSCRIPT" -e "library(testthat)" >/dev/null 2>&1 || fail "required R package testthat is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
@@ -395,10 +402,10 @@ cmp capi/include/ricemath_unitary.h r/src/ricemath_unitary.h || fail "r/src/rice
 R_SRC=$(mktemp -d)
 R_LIB=$(mktemp -d)
 cp -R r/. "$R_SRC/"
-R CMD INSTALL --no-docs --library="$R_LIB" "$R_SRC" || fail "R package install failed"
+"$R_CMD" CMD INSTALL --library="$R_LIB" "$R_SRC" || fail "R package install failed"
 export RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so"
 export RICEMATH_UNITARY_RESULTS="$PWD/target/perl/fixture_results.tsv"
-R_LIBS="$R_LIB" Rscript -e 'library(testthat); library(ricemathunitary); res <- as.data.frame(test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE, package = "ricemathunitary", load_package = "installed")); if (sum(res$failed) > 0 || any(res$error)) quit(status = 1)' || fail "R tests failed"
+R_LIBS="$R_LIB" "$RSCRIPT" -e 'library(testthat); library(ricemathunitary); res <- as.data.frame(test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE, package = "ricemathunitary", load_package = "installed")); if (sum(res$failed) > 0 || any(res$error)) quit(status = 1)' || fail "R tests failed"
 unset RICEMATH_UNITARY_LIB RICEMATH_UNITARY_RESULTS
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
