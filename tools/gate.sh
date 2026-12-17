@@ -20,7 +20,7 @@ require_target() {
   printf '%s\n' "$installed" | grep -qx "$1" || fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -397,6 +397,9 @@ cp -R perl/. "$PERL_SRC/"
 (cd "$PERL_SRC" && perl Makefile.PL && make distcheck && make dist) || fail "perl dist build failed"
 tar -xzf "$PERL_SRC/Math-RiceMath-Unitary-v0.1.1.tar.gz" -C "$PERL_OUT"
 (cd "$PERL_OUT/Math-RiceMath-Unitary-v0.1.1" && perl Makefile.PL && RICEMATH_UNITARY_LIB="$OLDPWD/target/release/libricemath_unitary_capi.so" make test) || fail "standalone tarball test failed"
+step "Fortran: fpm builds and tests fortran/ against the C library"
+FORTRAN_ROOT="$PWD"
+(cd fortran && RICEMATH_UNITARY_RESULTS="$FORTRAN_ROOT/target/perl/fixture_results.tsv" LIBRARY_PATH="$FORTRAN_ROOT/target/release" LD_LIBRARY_PATH="$FORTRAN_ROOT/target/release" fpm test) || fail "Fortran tests failed"
 step "R: header copy equals the C header, install, testthat replay"
 cmp capi/include/ricemath_unitary.h r/src/ricemath_unitary.h || fail "r/src/ricemath_unitary.h differs from capi/include/ricemath_unitary.h"
 R_SRC=$(mktemp -d)
