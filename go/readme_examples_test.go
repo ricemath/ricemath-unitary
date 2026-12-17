@@ -83,11 +83,11 @@ func TestGoReadmeExamplesRunAndMatch(t *testing.T) {
 	var program strings.Builder
 	program.WriteString("package main\n\nimport (\n\t\"fmt\"\n\t\"math\"\n\n\tunitary \"ricemath.com/unitary\"\n)\n\nvar _ = math.Pi\n\n")
 	for i, example := range snippets {
-		program.WriteString(fmt.Sprintf("func ex%d() {\n\t%s\n}\n\n", i, strings.ReplaceAll(example.code, "\n", "\n\t")))
+		_, _ = fmt.Fprintf(&program, "func ex%d() {\n\t%s\n}\n\n", i, strings.ReplaceAll(example.code, "\n", "\n\t"))
 	}
 	program.WriteString("func main() {\n")
 	for i := range snippets {
-		program.WriteString(fmt.Sprintf("\tfmt.Println(\"=== %d\")\n\tex%d()\n", i, i))
+		_, _ = fmt.Fprintf(&program, "\tfmt.Println(\"=== %d\")\n\tex%d()\n", i, i)
 	}
 	program.WriteString("}\n")
 	parts := strings.Split(runProgram(t, program.String()), "=== ")[1:]
