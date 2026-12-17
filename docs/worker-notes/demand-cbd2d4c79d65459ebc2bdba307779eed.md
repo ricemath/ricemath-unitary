@@ -5,3 +5,4 @@ Will add a GnuCOBOL binding under cobol/ over capi/include/ricemath_unitary.h: c
 Why: owner request 2026-12-16; cobc 3.2 is installed and permitted. Write from the header and this repo only. No GPL. No push.
 
 Next: read AGENTS.md, PLAN.md, the header, python/ and go/ layout, gate.sh, and check cobc --version.
+- 2026-12-17T20:59:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-cbd2d4c79d65459ebc2bdba307779eed.md.
