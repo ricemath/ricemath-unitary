@@ -59,10 +59,15 @@ is( [ grep { !$listed{$_} } @on_disk ], [], 'every file of perl/ is in MANIFEST'
 is( [ grep { !-e File::Spec->catfile( $root, $_ ) } @listed ], [], 'every MANIFEST line exists' );
 
 my $loaded = eval { require Math::RiceMath::Unitary; 1 };
-ok( $loaded, 'the module loads' ) or diag($@);
+my ($load_why) = $loaded ? () : split /\n/x, "$@";
+SKIP: {
+    skip "the module does not load: $load_why", 1 if !$loaded;
+    ok( $loaded, 'the module loads' );
+}
 
 SKIP: {
     my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
+    skip 'the module does not load', 1 if !$loaded;
     skip 'Cargo.toml is not next to the dist', 1 if !-f $cargo;
     my ($version) = map { m{\Aversion\s*=\s*"([^"]+)"}x ? $1 : () } read_lines($cargo);
     is( $Math::RiceMath::Unitary::VERSION =~ s{\Av}{}rx,

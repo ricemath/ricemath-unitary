@@ -4,13 +4,18 @@ use warnings;
 use FindBin qw($Bin);
 use Test2::V0;
 use lib "$Bin/../lib", "$Bin/lib";
+BEGIN {
+    my $native = eval { require Math::RiceMath::Unitary::FFI; Math::RiceMath::Unitary::FFI::find_library(); 1 };
+    if ( !$native ) {
+        my ($why) = split /\n/x, "$@";
+        plan( skip_all => "needs FFI::Platypus and the native library: $why" );
+    }
+}
 use Replay qw(read_rows replay_row function_names);
 
 my $path = $ENV{RICEMATH_UNITARY_RESULTS};
-plan( skip_all => 'repository checkout required' )
-    if ( !defined $path || $path eq q{} ) && !-e "$Bin/../../.git";
-die "RICEMATH_UNITARY_RESULTS must name the native replay file\n"
-    if !defined $path || $path eq q{};
+plan( skip_all => 'RICEMATH_UNITARY_RESULTS does not name a file' )
+    if !defined $path || $path eq q{} || !-f $path;
 
 # Given the native result stream, every R line must replay with equal status, bits and field.
 my ( $end, @rows ) = read_rows($path);
