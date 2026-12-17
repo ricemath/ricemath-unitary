@@ -1,0 +1,14 @@
+name = "ricemath_unitary"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Unitary gate math for Fortran: Euler angles, Weyl coordinates, KAK and gate distances."
+homepage = "https://github.com/ricemath/ricemath-unitary/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
+
+[library]
+source-dir = "src"
