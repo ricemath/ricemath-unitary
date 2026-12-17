@@ -6,6 +6,7 @@ Why: owner request 2026-12-16; cobc 3.2 is installed and permitted. Write from t
 
 Next: read AGENTS.md, PLAN.md, the header, python/ and go/ layout, gate.sh, and check cobc --version.
 cobc (GnuCOBOL) 3.2.0 is installed. Header has 115 C functions, no callback parameters. Batch functions are Rust-only. Layout follows fortran/ plus copybooks. Fixture replay uses the same TSV as fortran (C bit results). Building capi release, then an ABI probe for COMP-1, COMP-2 and BY VALUE.
+ABI: struct sizes match (detail 208, chamber 208). COMP-2 BY VALUE works. COMP-1 memory is IEEE, but a static CALL promotes float to double unless a real C prototype is included and -fno-gen-c-decl-static-call is set. Null pointer returns status 515. Next: generate copybooks, prototypes, replay test, and the user page.
 - 2026-12-17T20:59:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-cbd2d4c79d65459ebc2bdba307779eed.md.
 - 2026-12-17T21:00:36Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-cbd2d4c79d65459ebc2bdba307779eed.md.
 - 2026-12-17T21:01:36Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-cbd2d4c79d65459ebc2bdba307779eed.md.
