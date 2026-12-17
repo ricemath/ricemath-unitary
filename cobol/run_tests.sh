@@ -11,7 +11,7 @@ out="$(cd "$out" && pwd)"
 command -v cobc >/dev/null 2>&1 || { echo "cobol: required tool cobc is not installed" >&2; exit 1; }
 cobc --version | head -1
 build() {
-  cobc -x -free -Wall -I "$here/copybooks" -o "$out/$2" "$1" \
+  cobc -x -free -fstatic-call -Wall -I "$here/copybooks" -o "$out/$2" "$1" \
     -L"$lib" -lricemath_unitary_capi -Q "-Wl,-rpath,$lib"
 }
 build "$here/test/smoke.cob" smoke
