@@ -9,7 +9,7 @@ APT_SNAPSHOT=20261201T000000Z
 sudo apt-get --snapshot "$APT_SNAPSHOT" -o Acquire::Check-Valid-Until=false update
 sudo apt-get --snapshot "$APT_SNAPSHOT" -o Acquire::Check-Valid-Until=false install -y build-essential gfortran clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy python3-venv wine wine64
+  octave perltidy python3-venv wine wine64 r-base r-cran-testthat
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages \

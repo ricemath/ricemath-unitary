@@ -11,7 +11,7 @@ const TOOLS = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "fpm", "g++", "gcc", "gfortran", "go", "gofumpt", "goimports",
   "golangci-lint", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
   "perlcritic", "perltidy", "podchecker", "prove", "python3", "ruff", "rustup", "staticcheck",
-  "tsc", "wine", "x86_64-w64-mingw32-gcc",
+  "tsc", "wine", "x86_64-w64-mingw32-gcc", "R", "Rscript",
 ];
 const TARGETS = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 const BASIC = ["dirname", "grep", "cat", "sed", "env"];
@@ -332,6 +332,7 @@ const PROVIDERS = new Map([
   ["libtest2-suite-perl", ["Test2::V0"]],
   ["libperl-critic-perl", ["perlcritic"]], ["perltidy", ["perltidy"]],
   ["octave", ["octave"]], ["octave-dev", ["mkoctfile"]],
+  ["r-base", ["R", "Rscript"]], ["r-cran-testthat", ["testthat"]],
   ["wine", ["wine"]], ["wine64", ["wine64"]], ["python3-venv", ["venv", "pip"]],
   ["ruff==0.17.6", ["ruff"]], ["pytest==9.2.0", ["pytest"]],
   ["miss_hit==0.9.44", ["mh_lint", "mh_metric", "mh_style"]],
