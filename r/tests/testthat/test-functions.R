@@ -42,7 +42,7 @@ test_that("two-qubit functions work together", {
   expect_length(makhlin_invariants(u), 3L)
   k <- kak_decompose(u)
   expect_named(k, c("phase", "a0", "a1", "c", "b0", "b1"))
-  ch <- weyl_chamber(c(0.1, 0.2, 0.3, 0.4))
+  ch <- weyl_chamber(c(0.1, 0.2, 0.3, -0.6))
   expect_equal(dim(ch$moves), c(10L, 3L))
   expect_named(special_unitary(u), c("x", "g"))
   near(from_magic_basis(magic_basis(u)), u, 1e-9)
