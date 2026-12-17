@@ -390,6 +390,16 @@ cp -R perl/. "$PERL_SRC/"
 (cd "$PERL_SRC" && perl Makefile.PL && make distcheck && make dist) || fail "perl dist build failed"
 tar -xzf "$PERL_SRC/Math-RiceMath-Unitary-v0.1.1.tar.gz" -C "$PERL_OUT"
 (cd "$PERL_OUT/Math-RiceMath-Unitary-v0.1.1" && perl Makefile.PL && RICEMATH_UNITARY_LIB="$OLDPWD/target/release/libricemath_unitary_capi.so" make test) || fail "standalone tarball test failed"
+step "R: header copy equals the C header, install, testthat replay"
+cmp capi/include/ricemath_unitary.h r/src/ricemath_unitary.h || fail "r/src/ricemath_unitary.h differs from capi/include/ricemath_unitary.h"
+R_SRC=$(mktemp -d)
+R_LIB=$(mktemp -d)
+cp -R r/. "$R_SRC/"
+R CMD INSTALL --no-docs --library="$R_LIB" "$R_SRC" || fail "R package install failed"
+export RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so"
+export RICEMATH_UNITARY_RESULTS="$PWD/target/perl/fixture_results.tsv"
+R_LIBS="$R_LIB" Rscript -e 'library(testthat); library(ricemathunitary); res <- as.data.frame(test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE, package = "ricemathunitary", load_package = "installed")); if (sum(res$failed) > 0 || any(res$error)) quit(status = 1)' || fail "R tests failed"
+unset RICEMATH_UNITARY_LIB RICEMATH_UNITARY_RESULTS
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
