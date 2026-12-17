@@ -1,3 +1,4 @@
 Start: inspect why tools/gate.sh exits 1, fix.
 Fixed gate-prerequisites.mjs TOOLS/PROVIDERS + gate-setup.sh for fpm/gfortran; running full gate.
 - 2026-12-17T16:25:25Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-fdfffc09b0524cb1a0713e4b3f9a7776.md.
+- 2026-12-17T16:26:26Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-fdfffc09b0524cb1a0713e4b3f9a7776.md.
