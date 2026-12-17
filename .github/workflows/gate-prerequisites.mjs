@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 
 const gate = resolve("tools/gate.sh");
 const TOOLS = [
-  "c++", "cargo", "cc", "clang-tidy", "cppcheck", "fpm", "g++", "gcc", "gfortran", "go", "gofumpt", "goimports",
+  "c++", "cargo", "cc", "clang-tidy", "cobc", "cppcheck", "fpm", "g++", "gcc", "gfortran", "go", "gofumpt", "goimports",
   "golangci-lint", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
   "perlcritic", "perltidy", "podchecker", "prove", "python3", "ruff", "rustup", "staticcheck",
   "tsc", "wine", "x86_64-w64-mingw32-gcc", "R", "Rscript",
