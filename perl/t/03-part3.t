@@ -7,8 +7,13 @@ use POSIX       qw(nan);
 use FindBin     qw($Bin);
 use Test2::V0;
 use lib "$Bin/../lib";
+
 BEGIN {
-    my $native = eval { require Math::RiceMath::Unitary::FFI; Math::RiceMath::Unitary::FFI::find_library(); 1 };
+    my $native = eval {
+        require Math::RiceMath::Unitary::FFI;
+        Math::RiceMath::Unitary::FFI::find_library();
+        1;
+    };
     if ( !$native ) {
         my ($why) = split /\n/x, "$@";
         plan( skip_all => "needs FFI::Platypus and the native library: $why" );

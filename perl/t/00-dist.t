@@ -58,7 +58,7 @@ my %listed  = map { $_ => 1 } @listed;
 is( [ grep { !$listed{$_} } @on_disk ], [], 'every file of perl/ is in MANIFEST' );
 is( [ grep { !-e File::Spec->catfile( $root, $_ ) } @listed ], [], 'every MANIFEST line exists' );
 
-my $loaded = eval { require Math::RiceMath::Unitary; 1 };
+my $loaded     = eval { require Math::RiceMath::Unitary; 1 };
 my ($load_why) = $loaded ? () : split /\n/x, "$@";
 SKIP: {
     skip "the module does not load: $load_why", 1 if !$loaded;
