@@ -187,7 +187,7 @@ CALL-FUNCTION.
                 RM-ERROR-DETAIL RETURNING ST
         WHEN "unitarity_defect"
             PERFORM SIZES
-            CALL "rm_unitary_unitarity_defect" USING BY VALUE DIM-D BY REFERENCE XT(3:)
+            CALL "rm_unitary_unitarity_defect" USING BY VALUE DIM-D BY REFERENCE XT(17:)
                 BY VALUE LEN-U BY REFERENCE GT RM-ERROR-DETAIL RETURNING ST
         WHEN "trace_overlap"
             PERFORM SIZES
