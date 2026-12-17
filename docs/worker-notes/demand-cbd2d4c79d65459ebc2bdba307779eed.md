@@ -7,3 +7,4 @@ Why: owner request 2026-12-16; cobc 3.2 is installed and permitted. Write from t
 Next: read AGENTS.md, PLAN.md, the header, python/ and go/ layout, gate.sh, and check cobc --version.
 - 2026-12-17T20:59:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-cbd2d4c79d65459ebc2bdba307779eed.md.
 - 2026-12-17T21:00:36Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-cbd2d4c79d65459ebc2bdba307779eed.md.
+- 2026-12-17T21:01:36Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-cbd2d4c79d65459ebc2bdba307779eed.md.
