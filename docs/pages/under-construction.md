@@ -5,13 +5,6 @@
 These languages have no package yet.
 Each section tells what the package will do and which page to use now.
 
-<a id="r"></a>
-## R
-
-Under construction.
-The R package will let a user of R build quantum gates, compare them and split them into simple parts.
-Until it is ready, use the [C page](https://github.com/ricemath/ricemath-unitary/blob/main/docs/c-api.md), because R can call C libraries.
-
 <a id="java"></a>
 ## Java
 
