@@ -40,7 +40,7 @@ func kakFactor[T Float](x Mat4[T], g T) (KakDecomposition[T], error) {
 	}
 	right := left
 	for _, step := range r.Moves[:r.Count] {
-		if err := kakApply(step, &left, &right); err != nil {
+		if err = kakApply(step, &left, &right); err != nil {
 			return zero, err
 		}
 	}
