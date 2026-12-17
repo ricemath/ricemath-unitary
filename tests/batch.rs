@@ -234,7 +234,94 @@ fn kron_lanes_f32() {
     kron_lanes::<f32>();
 }
 
+#[cfg(not(feature = "simd"))]
 #[test]
 fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
+}
+
+/// Entries that stress the bits: signs, zeros, tiny, huge (overflow) and a bad entry.
+fn stress<T: Float>() -> Vec<Mat2<T>> {
+    let v = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        T::from_f64(-1.5),
+        T::from_f64(0.1),
+        T::from_f64(1e-30),
+        T::from_f64(3e38),
+        T::from_f64(-2e38),
+        T::from_f64(7.25),
+        T::ONE + T::EPSILON,
+        T::ONE - T::EPSILON,
+        T::from_f64(1e-40),
+        T::from_f64(2e-308),
+        T::from_f64(1e300),
+        T::INFINITY,
+        -T::INFINITY,
+    ];
+    (0..65)
+        .map(|k| {
+            let z = |i: usize| Complex::new(v[(k * 3 + i) % v.len()], v[(k + 5 * i) % v.len()]);
+            let mut m = [[z(0), z(1)], [z(2), z(3)]];
+            if k % 13 == 12 {
+                m[1][0] = Complex::new(T::NAN, T::ONE);
+            }
+            m
+        })
+        .collect()
+}
+
+fn stress_lanes<T: Float>() {
+    let a = stress::<T>();
+    let b: Vec<Mat2<T>> = a.iter().rev().copied().collect();
+    let mut out = vec![Err(Error::NoValue { reason: "" }); a.len()];
+    kron_batch(&a, &b, &mut out).unwrap();
+    for k in 0..a.len() {
+        let want = kron(&a[k], &b[k]);
+        match (&out[k], &want) {
+            (Ok(x), Ok(y)) => assert_eq!(
+                common::flat4(x)
+                    .iter()
+                    .map(|v| v.to_f64().to_bits())
+                    .collect::<Vec<_>>(),
+                common::flat4(y)
+                    .iter()
+                    .map(|v| v.to_f64().to_bits())
+                    .collect::<Vec<_>>()
+            ),
+            _ => assert_eq!(out[k], want),
+        }
+    }
+}
+
+#[test]
+fn stress_lanes_both_floats() {
+    stress_lanes::<f64>();
+    stress_lanes::<f32>();
+}
+
+#[cfg(feature = "simd")]
+#[test]
+fn kernel_names_and_forced_scalar() {
+    use ricemath_unitary::force_scalar_kernel;
+    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    let expected = if std::arch::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    #[cfg(target_arch = "aarch64")]
+    let expected = "neon";
+    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
+    let expected = "scalar";
+    force_scalar_kernel(false);
+    assert_eq!(batch_kernel(), expected);
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    kron_lanes::<f64>();
+    kron_lanes::<f32>();
+    stress_lanes::<f64>();
+    stress_lanes::<f32>();
+    force_scalar_kernel(false);
 }

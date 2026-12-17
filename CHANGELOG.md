@@ -9,6 +9,9 @@ Release notes for users of `ricemath-unitary`.
 - Rust: if a slice has the wrong length, a batch call gives `BatchError`. `batch_kernel` gives the name of the code that the batch functions use.
 - No change to the other functions or their results.
 - Python: `pyrmathunitary` 0.1.2 has no change to its functions or their results.
+- On ARM64, the `simd` feature uses NEON for `kron_batch`. It gives the same bits as the scalar kernel. `batch_kernel()` returns `"neon"`. The gate requires the ARM64 compiler, Rust target and QEMU.
+
+- New cargo feature `simd`, off by default. On x86-64 with AVX2, `kron_batch` runs an AVX2 kernel. It gives the same bits as the scalar kernel. `batch_kernel()` then returns `"avx2"`. `force_scalar_kernel` is a test hook.
 
 ## 0.1.1 (2026-12-08, Rust crate)
 

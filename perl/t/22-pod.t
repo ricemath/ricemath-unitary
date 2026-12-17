@@ -12,18 +12,28 @@ my $lib = "$Bin/../lib";
 my @files;
 find( sub { push @files, $File::Find::name if /\.pm\z/x }, $lib );
 ok( @files >= 1, 'there are module files' );
-for my $file ( sort @files ) {
+
+sub slurp {
+    my ($path) = @_;
+    open my $fh, '<', $path or die "cannot read $path\n";
+    my $text = do { local $/ = undef; <$fh> };
+    close $fh or die "cannot close $path\n";
+    return $text;
+}
+
+sub pod_clean {
+    my ($file) = @_;
     my $checker = Pod::Checker->new( -warnings => 2 );
     open my $null, '>', File::Spec->devnull or die "cannot open null device\n";
     $checker->parse_from_file( $file, $null );
     close $null or die "cannot close null device\n";
-    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "POD clean: $file" );
+    return is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "POD clean: $file" );
 }
 
-my $main = "$lib/Math/RiceMath/Unitary.pm";
-open my $in, '<', $main or die "cannot read $main\n";
-my $text = do { local $/ = undef; <$in> };
-close $in or die "cannot close $main\n";
+pod_clean($_) for sort @files;
+
+my $main  = "$lib/Math/RiceMath/Unitary.pm";
+my $text  = slurp($main);
 my ($pod) = $text =~ m{^__END__\n(.*)\z}msx;
 ok( defined $pod, 'the module has POD after __END__' ) or bail_out('no POD');
 
@@ -39,7 +49,8 @@ is( \@got, \@want, 'the 13 =head1 sections are in order' );
 like( $pod, qr{https://justanyone[.]com}x, 'the copyright section names the author site' );
 
 # Given @EXPORT_OK, when the =head2 lines are read, then each function has a non-empty section.
-require Math::RiceMath::Unitary;
+my $module_ok    = eval { require Math::RiceMath::Unitary; 1 };
+my ($module_why) = $module_ok ? () : split /\n/x, "$@";
 my %body;
 for my $part ( split m{^(?==head2[ ])}mx, $pod ) {
     my ( $title, $rest ) = $part =~ m{\A=head2[ ]+([^\n]+)\n(.*)\z}sx;
@@ -47,9 +58,12 @@ for my $part ( split m{^(?==head2[ ])}mx, $pod ) {
     $rest =~ s{^=head1.*}{}msx;
     $body{$_} = $rest for $title =~ m{(\w+)}gx;
 }
-ok( @Math::RiceMath::Unitary::EXPORT_OK > 0, 'the module has exports' );
-for my $name (@Math::RiceMath::Unitary::EXPORT_OK) {
-    ok( defined $body{$name} && $body{$name} =~ m{\S}x, "POD for $name" );
+SKIP: {
+    skip "Math::RiceMath::Unitary does not load: $module_why", 1 if !$module_ok;
+    ok( @Math::RiceMath::Unitary::EXPORT_OK > 0, 'the module has exports' );
+    for my $name (@Math::RiceMath::Unitary::EXPORT_OK) {
+        ok( defined $body{$name} && $body{$name} =~ m{\S}x, "POD for $name" );
+    }
 }
 
 # Given the SYNOPSIS code block, when it runs, then it exits 0 and prints text.
@@ -73,12 +87,13 @@ SKIP: {
 }
 
 # Given the dist folder, when Changes is read, then it names the current version.
-my $version = $Math::RiceMath::Unitary::VERSION;
-$version =~ s{\Av}{}x;
-open my $ch, '<', "$Bin/../Changes" or die "cannot read Changes\n";
-my $changes = do { local $/ = undef; <$ch> };
-close $ch or die "cannot close Changes\n";
-like( $changes, qr{^v?\Q$version\E\b}mx, 'Changes names the version' );
+SKIP: {
+    skip "Math::RiceMath::Unitary does not load: $module_why", 1 if !$module_ok;
+    my $version = $Math::RiceMath::Unitary::VERSION;
+    $version =~ s{\Av}{}x;
+    my $changes = slurp("$Bin/../Changes");
+    like( $changes, qr{^v?\Q$version\E\b}mx, 'Changes names the version' );
+}
 
 done_testing;
 

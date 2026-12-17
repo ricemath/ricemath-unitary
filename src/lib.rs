@@ -63,12 +63,22 @@
 //! assert!((c[2] + 0.125).abs() < 1e-14);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod complex;
 mod error;
 mod float;
 mod linalg;
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 mod types;
 
 pub mod batch;
@@ -86,6 +96,8 @@ pub mod special;
 pub mod symunitary;
 pub mod weyl;
 
+#[cfg(feature = "simd")]
+pub use batch::force_scalar_kernel;
 pub use batch::{
     BatchError, batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch,
 };

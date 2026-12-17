@@ -440,6 +440,12 @@ These functions are in the Rust library only. Each one does the work of a single
 
 **Result:** The text "scalar".
 
+### force_scalar_kernel
+
+**In plain words:** Turns the scalar code on for the batch work, for tests. It never changes the numbers.
+
+**Result:** Nothing. The call force_scalar_kernel(true) makes batch_kernel return "scalar".
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

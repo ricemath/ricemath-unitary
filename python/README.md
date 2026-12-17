@@ -992,7 +992,7 @@ Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary
 
 If you find a fault or have a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-unitary/issues).
 
-Not in this language: batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
+Not in this language: batch_kernel, force_scalar_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
 The batch functions are in the Rust library only.
 
 ---

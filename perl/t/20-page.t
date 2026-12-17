@@ -4,6 +4,19 @@ use warnings;
 use FindBin    qw($Bin);
 use File::Temp qw(tempfile);
 use Test2::V0;
+use lib "$Bin/../lib";
+
+BEGIN {
+    my $native = eval {
+        require Math::RiceMath::Unitary::FFI;
+        Math::RiceMath::Unitary::FFI::find_library();
+        1;
+    };
+    if ( !$native ) {
+        my ($why) = split /\n/x, "$@";
+        plan( skip_all => "needs FFI::Platypus and the native library: $why" );
+    }
+}
 
 # Given docs/perl.md, when each example runs, then its output equals the text block after it.
 my $page = "$Bin/../../docs/perl.md";

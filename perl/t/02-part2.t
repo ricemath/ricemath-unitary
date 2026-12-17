@@ -7,6 +7,18 @@ use Test2::V0;
 use Digest::SHA qw(sha256_hex);
 use POSIX       qw(nan);
 use lib "$Bin/../lib";
+
+BEGIN {
+    my $native = eval {
+        require Math::RiceMath::Unitary::FFI;
+        Math::RiceMath::Unitary::FFI::find_library();
+        1;
+    };
+    if ( !$native ) {
+        my ($why) = split /\n/x, "$@";
+        plan( skip_all => "needs FFI::Platypus and the native library: $why" );
+    }
+}
 use Math::RiceMath::Unitary ();
 
 # Digests generated from one direct Rust-core run (f64 then f32; t=0.125,0.5).

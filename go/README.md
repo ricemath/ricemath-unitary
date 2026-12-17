@@ -1115,7 +1115,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 - The package documentation is on https://pkg.go.dev/ricemath.com/unitary after the first release.
 - This page is checked by `tools/check_pages.py`. The Go tests in `go/docs_test.go` run each example of this page and compare its output with the block after it.
 
-Not in this language: batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
+Not in this language: batch_kernel, force_scalar_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
 The batch functions are in the Rust library only.
 
 ---

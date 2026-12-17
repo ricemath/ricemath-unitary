@@ -1159,7 +1159,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 - `wasm/tests/readme.mjs` runs each example of this page on the built module and compares its output with the block that follows it. It also checks the section order and the links.
 
 
-Not in this language: batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
+Not in this language: batch_kernel, force_scalar_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
 The batch functions are in the Rust library only.
 
 ---

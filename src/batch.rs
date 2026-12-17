@@ -48,7 +48,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the kernel that the batch functions use. It is `"scalar"`.
+/// The name of the kernel that the batch functions use: `"scalar"`, or `"avx2"` with the
+/// feature `simd` on a processor with AVX2, or `"neon"` on ARM64.
 ///
 /// # Usage
 ///
@@ -57,7 +58,7 @@ impl core::error::Error for BatchError {}
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_unitary::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_unitary::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -66,6 +67,29 @@ impl core::error::Error for BatchError {}
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::name()
+}
+
+/// Forces the scalar kernel (`true`) or lets the processor check choose (`false`). A test hook:
+/// the bits of a result do not depend on it.
+///
+/// # Usage
+///
+/// Call it with `true` before a test to run the scalar kernel. Call it with `false` to undo it.
+///
+/// # Examples
+///
+/// ```
+/// ricemath_unitary::force_scalar_kernel(true);
+/// assert_eq!(ricemath_unitary::batch_kernel(), "scalar");
+/// ricemath_unitary::force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+///
+/// - [`batch_kernel`]: the name of the kernel in use.
+#[cfg(feature = "simd")]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd::force_scalar(on);
 }
 
 /// Checks one slice against the lane count `n` and the lane width.
@@ -221,7 +245,7 @@ pub fn kron_batch<T: Float>(
         .zip(out.chunks_mut(LANES))
     {
         run_chunk(1, x, y, o, &|p, q| match (p.first(), q.first()) {
-            (Some(p), Some(q)) => kron(p, q),
+            (Some(p), Some(q)) => T::kron_simd(p, q).map_or_else(|| kron(p, q), Ok),
             _ => Err(Error::NoValue {
                 reason: "empty lane",
             }),
