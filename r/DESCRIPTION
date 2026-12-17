@@ -2,7 +2,7 @@ Package: ricemathunitary
 Type: Package
 Title: Unitary Gates, Euler Angles and Weyl Coordinates
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"))
+Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre"))
 Description: Calculates with one-qubit and two-qubit unitary matrices. It gives
     gate matrices, Euler angles, Weyl coordinates, Makhlin invariants, KAK
     decompositions and fidelities. It calls the ricemath-unitary C library.
