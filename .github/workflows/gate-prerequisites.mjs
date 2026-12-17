@@ -326,7 +326,7 @@ const IMAGE_TOOLS = new Set([
 ]);
 const PROVIDERS = new Map([
   ["build-essential", ["cc", "c++", "gcc", "g++"]],
-  ["clang-tidy", ["clang-tidy"]], ["cppcheck", ["cppcheck"]], ["gfortran", ["gfortran"]], ["fpm==0.12.0", ["fpm"]],
+  ["clang-tidy", ["clang-tidy"]], ["cppcheck", ["cppcheck"]], ["gfortran", ["gfortran"]], ["gnucobol3", ["cobc"]], ["fpm==0.12.0", ["fpm"]],
   ["gcc-mingw-w64-x86-64", ["x86_64-w64-mingw32-gcc"]],
   ["libffi-platypus-perl", ["FFI::Platypus"]],
   ["libtest2-suite-perl", ["Test2::V0"]],
