@@ -1,1 +1,0 @@
-Fixed gocritic sloppyReassign at go/kak.go:43 by using a scoped `applyErr` in the loop. gofmt clean, go test ./... passes. No #[expect] or baseline entry exists for go/kak.go, so baseline.txt is unchanged.
