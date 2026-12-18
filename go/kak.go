@@ -40,8 +40,8 @@ func kakFactor[T Float](x Mat4[T], g T) (KakDecomposition[T], error) {
 	}
 	right := left
 	for _, step := range r.Moves[:r.Count] {
-		if err = kakApply(step, &left, &right); err != nil {
-			return zero, err
+		if applyErr := kakApply(step, &left, &right); applyErr != nil {
+			return zero, applyErr
 		}
 	}
 	l, err := KronFactor(mul[T, [4]Complex[T]](k1, left))

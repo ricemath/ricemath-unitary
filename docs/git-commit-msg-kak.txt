@@ -1,0 +1,3 @@
+UNITARY-REFACTORY-13-KAK: scoped error in kakFactor loop
+
+Clears gocritic sloppyReassign at go/kak.go:43. Behaviour unchanged.
