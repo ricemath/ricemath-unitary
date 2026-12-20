@@ -192,7 +192,7 @@ TAG_CHECK_NOFAIL = (
     'if [ "$GITHUB_REF_NAME" != "$want" ]; then echo "tag $GITHUB_REF_NAME does not '
     'match $want" >&2; fi'
 )
-CHECKOUT_PIN = "uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2"
+CHECKOUT_PIN = "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
 
 MUTATIONS = (
     ("tags: ['npm-v*']", "tags: ['v*']"),
