@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathunitary"
-version = "0.1.1"
+version = "0.1.2"
 description = "Build, compare and take apart one-qubit and two-qubit quantum gates in Python, with a fast Rust core."
 keywords = ["quantum", "quantum computing", "quantum gate", "unitary", "qubit", "euler angles", "kak decomposition", "weyl chamber", "gate fidelity", "makhlin invariants"]
 license = "MIT OR Apache-2.0"

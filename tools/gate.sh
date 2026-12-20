@@ -320,7 +320,7 @@ wheels=(target/wheels/*.whl)
 [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
 wheel_file="$PWD/${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmathunitary-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathunitary-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel is not an abi3 pyo3 wheel: $wheel_file" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv

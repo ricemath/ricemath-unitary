@@ -4,7 +4,7 @@ use warnings;
 use Exporter 'import';
 use Carp qw(croak);
 use Math::RiceMath::Unitary::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my @table = (
     [ 'weyl_chamber',       'rm_unitary_weyl_chamber',       'phases:R4',              'Chamber' ],
@@ -183,7 +183,7 @@ Math::RiceMath::Unitary - Build, compare and take apart one-qubit and two-qubit 
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

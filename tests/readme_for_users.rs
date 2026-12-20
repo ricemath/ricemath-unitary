@@ -67,6 +67,8 @@ fn readme_has_release_notes_with_dates_and_the_footer() {
     // Given the README, when it is searched, then it has dated release notes and the footer.
     let notes = README.split("\n## Release notes\n").nth(1).unwrap();
     let notes = notes.split("\n## ").next().unwrap();
+    assert!(notes.contains("### 0.1.2 (2026-12-14)"));
+    assert!(notes.find("### 0.1.2").unwrap() < notes.find("### 0.1.1").unwrap());
     assert!(notes.contains("### 0.1.1 (2026-12-08)"));
     assert!(notes.contains("### 0.1.0 (2026-12-08)"));
     assert!(notes.find("0.1.1").unwrap() < notes.find("0.1.0").unwrap());

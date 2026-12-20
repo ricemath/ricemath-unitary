@@ -1100,7 +1100,7 @@ r = ricemath.unitary.diamond_distance_from_phases([0 0.5]); disp(mat2str(r, 6));
 - **Example:**
 ```matlab
 r = ricemath.unitary.version(); disp(r);
-% 0.1.1
+% 0.1.2
 ```
 - **Method:** It returns the version string of the C library.
 

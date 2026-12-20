@@ -984,6 +984,7 @@ and the [Python guide](https://github.com/ricemath/ricemath-unitary/blob/main/do
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md) has all the notes.
 
+- **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-13):** First release of `pyrmathunitary` on PyPI. It uses only the standard library and gives the same results as the Rust core.
 - **Core 0.1.0 (2026-12-08):** The 26 functions work with f32 and f64. Every function gives the same bits on every platform.
 

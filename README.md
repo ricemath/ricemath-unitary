@@ -62,7 +62,7 @@ Supported versions and platforms:
 - The crate needs Rust 1.85 or newer (edition 2024).
 - The crate works on every platform that Rust supports.
 - The crate is built for these targets as well: `thumbv7em-none-eabihf`, `wasm32-unknown-unknown` and `x86_64-pc-windows-gnu`.
-- The newest release is 0.1.1. It is on crates.io.
+- The newest release is 0.1.2. It is on crates.io.
 
 Put this line in your code to use a function:
 
@@ -1458,6 +1458,12 @@ The file `tests/euler_other.rs` tests the XYX, XZX and YZY functions. The report
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md).
+
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `frobenius_distance_batch`, `kron_batch` and `trace_overlap_batch`: one call for many inputs. Each result has the same bits as the function for one input, or its error. If a slice has the wrong length, the call gives `BatchError`. `batch_kernel` gives the name of the code that they use.
+- No change to the other functions or their results.
 
 ### 0.1.1 (2026-12-08)
 
