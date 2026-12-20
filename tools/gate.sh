@@ -320,7 +320,7 @@ wheels=(target/wheels/*.whl)
 [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
 wheel_file="$PWD/${wheels[0]}"
 case "$(basename "$wheel_file")" in
-  pyrmathunitary-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathunitary-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel is not an abi3 pyo3 wheel: $wheel_file" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
@@ -395,8 +395,8 @@ PERL_SRC=$(mktemp -d)
 PERL_OUT=$(mktemp -d)
 cp -R perl/. "$PERL_SRC/"
 (cd "$PERL_SRC" && perl Makefile.PL && make distcheck && make dist) || fail "perl dist build failed"
-tar -xzf "$PERL_SRC/Math-RiceMath-Unitary-v0.1.1.tar.gz" -C "$PERL_OUT"
-(cd "$PERL_OUT/Math-RiceMath-Unitary-v0.1.1" && perl Makefile.PL && RICEMATH_UNITARY_LIB="$OLDPWD/target/release/libricemath_unitary_capi.so" make test) || fail "standalone tarball test failed"
+tar -xzf "$PERL_SRC/Math-RiceMath-Unitary-v0.1.2.tar.gz" -C "$PERL_OUT"
+(cd "$PERL_OUT/Math-RiceMath-Unitary-v0.1.2" && perl Makefile.PL && RICEMATH_UNITARY_LIB="$OLDPWD/target/release/libricemath_unitary_capi.so" make test) || fail "standalone tarball test failed"
 step "Fortran: fpm builds and tests fortran/ against the C library"
 FORTRAN_ROOT="$PWD"
 (cd fortran && RICEMATH_UNITARY_RESULTS="$FORTRAN_ROOT/target/perl/fixture_results.tsv" LIBRARY_PATH="$FORTRAN_ROOT/target/release" LD_LIBRARY_PATH="$FORTRAN_ROOT/target/release" fpm test) || fail "Fortran tests failed"

@@ -32,7 +32,7 @@ go test ./...
 
 - **Use it in a program:** make a new folder inside the `go` folder of the checkout, for example `go/myprogram`. Put a file `main.go` in it and run `go run ./myprogram` from the `go` folder.
 - **Import line:** `import unitary "ricemath.com/unitary"`
-- **Version:** the constant `unitary.Version` holds the version of the library (`0.1.1`). It is the version of the Rust crate.
+- **Version:** the constant `unitary.Version` holds the version of the library (`0.1.2`). It is the version of the Rust crate.
 
 ## Quick start
 
@@ -1110,7 +1110,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 ## Technical notes
 
 - The package is a port of the Rust crate. Its other functions (56 in all) are listed in [docs/go.md](https://github.com/ricemath/ricemath-unitary/blob/main/docs/go.md).
-- Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. A v0 version makes no stability promise.
+- Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`. A v0 version makes no stability promise.
 - The install steps for a clone, for an offline build and for `GOPROXY=direct` are in [go/INSTALL.md](https://github.com/ricemath/ricemath-unitary/blob/main/go/INSTALL.md).
 - The package documentation is on https://pkg.go.dev/ricemath.com/unitary after the first release.
 - This page is checked by `tools/check_pages.py`. The Go tests in `go/docs_test.go` run each example of this page and compare its output with the block after it.

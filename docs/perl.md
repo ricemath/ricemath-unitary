@@ -887,7 +887,7 @@ See the [validation report](https://github.com/ricemath/ricemath-unitary/blob/ma
 The newest release is first. This list holds only what a Perl user can see. The full list is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md).
 
 - The Perl module is in the repository. No registry has it, so you build it from a checkout.
-- It has the same version number as the Rust crate: 0.1.1.
+- It has the same version number as the Rust crate: 0.1.2.
 - The Rust crate `ricemath-unitary` 0.1.1 (2026-12-08) and 0.1.0 (2026-12-08) are on crates.io. They give the same results as the Perl module.
 
 ## Help
