@@ -395,8 +395,8 @@ PERL_SRC=$(mktemp -d)
 PERL_OUT=$(mktemp -d)
 cp -R perl/. "$PERL_SRC/"
 (cd "$PERL_SRC" && perl Makefile.PL && make distcheck && make dist) || fail "perl dist build failed"
-tar -xzf "$PERL_SRC/Math-RiceMath-Unitary-v0.1.1.tar.gz" -C "$PERL_OUT"
-(cd "$PERL_OUT/Math-RiceMath-Unitary-v0.1.1" && perl Makefile.PL && RICEMATH_UNITARY_LIB="$OLDPWD/target/release/libricemath_unitary_capi.so" make test) || fail "standalone tarball test failed"
+tar -xzf "$PERL_SRC/Math-RiceMath-Unitary-v0.1.2.tar.gz" -C "$PERL_OUT"
+(cd "$PERL_OUT/Math-RiceMath-Unitary-v0.1.2" && perl Makefile.PL && RICEMATH_UNITARY_LIB="$OLDPWD/target/release/libricemath_unitary_capi.so" make test) || fail "standalone tarball test failed"
 step "Fortran: fpm builds and tests fortran/ against the C library"
 FORTRAN_ROOT="$PWD"
 (cd fortran && RICEMATH_UNITARY_RESULTS="$FORTRAN_ROOT/target/perl/fixture_results.tsv" LIBRARY_PATH="$FORTRAN_ROOT/target/release" LD_LIBRARY_PATH="$FORTRAN_ROOT/target/release" fpm test) || fail "Fortran tests failed"
