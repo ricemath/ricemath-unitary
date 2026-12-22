@@ -20,7 +20,7 @@ require_target() {
   printf '%s\n' "$installed" | grep -qx "$1" || fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -274,6 +274,29 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+step "Java: javac -Xlint:all -Werror, plain-program tests, example of java/README.md, javadoc -Xdoclint:all"
+# The restricted-method lint is off: the binding calls the foreign function API on purpose, and the run enables native access.
+rm -rf target/java
+mkdir -p target/java/classes target/java/test target/java/example target/java/doc
+JAVA_SRC=$(find java/src/main/java -name '*.java' | sort)
+javac --release 22 -Xlint:all,-restricted -Werror -d target/java/classes $JAVA_SRC
+javac --release 22 -Xlint:all,-restricted -Werror -cp target/java/classes -d target/java/test $(find java/src/test/java -name '*.java' | sort)
+javac --release 22 -Xlint:all,-restricted -Werror -cp target/java/classes -d target/java/example java/examples/Example.java
+JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.unitary.lib=$PWD/target/release/libricemath_unitary_capi.so"
+for t in CoverageTest ReplayTest ErrorTest ThreadTest; do
+  $JAVA_RUN -cp target/java/classes:target/java/test com.ricemath.unitary.$t
+done
+$JAVA_RUN -cp target/java/classes:target/java/example Example > target/java/example.actual
+awk '
+  $0 == "<!-- expected output of java/examples/Example.java -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' java/README.md > target/java/example.expected
+test -s target/java/example.expected
+diff -u target/java/example.expected target/java/example.actual
+javadoc -Xdoclint:all -quiet --release 22 -d target/java/doc $JAVA_SRC > target/java/javadoc.log 2>&1
+test ! -s target/java/javadoc.log || { cat target/java/javadoc.log; fail "javadoc printed a warning"; }
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-unitary-wasm
 mkdir -p target/wasm
