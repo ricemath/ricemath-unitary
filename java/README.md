@@ -60,7 +60,7 @@ public final class Example {
 <!-- expected output of java/examples/Example.java -->
 
 ```text
-Weyl coordinates: 0.785398 0.000000 -0.000000
+Weyl coordinates: 0.785398 0.000000 0.000000
 CNOT gates needed: 1
 Defect of rx(pi/2): 0.000000
 Error kind: INVALID_INPUT
