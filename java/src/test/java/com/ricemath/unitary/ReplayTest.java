@@ -65,12 +65,12 @@ public final class ReplayTest {
         out[i] = (float) a[at++];
       } else {
         int n = t.getSimpleName().startsWith("Mat2") ? 8 : t.getSimpleName().startsWith("Mat4") ? 32
-            : slice ? 2 * (int) ints[0] * (int) ints[0] : a.length - at;
+            : slice ? a.length / (types.length - 1) : a.length - at;
         out[i] = build(t, a, at, n, f32);
         at += n;
       }
     }
-    Support.check(at == a.length, "argument count of " + m.getName());
+    Support.check(at == a.length, "argument count of " + m.getName() + " " + at + " vs " + a.length + " ints " + Arrays.toString(ints));
     return out;
   }
 

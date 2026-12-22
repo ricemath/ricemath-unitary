@@ -48,7 +48,8 @@ final class Native {
     Objects.requireNonNull(array, name);
     int len = array instanceof double[] d ? d.length : ((float[]) array).length;
     if (len % 2 != 0) {
-      throw new IllegalArgumentException(name + " needs re, im pairs, got " + len + " numbers");
+      throw new UnitaryException(UnitaryException.Kind.INVALID_INPUT, -1, name,
+          "needs re, im pairs, got " + len + " numbers", null, (long) len, null, null, null);
     }
   }
 
