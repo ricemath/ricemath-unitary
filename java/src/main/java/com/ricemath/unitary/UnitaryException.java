@@ -21,9 +21,13 @@ public final class UnitaryException extends RuntimeException {
     UNKNOWN_ERROR
   }
 
+  /** The error kind. */
   private final Kind kind;
+  /** The zero-based argument position, or -1. */
   private final int argument;
+  /** The field name. */
   private final String field;
+  /** The reason text. */
   private final String reason;
   private final transient Long expected;
   private final transient Long found;
