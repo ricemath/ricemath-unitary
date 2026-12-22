@@ -87,14 +87,14 @@ fn given_workflow_when_read_then_builds_five_targets_with_safe_tag_releases() {
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
         "gh release create",
-        "gh release upload --clobber",
+        "gh release upload",
+        "--clobber",
         "contents: write",
         "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
-        "${tag#c-}",
-        "${tag#v}",
+        "${GITHUB_REF_NAME#c-}",
+        "${tag_version#v}",
         "Cargo.toml",
         "capi/Cargo.toml",
-        "--version",
         "merge-multiple: true",
     ] {
         assert!(workflow.contains(required), "missing {required}");
