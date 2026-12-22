@@ -50,6 +50,14 @@ public final class ReplayTest {
     return c.newInstance(f32 ? (Object) fp : part);
   }
 
+  private static int sliceLength(int i, int count, int total, int at, int d) {
+    if (i == count - 1) {
+      return total - at;
+    }
+    int full = 2 * d * d;
+    return d >= 1 && d <= 16 && full <= total ? full : (total / 2) / 2 * 2;
+  }
+
   static Object[] arguments(Method m, double[] a, double[] ints, boolean f32) throws Exception {
     Class<?>[] types = m.getParameterTypes();
     Object[] out = new Object[types.length];
@@ -65,7 +73,7 @@ public final class ReplayTest {
         out[i] = (float) a[at++];
       } else {
         int n = t.getSimpleName().startsWith("Mat2") ? 8 : t.getSimpleName().startsWith("Mat4") ? 32
-            : slice ? a.length / (types.length - 1) : a.length - at;
+            : slice ? sliceLength(i, types.length, a.length, at, (int) ints[0]) : a.length - at;
         out[i] = build(t, a, at, n, f32);
         at += n;
       }
