@@ -74,11 +74,11 @@ def test_install_guide_content() -> None:
 def test_wheel_notes_list_each_workflow_platform() -> None:
     """Given wheels.yml, when the wheel notes are read, then each platform has a table row."""
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    platforms = re.findall(r"- os: (\S+)\n\s+arch: (\S+)", workflow)
+    platforms = re.findall(r"- \{ name: (\S+), os: ([^,]+),", workflow)
     assert platforms
     rows = [r for r in DOCS["Wheels"].read_text(encoding="utf-8").splitlines() if r.startswith("|")]
-    for runner, arch in platforms:
-        assert [r for r in rows if f"`{runner}`" in r and arch in r and "cp311-abi3" in r], runner
+    for name, runner in platforms:
+        assert [r for r in rows if f"`{runner}`" in r and f"`{name}`" in r and "cp311-abi3" in r], name
     text = DOCS["Wheels"].read_text(encoding="utf-8")
     for part in ("pyrmathunitary._native_pyo3", "py.typed", "_native.py"):
         assert part in text, part

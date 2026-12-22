@@ -3,19 +3,21 @@
 ## Platforms
 
 The workflow `.github/workflows/wheels.yml` builds one wheel for each platform in this table.
-It uses maturin through `PyO3/maturin-action` with `manylinux: auto` and Rust 1.100.1.
+It uses the maturin module. On Linux it builds inside a manylinux or musllinux image.
 
-| Operating system | CPU | Runner | Wheel platform tag | Python tag |
-|---|---|---|---|---|
-| Linux | x86_64 | `ubuntu-24.04` | `manylinux_*_x86_64` | `cp311-abi3` |
-| Linux | aarch64 | `ubuntu-24.04-arm` | `manylinux_*_aarch64` | `cp311-abi3` |
-| macOS | x86_64 | `macos-15-intel` | `macosx_*_x86_64` | `cp311-abi3` |
-| macOS | arm64 | `macos-15` | `macosx_*_arm64` | `cp311-abi3` |
-| Windows | AMD64 | `windows-2022` | `win_amd64` | `cp311-abi3` |
+| Job name | Runner | Wheel platform tag | Python tag |
+|---|---|---|---|
+| `linux-x86_64` | `ubuntu-24.04` | `manylinux_*_x86_64` | `cp311-abi3` |
+| `linux-aarch64` | `ubuntu-24.04-arm` | `manylinux_*_aarch64` | `cp311-abi3` |
+| `linux-i686` | `ubuntu-24.04` | `manylinux_*_i686` | `cp311-abi3` |
+| `musllinux-x86_64` | `ubuntu-24.04` | `musllinux_*_x86_64` | `cp311-abi3` |
+| `musllinux-aarch64` | `ubuntu-24.04-arm` | `musllinux_*_aarch64` | `cp311-abi3` |
+| `macos-x86_64` | `macos-15-intel` | `macosx_*_x86_64` | `cp311-abi3` |
+| `macos-arm64` | `macos-15` | `macosx_*_arm64` | `cp311-abi3` |
+| `windows-x64` | `windows-2025` | `win_amd64` | `cp311-abi3` |
+| `windows-arm64` | `windows-11-arm` | `win_arm64` | `cp311-abi3` |
 
-The workflow builds no musllinux wheel and no 32-bit wheel.
-The pyproject file and the workflow set no minimum glibc or macOS version.
-maturin selects the manylinux and macOS versions of the platform tag.
+The macOS jobs set a minimum macOS version in the workflow. maturin selects the other platform tags.
 
 ## Contents of a wheel
 
@@ -40,5 +42,5 @@ To build from source, see [Build from source](python-install.md#build-from-sourc
 A push of a tag that starts with `v` starts the workflow. You can also start it by hand (`workflow_dispatch`).
 For each platform, the workflow installs the wheel and runs `python/tests/test_replay.py` with the pyo3 module.
 This test compares the results with the fixture results of the Rust core.
-The workflow keeps the wheels as workflow artifacts with the name `wheels-<runner>-<cpu>`.
+The workflow keeps the wheels as workflow artifacts with the name `wheels-<job name>`.
 The workflow does not send a wheel to a package index, and it uses no secret.
