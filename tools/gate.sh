@@ -20,7 +20,7 @@ require_target() {
   printf '%s\n' "$installed" | grep -qx "$1" || fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cobc cppcheck dotnet fpm g++ gcc gfortran go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -317,6 +317,16 @@ javac --release 22 -Xlint:all,-restricted -Werror -cp target/java-jar/ricemath-u
 for t in CoverageTest ReplayTest ErrorTest ThreadTest; do
   env -u RICEMATH_UNITARY_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/java-jar/ricemath-unitary.jar:target/java-jar/test com.ricemath.unitary.$t
 done
+step "C#: dotnet build (no package source, warnings are errors), dotnet format, fixture replay, 4 threads, example of csharp/README.md"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+rm -rf target/csharp
+mkdir -p target/csharp/no-source
+CS_NOSRC="$PWD/target/csharp/no-source"
+dotnet restore csharp/tests/RiceMath.Unitary.Tests.csproj -p:RestoreSources="$CS_NOSRC"
+dotnet build csharp/tests/RiceMath.Unitary.Tests.csproj --no-restore -warnaserror -o target/csharp/test
+dotnet format csharp/src/RiceMath.Unitary.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.Unitary.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" dotnet target/csharp/test/RiceMath.Unitary.Tests.dll
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-unitary-wasm
 mkdir -p target/wasm
