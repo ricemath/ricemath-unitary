@@ -20,11 +20,31 @@ Build the native library once with `cargo build --release -p ricemath-unitary-ca
 2. Tell the package where the native file is. The package looks in this order:
    1. the file named by the system property `ricemath.unitary.lib`,
    2. the file named by the environment variable `RICEMATH_UNITARY_LIB`,
-   3. a library packed in the jar (in `com/ricemath/unitary/native/`),
+   3. a library packed in the jar (in `native/<os>-<arch>/`),
    4. the system library path.
 3. Run your program with `java --enable-native-access=ALL-UNNAMED -Dricemath.unitary.lib=/path/to/libricemath_unitary_capi.so -cp classes:yourclasses YourMain`.
 
 When no place works, the error message names the property `ricemath.unitary.lib` and the expected file name.
+
+## Maven and Gradle
+
+The jar holds the native library for each platform. You install no C library.
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-unitary</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+```text
+implementation("com.ricemath:ricemath-unitary:0.1.2")
+```
+
+Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64.
+On another platform the error names the platform and the property `ricemath.unitary.lib`.
+Run with `--enable-native-access=ALL-UNNAMED`.
 
 ## Example
 
