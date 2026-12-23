@@ -34,6 +34,10 @@ public final class ErrorTest {
     }
     String message = NativeLoader.failureMessage();
     Support.check(message.contains("ricemath.unitary.lib") && message.contains(NativeLoader.fileName()), message);
+    String missing = NativeLoader.missingPlatformMessage("freebsd", "riscv64");
+    Support.check(missing.contains("freebsd-riscv64") && missing.contains("ricemath.unitary.lib"), missing);
+    Support.check(NativeLoader.osName("Windows 11").equals("windows") && NativeLoader.archName("amd64").equals("x86_64"), "names");
+    Support.check(NativeLoader.resourceFor("macos", "aarch64").equals("/native/macos-aarch64/libricemath_unitary_capi.dylib"), "path");
     Support.check(!Unitary.version().isEmpty(), "version");
     System.out.println("ErrorTest: ok");
   }
