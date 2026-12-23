@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace RiceMath.Unitary;
 
 /// <summary>Quantum gates, their comparison and their decomposition. Each method has a double form and a float form.</summary>
-public static class Unitary
+public static class UnitaryLibrary
 {
     /// <summary>Returns the version of the C library.</summary>
     public static string Version() => Marshal.PtrToStringUTF8(Native.rm_unitary_version()) ?? string.Empty;
