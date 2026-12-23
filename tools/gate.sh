@@ -297,6 +297,26 @@ test -s target/java/example.expected
 diff -u target/java/example.expected target/java/example.actual
 javadoc -Xdoclint:all -quiet --release 22 -d target/java/doc $JAVA_SRC > target/java/javadoc.log 2>&1
 test ! -s target/java/javadoc.log || { cat target/java/javadoc.log; fail "javadoc printed a warning"; }
+step "Java jar: jar tool, replay from the jar with no library property, pom.xml checks"
+JAR_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+python3 -c 'import sys, xml.dom.minidom as m; m.parse(sys.argv[1])' java/pom.xml
+grep -q "<version>$JAR_VERSION</version>" java/pom.xml || fail "java/pom.xml version differs from Cargo.toml"
+for field in "<groupId>com.ricemath</groupId>" "<artifactId>ricemath-unitary</artifactId>" "<name>" "<description>" "<url>https://ricemath.com</url>" "<name>MIT License</name>" "<name>Apache License, Version 2.0</name>" "<developer>" "<scm>" maven-source-plugin maven-javadoc-plugin; do
+  grep -q -- "$field" java/pom.xml || fail "java/pom.xml lacks $field"
+done
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) JAR_NATIVE=linux-x86_64 ;;
+  Linux-aarch64) JAR_NATIVE=linux-aarch64 ;;
+  *) fail "the Java jar step runs on Linux" ;;
+esac
+rm -rf target/java-jar
+mkdir -p "target/java-jar/root/native/$JAR_NATIVE" target/java-jar/test
+cp target/release/libricemath_unitary_capi.so "target/java-jar/root/native/$JAR_NATIVE/"
+jar --create --file target/java-jar/ricemath-unitary.jar -C target/java/classes . -C target/java-jar/root native
+javac --release 22 -Xlint:all,-restricted -Werror -cp target/java-jar/ricemath-unitary.jar -d target/java-jar/test $(find java/src/test/java -name '*.java' | sort)
+for t in CoverageTest ReplayTest ErrorTest ThreadTest; do
+  env -u RICEMATH_UNITARY_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/java-jar/ricemath-unitary.jar:target/java-jar/test com.ricemath.unitary.$t
+done
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-unitary-wasm
 mkdir -p target/wasm
