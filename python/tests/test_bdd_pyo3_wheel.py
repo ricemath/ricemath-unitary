@@ -90,23 +90,33 @@ def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     assert re.fullmatch(r"pyrmathunitary-0\.1\.2-cp311-abi3-.+\.whl", wheel.name), wheel.name
     names = set(zipfile.ZipFile(wheel).namelist())
     assert [n for n in names if re.fullmatch(r"pyrmathunitary/_native_pyo3\.(abi3\.so|pyd)", n)]
-    for part in ("__init__.py", "_functions.py", "_native.py", "_records.py", "py.typed"):
+    for part in (
+        "__init__.py",
+        "_functions.py",
+        "_native.py",
+        "_records.py",
+        "py.typed",
+    ):
         assert f"pyrmathunitary/{part}" in names, part
 
 
 def test_wheels_workflow_builds_with_maturin_and_does_not_publish() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds all platforms, no publish."""
+    """Given wheels.yml, when read, then it builds the template platforms with one publish job."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text()
     uses = re.findall(r"uses: (\S+)", text)
-    assert "PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in uses
     assert all(re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", u) for u in uses), uses
-    platforms = re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text)
+    assert not [u for u in uses if u.startswith("ricemath/")]
+    platforms = re.findall(r"- \{ name: (\S+), os: ([^,]+),", text)
     assert platforms == [
-        ("ubuntu-24.04", "x86_64"),
-        ("ubuntu-24.04-arm", "aarch64"),
-        ("macos-15-intel", "x86_64"),
-        ("macos-15", "arm64"),
-        ("windows-2022", "AMD64"),
+        ("linux-x86_64", "ubuntu-24.04"),
+        ("linux-aarch64", "ubuntu-24.04-arm"),
+        ("linux-i686", "ubuntu-24.04"),
+        ("musllinux-x86_64", "ubuntu-24.04"),
+        ("musllinux-aarch64", "ubuntu-24.04-arm"),
+        ("macos-x86_64", "macos-15-intel"),
+        ("macos-arm64", "macos-15"),
+        ("windows-x64", "windows-2025"),
+        ("windows-arm64", "windows-11-arm"),
     ]
     assert "secrets." not in text
     # The publish job (tag py-v*, PyPI trusted publishing) is the only job that may publish.
