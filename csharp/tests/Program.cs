@@ -14,7 +14,7 @@ void Run(string name, Action test)
     catch (Exception e)
     {
         failures++;
-        Console.WriteLine($"FAIL {name}: {e.Message}");
+        Console.WriteLine($"FAIL {name}: {e.Message}" + (e is TestFailure ? string.Empty : " " + e.StackTrace?.Split((char)10)[0]));
     }
 }
 
