@@ -32,7 +32,7 @@ def main(argv):
         errors.append("readme missing")
     if not re.search(r"<repository[^>]*url=\"https://github.com/ricemath/ricemath-unitary\"", nuspec):
         errors.append("repository url missing")
-    if field("projectUrl") != "https://ricemath.com":
+    if (field("projectUrl") or "").rstrip("/") != "https://ricemath.com":
         errors.append("project url missing")
     if "<dependency " in nuspec:
         errors.append("package has a dependency")
