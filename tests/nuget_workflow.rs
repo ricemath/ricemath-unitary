@@ -22,11 +22,20 @@ fn given_nuget_workflow_when_read_then_only_a_v_tag_publishes() {
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("environment: nuget"));
     let publish = text.split("\n  publish:").nth(1).expect("publish job");
-    assert!(publish.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        publish
+            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(publish.contains("NUGET_API_KEY is not set"));
     assert!(publish.contains("already on NuGet"));
     assert_eq!(text.matches("dotnet nuget push").count(), 1);
-    assert!(!publish.split("environment: nuget").next().unwrap().contains("dotnet nuget push"));
+    assert!(
+        !publish
+            .split("environment: nuget")
+            .next()
+            .unwrap()
+            .contains("dotnet nuget push")
+    );
 }
 
 #[test]
@@ -45,7 +54,13 @@ fn given_nuget_workflow_when_read_then_actions_are_pinned_and_local() {
         }
     }
     assert!(count > 0);
-    for rid in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"] {
+    for rid in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+    ] {
         assert!(text.contains(&format!("rid: {rid}")), "{rid}");
     }
 }
