@@ -495,22 +495,22 @@ public static class Unitary
         return o;
     }
 
-    public static SpecialUnitary SpecialUnitary(Mat4 u)
+    public static SpecialUnitaryResult SpecialUnitary(Mat4 u)
     {
         Span<double> ox = stackalloc double[32];
         Span<ulong> detail = stackalloc ulong[26];
         int status = Native.rm_unitary_special_unitary(Check.Array(u.ReIm, 32, nameof(u)), ox, out double og, detail);
         UnitaryException.ThrowIfFailed(status, detail);
-        return new SpecialUnitary(new Mat4(ox.ToArray()), og);
+        return new SpecialUnitaryResult(new Mat4(ox.ToArray()), og);
     }
 
-    public static SpecialUnitaryF SpecialUnitary(Mat4F u)
+    public static SpecialUnitaryResultF SpecialUnitary(Mat4F u)
     {
         Span<float> ox = stackalloc float[32];
         Span<ulong> detail = stackalloc ulong[26];
         int status = Native.rm_unitary_special_unitary_f32(Check.Array(u.ReIm, 32, nameof(u)), ox, out float og, detail);
         UnitaryException.ThrowIfFailed(status, detail);
-        return new SpecialUnitaryF(new Mat4F(ox.ToArray()), og);
+        return new SpecialUnitaryResultF(new Mat4F(ox.ToArray()), og);
     }
 
     public static EulerAngles XyxAngles(Mat2 u)
