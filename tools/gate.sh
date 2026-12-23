@@ -327,6 +327,20 @@ dotnet build csharp/tests/RiceMath.Unitary.Tests.csproj --no-restore -warnaserro
 dotnet format csharp/src/RiceMath.Unitary.csproj --verify-no-changes --no-restore
 dotnet format csharp/tests/RiceMath.Unitary.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so" dotnet target/csharp/test/RiceMath.Unitary.Tests.dll
+step "C#: dotnet pack for this platform into target/csharp/pkg, package metadata, replay against that folder only, no library variable"
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+CS_STAGE="$PWD/target/csharp/stage"
+CS_PKG="$PWD/target/csharp/pkg"
+mkdir -p "$CS_STAGE/runtimes/linux-x64/native" "$CS_PKG"
+cp target/release/libricemath_unitary_capi.so "$CS_STAGE/runtimes/linux-x64/native/"
+dotnet pack csharp/src/RiceMath.Unitary.csproj -c Release -p:NativeStaging="$CS_STAGE" -o "$CS_PKG"
+test -f "$CS_PKG/RiceMath.Unitary.$CS_VERSION.nupkg"
+python3 csharp/tools/check_package.py "$CS_PKG/RiceMath.Unitary.$CS_VERSION.nupkg" Cargo.toml linux-x64
+mkdir -p target/csharp/pkgtest
+cp csharp/tests/*.cs csharp/tests/RiceMath.Unitary.Tests.csproj target/csharp/pkgtest/
+dotnet restore target/csharp/pkgtest/RiceMath.Unitary.Tests.csproj -p:PackageVersionUnderTest="$CS_VERSION" -p:RestoreSources="$CS_PKG" -p:RestorePackagesPath="$PWD/target/csharp/pkgcache"
+dotnet build target/csharp/pkgtest/RiceMath.Unitary.Tests.csproj --no-restore -warnaserror -p:PackageVersionUnderTest="$CS_VERSION" -o target/csharp/pkgtest/out
+env -u RICEMATH_UNITARY_LIB -u LD_LIBRARY_PATH dotnet target/csharp/pkgtest/out/RiceMath.Unitary.Tests.dll
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-unitary-wasm
 mkdir -p target/wasm

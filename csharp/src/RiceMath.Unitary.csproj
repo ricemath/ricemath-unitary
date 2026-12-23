@@ -8,9 +8,23 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>RiceMath.Unitary</RootNamespace>
     <AssemblyName>RiceMath.Unitary</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.1.2</Version>
+    <PackageId>RiceMath.Unitary</PackageId>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-unitary</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <Description>Quantum gates, their comparison and their decomposition, over the ricemath-unitary C library.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <!-- NativeStaging holds runtimes/<rid>/native/<library file>; the pack step sets it. -->
+    <None Include="$(NativeStaging)/runtimes/**/*" Pack="true" PackagePath="runtimes" Condition="'$(NativeStaging)' != ''" />
+  </ItemGroup>
 
 </Project>
