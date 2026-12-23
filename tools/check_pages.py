@@ -11,7 +11,7 @@ MARK = "<!-- user-page -->"
 _LANGS = (
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
     "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=r/README.md;Perl=docs/perl.md;"
-    "Java=#java;Ada=#ada;Kotlin=#kotlin;Fortran=#fortran;COBOL=cobol/README.md;"
+    "Java=java/README.md;Ada=#ada;Kotlin=#kotlin;Fortran=#fortran;COBOL=cobol/README.md;"
     "MATLAB and Octave=docs/matlab.md;"
     "C# and .NET=#csharp;Excel=docs/excel.md;PHP=#php;Swift=#swift;Visual Basic=#vb"
 )
@@ -40,7 +40,7 @@ BANNED = (
 )
 PAGES = [
     *("README.md", "python/README.md", "wasm/js/README.md"),
-    *("go/README.md", "r/README.md", "cobol/README.md"),
+    *("go/README.md", "r/README.md", "cobol/README.md", "java/README.md"),
 ]
 GLOBS = ["docs/*.md", "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
