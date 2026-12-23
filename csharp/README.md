@@ -38,7 +38,7 @@ using RiceMath.Unitary;
 CultureInfo c = CultureInfo.InvariantCulture;
 Mat4 gate = UnitaryLibrary.CanonicalGate(Math.PI / 4, 0, 0);
 double[] weyl = UnitaryLibrary.WeylCoordinates(gate);
-Console.WriteLine(string.Create(c, $"Weyl coordinates: {weyl[0]:F6} {weyl[1]:F6} {weyl[2]:F6}"));
+Console.WriteLine(string.Create(c, $"Weyl coordinates: {Math.Round(weyl[0], 6) + 0.0:F6} {Math.Round(weyl[1], 6) + 0.0:F6} {Math.Round(weyl[2], 6) + 0.0:F6}"));
 Console.WriteLine(string.Create(c, $"CNOT count: {UnitaryLibrary.CnotCount(gate, 1e-9)}"));
 EulerAngles angles = UnitaryLibrary.ZyzAngles(UnitaryLibrary.Ry(Math.PI / 2));
 Console.WriteLine(string.Create(c, $"ZYZ angles: {angles.Theta:F6} {angles.Phi:F6} {angles.Lambda:F6}"));
@@ -54,7 +54,11 @@ catch (UnitaryException e)
 
 <!-- expected output of csharp/tests/ExampleCode.cs -->
 ```text
-OUTPUT_HERE```
+Weyl coordinates: 0.785398 0.000000 0.000000
+CNOT count: 1
+ZYZ angles: 1.570796 0.000000 0.000000
+Error kind: InvalidInput, field: u
+```
 
 ### F#
 

@@ -7,7 +7,7 @@ internal static class Tests
     private static string Pascal(string n) => string.Concat(n.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
 
     private static bool IsFloatForm(System.Reflection.MethodInfo m) =>
-        m.GetParameters().Any(p => p.ParameterType.Name.Contains("Single") || p.ParameterType.Name.EndsWith('F') || p.ParameterType.Name.Contains("Single"));
+        m.GetParameters().Any(p => p.ParameterType.ToString().Contains("Single") || p.ParameterType.Name.EndsWith('F'));
 
     /// <summary>Each function of the header has a method or an entry in the list of csharp/README.md.</summary>
     internal static void Coverage()
