@@ -147,6 +147,9 @@ fn flip<T: Float>(c: &mut [T; 3], i: usize, j: usize, moves: &mut Moves) {
     moves.push(ChamberMove::Flip { i, j });
 }
 
+/// Moves four phases into the Weyl chamber and gives the three coordinates of the gate. You
+/// need it when you already have the phases and want the coordinates.
+///
 /// The reduction of magic-basis phases to the Weyl chamber, with the list of steps.
 ///
 /// # Usage
@@ -173,6 +176,13 @@ fn flip<T: Float>(c: &mut [T; 3], i: usize, j: usize, moves: &mut Moves) {
 /// let r = weyl_chamber([-2.0 * q, -2.0 * q, 2.0 * q, 2.0 * q]).unwrap();
 /// assert!((r.c[0] - q).abs() < 1e-15 && r.c[1].abs() < 1e-15 && r.c[2].abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// [`symmetric_unitary_eigen`](crate::symmetric_unitary_eigen) gives the phases.
+/// [`weyl_coordinates`](crate::weyl_coordinates) starts from a matrix and calls this function.
+/// [`kak_decompose`](crate::kak_decompose) uses the list of steps. The method is described in
+/// [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition).
 ///
 /// # See also
 ///

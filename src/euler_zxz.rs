@@ -7,6 +7,9 @@ use crate::error::check_unitary;
 use crate::linalg::at;
 use crate::{Complex, Error, EulerAngles, Float, Mat2};
 
+/// Splits a one-qubit gate into a turn about Z, a turn about X and a second turn about Z. You
+/// need it when a machine can do only these turns.
+///
 /// Extracts angles such that `u = e^(i phase) Rz(phi) Rx(theta) Rz(lambda)`.
 ///
 /// # Usage
@@ -31,6 +34,12 @@ use crate::{Complex, Error, EulerAngles, Float, Mat2};
 /// let e = zxz_angles(&u).unwrap();
 /// assert!((e.theta - 0.8).abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// [`rz`](crate::rz) and [`rx`](crate::rx) rebuild the gate from the angles.
+/// [`zyz_angles`](crate::zyz_angles) is the form with a Y middle turn. The method is described
+/// in [Euler angles](https://en.wikipedia.org/wiki/Euler_angles).
 ///
 /// # See also
 ///

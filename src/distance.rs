@@ -42,6 +42,9 @@ use crate::float::Float;
 use crate::linalg::{at, put, sat};
 use crate::types::Mat2;
 
+/// Tells you how far apart two gates are, as a plain distance. A global phase counts as a
+/// difference. You need it when the phase matters.
+///
 /// The Frobenius distance `||U - V||_F = sqrt(sum_k |u_k - v_k|^2)`.
 ///
 /// # Usage
@@ -71,6 +74,14 @@ use crate::types::Mat2;
 /// assert!((distance - 2.0).abs() <= f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`phase_invariant_distance`] when a global phase must
+/// not count. [`trace_overlap`](crate::trace_overlap) gives the phase difference.
+/// [`frobenius_distance_batch`](crate::frobenius_distance_batch) does many pairs in one call.
+/// The method is described in [Frobenius
+/// norm](https://en.wikipedia.org/wiki/Matrix_norm#Frobenius_norm).
+///
 /// # See also
 ///
 /// - [`phase_invariant_distance`] — ignore global phase.
@@ -90,6 +101,9 @@ pub fn frobenius_distance<T: Float>(
     Ok(sum.sqrt())
 }
 
+/// Tells you how far apart two gates are, and it ignores the global phase. You need it when two
+/// gates that differ only by a global phase are the same for you.
+///
 /// The distance up to a global phase, `min_g ||U - e^(i g) V||_F`.
 ///
 /// # Usage
@@ -118,6 +132,13 @@ pub fn frobenius_distance<T: Float>(
 /// let distance = phase_invariant_distance(1, &u, &v).unwrap();
 /// assert!(distance.abs() <= f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// It is the distance partner of [`frobenius_distance`] for the case
+/// that a global phase does not matter. [`process_fidelity`](crate::process_fidelity) is the
+/// score form. The method is described in [Matrix
+/// norm](https://en.wikipedia.org/wiki/Matrix_norm).
 ///
 /// # See also
 ///

@@ -6,35 +6,101 @@ Every function of the library, in plain words, with its inputs, its result and t
 
 ## In plain words
 
-Quantum computers do their work with small steps called gates.
-A gate is a table of numbers, and a computer program must often build, compare or take apart such tables.
-This library does that work for gates on one quantum bit (a qubit) and on two qubits.
-Engineers who write control software and compilers for quantum computers use it.
-Scientists who test quantum hardware use it too.
-Here is one example.
-You ask a machine for a gate, and the machine does a slightly different gate.
-This library tells you how close the real gate is to the gate that you wanted, as a number between 0 and 1.
-It also splits a hard two-qubit gate into simple one-qubit gates and one core part.
+This library works with the gates of a <abbr title="A computer that stores information in qubits and changes it with gates, instead of with bits and logic switches.">quantum computer</abbr>. It builds a gate, compares two gates, and splits a hard two-qubit gate into simple one-qubit parts.
+
+A [quantum logic gate](https://en.wikipedia.org/wiki/Quantum_logic_gate) is one step of a quantum program. It acts on [qubits](https://en.wikipedia.org/wiki/Qubit), and a computer stores it as a [unitary matrix](https://en.wikipedia.org/wiki/Unitary_matrix): a square table of [complex numbers](https://en.wikipedia.org/wiki/Complex_number). This library handles gates on one qubit (a 2 by 2 table) and on two qubits (a 4 by 4 table). The fidelity and distance functions also take tables of side 1 to 16.
+
+**What you can do with it:**
+
+- Build the usual one-qubit gates from an angle: [rx](#rx), [ry](#ry), [rz](#rz) and [u3](#u3).
+- Build a two-qubit gate from simple parts: [kron](#kron) puts two one-qubit gates side by side, and [canonical_gate](#canonical_gate) builds the core entangling part.
+- Score a real gate against the wanted gate with a number from 0 to 1: [process_fidelity](#process_fidelity) and [average_gate_fidelity](#average_gate_fidelity). Use [average_gate_infidelity](#average_gate_infidelity) when the error is small.
+- Measure the distance between two gates: [frobenius_distance](#frobenius_distance), or [phase_invariant_distance](#phase_invariant_distance) when a global phase does not matter.
+- Check that a table is a valid gate with [unitarity_defect](#unitarity_defect).
+- Turn a one-qubit gate into angles for a machine that accepts only some turns: [zyz_angles](#zyz_angles), [zxz_angles](#zxz_angles) and [u3_angles](#u3_angles).
+- Split any two-qubit gate into one-qubit gates around one core part with [kak_decompose](#kak_decompose). Find out how much a gate [entangles](https://en.wikipedia.org/wiki/Quantum_entanglement) the qubits with [weyl_coordinates](#weyl_coordinates).
+- Test if two two-qubit gates are the same kind of gate with [makhlin_invariants](#makhlin_invariants).
+
+**Who uses it:**
+
+- Engineers who write the control software of a quantum computer. They turn a wanted gate into the turns that the hardware can do.
+- Authors of a [compiler](https://en.wikipedia.org/wiki/Compiler) for quantum programs. They rewrite a two-qubit gate with as few two-qubit steps as possible.
+- Physicists who test quantum hardware. They compare the gate that a machine did with the gate that they asked for.
+- Students who learn how a two-qubit gate is built from simple parts.
+
+**Main topics:**
+
+- [Quantum logic gates](https://en.wikipedia.org/wiki/Quantum_logic_gate): the tables of numbers that the library builds and checks.
+- [Rotations on the Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere): one-qubit gates are turns of a ball. [rx](#rx), [ry](#ry) and [rz](#rz) turn it about one axis.
+- [Euler angles](https://en.wikipedia.org/wiki/Euler_angles): three turns in a row make any one-qubit gate. [zyz_angles](#zyz_angles) finds them.
+- [Fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states): a score from 0 to 1 for how well two gates agree.
+- [Matrix norms](https://en.wikipedia.org/wiki/Matrix_norm): the size of the difference between two gates, as a distance.
+- [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition): the split of a two-qubit gate into one-qubit gates around a core part.
+- <abbr title="A small region of three numbers (c0, c1, c2). Each two-qubit gate has one point in it, and two gates that differ only by one-qubit gates have the same point.">Weyl chamber</abbr> and <abbr title="Three numbers that stay the same when you change the one-qubit gates around a two-qubit gate.">Makhlin invariants</abbr>: three numbers that tell the kind of a two-qubit gate and how much it [entangles](https://en.wikipedia.org/wiki/Quantum_entanglement) the qubits.
+
+**A small example.** The gates X and Z are very different. The test in the repository shows it. [process_fidelity](#process_fidelity) of X and Z is 0, [average_gate_fidelity](#average_gate_fidelity) is 1/3, and [average_gate_infidelity](#average_gate_infidelity) is 2/3. A gate that is compared with itself gives fidelity 1. The Rust code looks like this:
+
+```rust
+use ricemath_unitary::{process_fidelity, average_gate_fidelity, Complex};
+let x = [Complex::zero(), Complex::one(), Complex::one(), Complex::<f64>::zero()];
+let z = [Complex::one(), Complex::zero(), Complex::zero(), Complex::new(-1.0, 0.0)];
+let f = process_fidelity(2, &x, &z).unwrap();        // 0
+let g = average_gate_fidelity(2, &x, &z).unwrap();   // 1/3
+```
+
+Another real result: [weyl_coordinates](#weyl_coordinates) of the identity gate gives (0, 0, 0), and [makhlin_invariants](#makhlin_invariants) of it gives (1, 0, 3).
 
 ## Words to know
 
-- **Qubit:** the smallest piece of quantum information. It is the quantum form of a bit.
-- **Gate:** one step of a quantum program. It is a table of numbers (a matrix).
-- **Matrix:** a square table of numbers. A one-qubit gate is 2 by 2. A two-qubit gate is 4 by 4.
-- **Complex number:** a number with two parts, a real part and an imaginary part.
-- **Unitary:** a matrix that is a valid gate. It keeps lengths the same. The library accepts a small error: each part of the check value must be at most 2^-10 (about 0.001).
-- **Radian:** a unit for an angle. A half turn is pi radians (about 3.14159).
-- **Global phase:** an angle that turns the whole gate. It has no effect on what you measure.
-- **Euler angles:** three angles that build any one-qubit gate from simple turns, as in "turn about Z, then Y, then Z".
-- **Fidelity:** a score from 0 to 1 that tells how much two gates agree. 1 means the gates are the same.
+- **[Qubit](https://en.wikipedia.org/wiki/Qubit):** the smallest piece of quantum information. It is the quantum form of a bit.
+- **[Gate](https://en.wikipedia.org/wiki/Quantum_logic_gate):** one step of a quantum program. It is a table of numbers (a matrix).
+- **[Matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)):** a square table of numbers. A one-qubit gate is 2 by 2. A two-qubit gate is 4 by 4.
+- **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** a number with two parts, a real part and an imaginary part.
+- **[Unitary](https://en.wikipedia.org/wiki/Unitary_matrix):** a matrix that is a valid gate. It keeps lengths the same. The library accepts a small error: each part of the check value must be at most 2^-10 (about 0.001).
+- **[Radian](https://en.wikipedia.org/wiki/Radian):** a unit for an angle. A half turn is pi radians (about 3.14159).
+- **[Global phase](https://en.wikipedia.org/wiki/Phase_factor):** an angle that turns the whole gate. It has no effect on what you measure.
+- **[Euler angles](https://en.wikipedia.org/wiki/Euler_angles):** three angles that build any one-qubit gate from simple turns, as in "turn about Z, then Y, then Z".
+- **[Fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states):** a score from 0 to 1 that tells how much two gates agree. 1 means the gates are the same.
 - **Infidelity:** 1 minus the fidelity. It is the size of the error.
-- **Weyl chamber:** a small region of space. Each two-qubit gate has a point in it that tells how much the gate entangles the qubits.
-- **Entangle:** link two qubits so that you cannot describe them one by one.
-- **KAK decomposition:** the split of a two-qubit gate into one-qubit gates, one core part and a global phase.
+- **Weyl chamber:** a small region of space. Each two-qubit gate has a point in it that tells how much the gate entangles the qubits. (No good Wikipedia article covers this meaning. The article "Weyl chamber" is about a related idea in Lie theory.)
+- **[Entangle](https://en.wikipedia.org/wiki/Quantum_entanglement):** link two qubits so that you cannot describe them one by one.
+- **[KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition):** the split of a two-qubit gate into one-qubit gates, one core part and a global phase.
 - **Makhlin invariants:** three numbers that stay the same when you change the one-qubit gates around a two-qubit gate.
-- **Magic basis:** a special way to write a two-qubit gate. It makes some work easier.
-- **Kronecker product:** the way to put two one-qubit gates side by side to make one two-qubit gate.
-- **Row-major:** a way to store a matrix in one list. The list holds the first row, then the second row, and so on.
+- **[Magic basis](https://en.wikipedia.org/wiki/Bell_state):** a special way to write a two-qubit gate. Its four columns are the Bell states with some phases. It makes some work easier.
+- **[Kronecker product](https://en.wikipedia.org/wiki/Kronecker_product):** the way to put two one-qubit gates side by side to make one two-qubit gate.
+- **[Row-major](https://en.wikipedia.org/wiki/Row-_and_column-major_order):** a way to store a matrix in one list. The list holds the first row, then the second row, and so on.
+- **[Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere):** a ball whose points are the states of one qubit. A one-qubit gate turns the ball.
+- **[Determinant](https://en.wikipedia.org/wiki/Determinant):** one number that a square matrix gives. For a gate it is a point on the unit circle, and its angle is tied to the global phase.
+- **[Trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)):** the sum of the numbers on the diagonal of a matrix.
+- **[Pauli matrices](https://en.wikipedia.org/wiki/Pauli_matrices):** the three 2 by 2 matrices X, Y and Z. A turn about an axis is built from them.
+- **[CNOT](https://en.wikipedia.org/wiki/Controlled_NOT_gate):** a two-qubit gate that flips the second qubit when the first qubit is 1. It entangles the qubits.
+
+## How the parts fit together
+
+The functions form six groups. Each group has its own use, and the list says which function feeds which.
+
+![A map of the five function groups and which one feeds which.](../images/parts-map.svg)
+
+- **Build gates** ([rx](#rx), [ry](#ry), [rz](#rz), [u3](#u3), [canonical_gate](#canonical_gate), [kron](#kron)): make test gates or put a decomposition back together. [u3_angles](#u3_angles) is the inverse of [u3](#u3). [kron_factor](#kron_factor) is the inverse of [kron](#kron).
+- **Check and compare gates** ([unitarity_defect](#unitarity_defect), [trace_overlap](#trace_overlap), [process_fidelity](#process_fidelity), [average_gate_fidelity](#average_gate_fidelity), [average_gate_infidelity](#average_gate_infidelity), [frobenius_distance](#frobenius_distance), [phase_invariant_distance](#phase_invariant_distance)): call [unitarity_defect](#unitarity_defect) first if you doubt a matrix. [trace_overlap](#trace_overlap) is the base of the scores. Use a fidelity for a score, or a distance for a gap. Use [phase_invariant_distance](#phase_invariant_distance) instead of [frobenius_distance](#frobenius_distance) when a global phase does not matter. Use [average_gate_infidelity](#average_gate_infidelity) instead of [average_gate_fidelity](#average_gate_fidelity) for small errors.
+- **Euler angles of a one-qubit gate** ([zyz_angles](#zyz_angles), [zxz_angles](#zxz_angles), [u3_angles](#u3_angles)): pick the one that matches the turns of your machine.
+- **Two-qubit gates** ([weyl_coordinates](#weyl_coordinates), [makhlin_invariants](#makhlin_invariants), [kak_decompose](#kak_decompose), [kron_factor](#kron_factor)): [weyl_coordinates](#weyl_coordinates) and [makhlin_invariants](#makhlin_invariants) tell the kind of a gate. [kak_decompose](#kak_decompose) also gives the one-qubit gates. [kron_factor](#kron_factor) works only when the gate does not entangle. [makhlin_from_weyl](#makhlin_from_weyl) and [weyl_chamber](#weyl_chamber) are for the case that you already have coordinates or phases.
+- **Change the form of a gate** ([special_unitary](#special_unitary), [magic_basis](#magic_basis), [from_magic_basis](#from_magic_basis), [symmetric_unitary_eigen](#symmetric_unitary_eigen)): these are the inner steps of the two-qubit functions. You seldom call them yourself.
+- **Batch functions** ([frobenius_distance_batch](#frobenius_distance_batch), [trace_overlap_batch](#trace_overlap_batch), [kron_batch](#kron_batch)): the same work for many inputs in one call (Rust only).
+
+The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does steps 1 to 4 for you.
+
+1. [special_unitary](#special_unitary) removes the global phase.
+2. [magic_basis](#magic_basis) changes the basis.
+3. [symmetric_unitary_eigen](#symmetric_unitary_eigen) finds four phases.
+4. [weyl_chamber](#weyl_chamber) folds the phases into three coordinates.
+5. [kak_decompose](#kak_decompose) then solves for the one-qubit gates with [kron_factor](#kron_factor).
+
+![Three coordinates c0, c1 and c2 place a two-qubit gate in a small region called the Weyl chamber. Corners: the identity, CNOT and SWAP. Illustration, not to scale.](../images/weyl-chamber.svg)
+
+![One-qubit gate as three turns in a row: first a turn about Z by lambda, then about Y by theta, then about Z by phi, and a global phase.](../images/euler-zyz.svg)
+
+![A two-qubit gate as one-qubit gates on each wire, then the core gate, then more one-qubit gates, with a global phase. This is the KAK decomposition.](../images/kak-circuit.svg)
 
 ## Build gates
 
@@ -50,6 +116,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the X turn.
 
+**More detail:** The result is the turn of one qubit about the X axis of the [Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere). The matrix is [[c, -i s], [-i s, c]] with c = cos(theta/2) and s = sin(theta/2). The angle is halved, so a turn by pi gives -i times the [Pauli matrix](https://en.wikipedia.org/wiki/Pauli_matrices) X, and not X itself. Any finite angle works, with no limit on its range. The angle is in radians, not in degrees.
+
+**How it fits:** Use [ry](#ry) and [rz](#rz) for the other two axes. Use [u3](#u3) for a general gate in one call. [zxz_angles](#zxz_angles) gives angles that use this gate as the middle turn.
+
 ### ry
 
 **In plain words:** Builds the gate that turns one qubit about the Y axis by an angle that you give. You need it when you build a circuit from simple turns.
@@ -62,6 +132,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It forms cos(theta/2) and sin(theta/2) and puts them in the matrix of the Y turn.
 
+**More detail:** The result is the turn of one qubit about the Y axis of the [Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere). The matrix is [[c, -s], [s, c]] with c = cos(theta/2) and s = sin(theta/2), so all its entries are real. The angle is halved, as for [rx](#rx). Any finite angle works, in radians.
+
+**How it fits:** Use [rx](#rx) and [rz](#rz) for the other two axes. Use [u3](#u3) when you also need the outer phases. [zyz_angles](#zyz_angles) gives angles that use this gate as the middle turn.
+
 ### rz
 
 **In plain words:** Builds the gate that turns one qubit about the Z axis by an angle that you give. You need it when you build a circuit from simple turns.
@@ -73,6 +147,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** `theta` is NaN or infinite.
 
 **Method:** It forms cos(theta/2) and sin(theta/2) and puts them on the diagonal as a phase pair.
+
+**More detail:** The result is the turn of one qubit about the Z axis of the [Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere). The matrix is diagonal: diag(e^(-i theta/2), e^(i theta/2)). The angle is halved, so a turn by pi gives -i times the [Pauli matrix](https://en.wikipedia.org/wiki/Pauli_matrices) Z, and not Z itself. Any finite angle works, in radians.
+
+**How it fits:** Use [rx](#rx) and [ry](#ry) for the other two axes. [u3](#u3) is two of these turns around a Y turn, with a global phase. [zyz_angles](#zyz_angles) finds the angles of such a chain.
 
 ### u3
 
@@ -89,6 +167,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It writes the standard three-angle matrix with cos(theta/2), sin(theta/2) and the two phases.
 
+**More detail:** The result is the matrix [[c, -e^(i lambda) s], [e^(i phi) s, e^(i (phi + lambda)) c]] with c = cos(theta/2) and s = sin(theta/2). It equals e^(i (phi + lambda)/2) times Rz(phi), Ry(theta) and Rz(lambda) in a row, so it is a chain of three [Euler](https://en.wikipedia.org/wiki/Euler_angles) turns with a [global phase](https://en.wikipedia.org/wiki/Phase_factor). The test in the library shows that u3(pi/2, 0, pi) is the Hadamard gate. Do not drop the phase factor when you compare matrices. All angles are in radians and any finite value works.
+
+**How it fits:** [u3_angles](#u3_angles) is the inverse: it gives the three angles for a matrix. Use [ry](#ry) when you need a lone Y turn.
+
 ### canonical_gate
 
 **In plain words:** Builds the core part of a two-qubit gate from three numbers. You need it to make a test gate, or to put back the core part after a KAK decomposition.
@@ -104,6 +186,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It writes the matrix of exp(i (a XX + b YY + c ZZ)) in closed form.
 
+**More detail:** The result is exp(i (a XX + b YY + c ZZ)). XX, YY and ZZ are the [Kronecker products](https://en.wikipedia.org/wiki/Kronecker_product) of two equal [Pauli matrices](https://en.wikipedia.org/wiki/Pauli_matrices), so each of a, b and c is the strength of one two-qubit interaction. This is the core part of a [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition): every two-qubit gate is this gate with one-qubit gates around it. The exponent has a plus sign and no factor 1/2, which differs from [rx](#rx). With a = b = c = pi/4 the result is a SWAP gate times a global phase, as a test in the library shows. Any finite values work, also values outside the Weyl chamber.
+
+**How it fits:** [kak_decompose](#kak_decompose) splits a gate into this core part and one-qubit gates, and [weyl_coordinates](#weyl_coordinates) gives its three numbers. Use [kron](#kron) to put one-qubit gates around it.
+
 ### kron
 
 **In plain words:** Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two gates act at the same time on two different qubits.
@@ -117,6 +203,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** an entry of `a` or `b` is NaN or infinite. The function does not check that the matrices are unitary.
 
 **Method:** It multiplies each entry of `a` by the whole matrix `b`.
+
+**More detail:** The [Kronecker product](https://en.wikipedia.org/wiki/Kronecker_product) of two 2 by 2 matrices is a 4 by 4 matrix with entry [2p + r][2q + s] equal to a[p][q] times b[r][s]. The first matrix `a` acts on the first qubit, the one that counts as most significant. If you swap `a` and `b`, the gates act on the other qubits. A test in the library shows that kron(X, I) sends the state |00> to |10>. The function does not require unitary input, so it also works for other 2 by 2 matrices.
+
+**How it fits:** [kron_factor](#kron_factor) is the inverse for a gate that does not entangle. [canonical_gate](#canonical_gate) builds the part that does entangle. [kron_batch](#kron_batch) does many pairs in one call.
 
 ## Change the form of a gate
 
@@ -132,6 +222,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It cleans the matrix with a repeated step and then divides by the fourth root of its determinant.
 
+**More detail:** Every 4 by 4 unitary matrix u can be written as e^(i g) times a matrix x with [determinant](https://en.wikipedia.org/wiki/Determinant) 1. This function returns x and g. It first replaces u by its nearest unitary matrix, the unitary factor of the [polar decomposition](https://en.wikipedia.org/wiki/Polar_decomposition), and then takes g from the angle of the determinant divided by 4. The angle g lies between -pi/4 and pi/4, so a phase that you added outside this range does not come back. The test in the library shows that i times the identity gives g = 0 and x = i times the identity, because its determinant is already 1.
+
+**How it fits:** [magic_basis](#magic_basis) is the usual next step. [weyl_coordinates](#weyl_coordinates) and [kak_decompose](#kak_decompose) call this function. [unitarity_defect](#unitarity_defect) tells how far a matrix is from unitary.
+
 ### magic_basis
 
 **In plain words:** Writes a two-qubit gate in the magic basis. You need it when you study how much a gate entangles the qubits.
@@ -143,6 +237,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** an entry of `u` is NaN or infinite.
 
 **Method:** It multiplies by the fixed change-of-basis matrix on the left and its inverse on the right.
+
+**More detail:** The magic basis is a set of four two-qubit states: the [Bell states](https://en.wikipedia.org/wiki/Bell_state) with some phases. In this basis a product of two one-qubit gates with determinant 1 becomes a real orthogonal matrix, and a canonical gate becomes a diagonal matrix. That makes the two-qubit gate class easy to read. The result is Q-dagger times u times Q, where Q holds the four basis states as columns. This function does not remove the global phase, and it does not check that u is unitary.
+
+**How it fits:** Call [special_unitary](#special_unitary) first if you need determinant 1. [from_magic_basis](#from_magic_basis) undoes this step. [symmetric_unitary_eigen](#symmetric_unitary_eigen) works on the product of the result with its transpose.
 
 ### from_magic_basis
 
@@ -156,6 +254,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It multiplies by the inverse of the change-of-basis matrix on the left and the matrix itself on the right.
 
+**More detail:** This is the inverse of [magic_basis](#magic_basis). It takes a matrix y in the magic basis and returns Q times y times Q-dagger, where Q holds the four magic basis states as columns. Round trips lose only rounding errors. The function does not check that y is unitary.
+
+**How it fits:** Use it after work that you did in the magic basis, for example to turn the result of a decomposition back into a gate. [kak_decompose](#kak_decompose) uses it to build the one-qubit gates.
+
 ### symmetric_unitary_eigen
 
 **In plain words:** Finds the hidden phases of a symmetric two-qubit matrix. You need it as a step to find the Weyl chamber point of a gate.
@@ -167,6 +269,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** an entry is NaN or infinite, when the matrix is not unitary within 2^-10, or when it is not symmetric within 2^-10.
 
 **Method:** It runs a joint Jacobi method on the real part and the imaginary part at the same time.
+
+**More detail:** A matrix m that is unitary and symmetric (m equals its transpose, which is not the same as Hermitian) can be written as m = O diag(e^(i phase)) O^T with a real [orthogonal matrix](https://en.wikipedia.org/wiki/Orthogonal_matrix) O. The function returns the four phases, smallest first, and O with determinant 1. The real part and the imaginary part of m commute, so one real turn makes both [diagonal](https://en.wikipedia.org/wiki/Diagonal_matrix). The method is the [Jacobi eigenvalue algorithm](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm) on both parts together. It stops when the off-diagonal part is at most 8 machine epsilons of the size of the matrix, after at most 32 sweeps. If two phases are equal, the matching columns of O are not unique, so do not compare them.
+
+**How it fits:** Feed it the matrix y^T y, where y comes from [magic_basis](#magic_basis). Pass the phases to [weyl_chamber](#weyl_chamber). [weyl_coordinates](#weyl_coordinates) does all these steps for a gate.
 
 ## Check and compare gates
 
@@ -184,6 +290,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It finds the largest real or imaginary part of the matrix (U-dagger times U) minus the identity.
 
+**More detail:** A matrix U is unitary when U-dagger times U is the identity. This function takes the matrix U-dagger U minus the identity and returns the largest real or imaginary part of its entries, in size. It is 0 for an exact gate. The other functions of the library accept a matrix when this number is at most 2^-10. The test in the library shows that the 2 by 2 matrix with rows (0.5, 0) and (0, 1) has defect 0.75. The number is not a matrix norm: it is one single part of one entry.
+
+**How it fits:** Call it before other functions when you doubt a matrix. [trace_overlap](#trace_overlap) compares two matrices that pass this test. [special_unitary](#special_unitary) can clean a matrix that is nearly unitary.
+
 ### trace_overlap
 
 **In plain words:** Gives one complex number that tells how much two gates agree. You need it as a base for the other scores.
@@ -198,6 +308,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** `d` is outside 1 to 16, when a list has the wrong length, when an entry is NaN or infinite, or when a matrix is not unitary within 2^-10.
 
 **Method:** It sums the diagonal of (U-dagger times V).
+
+**More detail:** The overlap of two gates U and V is the [trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)) of U-dagger times V, that is, the sum of conj(u_ij) times v_ij over all entries. It is a complex number. Its size is between 0 and d, and it is d exactly when the gates are the same up to a global phase. The angle of the number is that phase. All fidelities and distances of the library are built from it.
+
+**How it fits:** [process_fidelity](#process_fidelity) squares its size. [phase_invariant_distance](#phase_invariant_distance) uses its size. [trace_overlap_batch](#trace_overlap_batch) does many pairs in one call.
 
 ### process_fidelity
 
@@ -214,6 +328,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It squares the size of the trace overlap and divides by d squared.
 
+**More detail:** The process fidelity of two gates is the square of the size of their [trace overlap](#trace_overlap) divided by d squared: |Tr(U-dagger V)|^2 / d^2. It is 1 when the gates are the same up to a global phase, and 0 when the trace overlap is 0. The test in the library shows that X and Z give 0. The value does not depend on the global phase of either gate. This is one form of [fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states) for gates.
+
+**How it fits:** [average_gate_fidelity](#average_gate_fidelity) and [average_gate_infidelity](#average_gate_infidelity) are computed from this number. Use [phase_invariant_distance](#phase_invariant_distance) when you want a distance and not a score.
+
 ### average_gate_fidelity
 
 **In plain words:** Gives the average score of a real gate over all input states. You need it when a paper or a machine report uses this score.
@@ -228,6 +346,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** `d` is outside 1 to 16, when a list has the wrong length, when an entry is NaN or infinite, or when a matrix is not unitary within 2^-10.
 
 **Method:** It uses the formula (d times the process fidelity plus 1) divided by (d plus 1).
+
+**More detail:** This is the [fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states) that a gate has on average over all input states. It is (d F + 1) / (d + 1), where F is the [process fidelity](#process_fidelity). The lowest value is 1/(d + 1), for a process fidelity of 0: for one qubit (d = 2) this is 1/3. The test in the library shows that X against Z gives 1/3. Papers and machine reports often quote this score.
+
+**How it fits:** It is built on [process_fidelity](#process_fidelity). Use [average_gate_infidelity](#average_gate_infidelity) when the gate is nearly perfect, because 1 minus a number near 1 loses digits.
 
 ### average_gate_infidelity
 
@@ -244,6 +366,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It computes 1 minus the average gate fidelity in a way that keeps the digits when the error is small.
 
+**More detail:** The infidelity is 1 minus the [average gate fidelity](#average_gate_fidelity), and it equals d/(d + 1) times (1 minus the [process fidelity](#process_fidelity)). The function computes it directly, so it keeps its digits when the error is tiny. The test in the library shows that X against Z gives 2/3.
+
+**How it fits:** It is the small-error partner of [average_gate_fidelity](#average_gate_fidelity). [process_fidelity](#process_fidelity) gives the plain score.
+
 ### frobenius_distance
 
 **In plain words:** Tells you how far apart two gates are, as a plain distance. A global phase counts as a difference. You need it when the phase matters.
@@ -258,6 +384,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** `d` is outside 1 to 16, when a list has the wrong length, when an entry is NaN or infinite, or when a matrix is not unitary within 2^-10.
 
 **Method:** It takes the square root of the sum of the squared sizes of the entries of U minus V.
+
+**More detail:** The distance is the square root of the sum of the squared sizes of the entries of U minus V. This is the [Frobenius norm](https://en.wikipedia.org/wiki/Matrix_norm#Frobenius_norm) of the difference of the matrices. It is 0 only for equal matrices. A global phase counts as a difference: the 1 by 1 matrices 1 and -1 are at distance 2, as a test in the library shows.
+
+**How it fits:** Use [phase_invariant_distance](#phase_invariant_distance) when a global phase must not count. [trace_overlap](#trace_overlap) gives the phase difference. [frobenius_distance_batch](#frobenius_distance_batch) does many pairs in one call.
 
 ### phase_invariant_distance
 
@@ -274,6 +404,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It computes the square root of 2 times (d minus the size of the trace overlap) in a way that keeps the digits near 0.
 
+**More detail:** The distance is the square root of 2 times (d minus the size of the [trace overlap](#trace_overlap)). It equals the smallest [Frobenius distance](#frobenius_distance) that you can reach by turning the global phase of one gate. It is 0 when the gates are the same up to a global phase: the 1 by 1 matrices 1 and i give 0, as a test in the library shows. The formula is arranged to keep its digits when the answer is near 0.
+
+**How it fits:** It is the distance partner of [frobenius_distance](#frobenius_distance) for the case that a global phase does not matter. [process_fidelity](#process_fidelity) is the score form.
+
 ## Euler angles of a one-qubit gate
 
 ### zyz_angles
@@ -288,6 +422,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It removes the global phase with the determinant and reads the angles from the entries.
 
+**More detail:** Any one-qubit gate u can be written as e^(i phase) times Rz(phi), Ry(theta) and Rz(lambda) in a row. The function returns these four numbers. It takes theta = 2 atan2(|u10|, |u00|), because the form 2 acos(|u00|) loses half of its digits near theta = 0. Then it removes the global phase with the [determinant](https://en.wikipedia.org/wiki/Determinant) and reads phi and lambda from the angles of the entries. The angle theta is in [0, pi]. The other three angles are in (-pi, pi]. If u10 is exactly 0, the function gives phi = lambda. If u11 is exactly 0, it gives lambda = -phi. The angles are called [Euler angles](https://en.wikipedia.org/wiki/Euler_angles).
+
+**How it fits:** [rz](#rz) and [ry](#ry) rebuild the gate from the angles; keep the phase. [u3_angles](#u3_angles) gives the same angles with a different phase. [zxz_angles](#zxz_angles) is the form with an X middle turn.
+
 ### u3_angles
 
 **In plain words:** Gives the three angles that you need for the `u3` gate to make the same gate. You need it when a machine takes gates as `u3`.
@@ -300,6 +438,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It takes the Z-Y-Z angles and moves a part of the phase into the global phase.
 
+**More detail:** The function gives theta, phi and lambda such that u = e^(i phase) times u3(theta, phi, lambda). The three angles are the same as in [zyz_angles](#zyz_angles). Only the phase differs, because [u3](#u3) has its own phase factor e^(i (phi + lambda)/2). The function subtracts (phi + lambda)/2 from the ZYZ phase and wraps the result into (-pi, pi]. Keep the phase when you rebuild the gate.
+
+**How it fits:** [u3](#u3) rebuilds the gate from the first three numbers. [zyz_angles](#zyz_angles) is the same split with the Z-Y-Z phase.
+
 ### zxz_angles
 
 **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about X and a second turn about Z. You need it when a machine can do only these turns.
@@ -311,6 +453,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** an entry is NaN or infinite, or when the matrix is not unitary within 2^-10.
 
 **Method:** It uses the Z-Y-Z split and moves the axis of the middle turn from Y to X.
+
+**More detail:** The function gives phi, theta, lambda and phase such that u = e^(i phase) times Rz(phi), Rx(theta) and Rz(lambda) in a row. The middle angle is theta = 2 atan2(|u10|, |u00|), in [0, pi]. The other angles are in (-pi, pi]. The method moves the gate by a fixed change of axes so that the Y turn of [zyz_angles](#zyz_angles) becomes an X turn. The input is not cleaned first. For an exactly diagonal gate the function gives phi = lambda, and the free angles can jump near the poles theta = 0 and theta = pi. These angles are [Euler angles](https://en.wikipedia.org/wiki/Euler_angles).
+
+**How it fits:** [rz](#rz) and [rx](#rx) rebuild the gate from the angles. [zyz_angles](#zyz_angles) is the form with a Y middle turn.
 
 ## Two-qubit gates
 
@@ -326,6 +472,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It applies a short list of steps that fold the point into the chamber.
 
+**More detail:** A two-qubit gate with determinant 1 has four phases in the [magic basis](#magic_basis). The coordinates (c0, c1, c2) come from sums of pairs of these phases. Many triples give the same gate class, so the function folds the point into the Weyl chamber, where pi/4 is at least c0, c0 is at least c1, and c1 is at least the size of c2. The folding uses three kinds of steps: a shift by pi/2, a swap of two coordinates, and a sign flip of two coordinates. Each step is a gate identity with one-qubit gates, and the function returns the list of steps. Near the face c0 = pi/4, the value of c0 may be above pi/4 by at most 4096 machine epsilons.
+
+**How it fits:** [symmetric_unitary_eigen](#symmetric_unitary_eigen) gives the phases. [weyl_coordinates](#weyl_coordinates) starts from a matrix and calls this function. [kak_decompose](#kak_decompose) uses the list of steps.
+
 ### weyl_coordinates
 
 **In plain words:** Tells where a two-qubit gate is in the Weyl chamber. You need it to know how much the gate entangles the qubits, or to see if two gates are the same up to one-qubit gates.
@@ -337,6 +487,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** an entry is NaN or infinite, when the matrix is not unitary within 2^-10, or when a step does not converge.
 
 **Method:** It removes the global phase, changes to the magic basis, finds the phases of the matrix and folds them into the chamber.
+
+**More detail:** The three numbers c0, c1 and c2 place the gate in the Weyl chamber. Two two-qubit gates have the same coordinates exactly when one is the other with one-qubit gates before and after. The identity gives (0, 0, 0), as a test in the library shows. A CNOT gate sits at (pi/4, 0, 0). The gate does not entangle the qubits when all three numbers are 0. The method is part of the [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition): remove the global phase, go to the magic basis, find the phases of its product with its transpose, and fold them.
+
+**How it fits:** [kak_decompose](#kak_decompose) gives these numbers and the one-qubit gates. [makhlin_invariants](#makhlin_invariants) is another test for the same question. [canonical_gate](#canonical_gate) builds a gate from the numbers.
 
 ### makhlin_invariants
 
@@ -350,6 +504,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It forms the matrix in the magic basis and takes two traces of its symmetric product.
 
+**More detail:** For a gate u, let m be the product of the transpose of its magic-basis matrix with that matrix. The first number is G1 = tr(m)^2 / (16 det u), a complex number. The second is G2 = real part of (tr(m)^2 - tr(m^2)) / (4 det u). The result lists the real part of G1, the imaginary part of G1 and G2. Two gates are equal up to one-qubit gates exactly when these numbers are equal. The identity gives (1, 0, 3), CNOT gives (0, 0, 1) and SWAP gives (-1, 0, -3). The function does not clean the matrix first.
+
+**How it fits:** [makhlin_from_weyl](#makhlin_from_weyl) gives the same numbers from coordinates. [weyl_coordinates](#weyl_coordinates) answers the same question with three angles. Use [kak_decompose](#kak_decompose) when you also need the one-qubit gates.
+
 ### makhlin_from_weyl
 
 **In plain words:** Turns the three Weyl coordinates of a gate into its three Makhlin numbers. You need it when you have the coordinates and not the matrix.
@@ -361,6 +519,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** one of the three numbers is NaN or infinite.
 
 **Method:** It puts the coordinates in the closed formulas for G1 and G2.
+
+**More detail:** The function puts the three coordinates into closed formulas for G1 and G2. It first forms four angles from sums of the coordinates, then sums their complex exponentials. For the matrix of canonical_gate(c0, c1, c2), [makhlin_invariants](#makhlin_invariants) gives the same values. The coordinates do not have to lie in the Weyl chamber. They are canonical angles, and not the half angles of [rx](#rx).
+
+**How it fits:** Use it when you hold coordinates from [weyl_coordinates](#weyl_coordinates) and no matrix. [makhlin_invariants](#makhlin_invariants) takes the matrix instead.
 
 ### kak_decompose
 
@@ -374,6 +536,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 
 **Method:** It removes the global phase, finds the Weyl coordinates and then solves for the one-qubit gates on each side.
 
+**More detail:** The result writes the gate as e^(i phase) times kron(a0, a1), then the canonical gate with coordinates c, then kron(b0, b1). The four one-qubit gates have determinant 1. The phase is in (-pi, pi], and the coordinates are in the Weyl chamber. The method is the [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition), a form of the [Cartan decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition). The function works on the unitary factor of the matrix that you give.
+
+**How it fits:** [kron](#kron) and [canonical_gate](#canonical_gate) put the parts back together. [weyl_coordinates](#weyl_coordinates) gives only the coordinates. [kron_factor](#kron_factor) does the last step for each side.
+
 ### kron_factor
 
 **In plain words:** Splits a two-qubit gate that does not entangle into its two one-qubit gates. You need it to find what each qubit does alone.
@@ -385,6 +551,10 @@ It also splits a hard two-qubit gate into simple one-qubit gates and one core pa
 **It fails when:** an entry is NaN or infinite, when the matrix is not unitary within 2^-10, or when the gate is not a product of two one-qubit gates (for example the CNOT gate).
 
 **Method:** It picks the largest block of the matrix, reads one factor from it and then finds the other factor.
+
+**More detail:** For a gate that is a product of two one-qubit gates, the result is e^(i phase) times kron(a, b), with a and b of determinant 1. The sign of the pair is not fixed: (-a, -b) gives the same product. The function cleans the matrix, takes the blocks of the largest entry, and reads each factor from a block. If the product of the factors differs from the matrix by more than 2^-10 in any entry, the gate entangles the qubits and the function fails. A CNOT gate is an example.
+
+**How it fits:** [kron](#kron) is the inverse. [kak_decompose](#kak_decompose) handles every two-qubit gate and calls this function. [weyl_coordinates](#weyl_coordinates) tells you first if the gate is a product: the three numbers are then 0.
 
 ## Batch functions
 
@@ -405,6 +575,10 @@ These functions are in the Rust library only. Each one does the work of a single
 
 **Method:** It cuts the list into chunks of at most 64 pairs and calls the single function for each pair.
 
+**More detail:** Lane k of the result is exactly the same as [frobenius_distance](#frobenius_distance) on the k-th pair, bit for bit, or the same error. The function cuts the list into chunks of at most 64 pairs. A bad pair gives an error in its own place and does not stop the others. It allocates no memory.
+
+**How it fits:** It does the work of [frobenius_distance](#frobenius_distance) for many pairs. [batch_kernel](#batch_kernel) tells which code runs the chunks.
+
 ### trace_overlap_batch
 
 **In plain words:** Finds the overlap number of many pairs of gates in one call. You need it when you compare a long list of gates and want the phase too.
@@ -420,6 +594,10 @@ These functions are in the Rust library only. Each one does the work of a single
 
 **Method:** It cuts the list into chunks of at most 64 pairs and calls the single function for each pair.
 
+**More detail:** Lane k of the result is exactly the same as [trace_overlap](#trace_overlap) on the k-th pair, bit for bit, or the same error. The function cuts the list into chunks of at most 64 pairs. A bad pair gives an error in its own place and does not stop the others. It allocates no memory.
+
+**How it fits:** It does the work of [trace_overlap](#trace_overlap) for many pairs. [batch_kernel](#batch_kernel) tells which code runs the chunks.
+
 ### kron_batch
 
 **In plain words:** Puts many pairs of one-qubit gates side by side in one call. You need it when you build a long list of two-qubit gates.
@@ -434,17 +612,29 @@ These functions are in the Rust library only. Each one does the work of a single
 
 **Method:** It cuts the list into chunks of at most 64 pairs and calls the single function for each pair.
 
+**More detail:** Lane k of the result is exactly the same as [kron](#kron) on the k-th pair, bit for bit, or the same error. The function cuts the list into chunks of at most 64 pairs. A bad pair gives an error in its own place and does not stop the others. It allocates no memory.
+
+**How it fits:** It does the work of [kron](#kron) for many pairs. [batch_kernel](#batch_kernel) tells which code runs the chunks.
+
 ### batch_kernel
 
 **In plain words:** Tells you the name of the code that does the batch work. Today the name is "scalar". The name never changes the numbers.
 
 **Result:** The text "scalar".
 
+**More detail:** The batch functions run their chunks through one kernel, which is a piece of code. The name is "scalar" by default. With the feature `simd` it can also be "avx2" on a processor with AVX2, or "neon" on ARM64. The name never changes the numbers: every kernel gives the same bits as the single functions. Use the name to log or to test which kernel runs.
+
+**How it fits:** It reports the kernel of [frobenius_distance_batch](#frobenius_distance_batch), [trace_overlap_batch](#trace_overlap_batch) and [kron_batch](#kron_batch). [force_scalar_kernel](#force_scalar_kernel) turns the plain kernel on.
+
 ### force_scalar_kernel
 
 **In plain words:** Turns the scalar code on for the batch work, for tests. It never changes the numbers.
 
 **Result:** Nothing. The call force_scalar_kernel(true) makes batch_kernel return "scalar".
+
+**More detail:** This function exists only with the feature `simd`. With `true` it makes the batch functions use the plain scalar code, so you can compare it with the fast code in a test. With `false` it lets them choose again. The numbers do not change in either case.
+
+**How it fits:** After the call with `true`, [batch_kernel](#batch_kernel) returns "scalar". The batch functions are [frobenius_distance_batch](#frobenius_distance_batch), [trace_overlap_batch](#trace_overlap_batch) and [kron_batch](#kron_batch).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

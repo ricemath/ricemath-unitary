@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" font-family="sans-serif" font-size="14" fill="none" stroke="currentColor" stroke-width="1.5">
+<title>The Weyl chamber of two-qubit gates</title>
+<desc>A tetrahedron with four corners. The identity is at (0, 0, 0). CNOT is at (pi/4, 0, 0). SWAP is at (pi/4, pi/4, pi/4) and again at (pi/4, pi/4, -pi/4). The iSWAP gate is at (pi/4, pi/4, 0), the middle of the edge between the two SWAP corners. The rule is pi/4 at least c0, c0 at least c1, c1 at least the size of c2. Illustration, not to scale.</desc>
+<polygon points="110,330 330,380 600,300 340,60" fill="#3b82f61a" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M110,330 L600,300" stroke-dasharray="6 4"/>
+<path d="M330,380 L340,60" stroke-width="1.5" stroke-dasharray="0"/>
+<circle cx="110" cy="330" r="6" fill="currentColor"/>
+<circle cx="330" cy="380" r="6" fill="currentColor"/>
+<circle cx="600" cy="300" r="6" fill="currentColor"/>
+<circle cx="340" cy="60" r="6" fill="currentColor"/>
+<circle cx="470" cy="180" r="6" fill="#f59e0b" stroke="none"/>
+<text x="20" y="320" fill="currentColor" stroke="none" font-weight="bold">identity</text>
+<text x="20" y="342" fill="currentColor" stroke="none">(0, 0, 0)</text>
+<text x="300" y="405" fill="currentColor" stroke="none" font-weight="bold">CNOT</text>
+<text x="370" y="405" fill="currentColor" stroke="none">(pi/4, 0, 0)</text>
+<text x="500" y="285" fill="currentColor" stroke="none" font-weight="bold">SWAP</text>
+<text x="560" y="322" fill="currentColor" stroke="none">(pi/4, pi/4, pi/4)</text>
+<text x="360" y="45" fill="currentColor" stroke="none" font-weight="bold">SWAP</text>
+<text x="420" y="45" fill="currentColor" stroke="none">(pi/4, pi/4, -pi/4)</text>
+<text x="490" y="175" fill="currentColor" stroke="none" font-weight="bold">iSWAP</text>
+<text x="490" y="195" fill="currentColor" stroke="none">(pi/4, pi/4, 0)</text>
+<text x="20" y="60" fill="currentColor" stroke="none">Rule: pi/4 &gt;= c0 &gt;= c1 &gt;= |c2|</text>
+<text x="20" y="82" fill="currentColor" stroke="none">Illustration, not to scale.</text>
+</svg>

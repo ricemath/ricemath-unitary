@@ -74,6 +74,9 @@ fn wrap_outer<T: Float>(mut angle: T, phase: &mut T) -> T {
     angle
 }
 
+/// Splits a one-qubit gate into a turn about Z, a turn about Y and a second turn about Z. You
+/// need it when a machine can do only these turns.
+///
 /// The ZYZ Euler angles of a one-qubit operator:
 /// `u = e^(i phase) Rz(phi) Ry(theta) Rz(lambda)`, with the gates of `crate::gates`.
 ///
@@ -101,6 +104,13 @@ fn wrap_outer<T: Float>(mut angle: T, phase: &mut T) -> T {
 /// assert!(e.phi.abs() <= 64.0 * f64::EPSILON);
 /// assert!(e.lambda.abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// [`rz`](crate::rz) and [`ry`](crate::ry) rebuild the gate from the angles; keep the phase.
+/// [`u3_angles`] gives the same angles with a different phase.
+/// [`zxz_angles`](crate::zxz_angles) is the form with an X middle turn. The method is described
+/// in [Euler angles](https://en.wikipedia.org/wiki/Euler_angles).
 ///
 /// # See also
 ///
@@ -131,6 +141,9 @@ pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     })
 }
 
+/// Gives the three angles that you need for the `u3` gate to make the same gate. You need it
+/// when a machine takes gates as `u3`.
+///
 /// The `U3` angles of a one-qubit operator:
 /// `u = e^(i phase) U3(theta, phi, lambda)`, with the gate of `crate::gates`.
 ///
@@ -160,6 +173,12 @@ pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// assert!((e.lambda + 0.4).abs() <= 64.0 * f64::EPSILON);
 /// assert!(e.phase.abs() <= 64.0 * f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// [`u3`](crate::u3) rebuilds the gate from the first three numbers.
+/// [`zyz_angles`] is the same split with the Z-Y-Z phase. The method is
+/// described in [Euler angles](https://en.wikipedia.org/wiki/Euler_angles).
 ///
 /// # See also
 ///

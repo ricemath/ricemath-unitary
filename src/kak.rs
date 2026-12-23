@@ -49,6 +49,9 @@ use crate::gates::{kron, rx, ry, rz};
 use crate::linalg::{adjoint, at, mul, put, rat};
 use crate::types::{ChamberMove, KakDecomposition, Mat2, Mat4, RealMat4};
 
+/// Splits any two-qubit gate into four one-qubit gates, one core part and a global phase. You
+/// need it to build a two-qubit gate from the simple parts that a machine can do.
+///
 /// The KAK decomposition of a two-qubit operator:
 /// `u = e^(i phase) kron(a0, a1) Can(c0, c1, c2) kron(b0, b1)` with
 /// `Can(a, b, c) = exp(i (a XX + b YY + c ZZ))`.
@@ -81,6 +84,13 @@ use crate::types::{ChamberMove, KakDecomposition, Mat2, Mat4, RealMat4};
 /// // The identity has coordinates (0, 0, 0), within 64 machine epsilons.
 /// assert!(d.c.into_iter().all(|x| x.abs() <= 64.0 * f64::EPSILON));
 /// ```
+///
+/// # How it fits
+///
+/// [`kron`] and [`canonical_gate`](crate::canonical_gate) put the parts back
+/// together. [`weyl_coordinates`](crate::weyl_coordinates) gives only the coordinates.
+/// [`kron_factor`](crate::kron_factor) does the last step for each side. The method is
+/// described in [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition).
 ///
 /// # See also
 ///

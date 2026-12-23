@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" width="720" height="190" font-family="sans-serif" font-size="14" fill="none" stroke="currentColor" stroke-width="1.5">
+<title>A one-qubit gate as three turns in a row</title>
+<desc>A wire from left to right. The qubit first meets a turn about Z by lambda, then a turn about Y by theta, then a turn about Z by phi. A global phase e to the i phase multiplies the result. This is the form that zyz_angles finds.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker></defs>
+<text x="20" y="30" fill="currentColor" stroke="none" font-weight="bold">u = e^(i phase) Rz(phi) Ry(theta) Rz(lambda)</text>
+<path d="M20,100 L700,100" marker-end="url(#a)"/>
+<rect x="70" y="70" width="150" height="60" rx="8" fill="#3b82f620" stroke="#3b82f6" stroke-width="2.5"/>
+<text x="145" y="97" text-anchor="middle" fill="currentColor" stroke="none">Rz(lambda)</text>
+<text x="145" y="117" text-anchor="middle" fill="currentColor" stroke="none">turn about Z</text>
+<rect x="285" y="70" width="150" height="60" rx="8" fill="#10b98120" stroke="#10b981" stroke-width="2.5"/>
+<text x="360" y="97" text-anchor="middle" fill="currentColor" stroke="none">Ry(theta)</text>
+<text x="360" y="117" text-anchor="middle" fill="currentColor" stroke="none">turn about Y</text>
+<rect x="500" y="70" width="150" height="60" rx="8" fill="#f59e0b20" stroke="#f59e0b" stroke-width="2.5"/>
+<text x="575" y="97" text-anchor="middle" fill="currentColor" stroke="none">Rz(phi)</text>
+<text x="575" y="117" text-anchor="middle" fill="currentColor" stroke="none">turn about Z</text>
+<text x="360" y="165" text-anchor="middle" fill="currentColor" stroke="none">time goes from left to right. theta is in [0, pi]; phi, lambda and phase are in (-pi, pi].</text>
+</svg>

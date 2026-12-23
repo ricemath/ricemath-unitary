@@ -206,6 +206,9 @@ fn near_infidelity<T: Float>(
     ((sum * T::HALF) * (n + a)) / (n * (n + T::ONE))
 }
 
+/// Answers the question "how well does the real gate match the wanted gate?" with a score from
+/// 0 to 1. You need it to rate a gate that a machine did.
+///
 /// The process fidelity `F_pro = |t|^2 / d^2` of two unitary `d x d` operators, with
 /// `t = Tr(U^dagger V)`.
 ///
@@ -238,6 +241,14 @@ fn near_infidelity<T: Float>(
 /// assert!(f.abs() <= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`average_gate_fidelity`] and
+/// [`average_gate_infidelity`] are computed from this number.
+/// Use [`phase_invariant_distance`](crate::phase_invariant_distance) when you want a distance
+/// and not a score. The method is described in
+/// [Fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
+///
 /// # See also
 ///
 /// - [`average_gate_fidelity`] — measure average gate agreement.
@@ -251,6 +262,9 @@ pub fn process_fidelity<T: Float>(
     Ok((a / n) * (a / n))
 }
 
+/// Gives the average score of a real gate over all input states. You need it when a paper or a
+/// machine report uses this score.
+///
 /// The average gate fidelity `F_avg = (d F_pro + 1) / (d + 1)` of two unitary `d x d`
 /// operators, with `F_pro = |t|^2 / d^2` and `t = Tr(U^dagger V)`.
 ///
@@ -283,6 +297,13 @@ pub fn process_fidelity<T: Float>(
 /// assert!((f - 1.0 / 3.0).abs() <= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// It is built on [`process_fidelity`]. Use
+/// [`average_gate_infidelity`] when the gate is nearly perfect,
+/// because 1 minus a number near 1 loses digits. The method is described in
+/// [Fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
+///
 /// # See also
 ///
 /// - [`process_fidelity`] — measure process overlap.
@@ -296,6 +317,9 @@ pub fn average_gate_fidelity<T: Float>(
     Ok((n * ((a / n) * (a / n)) + T::ONE) / (n + T::ONE))
 }
 
+/// Gives the size of the error of a real gate, as a number near 0 when the gate is good. You
+/// need it for small errors, where a fidelity near 1 loses digits.
+///
 /// The average gate infidelity of two unitary `d x d` operators, in the stable form
 /// `(D2 / 2) * (d + |t|) / (d * (d + 1))`.
 ///
@@ -329,6 +353,12 @@ pub fn average_gate_fidelity<T: Float>(
 /// let f = average_gate_infidelity(2, &x, &z).unwrap();
 /// assert!((f - 2.0 / 3.0).abs() <= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the small-error partner of [`average_gate_fidelity`].
+/// [`process_fidelity`] gives the plain score. The method is described
+/// in [Fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states).
 ///
 /// # See also
 ///

@@ -34,6 +34,9 @@ use crate::types::{Mat4, RealMat4, SymmetricEigen};
 /// The largest number of Jacobi sweeps.
 const MAX_SWEEPS: usize = 32;
 
+/// Finds the hidden phases of a symmetric two-qubit matrix. You need it as a step to find the
+/// Weyl chamber point of a gate.
+///
 /// The phases and the orthogonal matrix of a symmetric unitary `4 x 4` matrix:
 /// `m = O diag(e^(i phases)) O^T`, phases ascending in `[-pi, pi]`, `O` real orthogonal with
 /// `det O = 1`.
@@ -72,6 +75,14 @@ const MAX_SWEEPS: usize = 32;
 /// assert!((e.phases[2] - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
 /// assert!((e.phases[3] - core::f64::consts::PI).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Feed it the matrix y^T y, where y comes from [`magic_basis`](crate::magic_basis). Pass the
+/// phases to [`weyl_chamber`](crate::weyl_chamber).
+/// [`weyl_coordinates`](crate::weyl_coordinates) does all these steps for a gate. The method is
+/// described in [Jacobi eigenvalue
+/// algorithm](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm).
 ///
 /// # See also
 ///

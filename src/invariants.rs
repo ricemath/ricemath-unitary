@@ -46,6 +46,9 @@ use crate::float::Float;
 use crate::linalg::{at, det4, put, to_magic};
 use crate::types::Mat4;
 
+/// Gives three numbers that are the same for two gates when one-qubit gates around them are the
+/// only difference. You need it to test if two two-qubit gates are of the same kind.
+///
 /// Returns the Makhlin invariants `[re G1, im G1, G2]` of `u`.
 ///
 /// # Usage
@@ -77,6 +80,13 @@ use crate::types::Mat4;
 /// }
 /// # Ok::<(), ricemath_unitary::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`makhlin_from_weyl`] gives the same numbers from coordinates.
+/// [`weyl_coordinates`](crate::weyl_coordinates) answers the same question with three angles.
+/// Use [`kak_decompose`](crate::kak_decompose) when you also need the one-qubit gates. The
+/// method is described in [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition).
 ///
 /// # See also
 ///
@@ -114,6 +124,9 @@ pub fn makhlin_invariants<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
     Ok([g1.re, g1.im, g2.re])
 }
 
+/// Turns the three Weyl coordinates of a gate into its three Makhlin numbers. You need it when
+/// you have the coordinates and not the matrix.
+///
 /// Returns `[re G1, im G1, G2]` from finite Weyl coordinates `c`.
 ///
 /// # Usage
@@ -138,6 +151,12 @@ pub fn makhlin_invariants<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
 /// }
 /// # Ok::<(), ricemath_unitary::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Use it when you hold coordinates from [`weyl_coordinates`](crate::weyl_coordinates) and no
+/// matrix. [`makhlin_invariants`] takes the matrix instead. The
+/// method is described in [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition).
 ///
 /// # See also
 ///
