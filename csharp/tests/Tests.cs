@@ -94,7 +94,7 @@ internal static class Tests
                 {
                     string kind = want[0] == "NoValue" ? "NoValue" : "InvalidInput";
                     Dispatch.Expect(e.Kind.ToString() == kind, $"{label}: kind {e.Kind} not {kind}");
-                    Dispatch.Expect(want.Length < 2 || e.Field == want[1], $"{label}: field {e.Field} not {want[1]}");
+                    Dispatch.Expect(want.Length < 2 || e.Field == want[1], $"{label}: field {e.Field} not {want.ElementAtOrDefault(1)}");
                     continue;
                 }
 
