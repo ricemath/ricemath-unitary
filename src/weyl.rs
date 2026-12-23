@@ -42,6 +42,9 @@ use crate::float::Float;
 use crate::linalg::{at, mul, put};
 use crate::types::Mat4;
 
+/// Tells where a two-qubit gate is in the Weyl chamber. You need it to know how much the gate
+/// entangles the qubits, or to see if two gates are the same up to one-qubit gates.
+///
 /// The local equivalence coordinates `c` of a two-qubit operator:
 /// `u = e^(i g) k1 exp(i (c0 XX + c1 YY + c2 ZZ)) k2`, with local `k1`, `k2`.
 ///
@@ -78,6 +81,13 @@ use crate::types::Mat4;
 /// // The identity has coordinates (0, 0, 0), within 64 machine epsilons.
 /// assert!(c.into_iter().all(|x| x.abs() <= 64.0 * f64::EPSILON));
 /// ```
+///
+/// # How it fits
+///
+/// [`kak_decompose`](crate::kak_decompose) gives these numbers and the one-qubit gates.
+/// [`makhlin_invariants`](crate::makhlin_invariants) is another test for the same question.
+/// [`canonical_gate`](crate::canonical_gate) builds a gate from the numbers. The method is
+/// described in [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition).
 ///
 /// # See also
 ///

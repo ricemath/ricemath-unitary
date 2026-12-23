@@ -11,6 +11,9 @@ use crate::error::{Error, check_dim, check_slice, check_slice_unitary};
 use crate::float::Float;
 use crate::linalg::{defect_slice, sat};
 
+/// Tells you how far a matrix is from a valid gate. You need it to see if a matrix is good
+/// enough before you use it.
+///
 /// The unitarity defect of the `d x d` operator `u`: the largest real or imaginary part, in
 /// magnitude, of the entries of `U^dagger U - I`, with
 /// `(U^dagger U)_ij = sum_k conj(u_ki) u_kj` (`k` ascending).
@@ -38,6 +41,13 @@ use crate::linalg::{defect_slice, sat};
 /// assert!((unitarity_defect(2, &half).unwrap() - 0.75).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// Call it before other functions when you doubt a matrix.
+/// [`trace_overlap`] compares two matrices that pass this test.
+/// [`special_unitary`](crate::special_unitary) can clean a matrix that is nearly unitary. The
+/// method is described in [Unitary matrix](https://en.wikipedia.org/wiki/Unitary_matrix).
+///
 /// # See also
 ///
 /// - [`trace_overlap`]: compares two operators that pass the unitarity rule.
@@ -50,6 +60,9 @@ pub fn unitarity_defect<T: Float>(d: usize, u: &[Complex<T>]) -> Result<T, Error
     Ok(defect_slice(d, u))
 }
 
+/// Gives one complex number that tells how much two gates agree. You need it as a base for the
+/// other scores.
+///
 /// The trace overlap `Tr(U^dagger V) = sum_ij conj(u_ij) v_ij` of two unitary `d x d`
 /// operators, summed in row-major order from 0.
 ///
@@ -79,6 +92,13 @@ pub fn unitarity_defect<T: Float>(d: usize, u: &[Complex<T>]) -> Result<T, Error
 /// assert_eq!(trace_overlap(2, &x, &x).unwrap(), Complex::new(2.0, 0.0));
 /// assert_eq!(trace_overlap(2, &x, &z).unwrap(), Complex::zero());
 /// ```
+///
+/// # How it fits
+///
+/// [`process_fidelity`](crate::process_fidelity) squares its size.
+/// [`phase_invariant_distance`](crate::phase_invariant_distance) uses its size.
+/// [`trace_overlap_batch`](crate::trace_overlap_batch) does many pairs in one call. The method
+/// is described in [Trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)).
 ///
 /// # See also
 ///

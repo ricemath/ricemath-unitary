@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" font-family="sans-serif" font-size="14" fill="none" stroke="currentColor" stroke-width="1.5">
+<title>The KAK decomposition of a two-qubit gate</title>
+<desc>Two wires, one for each qubit. On the left each wire has a one-qubit gate, b0 and b1. In the middle a core gate with coordinates c0, c1 and c2 acts on both wires. On the right each wire has a one-qubit gate, a0 and a1. A global phase multiplies the whole. This is the result of kak_decompose.</desc>
+<text x="20" y="28" fill="currentColor" stroke="none" font-weight="bold">u = e^(i phase) kron(a0, a1) Can(c0, c1, c2) kron(b0, b1)</text>
+<path d="M20,90 L700,90"/>
+<path d="M20,170 L700,170"/>
+<rect x="70" y="70" width="90" height="40" rx="6" fill="#3b82f620" stroke="#3b82f6" stroke-width="2.5"/>
+<text x="115" y="95" text-anchor="middle" fill="currentColor" stroke="none">b0</text>
+<rect x="70" y="150" width="90" height="40" rx="6" fill="#3b82f620" stroke="#3b82f6" stroke-width="2.5"/>
+<text x="115" y="175" text-anchor="middle" fill="currentColor" stroke="none">b1</text>
+<rect x="260" y="60" width="200" height="140" rx="8" fill="#a855f720" stroke="#a855f7" stroke-width="2.5"/>
+<text x="360" y="125" text-anchor="middle" fill="currentColor" stroke="none">Can(c0, c1, c2)</text>
+<text x="360" y="147" text-anchor="middle" fill="currentColor" stroke="none">the core part</text>
+<rect x="560" y="70" width="90" height="40" rx="6" fill="#10b98120" stroke="#10b981" stroke-width="2.5"/>
+<text x="605" y="95" text-anchor="middle" fill="currentColor" stroke="none">a0</text>
+<rect x="560" y="150" width="90" height="40" rx="6" fill="#10b98120" stroke="#10b981" stroke-width="2.5"/>
+<text x="605" y="175" text-anchor="middle" fill="currentColor" stroke="none">a1</text>
+<text x="20" y="220" fill="currentColor" stroke="none">Time goes from left to right: b0 and b1 first, the core part, then a0 and a1. Top wire: first qubit.</text>
+</svg>

@@ -44,6 +44,9 @@ use crate::float::Float;
 use crate::linalg::{at, max_part, polish, put};
 use crate::types::{LocalFactors, Mat2, Mat4};
 
+/// Splits a two-qubit gate that does not entangle into its two one-qubit gates. You need it to
+/// find what each qubit does alone.
+///
 /// Factors the unitary polar factor of `u` as `exp(i phase) kron(a, b)`, with
 /// `a` and `b` in `SU(2)`, within a componentwise residual of `2^-10`.
 ///
@@ -81,6 +84,13 @@ use crate::types::{LocalFactors, Mat2, Mat4};
 /// }
 /// # Ok::<(), ricemath_unitary::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`kron`](crate::kron) is the inverse. [`kak_decompose`](crate::kak_decompose) handles every
+/// two-qubit gate and calls this function. [`weyl_coordinates`](crate::weyl_coordinates) tells
+/// you first if the gate is a product: the three numbers are then 0. The method is described in
+/// [Kronecker product](https://en.wikipedia.org/wiki/Kronecker_product).
 ///
 /// # See also
 ///

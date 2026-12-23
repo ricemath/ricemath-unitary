@@ -16,6 +16,9 @@ use crate::float::Float;
 use crate::linalg::{det4, from_magic, polish, to_magic};
 use crate::types::Mat4;
 
+/// Removes the global phase of a two-qubit gate, so that its determinant is 1. You need it
+/// before work that needs this form. It also cleans a gate that has small rounding errors.
+///
 /// The special unitary part of a two-qubit operator: `(x, g)` with `u = e^(i g) x` and
 /// `det x = 1`, for the unitary polar factor of `u`.
 ///
@@ -49,6 +52,14 @@ use crate::types::Mat4;
 /// assert!(g.abs() < 1e-16 && (x[0][0].im - 1.0).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// [`magic_basis`] is the usual next step.
+/// [`weyl_coordinates`](crate::weyl_coordinates) and [`kak_decompose`](crate::kak_decompose)
+/// call this function. [`unitarity_defect`](crate::unitarity_defect) tells how far a matrix is
+/// from unitary. The method is described in [Polar
+/// decomposition](https://en.wikipedia.org/wiki/Polar_decomposition).
+///
 /// # See also
 ///
 /// - [`magic_basis`]: the usual next step, a change of basis.
@@ -67,6 +78,9 @@ pub fn special_unitary<T: Float>(u: &Mat4<T>) -> Result<(Mat4<T>, T), Error> {
     Ok((x, g))
 }
 
+/// Writes a two-qubit gate in the magic basis. You need it when you study how much a gate
+/// entangles the qubits.
+///
 /// The operator `u` in the magic basis: `Q^dagger u Q` (the module doc defines `Q`).
 ///
 /// Method: `(P^dagger (u P)) * 1/2` with the matrix `P = sqrt(2) Q` of entries 0, 1, -1, `i`,
@@ -93,6 +107,14 @@ pub fn special_unitary<T: Float>(u: &Mat4<T>) -> Result<(Mat4<T>, T), Error> {
 /// assert!((m[2][2].im + 0.3_f64.sin()).abs() < 1e-15 && m[0][1].abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`special_unitary`] first if you need determinant 1.
+/// [`from_magic_basis`] undoes this step.
+/// [`symmetric_unitary_eigen`](crate::symmetric_unitary_eigen) works on the product of the
+/// result with its transpose. The method is described in [Bell
+/// state](https://en.wikipedia.org/wiki/Bell_state).
+///
 /// # See also
 ///
 /// - [`from_magic_basis`]: the inverse change of basis.
@@ -104,6 +126,9 @@ pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
     Ok(to_magic(u))
 }
 
+/// Takes a gate that is written in the magic basis and gives it back in the usual basis. You
+/// need it to undo `magic_basis`.
+///
 /// The operator `y` of the magic basis in the computational basis: `Q y Q^dagger`.
 ///
 /// Method: `(P (y P^dagger)) * 1/2`.
@@ -127,6 +152,13 @@ pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
 /// let back = from_magic_basis(&magic_basis(&can).unwrap()).unwrap();
 /// assert!((back[0][3] - can[0][3]).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Use it after work that you did in the magic basis, for example to turn the result of a
+/// decomposition back into a gate. [`kak_decompose`](crate::kak_decompose) uses it to build the
+/// one-qubit gates. The method is described in [Bell
+/// state](https://en.wikipedia.org/wiki/Bell_state).
 ///
 /// # See also
 ///

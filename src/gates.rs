@@ -24,6 +24,9 @@ fn half<T: Float>(t: T) -> (T, T) {
     (h.cos(), h.sin())
 }
 
+/// Builds the gate that turns one qubit about the X axis by an angle that you give. You need it
+/// when you build a circuit from simple turns.
+///
 /// The rotation `Rx(theta) = exp(-i theta X / 2) = [[c, -i s], [-i s, c]]`, with
 /// `c = cos(theta/2)`, `s = sin(theta/2)`.
 ///
@@ -52,6 +55,13 @@ fn half<T: Float>(t: T) -> (T, T) {
 /// assert!(x[0][0].re.abs() < 1e-16 && (x[0][1].im + 1.0).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`ry`] and [`rz`] for the other two axes. Use [`u3`]
+/// for a general gate in one call. [`zxz_angles`](crate::zxz_angles) gives angles that use this
+/// gate as the middle turn. The method is described in [Bloch
+/// sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
+///
 /// # See also
 ///
 /// - [`ry`] — rotate about Y.
@@ -65,6 +75,9 @@ pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     Ok([[d, o], [o, d]])
 }
 
+/// Builds the gate that turns one qubit about the Y axis by an angle that you give. You need it
+/// when you build a circuit from simple turns.
+///
 /// The rotation `Ry(theta) = exp(-i theta Y / 2) = [[c, -s], [s, c]]`, with
 /// `c = cos(theta/2)`, `s = sin(theta/2)`.
 ///
@@ -87,6 +100,13 @@ pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// assert!((y[0][0].re - 1.0).abs() <= 0.0 && y[1][0].re.abs() <= 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`rx`] and [`rz`] for the other two axes. Use [`u3`]
+/// when you also need the outer phases. [`zyz_angles`](crate::zyz_angles) gives angles that use
+/// this gate as the middle turn. The method is described in [Bloch
+/// sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
+///
 /// # See also
 ///
 /// - [`rx`] — rotate about X.
@@ -101,6 +121,9 @@ pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     ])
 }
 
+/// Builds the gate that turns one qubit about the Z axis by an angle that you give. You need it
+/// when you build a circuit from simple turns.
+///
 /// The rotation `Rz(theta) = exp(-i theta Z / 2) = diag(e^(-i theta/2), e^(i theta/2))`, as
 /// `diag((c, -s), (c, s))` with `c = cos(theta/2)`, `s = sin(theta/2)`.
 ///
@@ -123,6 +146,13 @@ pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// assert!((z[0][0].im + 1.0).abs() < 1e-16 && (z[1][1].im - 1.0).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`rx`] and [`ry`] for the other two axes. [`u3`] is two
+/// of these turns around a Y turn, with a global phase. [`zyz_angles`](crate::zyz_angles) finds
+/// the angles of such a chain. The method is described in [Bloch
+/// sphere](https://en.wikipedia.org/wiki/Bloch_sphere).
+///
 /// # See also
 ///
 /// - [`rx`] — rotate about X.
@@ -137,6 +167,9 @@ pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     ])
 }
 
+/// Builds any one-qubit gate from three angles. You need it when a machine takes gates in the
+/// form of three angles.
+///
 /// The gate `U3(theta, phi, lambda) = [[c, -e^(i lambda) s], [e^(i phi) s, e^(i (phi + lambda)) c]]`
 /// with `c = cos(theta/2)`, `s = sin(theta/2)`; it equals
 /// `e^(i (phi + lambda) / 2) Rz(phi) Ry(theta) Rz(lambda)`.
@@ -162,6 +195,12 @@ pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// assert!((h[1][1].re + 0.5_f64.sqrt()).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// [`u3_angles`](crate::u3_angles) is the inverse: it gives the three angles for a matrix. Use
+/// [`ry`] when you need a lone Y turn. The method is described in [Euler
+/// angles](https://en.wikipedia.org/wiki/Euler_angles).
+///
 /// # See also
 ///
 /// - [`u3_angles`](crate::u3_angles) — extract the parameters and global phase.
@@ -180,6 +219,9 @@ pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
     ])
 }
 
+/// Builds the core part of a two-qubit gate from three numbers. You need it to make a test
+/// gate, or to put back the core part after a KAK decomposition.
+///
 /// The canonical gate `Can(a, b, c) = exp(i (a XX + b YY + c ZZ))`.
 ///
 /// # Usage
@@ -203,6 +245,13 @@ pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
 /// let swap_like = canonical_gate(q, q, q).unwrap(); // e^(i pi/4) SWAP
 /// assert!((swap_like[1][2].abs() - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// [`kak_decompose`](crate::kak_decompose) splits a gate into this core part and one-qubit
+/// gates, and [`weyl_coordinates`](crate::weyl_coordinates) gives its three numbers. Use
+/// [`kron`] to put one-qubit gates around it. The method is described in [KAK
+/// decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition).
 ///
 /// # See also
 ///
@@ -233,6 +282,9 @@ pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
     Ok(m)
 }
 
+/// Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two
+/// gates act at the same time on two different qubits.
+///
 /// The Kronecker product `kron(a, b)[2p + r][2q + s] = a[p][q] b[r][s]` (the first factor acts
 /// on the first, most significant qubit).
 ///
@@ -259,6 +311,13 @@ pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
 /// assert!((xi[2][0] - Complex::one()).abs() <= 0.0); // |00> -> |10>
 /// assert!(xi[0][0].abs() <= 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`kron_factor`](crate::kron_factor) is the inverse for a gate that does not entangle.
+/// [`canonical_gate`] builds the part that does entangle.
+/// [`kron_batch`](crate::kron_batch) does many pairs in one call. The method is described in
+/// [Kronecker product](https://en.wikipedia.org/wiki/Kronecker_product).
 ///
 /// # See also
 ///

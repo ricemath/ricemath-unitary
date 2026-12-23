@@ -48,6 +48,9 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
+/// Tells you the name of the code that does the batch work. The name is "scalar", "avx2" or
+/// "neon". The name never changes the numbers.
+///
 /// The name of the kernel that the batch functions use: `"scalar"`, or `"avx2"` with the
 /// feature `simd` on a processor with AVX2, or `"neon"` on ARM64.
 ///
@@ -61,6 +64,12 @@ impl core::error::Error for BatchError {}
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_unitary::batch_kernel()));
 /// ```
 ///
+/// # How it fits
+///
+/// It reports the kernel of [`frobenius_distance_batch`],
+/// [`trace_overlap_batch`] and [`kron_batch`].
+/// `force_scalar_kernel` (feature `simd`) turns the plain kernel on.
+///
 /// # See also
 ///
 /// - [`frobenius_distance_batch`]: a batch function that uses the kernel.
@@ -69,6 +78,8 @@ pub fn batch_kernel() -> &'static str {
     kernel::name()
 }
 
+/// Turns the scalar code on for the batch work, for tests. It never changes the numbers.
+///
 /// Forces the scalar kernel (`true`) or lets the processor check choose (`false`). A test hook:
 /// the bits of a result do not depend on it.
 ///
@@ -83,6 +94,12 @@ pub fn batch_kernel() -> &'static str {
 /// assert_eq!(ricemath_unitary::batch_kernel(), "scalar");
 /// ricemath_unitary::force_scalar_kernel(false);
 /// ```
+///
+/// # How it fits
+///
+/// After the call with `true`, [`batch_kernel`] returns "scalar". The
+/// batch functions are [`frobenius_distance_batch`],
+/// [`trace_overlap_batch`] and [`kron_batch`].
 ///
 /// # See also
 ///
@@ -134,6 +151,9 @@ fn pairs<T: Float, O>(
     Ok(())
 }
 
+/// Measures the distance between many pairs of gates in one call. You need it when you compare
+/// a long list of gates with a list of target gates.
+///
 /// [`frobenius_distance`] for `out.len()` pairs of `d x d` operators.
 ///
 /// # Usage
@@ -159,6 +179,11 @@ fn pairs<T: Float, O>(
 /// assert_eq!(out, [Ok(2.0), Ok(0.0)]);
 /// ```
 ///
+/// # How it fits
+///
+/// It does the work of [`frobenius_distance`] for many pairs.
+/// [`batch_kernel`] tells which code runs the chunks.
+///
 /// # See also
 ///
 /// - [`frobenius_distance`]: the scalar function.
@@ -172,6 +197,9 @@ pub fn frobenius_distance_batch<T: Float>(
     pairs(d, u, v, out, &|x, y| frobenius_distance(d, x, y))
 }
 
+/// Finds the overlap number of many pairs of gates in one call. You need it when you compare a
+/// long list of gates and want the phase too.
+///
 /// [`trace_overlap`] for `out.len()` pairs of `d x d` operators.
 ///
 /// # Usage
@@ -195,6 +223,11 @@ pub fn frobenius_distance_batch<T: Float>(
 /// assert_eq!(out, [Ok(Complex::<f64>::one()); 2]);
 /// ```
 ///
+/// # How it fits
+///
+/// It does the work of [`trace_overlap`] for many pairs.
+/// [`batch_kernel`] tells which code runs the chunks.
+///
 /// # See also
 ///
 /// - [`trace_overlap`]: the scalar function.
@@ -208,6 +241,9 @@ pub fn trace_overlap_batch<T: Float>(
     pairs(d, u, v, out, &|x, y| trace_overlap(d, x, y))
 }
 
+/// Puts many pairs of one-qubit gates side by side in one call. You need it when you build a
+/// long list of two-qubit gates.
+///
 /// [`kron`] for `out.len()` pairs of one-qubit operators.
 ///
 /// # Usage
@@ -228,6 +264,11 @@ pub fn trace_overlap_batch<T: Float>(
 /// kron_batch(&[x], &[x], &mut out).unwrap();
 /// assert_eq!(out[0], kron(&x, &x));
 /// ```
+///
+/// # How it fits
+///
+/// It does the work of [`kron`] for many pairs.
+/// [`batch_kernel`] tells which code runs the chunks.
 ///
 /// # See also
 ///
