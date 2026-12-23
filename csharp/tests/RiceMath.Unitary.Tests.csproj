@@ -9,8 +9,13 @@
     <RootNamespace>RiceMath.Unitary.Tests</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(PackageVersionUnderTest)' == ''">
     <ProjectReference Include="../src/RiceMath.Unitary.csproj" />
+  </ItemGroup>
+
+  <!-- The gate and the workflow set PackageVersionUnderTest to replay the tests against the built package. -->
+  <ItemGroup Condition="'$(PackageVersionUnderTest)' != ''">
+    <PackageReference Include="RiceMath.Unitary" Version="$(PackageVersionUnderTest)" />
   </ItemGroup>
 
 </Project>
