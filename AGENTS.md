@@ -102,6 +102,8 @@
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 12. The Java binding `java/` (package `com.ricemath.unitary`) uses the Foreign Function and Memory API over the C library (no JNI, no other package, `--release 22`); Java rows edit only `java/` (the document row also `java/README.md` and the page checker), add at most 30 new files, write tests as plain programs with a `main` under `java/src/test/java/`, and keep the Java step of `tools/gate.sh` green (`javac -Xlint:all -Werror`, `javadoc -Xdoclint:all` with no warning).
 
+13. The C# binding `csharp/` (assembly `RiceMath.Unitary`, `net10.0`) uses source-generated P/Invoke over the C library (no other package); C# rows edit only `csharp/` (the document row also `csharp/README.md` and the page checker), add at most 30 new files, write tests as a console program under `csharp/tests/`, and keep the C# step of `tools/gate.sh` green (`dotnet build` with warnings as errors, `dotnet format --verify-no-changes`).
+
 ## 7. Where things are
 
 | Path | Content |

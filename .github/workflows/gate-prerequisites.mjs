@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 
 const gate = resolve("tools/gate.sh");
 const TOOLS = [
-  "c++", "cargo", "cc", "clang-tidy", "cobc", "cppcheck", "fpm", "g++", "gcc", "gfortran", "go", "gofumpt", "goimports",
+  "c++", "cargo", "cc", "clang-tidy", "cobc", "cppcheck", "dotnet", "fpm", "g++", "gcc", "gfortran", "go", "gofumpt", "goimports",
   "golangci-lint", "java", "javac", "javadoc", "mh_lint", "mh_metric", "mh_style", "mkoctfile", "node", "octave", "perl",
   "perlcritic", "perltidy", "podchecker", "prove", "python3", "ruff", "rustup", "staticcheck",
   "tsc", "wine", "x86_64-w64-mingw32-gcc", "R", "Rscript",
@@ -327,6 +327,7 @@ const IMAGE_TOOLS = new Set([
 const PROVIDERS = new Map([
   ["build-essential", ["cc", "c++", "gcc", "g++"]],
   ["openjdk-25-jdk", ["java", "javac", "javadoc"]],
+  ["dotnet-sdk-10.0", ["dotnet"]],
   ["clang-tidy", ["clang-tidy"]], ["cppcheck", ["cppcheck"]], ["gfortran", ["gfortran"]], ["gnucobol3", ["cobc"]], ["fpm==0.12.0", ["fpm"]],
   ["gcc-mingw-w64-x86-64", ["x86_64-w64-mingw32-gcc"]],
   ["libffi-platypus-perl", ["FFI::Platypus"]],
