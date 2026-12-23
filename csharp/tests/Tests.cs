@@ -32,7 +32,16 @@ internal static class Tests
 
     internal static void Replay()
     {
-        int rows = ReplayFile("tests/fixtures/values.tsv", false) + ReplayFile("tests/fixtures/values_f32.tsv", true);
+        int rows;
+        try
+        {
+            rows = ReplayFile("tests/fixtures/values.tsv", false) + ReplayFile("tests/fixtures/values_f32.tsv", true);
+        }
+        catch (Exception e) when (e is not TestFailure)
+        {
+            throw new TestFailure($"{Current}: {e.Message}");
+        }
+
         Console.WriteLine($"  {rows} rows agree");
         Dispatch.Expect(rows > 300, "too few rows");
     }
@@ -54,6 +63,8 @@ internal static class Tests
         }
     }
 
+    private static string Current = string.Empty;
+
     private static int ReplayFile(string file, bool f32)
     {
         double eps = f32 ? Math.Pow(2, -23) : Math.Pow(2, -52);
@@ -71,6 +82,7 @@ internal static class Tests
             int d = ints.Length > 0 ? (int)ints[0] : 0;
             double[] args = Dispatch.Numbers(c[4]);
             rows++;
+            Current = label;
             if (c[5] != "-")
             {
                 string[] want = c[5].Split(':');
