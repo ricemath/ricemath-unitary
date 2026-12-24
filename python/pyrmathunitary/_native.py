@@ -72,7 +72,10 @@ for names, parameters, kinds, out in [
     ("u3", "theta phi lambda_", "r r r", "mat2"),
     ("canonical_gate", "a b c", "r r r", "mat4"),
     ("kron", "a b", "mat2 mat2", "mat4"),
-    ("zyz_angles u3_angles zxz_angles", "u", "mat2", "euler_angles"),
+    ("zyz_angles u3_angles zxz_angles xyx_angles xzx_angles yzy_angles", "u", "mat2", "euler_angles"),
+    ("rxx ryy rzz", "theta", "r", "mat4"),
+    ("cphase", "phi", "r", "mat4"),
+    ("fsim", "theta phi", "r r", "mat4"),
 ]:
     GATES.extend((n, parameters, kinds, out, n) for n in names.split())
 PROTOTYPES = [(c, kinds, out) for _, _, kinds, out, c in GATES]
@@ -89,6 +92,22 @@ trace_overlap n,*complex,n,*complex,n complex
 """
 _SCHEMAS += "process_fidelity,average_gate_fidelity,average_gate_infidelity,"
 _SCHEMAS += "frobenius_distance,phase_invariant_distance n,*complex,n,*complex,n r"
+_SCHEMAS += """zsx_angles,psx_angles mat2 r
+entangling_power_from_weyl,operator_entanglement_from_weyl *r r
+operator_schmidt_from_weyl,mirror_from_weyl,three_cnot_angles *r r
+entangling_power,operator_entanglement mat4 r
+mirror_weyl_coordinates mat4 r
+locally_equivalent mat4,mat4,r int32
+cnot_count_from_weyl *r,r uint32
+cnot_count mat4,r uint32
+is_perfect_entangler *r int32
+diamond_distance_one_qubit mat2,mat2 r
+diamond_distance_from_phases *r,n r
+canonical_overlap *r,*r complex
+canonical_process_fidelity,canonical_average_gate_infidelity *r,*r r
+three_cnot_circuit *r mat4
+synthesize mat4 mat4
+"""
 for schema in _SCHEMAS.splitlines():
     names, kinds, out = schema.split()
     PROTOTYPES.extend((n, kinds.replace(",", " "), out) for n in names.split(","))
