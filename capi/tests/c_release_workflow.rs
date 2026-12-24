@@ -102,6 +102,42 @@ fn given_workflow_when_read_then_builds_five_targets_with_safe_tag_releases() {
 }
 
 #[test]
+fn given_workflow_when_read_then_has_ten_entries_with_levels_and_no_fma() {
+    let workflow = common::read(".github/workflows/c-release.yml");
+    let matrix = workflow
+        .split_once("        include:\n")
+        .and_then(|(_, rest)| rest.split_once("    runs-on:"))
+        .map(|(matrix, _)| matrix)
+        .expect("matrix");
+    assert_eq!(matrix.matches("          - target: ").count(), 10);
+    assert_eq!(matrix.matches("level: baseline\n").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(matrix.matches(&format!("level: {level}\n")).count(), 2);
+    }
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+    assert!(workflow.contains("-C target-cpu={0} -C target-feature=-fma"));
+    assert!(!workflow.contains("target-cpu=native"));
+    assert!(workflow.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(!workflow.contains("-eq 5"));
+    assert!(workflow.contains("-arch=$arch -host_arch=$arch"));
+    assert!(workflow.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(workflow.contains("RICEMATH_UNITARY_LIB=\"$PWD/../$PACKAGE/lib/$SHARED\""));
+    assert!(workflow.contains("built and not run"));
+    assert!(workflow.contains("tests/c-archives/cpu.rs"));
+}
+
+#[test]
+fn given_c_document_when_read_then_normal_archive_is_first_in_the_table() {
+    let doc = common::read("docs/c-api.md");
+    let table = doc.split_once("| Archive | Target |").expect("table").1;
+    let first = table.lines().nth(2).expect("first row");
+    assert!(first.contains("normal, recommended"), "{first}");
+    assert!(doc.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(doc.contains("x86-64-v4"));
+    assert!(doc.contains("stops on a processor below that level"));
+}
+
+#[test]
 fn given_manual_release_or_unpinned_action_when_checked_then_rejected() {
     let workflow = common::read(".github/workflows/c-release.yml");
     assert!(common::guarded(&workflow));

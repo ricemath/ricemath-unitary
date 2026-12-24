@@ -42,15 +42,38 @@ It does not upload release assets.
 
 The archive name is `ricemath-unitary-capi-<version>-<target>.tar.gz`.
 On Windows, the name is `ricemath-unitary-capi-<version>-<target>.zip`.
-These targets are supported:
+A build for a fixed processor level adds the level: `ricemath-unitary-capi-<version>-<target>-<level>`.
+Use the normal archive first. It runs on every processor of its target.
+These archives exist:
 
-| Target | System |
-|---|---|
-| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
-| `aarch64-unknown-linux-gnu` | Linux, AArch64, glibc |
-| `x86_64-apple-darwin` | macOS, Intel |
-| `aarch64-apple-darwin` | macOS, Apple silicon |
-| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+| Archive | Target | System | Level |
+|---|---|---|---|
+| normal, recommended | `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | baseline |
+| normal, recommended | `aarch64-unknown-linux-gnu` | Linux, AArch64, glibc | baseline |
+| normal, recommended | `x86_64-apple-darwin` | macOS, Intel | baseline |
+| normal, recommended | `aarch64-apple-darwin` | macOS, Apple silicon | baseline |
+| normal, recommended | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | baseline |
+| normal, recommended | `aarch64-pc-windows-msvc` | Windows on ARM64, MSVC | baseline |
+| optional | `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `x86-64-v3` |
+| optional | `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `x86-64-v4` |
+| optional | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `x86-64-v3` |
+| optional | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `x86-64-v4` |
+
+The level builds use `-C target-cpu=<level> -C target-feature=-fma`.
+No fused multiply-add is used, so the results have the same bits as the normal archive.
+Each level archive is replayed against the baseline results on a processor with that level.
+If the build machine has no `x86-64-v4` processor, the archive is built and not run.
+The release text then has a line `<target> <level>: built and not run`.
+
+To see the level of a Linux processor, run:
+
+```sh
+/lib64/ld-linux-x86-64.so.2 --help
+```
+
+The end of the output lists the levels, for example `x86-64-v3 (supported, searched)`.
+A program of a level archive stops on a processor below that level.
+Use the normal archive when you are not sure.
 
 Each archive has one folder with the same name as the archive, without its extension.
 The folder contains `include/ricemath_unitary.h`, the libraries in `lib/`,
@@ -61,7 +84,7 @@ It also contains the static `.lib` library when the build produces it.
 Use the import library to link a program that loads the DLL.
 Keep the DLL next to the program or on its library search path.
 
-Download `SHA256SUMS.txt` and all five archives from the same release into one folder.
+Download `SHA256SUMS.txt` and all ten archives from the same release into one folder.
 Run this command in that folder:
 
 ```sh

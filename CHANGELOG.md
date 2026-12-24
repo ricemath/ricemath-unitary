@@ -4,6 +4,7 @@ Release notes for users of `ricemath-unitary`.
 
 ## Unreleased
 
+- C library: new release archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows. The normal archives stay baseline.
 - Python: 29 functions of the C library are new in `pyrmathunitary`, in the ctypes layer and in the pyo3 module, each with an `_f32` form: `rxx`, `ryy`, `rzz`, `cphase`, `fsim`, `xyx_angles`, `xzx_angles`, `yzy_angles`, `zsx_angles`, `psx_angles`, `entangling_power`, `operator_entanglement`, `cnot_count`, `synthesize` and 15 more (see `docs/pages/functions.md`).
 
 ## 0.1.2 (2026-12-14, Rust crate and Python package)
