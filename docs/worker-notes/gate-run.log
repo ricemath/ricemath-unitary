@@ -1655,3 +1655,36 @@ test kron_lanes_f32 ... ok
 test kron_lanes_f64 ... ok
 test kernel_names_and_forced_scalar ... ok
 test distance_and_overlap_f32 ... ok
+test distance_and_overlap_f64 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+
+== ARM64 NEON: clippy and batch tests under QEMU
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-unitary/50f24f0876459369/out/batch-50f24f0876459369)
+
+running 11 tests
+test common::common_helpers_are_used ... ok
+test distance_and_overlap_f32 ... ok
+test distance_and_overlap_f64 ... ok
+test kernel_names_and_forced_scalar ... ok
+test kron_lanes_f32 ... ok
+test kron_lanes_f64 ... ok
+test length_errors_f32 ... ok
+test length_errors_f64 ... ok
+test one_bad_lane_f32 ... ok
+test one_bad_lane_f64 ... ok
+test stress_lanes_both_floats ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.35s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-unitary/e8dfb13d9778d8cd/out/batch-e8dfb13d9778d8cd)
+
+running 11 tests
+test common::common_helpers_are_used ... ok
+test distance_and_overlap_f32 ... 
