@@ -2482,3 +2482,25 @@ all doctests ran in 1.16s; merged doctests compilation took 1.13s
 == C library: no_std static library for thumbv7em-none-eabihf
    Compiling libm v0.2.16
    Compiling ricemath-unitary v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work)
+   Compiling ricemath-unitary-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.49s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: javac -Xlint:all -Werror, plain-program tests, example of java/README.md, javadoc -Xdoclint:all
+CoverageTest: 113 functions covered
+ReplayTest: 738 rows agree
+ErrorTest: ok
+ThreadTest: 4 threads agree
+
+== Java jar: jar tool, replay from the jar with no library property, pom.xml checks
+CoverageTest: 113 functions covered
+ReplayTest: 738 rows agree
+ErrorTest: ok
+ThreadTest: 4 threads agree
+
+== C#: dotnet build (no package source, warnings are errors), dotnet format, fixture replay, 4 threads, example of csharp/README.md
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/csharp/src/RiceMath.Unitary.csproj (in 209 ms).
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/csharp/tests/RiceMath.Unitary.Tests.csproj (in 209 ms).
+  RiceMath.Unitary -> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/target/csharp/test/RiceMath.Unitary.dll
