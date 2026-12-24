@@ -181,13 +181,15 @@ def test_every_function_covered() -> None:
     public = {name for name in exports if name.islower() and not name.endswith("_f32")}
     public.discard("__version__")
     names = {row[2] for row in rows}
-    equal(len(public), FUNCTION_COUNT)
-    equal(names, public)
+    equal(len(names), FUNCTION_COUNT)
+    # The functions added later have no rows in the native stream; test_missing_functions.py
+    # compares them with the reference files of tests/data/.
+    equal(names <= public, expected=True)
     equal(names, set(FUNCTIONS))
     equal(Counter(row[1] for row in rows), {"f64": 369, "f32": 369})
     equal(
         {(row[1], row[2]) for row in rows},
-        {(precision, name) for precision in ("f64", "f32") for name in public},
+        {(precision, name) for precision in ("f64", "f32") for name in names},
     )
 
 
