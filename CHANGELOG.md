@@ -2,6 +2,10 @@
 
 Release notes for users of `ricemath-unitary`.
 
+## Unreleased
+
+- Fortran: 29 more routines (Euler angles in five more forms, the gates `rxx`, `ryy`, `rzz`, `fsim` and `controlled`, entangling power, operator entanglement, diamond distance, canonical fidelities, three-CNOT circuit, `synthesize`, mirror gate, CNOT count, perfect entangler test) and a new user page, `fortran/README.md`.
+
 ## 0.1.2 (2026-12-14, Rust crate and Python package)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
