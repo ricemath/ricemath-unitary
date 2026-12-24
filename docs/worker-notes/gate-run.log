@@ -2511,3 +2511,96 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:10.08
+PASS coverage
+  738 rows agree
+PASS replay
+PASS errors
+PASS threads
+PASS example
+
+== C#: dotnet pack for this platform into target/csharp/pkg, package metadata, replay against that folder only, no library variable
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/csharp/src/RiceMath.Unitary.csproj (in 223 ms).
+  RiceMath.Unitary -> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/csharp/src/bin/Release/net10.0/RiceMath.Unitary.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/target/csharp/pkg/RiceMath.Unitary.0.1.2.nupkg'.
+package ok: RiceMath.Unitary 0.1.2
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/target/csharp/pkgtest/RiceMath.Unitary.Tests.csproj (in 521 ms).
+  RiceMath.Unitary.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/target/csharp/pkgtest/out/RiceMath.Unitary.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.13
+PASS coverage
+  738 rows agree
+PASS replay
+PASS errors
+PASS threads
+PASS example
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-unitary v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work)
+   Compiling ricemath-unitary-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/capi)
+   Compiling ricemath-unitary-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/wasm)
+    Finished `release` profile [optimized] target(s) in 10.34s
+types check: 4 exports, 14 declarations, 119 members match
+fresh binding replay: 520 points, Rust bits and independent analytic bounds
+wasm replay: 738 fixture rows with equal bits (f64 369, f32 369), 1386 extended rows, 25 wrapper checks
+TAP version 13
+# Subtest: every example of the page runs on the built module and prints the block that follows it
+ok 1 - every example of the page runs on the built module and prints the block that follows it
+  ---
+  duration_ms: 2138.972471
+  type: 'test'
+  ...
+# Subtest: each function of the library has its own section with the parts of the form
+ok 2 - each function of the library has its own section with the parts of the form
+  ---
+  duration_ms: 1.691877
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row
+ok 3 - the sections are in the order of the row
+  ---
+  duration_ms: 0.792483
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// and no line names ricemath-unitary-rust
+ok 4 - every link starts with https:// and no line names ricemath-unitary-rust
+  ---
+  duration_ms: 3.618356
+  type: 'test'
+  ...
+# Subtest: a line that names ricemath-unitary-rust fails and the problem names the line
+ok 5 - a line that names ricemath-unitary-rust fails and the problem names the line
+  ---
+  duration_ms: 0.711586
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2285.26735
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+21 files already formatted
+
+== Python: pyo3 package python/pyo3 (outside the root workspace): fmt, clippy, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
