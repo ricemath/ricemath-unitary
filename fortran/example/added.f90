@@ -22,7 +22,7 @@ program added
   print '(a,f9.6,a,f9.6)', 'rzz(pi/2) entry (1,1): ', real(g(1, 1), dp), ' ', aimag(g(1, 1))
   call rm_rx(1.5707963267948966_dp, x, status)
   call rm_zsx_angles(x, s, status)
-  print '(a,4f9.6)', 'zsx_angles of rx(pi/2): ', s%a2, s%a1, s%a0, s%phase
+  print '(a,4f10.6)', 'zsx_angles of rx(pi/2): ', s%a2, s%a1, s%a0, s%phase
   call rm_canonical_process_fidelity(c, [0.0_dp, 0.0_dp, 0.0_dp], r, status)
   print '(a,f9.6)', 'canonical_process_fidelity: ', r
   bad = 0.0_dp
