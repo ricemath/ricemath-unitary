@@ -6,6 +6,8 @@ Release notes for users of `ricemath-unitary`.
 
 - Fortran: 29 more routines (Euler angles in five more forms, the gates `rxx`, `ryy`, `rzz`, `fsim` and `controlled`, entangling power, operator entanglement, diamond distance, canonical fidelities, three-CNOT circuit, `synthesize`, mirror gate, CNOT count, perfect entangler test) and a new user page, `fortran/README.md`.
 
+- Python: 29 functions of the C library are new in `pyrmathunitary`, in the ctypes layer and in the pyo3 module, each with an `_f32` form: `rxx`, `ryy`, `rzz`, `cphase`, `fsim`, `xyx_angles`, `xzx_angles`, `yzy_angles`, `zsx_angles`, `psx_angles`, `entangling_power`, `operator_entanglement`, `cnot_count`, `synthesize` and 15 more (see `docs/pages/functions.md`).
+
 ## 0.1.2 (2026-12-14, Rust crate and Python package)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.

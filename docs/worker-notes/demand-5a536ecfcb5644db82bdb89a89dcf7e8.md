@@ -1,0 +1,1 @@
+- merge conflict in CHANGELOG.md resolved: kept the Fortran line and the Python line. Fortran work already on branch; python/README.md etc. come from the merged side, not edited by me.

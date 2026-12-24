@@ -101,6 +101,35 @@ an `_f32` twin is the corresponding C name with `_f32` appended.
 | `average_gate_infidelity` | `average_gate_infidelity_f32` | `rm_unitary_average_gate_infidelity` | d, u, v; float |
 | `frobenius_distance` | `frobenius_distance_f32` | `rm_unitary_frobenius_distance` | d, u, v; float |
 | `phase_invariant_distance` | `phase_invariant_distance_f32` | `rm_unitary_phase_invariant_distance` | d, u, v; float |
+| `rxx` | `rxx_f32` | `rm_unitary_rxx` | theta; Mat4 |
+| `ryy` | `ryy_f32` | `rm_unitary_ryy` | theta; Mat4 |
+| `rzz` | `rzz_f32` | `rm_unitary_rzz` | theta; Mat4 |
+| `cphase` | `cphase_f32` | `rm_unitary_cphase` | phi; Mat4 |
+| `fsim` | `fsim_f32` | `rm_unitary_fsim` | theta, phi; Mat4 |
+| `xyx_angles` | `xyx_angles_f32` | `rm_unitary_xyx_angles` | u; EulerAngles |
+| `xzx_angles` | `xzx_angles_f32` | `rm_unitary_xzx_angles` | u; EulerAngles |
+| `yzy_angles` | `yzy_angles_f32` | `rm_unitary_yzy_angles` | u; EulerAngles |
+| `zsx_angles` | `zsx_angles_f32` | `rm_unitary_zsx_angles` | u; tuple[float, float, float, float] |
+| `psx_angles` | `psx_angles_f32` | `rm_unitary_psx_angles` | u; tuple[float, float, float, float] |
+| `entangling_power` | `entangling_power_f32` | `rm_unitary_entangling_power` | u; float |
+| `entangling_power_from_weyl` | `entangling_power_from_weyl_f32` | `rm_unitary_entangling_power_from_weyl` | c; float |
+| `operator_entanglement` | `operator_entanglement_f32` | `rm_unitary_operator_entanglement` | u; float |
+| `operator_entanglement_from_weyl` | `operator_entanglement_from_weyl_f32` | `rm_unitary_operator_entanglement_from_weyl` | c; float |
+| `operator_schmidt_from_weyl` | `operator_schmidt_from_weyl_f32` | `rm_unitary_operator_schmidt_from_weyl` | c; tuple[float, float, float, float] |
+| `locally_equivalent` | `locally_equivalent_f32` | `rm_unitary_locally_equivalent` | u, v, tol; bool |
+| `mirror_from_weyl` | `mirror_from_weyl_f32` | `rm_unitary_mirror_from_weyl` | c; tuple[float, float, float] |
+| `mirror_weyl_coordinates` | `mirror_weyl_coordinates_f32` | `rm_unitary_mirror_weyl_coordinates` | u; tuple[float, float, float] |
+| `cnot_count_from_weyl` | `cnot_count_from_weyl_f32` | `rm_unitary_cnot_count_from_weyl` | c, tol; int |
+| `cnot_count` | `cnot_count_f32` | `rm_unitary_cnot_count` | u, tol; int |
+| `is_perfect_entangler` | `is_perfect_entangler_f32` | `rm_unitary_is_perfect_entangler` | c; bool |
+| `diamond_distance_one_qubit` | `diamond_distance_one_qubit_f32` | `rm_unitary_diamond_distance_one_qubit` | u, v; float |
+| `diamond_distance_from_phases` | `diamond_distance_from_phases_f32` | `rm_unitary_diamond_distance_from_phases` | phases; float |
+| `canonical_overlap` | `canonical_overlap_f32` | `rm_unitary_canonical_overlap` | c, e; complex |
+| `canonical_process_fidelity` | `canonical_process_fidelity_f32` | `rm_unitary_canonical_process_fidelity` | c, e; float |
+| `canonical_average_gate_infidelity` | `canonical_average_gate_infidelity_f32` | `rm_unitary_canonical_average_gate_infidelity` | c, e; float |
+| `three_cnot_angles` | `three_cnot_angles_f32` | `rm_unitary_three_cnot_angles` | c; tuple[float, float, float] |
+| `three_cnot_circuit` | `three_cnot_circuit_f32` | `rm_unitary_three_cnot_circuit` | angles; Mat4 |
+| `synthesize` | `synthesize_f32` | `rm_unitary_synthesize` | u; Mat4 |
 
 Entries use Python `complex`. `Mat2` and `Mat4` are row tuples containing complex
 entries; matrix inputs accept nested sequences. Basis order is `2 q0 + q1`.

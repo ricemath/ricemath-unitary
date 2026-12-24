@@ -950,3 +950,15 @@ cnot_count_from_weyl with NaN: status 257
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Functions that the language folders added
+
+The Python folder has these 29 functions of the C library. Each one has an `_f32` form. Angles are in radians. Every input that fails the rules raises `InvalidInputError` in Python (a `ValueError`). The user page `python/README.md` has one section for each function.
+
+**Gates and Euler angles:** `rxx`, `ryy`, `rzz`, `cphase`, `fsim`, `xyx_angles`, `xzx_angles`, `yzy_angles`, `zsx_angles`, `psx_angles`.
+
+**Weyl class:** `entangling_power`, `entangling_power_from_weyl`, `operator_entanglement`, `operator_entanglement_from_weyl`, `operator_schmidt_from_weyl`, `locally_equivalent`, `mirror_from_weyl`, `mirror_weyl_coordinates`, `cnot_count`, `cnot_count_from_weyl`, `is_perfect_entangler`.
+
+**Distance, fidelity and synthesis:** `diamond_distance_one_qubit`, `diamond_distance_from_phases`, `canonical_overlap`, `canonical_process_fidelity`, `canonical_average_gate_infidelity`, `three_cnot_angles`, `three_cnot_circuit`, `synthesize`.
+
+**Example:** `cnot_count_from_weyl((0.5, 0.3, 0.1), 1e-9)` gives `3`. `is_perfect_entangler((0.5, 0.3, 0.1))` gives `True`. `cnot_count_from_weyl((0.5, 0.3, 0.1), -1.0)` raises `invalid_input: tol: must not be negative`.
