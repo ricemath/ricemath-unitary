@@ -2604,3 +2604,30 @@ All checks passed!
    Compiling unicode-ident v1.0.27
    Compiling quote v1.0.47
    Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-unitary v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathunitary-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.28s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-unitary v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work)
+   Compiling pyo3-macros v0.30.1
