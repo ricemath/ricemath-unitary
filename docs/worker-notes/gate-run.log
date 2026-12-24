@@ -1687,4 +1687,19 @@ test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 11 tests
 test common::common_helpers_are_used ... ok
-test distance_and_overlap_f32 ... 
+test distance_and_overlap_f32 ... ok
+test distance_and_overlap_f64 ... ok
+test kernel_names_and_forced_scalar ... ok
+test kron_lanes_f32 ... ok
+test kron_lanes_f64 ... ok
+test length_errors_f32 ... ok
+test length_errors_f64 ... ok
+test one_bad_lane_f32 ... ok
+test one_bad_lane_f64 ... ok
+test stress_lanes_both_floats ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.51s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-unitary v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work)
