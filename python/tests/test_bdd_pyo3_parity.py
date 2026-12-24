@@ -100,6 +100,7 @@ def good(kind: str) -> object:
         "v3": lambda: (0.3, 0.2, 0.1),
         "v4": lambda: (0.1, 0.2, 0.3, -0.6),
         "slice": lambda: [z for row in ctypes_function("rx")(0.3) for z in row],
+        "rslice": lambda: [0.1, 0.2, 0.3],
     }
     return samples[kind]()
 
@@ -122,6 +123,7 @@ def bad_cases(name: str) -> list[list[object]]:
         "v3": [(math.nan, 0.0, 0.0), (0.1, 0.2)],
         "v4": [(math.nan, 0.0, 0.0, 0.0), (0.1,)],
         "slice": [[1, 2, 3], [math.nan] * 4, [0] * 300],
+        "rslice": [[], [math.nan], [0.1] * 17],
     }
     kinds = KINDS[name]
     cases = []
