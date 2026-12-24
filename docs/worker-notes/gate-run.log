@@ -2910,3 +2910,336 @@ MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 57 file(s) ex
 MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 57 file(s) excluded from analysis
 
 == MATLAB: MEX gateway C lint
+2050 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/matlab/tests/test_docs.m
+***** test
+ test_docs();
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/matlab/tests/test_errors.m
+***** test
+ test_errors();
+***** test % Given a failing batch element, then return its C detail and no partial result.
+ [result, err] = ricemath.unitary.u3([0, 0], [0, Inf], 0);
+ assert(isempty(result) && err.status == 513 && strcmp(err.field, 'phi'));
+ assert(strcmp(err.message, 'invalid input phi: must be finite'));
+ [result, err] = ricemath.unitary.rx([0, 1]);
+ assert(isempty(err) && isequal(size(result), [1, 2]));
+***** test % Given invalid core dimensions and lengths, then two outputs retain encoded status.
+ [result, err] = ricemath.unitary.unitarity_defect(0, []);
+ assert(isempty(result) && err.status == 257 && strcmp(err.field, 'd'));
+ [result, err] = ricemath.unitary.process_fidelity(2, [1, 0, 0, 1], []);
+ assert(isempty(result) && err.status == 1025 && strcmp(err.field, 'v'));
+***** test % Given a later invalid angle, when either form runs, then retain its position and text.
+ for precision = {'double', 'single'}
+     zero = cast(0, precision{1}); bad = cast(Inf, precision{1});
+     [result, err] = ricemath.unitary.u3(zero, zero, bad);
+     assert(isempty(result) && err.status == 769 && err.code == 769);
+     assert(err.set == 0 && strcmp(err.field, 'lambda'));
+     assert(strcmp(err.reason, 'must be finite'));
+     assert(strcmp(err.message, 'invalid input lambda: must be finite'));
+     caught = false;
+     try
+         ricemath.unitary.u3(zero, zero, bad);
+     catch exception
+         caught = true;
+         assert(strcmp(exception.identifier, 'ricemath:unitary:invalid_input'));
+         assert(strcmp(exception.message, err.message));
+     end
+     assert(caught);
+ end
+***** test % Given a C error followed by success, then no detail survives the failed call.
+ for precision = {'double', 'single'}
+     zero = cast(0, precision{1});
+     [result, err] = ricemath.unitary.rx(cast(NaN, precision{1}));
+     assert(isempty(result) && strcmp(err.kind_name, 'invalid_input'));
+     [result, err] = ricemath.unitary.u3(zero, zero, zero);
+     assert(isempty(err) && isequal(result.m, eye(2, precision{1})));
+ end
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/matlab/tests/test_part1.m
+***** test % Given three modules, when called, then match bits from one Rust run.
+ lines = strsplit(fileread(getenv('RICEMATH_UNITARY_RESULTS')), '\n');
+ for precision = {'f64', 'f32'}
+     for name = {'rx', 'makhlin_from_weyl', 'zyz_angles'}
+         prefix = sprintf('R\t%s\t%s\t', precision{1}, name{1});
+         rows = find(strncmp(lines, prefix, numel(prefix)));
+         cols = strsplit(lines{rows(3)}, '\t');
+         hex = strsplit(cols{5}, ',');
+         bits = cellfun(@(h) bitor(bitshift(uint64(hex2dec(h(1:8))), 32), ...
+                                   uint64(hex2dec(h(9:16)))), hex);
+         args = typecast(bits, 'double'); expected = strsplit(cols{7}, ',');
+         if strcmp(precision{1}, 'f32'), args = single(args); end
+         if strcmp(name{1}, 'rx'), args = {args(1)};
+         elseif strcmp(name{1}, 'zyz_angles')
+             args = {reshape(complex(args(1:2:end), args(2:2:end)), 2, 2).'};
+         else, args = {args(:)}; end
+         result = feval(['ricemath.unitary.' name{1}], args{:});
+         if isstruct(result) && isfield(result, 'm')
+             z = reshape(result.m.', 1, []); result = [real(z); imag(z)];
+         elseif isstruct(result), result = cell2mat(struct2cell(result)); end
+         actual = cellstr(lower(dec2hex(typecast(double(result(:)), 'uint64'), 16)));
+         assert(actual(:), expected(:));
+     end
+ end
+***** test % Given broadcast angles, when evaluated, then preserve the expanded shape.
+ result = ricemath.unitary.u3(single([0.1; 0.2]), single([0.3, 0.4, 0.5]), 0);
+ assert(size(result), [2, 3]); assert(isa(result(1).m, 'single'));
+ scalar = ricemath.unitary.u3(single(0.2), single(0.5), single(0));
+ assert(result(2, 3).m, scalar.m);
+***** test % Given invalid input, when evaluated, then throw the C kind identifier.
+ try, ricemath.unitary.rx(NaN); error('test:missing', 'Expected invalid input');
+ catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input');
+     assert(~isempty(strfind(fault.message, 'theta'))); end
+***** test % Given generated names, when enumerated, then every name has a wrapper.
+ root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+ generator = fullfile(root, 'tools/matlab/gen_mex.py');
+ [status, names] = system(sprintf('python3 -I "%s" --list', generator)); assert(status, 0);
+ names = strsplit(strtrim(names), '\n');
+ package = fullfile(root, 'matlab/generated/+ricemath/+unitary');
+ for name = names, assert(exist(fullfile(package, [name{1} '.m']), 'file'), 2); end
+ manifest = fileread(fullfile(root, 'Cargo.toml'));
+ version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
+ assert(ricemath.unitary.version(), version{1});
+ assert(sort(ricemath_unitary_mex('functions')), sort(names(:)));
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/matlab/tests/test_pkg.m
+***** test
+ test_pkg();
+warning: load_path: matlab/src: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    test_pkg at line 20 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load-path: update failed for 'matlab/src', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    test_pkg at line 20 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load_path: matlab/generated: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    test_pkg at line 20 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load-path: update failed for 'matlab/generated', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    test_pkg at line 20 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load_path: target/matlab: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    test_pkg at line 20 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load-path: update failed for 'target/matlab', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    test_pkg at line 20 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load_path: matlab/tests: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    test_pkg at line 20 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: load-path: update failed for 'matlab/tests', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    test_pkg at line 20 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+warning: doc_cache_create: unusable help text found in file 'ricemath_unitary_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 20 column 5
+    __test__ at line 3 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+!!!!! test failed
+package build wrote into the tree
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/matlab/tests/test_replay.m
+***** test
+ test_replay();
+MATLAB replay: 738 rows (f64 369, f32 369), 0 differences
+***** test
+ previous = getenv('RICEMATH_UNITARY_RESULTS');
+ restore = onCleanup(@() setenv('RICEMATH_UNITARY_RESULTS', previous));
+ setenv('RICEMATH_UNITARY_RESULTS', '');
+ caught = false;
+ try
+     test_replay();
+ catch exception
+     caught = true;
+     assert(~isempty(strfind(exception.message, 'RICEMATH_UNITARY_RESULTS')));
+ end
+ assert(caught);
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/matlab/tests/test_shapes.m
+***** test % Given slice wrappers, when called, then match one native Rust run in both precisions.
+ % Expected bits recorded from Rust unitarity_defect(2, half), trace_overlap(2, u, v),
+ % both distances(2, u, v), diamond_distance_from_phases([0, .75]), and three fidelities.
+ % u = [0, 1, i, 0], v = [0, 1, .6+.8i, 0], half = [0, .5, i, 0], row-major.
+ expected = { ...
+     '3fe8000000000000', ...
+     '3ffccccccccccccd', ...
+     'bfe3333333333333', ...
+     '3fe43d136248490f', ...
+     '3fdcfeff50197532', ...
+     '3fe7710255764214', ...
+     '3feccccccccccccc', ...
+     '3feddddddddddddd', ...
+     '3fb1111111111111'; ...
+     '3fe8000000000000', ...
+     '3ffcccccc0000000', ...
+     'bfe3333340000000', ...
+     '3fe43d1360000000', ...
+     '3fdcfeff60000000', ...
+     '3fe7710260000000', ...
+     '3feccccca0000000', ...
+     '3feddddda0000000', ...
+     '3fb1111120000000'};
+ names = {'unitarity_defect', 'trace_overlap', 'frobenius_distance', ...
+          'phase_invariant_distance', 'diamond_distance_from_phases', ...
+          'process_fidelity', 'average_gate_fidelity', 'average_gate_infidelity'};
+ for p = 1:2
+     u = [0, 1, 1i, 0]; v = [0; 1; .6+.8i; 0]; half = [0, .5, 1i, 0];
+     phases = [0; .75];
+     if p == 2, u = single(u); v = single(v); half = single(half); phases = single(phases); end
+     args = {{2, half}, {2, u, v}, {2, u, v}, {2, u, v}, ...
+             {phases}, {2, u, v}, {2, u, v}, {2, u, v}};
+     actual = [];
+     for k = 1:numel(names)
+         result = feval(['ricemath.unitary.' names{k}], args{k}{:});
+         if p == 2
+             if isstruct(result), assert(isa(result.re, 'single'));
+             else, assert(isa(result, 'single')); end
+         end
+         if isstruct(result), result = [result.re, result.im]; end
+         actual = [actual, double(result)];
+     end
+     bits = cellstr(lower(dec2hex(typecast(actual, 'uint64'), 16)));
+     assert(bits(:), expected(p, :).');
+ end
+***** test % Given each slice wrapper, when length is wrong, then throw invalid_input.
+ names = {'unitarity_defect', 'trace_overlap', 'frobenius_distance', ...
+          'phase_invariant_distance', 'process_fidelity', ...
+          'average_gate_fidelity', 'average_gate_infidelity', 'diamond_distance_from_phases'};
+ for p = {'double', 'single'}
+     for k = 1:numel(names)
+         bad = cast(zeros(1, 3), p{1}); good = cast([1, 0, 0, 1], p{1});
+         if k == 1, args = {2, bad};
+         elseif k == 8, args = {cast(zeros(0, 1), p{1})};
+         else, args = {2, good, bad}; end
+         try, feval(['ricemath.unitary.' names{k}], args{:});
+             error('test:missing', 'Expected invalid input');
+         catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input'); end
+     end
+ end
+***** test % Given boundary dimensions and orientations, when called, then preserve scalar results.
+ u = reshape(eye(16).', 1, []);
+ assert(ricemath.unitary.unitarity_defect(16, u), 0);
+ assert(ricemath.unitary.process_fidelity(16, u, u.'), 1);
+ assert(ricemath.unitary.diamond_distance_from_phases(zeros(1, 16)), 0);
+ assert(ricemath.unitary.diamond_distance_from_phases(single(.5)), single(0));
+ z = ricemath.unitary.trace_overlap(1, 1i, 1);
+ assert(z.re, 0); assert(z.im, -1);
+ u = [1, 0, 0, 1];
+ assert(ricemath.unitary.unitarity_defect([2; 2], u), [0; 0]);
+***** test % Given invalid dimensions or vectors, when called, then reject before unsafe conversion.
+ u = [1, 0, 0, 1];
+ cases = {{'unitarity_defect', {NaN, u}}, {'unitarity_defect', {Inf, u}}, ...
+          {'unitarity_defect', {-1, u}}, {'unitarity_defect', {1.5, u}}, ...
+          {'unitarity_defect', {17, u}}, {'unitarity_defect', {2, []}}, ...
+          {'unitarity_defect', {2, eye(2)}}, ...
+          {'unitarity_defect', {2, zeros(1, 257)}}, ...
+          {'unitarity_defect', {2, [NaN, 0, 0, 1]}}, ...
+          {'diamond_distance_from_phases', {zeros(1, 17)}}, ...
+          {'diamond_distance_from_phases', {eye(2)}}, ...
+          {'diamond_distance_from_phases', {[0, 1i]}}, ...
+          {'diamond_distance_from_phases', {[0, Inf]}}};
+ for k = 1:numel(cases)
+     entry = cases{k};
+     try, feval(['ricemath.unitary.' entry{1}], entry{2}{:});
+         error('test:missing', 'Expected invalid input');
+     catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input'); end
+ end
+ % The public MEX entry also validates callers that bypass the MATLAB shape helper.
+ try, ricemath_unitary_mex('unitarity_defect', {NaN}, {u});
+     error('test:missing', 'Expected invalid input');
+ catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input'); end
+ try, ricemath_unitary_mex('diamond_distance_from_phases', {eye(2)});
+     error('test:missing', 'Expected invalid input');
+ catch fault, assert(fault.identifier, 'ricemath:unitary:invalid_input'); end
+***** test % Given pair slices, when either length differs from d*d, then name the core field.
+ names = {'trace_overlap', 'frobenius_distance', 'phase_invariant_distance', ...
+          'process_fidelity', 'average_gate_fidelity', 'average_gate_infidelity'};
+ for precision = {'double', 'single'}
+     good = cast([1, 0, 0, 1], precision{1});
+     for count = [0, 3, 5]
+         bad = cast(zeros(count, 1), precision{1});
+         for slot = 2:3
+             args = {2, good, good}; args{slot} = bad;
+             field = 'u'; if slot == 3, field = 'v'; end
+             for k = 1:numel(names)
+                 try, feval(['ricemath.unitary.' names{k}], args{:});
+                     error('test:missing', 'Expected invalid input');
+                 catch fault
+                     assert(fault.identifier, 'ricemath:unitary:invalid_input');
+                     assert(~isempty(strfind(fault.message, [field ':'])));
+                 end
+             end
+         end
+     end
+ end
