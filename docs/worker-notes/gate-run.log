@@ -2504,3 +2504,10 @@ ThreadTest: 4 threads agree
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/csharp/src/RiceMath.Unitary.csproj (in 209 ms).
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/csharp/tests/RiceMath.Unitary.Tests.csproj (in 209 ms).
   RiceMath.Unitary -> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/target/csharp/test/RiceMath.Unitary.dll
+  RiceMath.Unitary.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/target/csharp/test/RiceMath.Unitary.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.08
