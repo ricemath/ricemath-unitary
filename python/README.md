@@ -86,6 +86,11 @@ Angles and phases are in radians.
 - Check and compare gates: [`unitarity_defect`](#unitarity_defect), [`trace_overlap`](#trace_overlap), [`process_fidelity`](#process_fidelity), [`average_gate_fidelity`](#average_gate_fidelity), [`average_gate_infidelity`](#average_gate_infidelity), [`frobenius_distance`](#frobenius_distance) and [`phase_invariant_distance`](#phase_invariant_distance).
 - Euler angles of a one-qubit gate: [`zyz_angles`](#zyz_angles), [`u3_angles`](#u3_angles) and [`zxz_angles`](#zxz_angles).
 - Two-qubit gates: [`weyl_chamber`](#weyl_chamber), [`weyl_coordinates`](#weyl_coordinates), [`makhlin_invariants`](#makhlin_invariants), [`makhlin_from_weyl`](#makhlin_from_weyl), [`kak_decompose`](#kak_decompose) and [`kron_factor`](#kron_factor).
+- More gates: [`rxx`](#rxx), [`ryy`](#ryy), [`rzz`](#rzz), [`cphase`](#cphase) and [`fsim`](#fsim).
+- More Euler angles of a one-qubit gate: [`xyx_angles`](#xyx_angles), [`xzx_angles`](#xzx_angles), [`yzy_angles`](#yzy_angles), [`zsx_angles`](#zsx_angles) and [`psx_angles`](#psx_angles).
+- Measures of a two-qubit gate: [`entangling_power`](#entangling_power), [`entangling_power_from_weyl`](#entangling_power_from_weyl), [`operator_entanglement`](#operator_entanglement), [`operator_entanglement_from_weyl`](#operator_entanglement_from_weyl), [`operator_schmidt_from_weyl`](#operator_schmidt_from_weyl), [`locally_equivalent`](#locally_equivalent), [`is_perfect_entangler`](#is_perfect_entangler), [`cnot_count`](#cnot_count), [`cnot_count_from_weyl`](#cnot_count_from_weyl), [`mirror_weyl_coordinates`](#mirror_weyl_coordinates) and [`mirror_from_weyl`](#mirror_from_weyl).
+- Compare canonical gates and one-qubit gates: [`canonical_overlap`](#canonical_overlap), [`canonical_process_fidelity`](#canonical_process_fidelity), [`canonical_average_gate_infidelity`](#canonical_average_gate_infidelity), [`diamond_distance_one_qubit`](#diamond_distance_one_qubit) and [`diamond_distance_from_phases`](#diamond_distance_from_phases).
+- Build a gate from three CNOT gates: [`three_cnot_angles`](#three_cnot_angles), [`three_cnot_circuit`](#three_cnot_circuit) and [`synthesize`](#synthesize).
 
 Words to know:
 
@@ -927,6 +932,912 @@ print(f"{abs(f.phase):.6f} {f.a[0][0].real:.6f}")
 ```
 
 - **Method:** It picks the largest block of the matrix, reads one factor from it and then finds the other factor.
+
+### `rxx`
+
+- **In plain words:** Builds the two-qubit gate that turns both qubits about the X axis together. You need it for Ising-type interactions.
+
+- **Call:** `rxx(theta: float) -> Mat4`. The `_f32` form is `rxx_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `theta` | `float` | radian | The rotation angle. | Finite. |
+
+- **Result:** A `Mat4`, the 4 x 4 gate `exp(-i theta XX / 2)` as row tuples of `complex`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an angle is NaN or infinite. Correct the angle.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+m = unitary.rxx(0.5)
+print(f"{m[0][0]:.6f} {m[0][3]:.6f}")
+```
+
+```text
+0.968912+0.000000j 0.000000-0.247404j
+```
+
+- **Method:** It writes the cosine and sine of half the angle into the matrix.
+
+### `ryy`
+
+- **In plain words:** Builds the two-qubit gate that turns both qubits about the Y axis together.
+
+- **Call:** `ryy(theta: float) -> Mat4`. The `_f32` form is `ryy_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `theta` | `float` | radian | The rotation angle. | Finite. |
+
+- **Result:** A `Mat4`, the 4 x 4 gate `exp(-i theta YY / 2)`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an angle is NaN or infinite. Correct the angle.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+m = unitary.ryy(0.5)
+print(f"{m[0][0]:.6f} {m[0][3]:.6f}")
+```
+
+```text
+0.968912+0.000000j 0.000000+0.247404j
+```
+
+- **Method:** It writes the cosine and sine of half the angle into the matrix.
+
+### `rzz`
+
+- **In plain words:** Builds the two-qubit gate that turns both qubits about the Z axis together.
+
+- **Call:** `rzz(theta: float) -> Mat4`. The `_f32` form is `rzz_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `theta` | `float` | radian | The rotation angle. | Finite. |
+
+- **Result:** A `Mat4`, the diagonal 4 x 4 gate `exp(-i theta ZZ / 2)`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an angle is NaN or infinite. Correct the angle.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+m = unitary.rzz(0.5)
+print(f"{m[0][0]:.6f} {m[1][1]:.6f}")
+```
+
+```text
+0.968912-0.247404j 0.968912+0.247404j
+```
+
+- **Method:** It writes the four diagonal phases.
+
+### `cphase`
+
+- **In plain words:** Builds the controlled phase gate. It adds a phase only when both qubits are 1; with phi = pi it is the CZ gate.
+
+- **Call:** `cphase(phi: float) -> Mat4`. The `_f32` form is `cphase_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `phi` | `float` | radian | The phase. | Finite. |
+
+- **Result:** A `Mat4`, the diagonal gate `diag(1, 1, 1, exp(i phi))`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an angle is NaN or infinite. Correct the angle.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+m = unitary.cphase(3.141592653589793)
+print(f"{m[3][3].real:.6f} {m[0][0].real:.6f}")
+```
+
+```text
+-1.000000 1.000000
+```
+
+- **Method:** It writes the phase into the last diagonal entry.
+
+### `fsim`
+
+- **In plain words:** Builds the fSim gate of superconducting devices. It swaps the middle two states with a phase and adds a phase to state 11.
+
+- **Call:** `fsim(theta: float, phi: float) -> Mat4`. The `_f32` form is `fsim_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `theta` | `float` | radian | The exchange angle. | Finite. |
+  | `phi` | `float` | radian | The conditional phase. | Finite. |
+
+- **Result:** A `Mat4` with rows `[1,0,0,0]`, `[0,cos theta,-i sin theta,0]`, `[0,-i sin theta,cos theta,0]`, `[0,0,0,exp(-i phi)]`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an angle is NaN or infinite. Correct the angle.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+m = unitary.fsim(-1.5707963267948966, 0.0)
+print(f"{m[1][2].imag:.6f} {m[1][1].real:.6f}")
+```
+
+```text
+1.000000 0.000000
+```
+
+- **Method:** It writes the cosine, the sine and the phase into the matrix.
+
+### `xyx_angles`
+
+- **In plain words:** Finds the three angles of an X, Y, X turn sequence that give a one-qubit gate.
+
+- **Call:** `xyx_angles(u: Mat2) -> EulerAngles`. The `_f32` form is `xyx_angles_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 2 x 2 matrix of `complex` | none | The one-qubit gate. | Unitary within 2^-10. |
+
+- **Result:** `EulerAngles`, a frozen dataclass with `theta`, `phi`, `lambda_` and `phase`, all in radians: `lambda_`, `theta`, `phi`: `u = exp(i phase) Rx(phi) Ry(theta) Rx(lambda_)`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+a = unitary.rx(0.8)
+e = unitary.xyx_angles(a)
+print(f"{e.theta:.6f} {e.phi:.6f} {e.lambda_:.6f} {e.phase:.6f}")
+```
+
+```text
+0.000000 0.400000 0.400000 0.000000
+```
+
+- **Method:** It maps the gate to the Z, X, Z case with a fixed basis change.
+
+### `xzx_angles`
+
+- **In plain words:** Finds the three angles of an X, Z, X turn sequence that give a one-qubit gate.
+
+- **Call:** `xzx_angles(u: Mat2) -> EulerAngles`. The `_f32` form is `xzx_angles_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 2 x 2 matrix of `complex` | none | The one-qubit gate. | Unitary within 2^-10. |
+
+- **Result:** `EulerAngles`, a frozen dataclass with `theta`, `phi`, `lambda_` and `phase`, all in radians: `u = exp(i phase) Rx(phi) Rz(theta) Rx(lambda_)`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+a = unitary.rx(0.8)
+e = unitary.xzx_angles(a)
+print(f"{e.theta:.6f} {e.phi:.6f} {e.lambda_:.6f} {e.phase:.6f}")
+```
+
+```text
+0.000000 0.400000 0.400000 0.000000
+```
+
+- **Method:** It maps the gate to the Z, X, Z case with a fixed basis change.
+
+### `yzy_angles`
+
+- **In plain words:** Finds the three angles of a Y, Z, Y turn sequence that give a one-qubit gate.
+
+- **Call:** `yzy_angles(u: Mat2) -> EulerAngles`. The `_f32` form is `yzy_angles_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 2 x 2 matrix of `complex` | none | The one-qubit gate. | Unitary within 2^-10. |
+
+- **Result:** `EulerAngles`, a frozen dataclass with `theta`, `phi`, `lambda_` and `phase`, all in radians: `u = exp(i phase) Ry(phi) Rz(theta) Ry(lambda_)`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+a = unitary.ry(0.8)
+e = unitary.yzy_angles(a)
+print(f"{e.theta:.6f} {e.phi:.6f} {e.lambda_:.6f} {e.phase:.6f}")
+```
+
+```text
+0.000000 0.400000 0.400000 0.000000
+```
+
+- **Method:** It maps the gate to the Z, X, Z case with a fixed basis change.
+
+### `zsx_angles`
+
+- **In plain words:** Finds the angles that write a one-qubit gate with Rz and SX, for hardware that has the square root of X as basic gate.
+
+- **Call:** `zsx_angles(u: Mat2) -> tuple[float, float, float, float]`. The `_f32` form is `zsx_angles_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 2 x 2 matrix of `complex` | none | The one-qubit gate. | Unitary within 2^-10. |
+
+- **Result:** A tuple `(a2, a1, a0, phase)` in radians for `Rz(a2) SX Rz(a1) SX Rz(a0)`. The angles are in (-pi, pi].
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(", ".join(f"{x:.6f}" for x in unitary.zsx_angles(unitary.rx(0.5))))
+```
+
+```text
+1.570796, -2.641593, 1.570796, -1.570796
+```
+
+- **Method:** It writes the gate as five factors.
+
+### `psx_angles`
+
+- **In plain words:** Finds the angles that write a one-qubit gate with phase gates and SX, for hardware that has the square root of X as basic gate.
+
+- **Call:** `psx_angles(u: Mat2) -> tuple[float, float, float, float]`. The `_f32` form is `psx_angles_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 2 x 2 matrix of `complex` | none | The one-qubit gate. | Unitary within 2^-10. |
+
+- **Result:** A tuple `(a2, a1, a0, phase)` in radians for `P(a2) SX P(a1) SX P(a0)`. The angles are in (-pi, pi].
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(", ".join(f"{x:.6f}" for x in unitary.psx_angles(unitary.rx(0.5))))
+```
+
+```text
+1.570796, -2.641593, 1.570796, -1.820796
+```
+
+- **Method:** It writes the gate as five factors with phase gates.
+
+### `entangling_power`
+
+- **In plain words:** Tells how strongly a two-qubit gate entangles product states. It is 0 for a local gate.
+
+- **Call:** `entangling_power(u: Sequence[Sequence[complex]]) -> float`. The `_f32` form is `entangling_power_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 4 x 4 matrix of `complex` | none | The two-qubit gate, row-major, basis order 2 q0 + q1. | Unitary within 2^-10. |
+
+- **Result:** A `float`, dimensionless, from 0 up.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(f"{unitary.entangling_power(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}")
+```
+
+```text
+0.222222
+```
+
+- **Method:** It uses the Makhlin invariants of the gate.
+
+### `entangling_power_from_weyl`
+
+- **In plain words:** Gives the entangling power from the three Weyl coordinates, without a matrix.
+
+- **Call:** `entangling_power_from_weyl(c: Sequence[float]) -> float`. The `_f32` form is `entangling_power_from_weyl_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The canonical coordinates. | Each finite. |
+
+- **Result:** A `float`, dimensionless, from 0 up.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite. Correct the coordinates.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(f"{unitary.entangling_power_from_weyl([0.7853981633974483, 0.0, 0.0]):.6f}")
+```
+
+```text
+0.222222
+```
+
+- **Method:** It uses a closed form of the coordinates.
+
+### `operator_entanglement`
+
+- **In plain words:** Gives the operator entanglement (linear entropy) of a two-qubit gate. It does not change under local gates.
+
+- **Call:** `operator_entanglement(u: Sequence[Sequence[complex]]) -> float`. The `_f32` form is `operator_entanglement_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 4 x 4 matrix of `complex` | none | The two-qubit gate, row-major, basis order 2 q0 + q1. | Unitary within 2^-10. |
+
+- **Result:** A `float`, dimensionless, from 0 up.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix. `NoValueError` (also an `ArithmeticError`) when the internal iteration does not converge.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(f"{unitary.operator_entanglement(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}")
+```
+
+```text
+0.500000
+```
+
+- **Method:** It reshuffles the matrix and takes the linear entropy of the polar factor.
+
+### `operator_entanglement_from_weyl`
+
+- **In plain words:** Gives the operator entanglement from the three Weyl coordinates.
+
+- **Call:** `operator_entanglement_from_weyl(c: Sequence[float]) -> float`. The `_f32` form is `operator_entanglement_from_weyl_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The canonical coordinates. | Each finite. |
+
+- **Result:** A `float`, dimensionless, from 0 up.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite. Correct the coordinates.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(f"{unitary.operator_entanglement_from_weyl([0.7853981633974483, 0.0, 0.0]):.6f}")
+```
+
+```text
+0.500000
+```
+
+- **Method:** It takes the linear entropy of the squared Schmidt coefficients.
+
+### `operator_schmidt_from_weyl`
+
+- **In plain words:** Gives the four operator Schmidt coefficients of a canonical gate.
+
+- **Call:** `operator_schmidt_from_weyl(c: Sequence[float]) -> tuple[float, float, float, float]`. The `_f32` form is `operator_schmidt_from_weyl_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The canonical coordinates. | Each finite. |
+
+- **Result:** A tuple of four `float`, largest first. They are not negative and their squares sum to 1.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite. Correct the coordinates.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(
+    ", ".join(
+        f"{x:.6f}" for x in unitary.operator_schmidt_from_weyl([0.7853981633974483, 0.0, 0.0])
+    )
+)
+```
+
+```text
+0.707107, 0.707107, 0.000000, 0.000000
+```
+
+- **Method:** It expands the three commuting Pauli factors.
+
+### `locally_equivalent`
+
+- **In plain words:** Tells if two two-qubit gates differ only by one-qubit gates and a global phase.
+
+- **Call:** `locally_equivalent(u: Sequence[Sequence[complex]], v: Sequence[Sequence[complex]], tol: float) -> bool`. The `_f32` form is `locally_equivalent_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 4 x 4 matrix of `complex` | none | The first gate. | Unitary within 2^-10. |
+  | `v` | 4 x 4 matrix of `complex` | none | The second gate. | Unitary within 2^-10. |
+  | `tol` | `float` | none | The absolute tolerance for the invariants. | Finite and not negative. |
+
+- **Result:** A `bool`: `True` when the Makhlin invariants agree within `tol`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix. Also when `tol` is negative or NaN.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+g = unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)
+print(unitary.locally_equivalent(g, g, 1e-9))
+```
+
+```text
+True
+```
+
+- **Method:** It compares the Makhlin invariants.
+
+### `mirror_from_weyl`
+
+- **In plain words:** Gives the coordinates of the gate that you get when a SWAP follows the gate.
+
+- **Call:** `mirror_from_weyl(c: Sequence[float]) -> tuple[float, float, float]`. The `_f32` form is `mirror_from_weyl_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The Weyl chamber coordinates, largest first. | Each finite. In the Weyl chamber. |
+
+- **Result:** A tuple of three coordinates in radians.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite or is outside the Weyl chamber. Correct the coordinates.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(", ".join(f"{x:.6f}" for x in unitary.mirror_from_weyl([0.0, 0.0, 0.0])))
+```
+
+```text
+0.785398, 0.785398, 0.785398
+```
+
+- **Method:** It applies the known SWAP map to the coordinates.
+
+### `mirror_weyl_coordinates`
+
+- **In plain words:** Gives the Weyl coordinates of a gate followed by a SWAP.
+
+- **Call:** `mirror_weyl_coordinates(u: Sequence[Sequence[complex]]) -> tuple[float, float, float]`. The `_f32` form is `mirror_weyl_coordinates_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 4 x 4 matrix of `complex` | none | The two-qubit gate, row-major, basis order 2 q0 + q1. | Unitary within 2^-10. |
+
+- **Result:** A tuple of three coordinates in radians.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(
+    ", ".join(
+        f"{x:.6f}"
+        for x in unitary.mirror_weyl_coordinates(
+            unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)
+        )
+    )
+)
+```
+
+```text
+0.785398, 0.785398, 0.000000
+```
+
+- **Method:** It finds the coordinates of the gate and maps them.
+
+### `cnot_count_from_weyl`
+
+- **In plain words:** Gives the least number of CNOT gates that make a gate of these Weyl coordinates.
+
+- **Call:** `cnot_count_from_weyl(c: Sequence[float], tol: float) -> int`. The `_f32` form is `cnot_count_from_weyl_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The Weyl chamber coordinates, largest first. | Each finite. In the Weyl chamber. |
+  | `tol` | `float` | radian | How far a coordinate may be from an exact value. | Finite and not negative. |
+
+- **Result:** An `int`: 0, 1, 2 or 3.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite or is outside the Weyl chamber. Correct the coordinates. Also when `tol` is negative or NaN.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(unitary.cnot_count_from_weyl([0.5, 0.3, 0.0], 1e-9))
+```
+
+```text
+2
+```
+
+- **Method:** It tests the coordinates against 0, pi/4 and the zero plane within `tol`.
+
+### `cnot_count`
+
+- **In plain words:** Gives the least number of CNOT gates that make a two-qubit gate.
+
+- **Call:** `cnot_count(u: Sequence[Sequence[complex]], tol: float) -> int`. The `_f32` form is `cnot_count_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 4 x 4 matrix of `complex` | none | The two-qubit gate, row-major, basis order 2 q0 + q1. | Unitary within 2^-10. |
+  | `tol` | `float` | radian | How far a coordinate may be from an exact value. | Finite and not negative. |
+
+- **Result:** An `int`: 0, 1, 2 or 3.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix. Also when `tol` is negative or NaN.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(unitary.cnot_count(unitary.canonical_gate(0.5, 0.3, 0.1), 1e-9))
+```
+
+```text
+3
+```
+
+- **Method:** It finds the Weyl coordinates and counts as `cnot_count_from_weyl` does.
+
+### `is_perfect_entangler`
+
+- **In plain words:** Tells if a gate of these Weyl coordinates can turn a product state into a maximally entangled state.
+
+- **Call:** `is_perfect_entangler(c: Sequence[float]) -> bool`. The `_f32` form is `is_perfect_entangler_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The Weyl chamber coordinates, largest first. | Each finite. In the Weyl chamber. |
+
+- **Result:** A `bool`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite or is outside the Weyl chamber. Correct the coordinates.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(unitary.is_perfect_entangler([0.7853981633974483, 0.0, 0.0]))
+```
+
+```text
+True
+```
+
+- **Method:** It tests whether zero is in the convex hull of four eigenvalues.
+
+### `diamond_distance_one_qubit`
+
+- **In plain words:** Gives the diamond distance between two one-qubit gates, the worst case difference of the channels.
+
+- **Call:** `diamond_distance_one_qubit(u: Mat2, v: Mat2) -> float`. The `_f32` form is `diamond_distance_one_qubit_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 2 x 2 matrix of `complex` | none | The first gate. | Unitary within 2^-10. |
+  | `v` | 2 x 2 matrix of `complex` | none | The second gate. | Unitary within 2^-10. |
+
+- **Result:** A `float` from 0 to 2. A global phase does not change it.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(f"{unitary.diamond_distance_one_qubit(unitary.rx(0.0), unitary.rx(1.0)):.6f}")
+```
+
+```text
+0.958851
+```
+
+- **Method:** It takes the eigenphases of `u^dagger v` and uses `diamond_distance_from_phases`.
+
+### `diamond_distance_from_phases`
+
+- **In plain words:** Gives the diamond distance from the eigenphases of `u^dagger v`.
+
+- **Call:** `diamond_distance_from_phases(phases: Sequence[float]) -> float`. The `_f32` form is `diamond_distance_from_phases_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `phases` | sequence of `float` | radian | The eigenphases. | 1 to 16 finite values. |
+
+- **Result:** A `float` from 0 to 2.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when the length is not 1 to 16 or a phase is NaN or infinite. Correct the phases.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(f"{unitary.diamond_distance_from_phases([0.0, 1.0]):.6f}")
+```
+
+```text
+0.958851
+```
+
+- **Method:** It finds the arc that holds the phases and gives `2 sin(arc / 2)`.
+
+### `canonical_overlap`
+
+- **In plain words:** Gives the trace overlap of two canonical gates from their coordinates, without matrices.
+
+- **Call:** `canonical_overlap(c: Sequence[float], e: Sequence[float]) -> complex`. The `_f32` form is `canonical_overlap_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The canonical coordinates of the first gate. | Each finite. |
+  | `e` | sequence of three `float` | radian | The canonical coordinates of the second gate. | Each finite. |
+
+- **Result:** A `complex`. It is 4 for equal gates.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite. Correct the coordinates. `NoValueError` when the result is not finite.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+z = unitary.canonical_overlap([0.2, 0.1, 0.0], [0.2, 0.1, 0.0])
+print(f"{z.real:.6f} {z.imag:.6f}")
+```
+
+```text
+4.000000 0.000000
+```
+
+- **Method:** It multiplies four closed-form factors.
+
+### `canonical_process_fidelity`
+
+- **In plain words:** Gives the process fidelity of two canonical gates from their coordinates.
+
+- **Call:** `canonical_process_fidelity(c: Sequence[float], e: Sequence[float]) -> float`. The `_f32` form is `canonical_process_fidelity_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The canonical coordinates of the first gate. | Each finite. |
+  | `e` | sequence of three `float` | radian | The canonical coordinates of the second gate. | Each finite. |
+
+- **Result:** A `float` from 0 to 1. A global phase does not change it.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite. Correct the coordinates. `NoValueError` when the result is not finite.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(f"{unitary.canonical_process_fidelity([0.2, 0.1, 0.0], [0.25, 0.1, 0.0]):.6f}")
+```
+
+```text
+0.997502
+```
+
+- **Method:** It squares the size of the overlap and divides by 16.
+
+### `canonical_average_gate_infidelity`
+
+- **In plain words:** Gives the average gate infidelity of two canonical gates. It stays exact when the gates are almost equal.
+
+- **Call:** `canonical_average_gate_infidelity(c: Sequence[float], e: Sequence[float]) -> float`. The `_f32` form is `canonical_average_gate_infidelity_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The canonical coordinates of the first gate. | Each finite. |
+  | `e` | sequence of three `float` | radian | The canonical coordinates of the second gate. | Each finite. |
+
+- **Result:** A `float` from 0 to 4/5.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite. Correct the coordinates. `NoValueError` when the result is not finite.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(f"{unitary.canonical_average_gate_infidelity([0.0, 0.0, 0.0], [1e-9, 0.0, 0.0]):.6e}")
+```
+
+```text
+8.000000e-19
+```
+
+- **Method:** It uses sine squares and does not subtract from one.
+
+### `three_cnot_angles`
+
+- **In plain words:** Gives the three rotation angles of a circuit of three CNOT gates for a canonical gate.
+
+- **Call:** `three_cnot_angles(c: Sequence[float]) -> tuple[float, float, float]`. The `_f32` form is `three_cnot_angles_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `c` | sequence of three `float` | radian | The canonical coordinates. | Each finite. |
+
+- **Result:** A tuple `(pi/2 - 2 c2, 2 c0 - pi/2, pi/2 - 2 c1)` in radians.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when a coordinate is NaN or infinite. Correct the coordinates.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+print(", ".join(f"{x:.6f}" for x in unitary.three_cnot_angles([0.0, 0.0, 0.0])))
+```
+
+```text
+1.570796, -1.570796, 1.570796
+```
+
+- **Method:** It is a linear map of the coordinates.
+
+### `three_cnot_circuit`
+
+- **In plain words:** Builds the matrix of the three-CNOT circuit from its three angles.
+
+- **Call:** `three_cnot_circuit(angles: Sequence[float]) -> Mat4`. The `_f32` form is `three_cnot_circuit_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `angles` | sequence of three `float` | radian | The three rotation angles. | Each finite. |
+
+- **Result:** A `Mat4`. With the angles of `three_cnot_angles` it is `exp(-i pi/4)` times the canonical gate.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an angle is NaN or infinite. Correct the angle.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+a = unitary.three_cnot_angles([0.0, 0.0, 0.0])
+m = unitary.three_cnot_circuit(a)
+print(f"{m[0][0]:.6f}")
+```
+
+```text
+0.707107-0.707107j
+```
+
+- **Method:** It multiplies the circuit factors from the right.
+
+### `synthesize`
+
+- **In plain words:** Builds a two-qubit gate again from its KAK factors and three CNOT gates. It shows that the decomposition is right.
+
+- **Call:** `synthesize(u: Sequence[Sequence[complex]]) -> Mat4`. The `_f32` form is `synthesize_f32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `u` | 4 x 4 matrix of `complex` | none | The two-qubit gate, row-major, basis order 2 q0 + q1. | Unitary within 2^-10. |
+
+- **Result:** A `Mat4` equal to the gate up to the fixed phase `exp(-i pi/4)`.
+
+- **Errors:** `InvalidInputError` (also a `ValueError`) when an entry is NaN or infinite, or the gate is not unitary within 2^-10. Correct the matrix. `NoValueError` when no decomposition exists.
+
+- **Example:**
+
+```python
+import pyrmathunitary as unitary
+
+v = unitary.synthesize(unitary.canonical_gate(0.4, 0.2, -0.1))
+print(f"{abs(v[0][0]):.6f}")
+```
+
+```text
+0.980067
+```
+
+- **Method:** It calls `kak_decompose` and multiplies the local factors and the circuit.
 
 ## Errors
 

@@ -11,6 +11,7 @@
 #[macro_use]
 mod convert;
 mod euler;
+mod extra;
 mod gates;
 mod overlap;
 mod special;
@@ -186,5 +187,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     special::register(module)?;
     weyl::register(module)?;
     overlap::register(module)?;
+    extra::register(module)?;
     Ok(())
 }

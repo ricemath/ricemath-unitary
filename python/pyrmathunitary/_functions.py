@@ -46,6 +46,22 @@ for _names, _parameters, _kinds, _output in [
     ("kron_factor", "u", "mat4", "local_factors"),
     ("unitarity_defect", "d u", "n slice", "r"),
     ("trace_overlap", "d u v", "n slice slice", "complex"),
+    ("zsx_angles psx_angles", "u", "mat2", "v4"),
+    ("entangling_power_from_weyl operator_entanglement_from_weyl", "c", "v3", "r"),
+    ("operator_schmidt_from_weyl", "c", "v3", "v4"),
+    ("mirror_from_weyl three_cnot_angles", "c", "v3", "v3"),
+    ("three_cnot_circuit", "angles", "v3", "mat4"),
+    ("entangling_power operator_entanglement", "u", "mat4", "r"),
+    ("mirror_weyl_coordinates", "u", "mat4", "v3"),
+    ("synthesize", "u", "mat4", "mat4"),
+    ("locally_equivalent", "u v tol", "mat4 mat4 r", "flag"),
+    ("cnot_count_from_weyl", "c tol", "v3 r", "uint32"),
+    ("cnot_count", "u tol", "mat4 r", "uint32"),
+    ("is_perfect_entangler", "c", "v3", "flag"),
+    ("diamond_distance_one_qubit", "u v", "mat2 mat2", "r"),
+    ("diamond_distance_from_phases", "phases", "rslice", "r"),
+    ("canonical_overlap", "c e", "v3 v3", "complex"),
+    ("canonical_process_fidelity canonical_average_gate_infidelity", "c e", "v3 v3", "r"),
     (
         (
             "process_fidelity average_gate_fidelity average_gate_infidelity "
@@ -70,6 +86,8 @@ def argument(argument_value: object, kind: str, types: dict) -> list:
             z = complex(number)
             entry.re, entry.im = z.real, z.imag
         return [array, len(value)]
+    if kind == "rslice":
+        return [(types["r"] * max(1, len(value)))(*value), len(value)]
     if kind in {"v3", "v4"}:
         size = int(kind[1])
         if len(value) != size:
@@ -109,6 +127,7 @@ def bind(entry: tuple, suffix: str) -> object:
         "r": float,
         "n": int,
         "slice": Sequence[complex],
+        "rslice": Sequence[float],
         "mat2": Mat2,
         "mat4": Sequence[Sequence[complex]],
         "v3": Sequence[float],
@@ -118,6 +137,9 @@ def bind(entry: tuple, suffix: str) -> object:
         "r": float,
         "complex": complex,
         "v3": tuple[float, float, float],
+        "v4": tuple[float, float, float, float],
+        "flag": bool,
+        "uint32": int,
         "special": tuple[Mat4, float],
     }.get(output)
     if returns is None:
@@ -142,7 +164,9 @@ def bind(entry: tuple, suffix: str) -> object:
         if output == "special":
             results = [types["mat4"](), types["r"]()]
         else:
-            result_type = types["r"] * 3 if output == "v3" else types[output]
+            sizes = {"v3": 3, "v4": 4}
+            kind = "int32" if output == "flag" else output
+            result_type = types["r"] * sizes[output] if output in sizes else types[kind]
             results = [result_type()]
         detail = native.Detail()
         code = function(
@@ -151,7 +175,9 @@ def bind(entry: tuple, suffix: str) -> object:
             ct.byref(detail),
         )
         native.check(code, detail)
-        return tuple(decode(r) for r in results) if output == "special" else decode(results[0])
+        if output == "special":
+            return tuple(decode(r) for r in results)
+        return bool(results[0].value) if output == "flag" else decode(results[0])
 
     call.__name__ = call.__qualname__ = name + suffix
     precision = "f32" if suffix else "f64"

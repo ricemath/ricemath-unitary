@@ -55,7 +55,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert native is not None
     assert "wheel-venv" in Path(native).parts
     assert re.search(r"_native_pyo3\.(abi3\.so|pyd)$", native), native
-    assert len([n for n in names if n.islower() and n != "__version__"]) == 52
+    assert len([n for n in names if n.islower() and n != "__version__"]) == 110
 
 
 def test_import_falls_back_to_the_ctypes_layer() -> None:
@@ -63,7 +63,7 @@ def test_import_falls_back_to_the_ctypes_layer() -> None:
     backend, names, native, _ = survey("none", source=True)
     assert backend == "ctypes"
     assert native is None
-    assert len([n for n in names if n.islower() and n != "__version__"]) == 52
+    assert len([n for n in names if n.islower() and n != "__version__"]) == 110
 
 
 def test_public_names_are_the_same_in_both_layers() -> None:
