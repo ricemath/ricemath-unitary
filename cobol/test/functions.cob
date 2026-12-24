@@ -85,11 +85,11 @@ COPY RMUTYPES.
 01 O-GRP.
    05 OD COMP-2 OCCURS 80.
 01 S-GRP.
-   05 SD COMP-2 OCCURS 80.
+   05 SCD COMP-2 OCCURS 80.
 01 K-GRP.
    05 KD COMP-2 OCCURS 80.
 01 R-GRP.
-   05 RD COMP-2 OCCURS 80.
+   05 RDV COMP-2 OCCURS 80.
 01 R-INT-GRP REDEFINES R-GRP.
    05 RINT BINARY-LONG.
 01 NAN-BITS PIC X(8) VALUE X"000000000000F87F".
@@ -97,7 +97,7 @@ COPY RMUTYPES.
 01 NINF-BITS PIC X(8) VALUE X"000000000000F0FF".
 01 HEADERS.
    05 HN PIC X(20) OCCURS 12.
-01 COLS.
+01 COL-IDX.
    05 C-FUNC BINARY-LONG.
    05 C-ARGS BINARY-LONG.
    05 C-ERR BINARY-LONG.
@@ -112,11 +112,11 @@ COPY RMUTYPES.
 01 KIND BINARY-LONG.
 01 N BINARY-LONG.
 01 NA BINARY-LONG.
-01 NO BINARY-LONG.
+01 NOO BINARY-LONG.
 01 NS BINARY-LONG.
 01 NK BINARY-LONG.
 01 NOUT BINARY-LONG.
-01 OFF BINARY-LONG.
+01 OFS BINARY-LONG.
 01 I BINARY-LONG.
 01 J BINARY-LONG.
 01 FI BINARY-LONG.
@@ -205,7 +205,7 @@ ONE-LINE.
     MOVE PL-GRP TO A-GRP
     MOVE N TO NA
     MOVE 0 TO TOL
-    IF C-TOL > 0 AND F(C-TOL)(1:1) NOT = "-"
+    IF C-TOL > 0 AND F(C-TOL)(1:2) NOT = "- "
         MOVE F(C-TOL) TO SRC
         PERFORM PARSE-LIST
         MOVE PD(1) TO TOL
@@ -246,7 +246,8 @@ CHECK-ERROR-ROW.
         OR FUNCTION TRIM(RM-DETAIL-FIELD) NOT = FUNCTION TRIM(WANT-NAME)
         ADD 1 TO ROWS-BAD
         DISPLAY "functions: error row not rejected as expected: " FUNCTION TRIM(NAME)
-            " " FUNCTION TRIM(F(3)) " status " ST
+            " " FUNCTION TRIM(F(3)) " status " ST " kind " KIND " field "
+            FUNCTION TRIM(RM-DETAIL-FIELD) " want " FUNCTION TRIM(WANT-NAME)
     END-IF.
 
 CHECK-VALUE-ROW.
@@ -259,7 +260,7 @@ CHECK-VALUE-ROW.
     MOVE F(C-O) TO SRC
     PERFORM PARSE-LIST
     MOVE PL-GRP TO O-GRP
-    MOVE N TO NO
+    MOVE N TO NOO
     IF IS-INT = "Y"
         COMPUTE WANT-INT = OD(1)
         IF RINT NOT = WANT-INT
@@ -274,21 +275,21 @@ CHECK-VALUE-ROW.
         PERFORM PARSE-LIST
         MOVE PL-GRP TO K-GRP
         MOVE N TO NK
-        MOVE 0 TO OFF
-        MOVE NO TO NOUT
+        MOVE 0 TO OFS
+        MOVE NOO TO NOUT
         EVALUATE FUNCTION TRIM(NAME)
             WHEN "canonical_overlap" MOVE 2 TO NOUT
-            WHEN "canonical_process_fidelity" MOVE 2 TO OFF MOVE 1 TO NOUT
-            WHEN "canonical_average_gate_infidelity" MOVE 3 TO OFF MOVE 1 TO NOUT
+            WHEN "canonical_process_fidelity" MOVE 2 TO OFS MOVE 1 TO NOUT
+            WHEN "canonical_average_gate_infidelity" MOVE 3 TO OFS MOVE 1 TO NOUT
         END-EVALUATE
         PERFORM VARYING I FROM 1 BY 1 UNTIL I > NOUT
-            COMPUTE J = I + OFF
+            COMPUTE J = I + OFS
             IF J > NS MOVE NS TO J END-IF
-            COMPUTE BOUND = KD(J) * SD(J) * EPS
-            COMPUTE DIFF = FUNCTION ABS(RD(I) - OD(I + OFF))
+            COMPUTE BOUND = KD(J) * SCD(J) * EPS
+            COMPUTE DIFF = FUNCTION ABS(RDV(I) - OD(I + OFS))
             IF NOT (DIFF <= BOUND)
                 MOVE "Y" TO BAD-FLAG
-                MOVE RD(I) TO SHOWN
+                MOVE RDV(I) TO SHOWN
                 DISPLAY "functions: value " I " is " SHOWN " in " FUNCTION TRIM(NAME)
                     " " FUNCTION TRIM(F(3))
             END-IF
