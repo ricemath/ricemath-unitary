@@ -4,6 +4,7 @@ Release notes for users of `ricemath-unitary`.
 
 ## Unreleased
 
+- COBOL: a user page, `cobol/README.md`, and a test of 30 more functions of the C library against the reference files, with one wrong input for each function that has a check (`cobol/test/functions.cob`). The replay test now also covers `weyl_chamber`.
 - Python: 29 functions of the C library are new in `pyrmathunitary`, in the ctypes layer and in the pyo3 module, each with an `_f32` form: `rxx`, `ryy`, `rzz`, `cphase`, `fsim`, `xyx_angles`, `xzx_angles`, `yzy_angles`, `zsx_angles`, `psx_angles`, `entangling_power`, `operator_entanglement`, `cnot_count`, `synthesize` and 15 more (see `docs/pages/functions.md`).
 
 ## 0.1.2 (2026-12-14, Rust crate and Python package)

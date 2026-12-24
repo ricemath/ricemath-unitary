@@ -78,6 +78,8 @@ row 1, column 2: im -0.7071067811
 version text found
 ```
 
+A second call uses a count of CNOT gates. With `c` = 0.5, 0.3, 0.1 and `tol` = 0.000000001, `rm_unitary_cnot_count_from_weyl` gives status 0 and count 3. With `tol` = -1.0 it gives status 513, kind 1 and the field `tol`.
+
 ## Matrices and results
 
 Every call is `CALL "rm_unitary_<name>" USING ... RETURNING status`.
