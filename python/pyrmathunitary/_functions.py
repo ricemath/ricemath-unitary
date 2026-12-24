@@ -165,8 +165,8 @@ def bind(entry: tuple, suffix: str) -> object:
             results = [types["mat4"](), types["r"]()]
         else:
             sizes = {"v3": 3, "v4": 4}
-            result_type = types["r"] * sizes[output] if output in sizes else types[output]
-            result_type = types["int32"] if output == "flag" else result_type
+            kind = "int32" if output == "flag" else output
+            result_type = types["r"] * sizes[output] if output in sizes else types[kind]
             results = [result_type()]
         detail = native.Detail()
         code = function(

@@ -92,7 +92,7 @@ trace_overlap n,*complex,n,*complex,n complex
 """
 _SCHEMAS += "process_fidelity,average_gate_fidelity,average_gate_infidelity,"
 _SCHEMAS += "frobenius_distance,phase_invariant_distance n,*complex,n,*complex,n r"
-_SCHEMAS += """zsx_angles,psx_angles mat2 r
+_SCHEMAS += """\nzsx_angles,psx_angles mat2 r
 entangling_power_from_weyl,operator_entanglement_from_weyl *r r
 operator_schmidt_from_weyl,mirror_from_weyl,three_cnot_angles *r r
 entangling_power,operator_entanglement mat4 r
