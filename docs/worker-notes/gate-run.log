@@ -2712,3 +2712,201 @@ perl/t/22-pod.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-page.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=7, Tests=581,  5 wallclock secs ( 0.10 usr  0.02 sys +  3.66 cusr  0.61 csys =  4.39 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Unitary
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Unitary-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Unitary-v0.1.2', 'best');"
+mkdir Math-RiceMath-Unitary-v0.1.2
+mkdir Math-RiceMath-Unitary-v0.1.2/lib
+mkdir Math-RiceMath-Unitary-v0.1.2/lib/Math
+mkdir Math-RiceMath-Unitary-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Unitary-v0.1.2/lib/Math/RiceMath/Unitary
+mkdir Math-RiceMath-Unitary-v0.1.2/t
+mkdir Math-RiceMath-Unitary-v0.1.2/examples
+mkdir Math-RiceMath-Unitary-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Unitary-v0.1.2.tar Math-RiceMath-Unitary-v0.1.2
+Math-RiceMath-Unitary-v0.1.2/
+Math-RiceMath-Unitary-v0.1.2/META.json
+Math-RiceMath-Unitary-v0.1.2/META.yml
+Math-RiceMath-Unitary-v0.1.2/Makefile.PL
+Math-RiceMath-Unitary-v0.1.2/README.md
+Math-RiceMath-Unitary-v0.1.2/LICENSE
+Math-RiceMath-Unitary-v0.1.2/examples/
+Math-RiceMath-Unitary-v0.1.2/examples/example.pl
+Math-RiceMath-Unitary-v0.1.2/.perltidyrc
+Math-RiceMath-Unitary-v0.1.2/MANIFEST
+Math-RiceMath-Unitary-v0.1.2/.perlcriticrc
+Math-RiceMath-Unitary-v0.1.2/t/
+Math-RiceMath-Unitary-v0.1.2/t/00-dist.t
+Math-RiceMath-Unitary-v0.1.2/t/22-pod.t
+Math-RiceMath-Unitary-v0.1.2/t/lib/
+Math-RiceMath-Unitary-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-Unitary-v0.1.2/t/10-replay.t
+Math-RiceMath-Unitary-v0.1.2/t/02-part2.t
+Math-RiceMath-Unitary-v0.1.2/t/03-part3.t
+Math-RiceMath-Unitary-v0.1.2/t/20-page.t
+Math-RiceMath-Unitary-v0.1.2/t/01-smoke.t
+Math-RiceMath-Unitary-v0.1.2/Changes
+Math-RiceMath-Unitary-v0.1.2/lib/
+Math-RiceMath-Unitary-v0.1.2/lib/Math/
+Math-RiceMath-Unitary-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-Unitary-v0.1.2/lib/Math/RiceMath/Unitary.pm
+Math-RiceMath-Unitary-v0.1.2/lib/Math/RiceMath/Unitary/
+Math-RiceMath-Unitary-v0.1.2/lib/Math/RiceMath/Unitary/FFI.pm
+Math-RiceMath-Unitary-v0.1.2/lib/Math/RiceMath/Unitary/Error.pm
+rm -rf Math-RiceMath-Unitary-v0.1.2
+gzip --best Math-RiceMath-Unitary-v0.1.2.tar
+Created Math-RiceMath-Unitary-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Unitary
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Unitary/FFI.pm blib/lib/Math/RiceMath/Unitary/FFI.pm
+cp lib/Math/RiceMath/Unitary.pm blib/lib/Math/RiceMath/Unitary.pm
+cp lib/Math/RiceMath/Unitary/Error.pm blib/lib/Math/RiceMath/Unitary/Error.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... ok
+t/03-part3.t ... ok
+t/10-replay.t .. skipped: RICEMATH_UNITARY_RESULTS does not name a file
+t/20-page.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=7, Tests=548,  2 wallclock secs ( 0.09 usr  0.02 sys +  1.69 cusr  0.26 csys =  2.06 CPU)
+Result: PASS
+
+== Fortran: fpm builds and tests fortran/ against the C library
+ + mkdir -p build/dependencies
+[  0%]           ricemath_unitary.f90
+[ 16%]           ricemath_unitary.f90  done.
+[ 16%]          libricemath_unitary.a
+[ 33%]          libricemath_unitary.a  done.
+[ 33%]                replay_test.f90
+[ 50%]                replay_test.f90  done.
+[ 50%]               unitary_test.f90
+[ 66%]               unitary_test.f90  done.
+[ 66%]                    replay_test
+[ 83%]                    replay_test  done.
+[ 83%]                   unitary_test
+[100%]                   unitary_test  done.
+[100%] Project compiled successfully.
+replay_test: rows 348 skipped 21 bad 0
+unitary_test: ok
+
+== COBOL: GnuCOBOL builds and tests cobol/ against the C library
+cobc (GnuCOBOL) 3.2.0
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/cobol/test/replay.cob: in paragraph 'CALL-FUNCTION':
+/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/cobol/test/replay.cob:150: warning: duplicate USING BY REFERENCE item 'XT (65:)' [-Wothers]
+  148 |                 BY REFERENCE GT RM-ERROR-DETAIL RETURNING ST
+  149 |         WHEN "kron"
+  150 >             CALL "rm_unitary_kron" USING BY REFERENCE XT XT(65:) GT RM-ER..
+  151 |                 RETURNING ST
+  152 |         WHEN "zyz_angles"
+/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/cobol/test/replay.cob:186: warning: duplicate USING BY REFERENCE item 'GT (257:)' [-Wothers]
+  184 |                 RETURNING ST
+  185 |         WHEN "special_unitary"
+  186 >             CALL "rm_unitary_special_unitary" USING BY REFERENCE XT GT GT..
+  187 |                 RM-ERROR-DETAIL RETURNING ST
+  188 |         WHEN "unitarity_defect"
+/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/cobol/test/replay.cob:195: warning: duplicate USING BY REFERENCE item 'XT (VOFF:)' [-Wothers]
+  193 |             PERFORM SIZES
+  194 |             CALL "rm_unitary_trace_overlap" USING BY VALUE DIM-D BY REFER..
+  195 >                 BY VALUE LEN-U BY REFERENCE XT(VOFF:) BY VALUE LEN-U
+  196 |                 BY REFERENCE GT RM-ERROR-DETAIL RETURNING ST
+  197 |         WHEN "process_fidelity"
+/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/cobol/test/replay.cob:200: warning: duplicate USING BY REFERENCE item 'XT (VOFF:)' [-Wothers]
+  198 |             PERFORM SIZES
+  199 |             CALL "rm_unitary_process_fidelity" USING BY VALUE DIM-D BY RE..
+  200 >                 BY VALUE LEN-U BY REFERENCE XT(VOFF:) BY VALUE LEN-U
+  201 |                 BY REFERENCE GT RM-ERROR-DETAIL RETURNING ST
+  202 |         WHEN "average_gate_fidelity"
+/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/cobol/test/replay.cob:205: warning: duplicate USING BY REFERENCE item 'XT (VOFF:)' [-Wothers]
+  203 |             PERFORM SIZES
+  204 |             CALL "rm_unitary_average_gate_fidelity" USING BY VALUE DIM-D
+  205 >                 BY REFERENCE XT(17:) BY VALUE LEN-U BY REFERENCE XT(VOFF:..
+  206 |                 BY VALUE LEN-U BY REFERENCE GT RM-ERROR-DETAIL RETURNING..
+  207 |         WHEN "average_gate_infidelity"
+/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/cobol/test/replay.cob:210: warning: duplicate USING BY REFERENCE item 'XT (VOFF:)' [-Wothers]
+  208 |             PERFORM SIZES
+  209 |             CALL "rm_unitary_average_gate_infidelity" USING BY VALUE DIM-..
+  210 >                 BY REFERENCE XT(17:) BY VALUE LEN-U BY REFERENCE XT(VOFF:..
+  211 |                 BY VALUE LEN-U BY REFERENCE GT RM-ERROR-DETAIL RETURNING..
+  212 |         WHEN "frobenius_distance"
+/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/cobol/test/replay.cob:215: warning: duplicate USING BY REFERENCE item 'XT (VOFF:)' [-Wothers]
+  213 |             PERFORM SIZES
+  214 |             CALL "rm_unitary_frobenius_distance" USING BY VALUE DIM-D
+  215 >                 BY REFERENCE XT(17:) BY VALUE LEN-U BY REFERENCE XT(VOFF:..
+  216 |                 BY VALUE LEN-U BY REFERENCE GT RM-ERROR-DETAIL RETURNING..
+  217 |         WHEN "phase_invariant_distance"
+/home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/cobol/test/replay.cob:220: warning: duplicate USING BY REFERENCE item 'XT (VOFF:)' [-Wothers]
+  218 |             PERFORM SIZES
+  219 |             CALL "rm_unitary_phase_invariant_distance" USING BY VALUE DIM..
+  220 >                 BY REFERENCE XT(17:) BY VALUE LEN-U BY REFERENCE XT(VOFF:..
+  221 |                 BY VALUE LEN-U BY REFERENCE GT RM-ERROR-DETAIL RETURNING..
+  222 |         WHEN OTHER
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+smoke: passed
+replay: rows checked +0000000357, with a status +0000000068, skipped +0000000012, bad +0000000000
+cobol: tests passed
+
+== R: header copy equals the C header, install, testthat replay
+* installing *source* package ‘ricemathunitary’ ...
+** this is package ‘ricemathunitary’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG   -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c ricemath_unitary_r.c -o ricemath_unitary_r.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o ricemathunitary.so ricemath_unitary_r.o -ldl -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /tmp/skybuild-worker-demand-afe087ebbd714eadbc687f57109fe90b/tmp.2UPtO7NsDp/00LOCK-tmp.Un8cX03TIV/00new/ricemathunitary/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathunitary)
+functions: ................................
+replay: ....
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 57 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 57 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 57 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
