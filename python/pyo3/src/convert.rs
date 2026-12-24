@@ -187,6 +187,18 @@ impl Out for i64 {
     }
 }
 
+impl Out for u32 {
+    fn out(self, py: Python<'_>) -> PyResult<Bound<'_, PyAny>> {
+        Ok(self.into_pyobject(py)?.into_any())
+    }
+}
+
+impl Out for bool {
+    fn out(self, py: Python<'_>) -> PyResult<Bound<'_, PyAny>> {
+        Ok(self.into_pyobject(py)?.to_owned().into_any())
+    }
+}
+
 impl<T: Float> Out for Complex<T> {
     fn out(self, py: Python<'_>) -> PyResult<Bound<'_, PyAny>> {
         Ok(PyComplex::from_doubles(py, self.re.to_f64(), self.im.to_f64()).into_any())
@@ -284,6 +296,11 @@ impl<T: Float + Out> Out for KakDecomposition<T> {
     }
 }
 
+/// A real slice argument (`rslice`): any sequence of numbers.
+pub(crate) fn rslice<T: Float>(value: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
+    value.try_iter()?.map(|item| real(&item?)).collect()
+}
+
 /// Convert one argument by its kind.
 macro_rules! take {
     (real, $t:ty, $x:expr) => {
@@ -306,6 +323,9 @@ macro_rules! pass {
         &$x
     };
     (slice, $x:ident) => {
+        &$x
+    };
+    (rslice, $x:ident) => {
         &$x
     };
     ($kind:ident, $x:ident) => {
