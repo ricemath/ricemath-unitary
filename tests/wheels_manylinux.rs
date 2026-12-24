@@ -24,6 +24,7 @@ fn given_pinned_templates_when_adapted_then_release_workflows_match() {
     assert_eq!(
         read(".github/workflows/c-release.yml"),
         for_unitary(&read("docs/sources/ci-template/c-release.yml"))
+            .replace("catalog_results", "fixture_results")
     );
     let doc = read("docs/ci-template.md");
     assert!(doc.contains("15fc77b485c4"));

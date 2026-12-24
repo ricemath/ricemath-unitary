@@ -219,6 +219,13 @@ CALL-FUNCTION.
             CALL "rm_unitary_phase_invariant_distance" USING BY VALUE DIM-D
                 BY REFERENCE XT(17:) BY VALUE LEN-U BY REFERENCE XT(VOFF:)
                 BY VALUE LEN-U BY REFERENCE GT RM-ERROR-DETAIL RETURNING ST
+        WHEN "weyl_chamber"
+            *> The stream holds the 10 doubles of theta, raw and c first: compare those 10.
+            CALL "rm_unitary_weyl_chamber" USING BY REFERENCE XT GT RM-ERROR-DETAIL
+                RETURNING ST
+            IF NW > 10
+                MOVE 10 TO NW
+            END-IF
         WHEN OTHER
             MOVE "Y" TO SKIP-FLAG
     END-EVALUATE.
