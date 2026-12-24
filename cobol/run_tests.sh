@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build and run the COBOL tests with GnuCOBOL (cobc 3 or later) against the C library in target/release.
 # Set RICEMATH_UNITARY_RESULTS to the result stream of the C library for the replay test.
+# Set RICEMATH_UNITARY_DATA to the folder of the reference files (default tests/data) for the function test.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 lib="${RICEMATH_UNITARY_LIBDIR:-$here/../target/release}"
@@ -16,9 +17,11 @@ build() {
 }
 build "$here/test/smoke.cob" smoke
 build "$here/test/replay.cob" replay
+build "$here/test/functions.cob" functions
 build "$here/examples/example.cob" example
 "$out/smoke"
 "$out/replay"
+RICEMATH_UNITARY_DATA="${RICEMATH_UNITARY_DATA:-$here/../tests/data}" "$out/functions"
 "$out/example" > "$out/example.txt"
 diff "$here/examples/example.out" "$out/example.txt"
 echo "cobol: tests passed"
