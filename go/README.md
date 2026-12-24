@@ -18,7 +18,7 @@ The Go package is `ricemath.com/unitary`. It is written in pure Go. It works wit
 
 ## Install
 
-The Go module is not released yet. The command `go get` does not work yet. Build the package from a checkout of the repository.
+Install the latest release with `go get ricemath.com/unitary@latest`, or a fixed version with `go get ricemath.com/unitary@v0.1.2`. To build the package from a checkout of the repository instead, see [INSTALL.md](INSTALL.md).
 
 - **Go version:** Go 1.24 or newer.
 - **Platforms:** each platform that Go supports. The package uses only the Go standard library. It needs no cgo, no C compiler and no other module.
@@ -1097,7 +1097,7 @@ Go `math` functions are not the `libm` functions that Rust uses. So a Go result 
 
 The notes are from the [full CHANGELOG.md](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md). They show only what a user of Go can see. The newest note is first.
 
-- **Unreleased:** no change after the last release. The Go module is not released yet.
+- **Unreleased:** no change after the last release. The Go module v0.1.2 is on the module proxy: `go get ricemath.com/unitary@v0.1.2`.
 - **0.1.1 (2026-12-08, Rust crate):** the crate and the other language packages use the same version number. The Go module has the version 0.1.1.
 - **0.1.0 (2026-12-08, Rust crate):** the first release. It has the 26 functions of this page. All of them work with `float32` and `float64`. The Go package has the same 26 functions.
 
