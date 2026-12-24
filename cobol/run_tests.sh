@@ -21,7 +21,7 @@ build "$here/test/functions.cob" functions
 build "$here/examples/example.cob" example
 "$out/smoke"
 "$out/replay"
-RICEMATH_UNITARY_DATA="${RICEMATH_UNITARY_DATA:-$here/../tests/data}" "$out/functions"
+LC_ALL=C RICEMATH_UNITARY_DATA="${RICEMATH_UNITARY_DATA:-$here/../tests/data}" "$out/functions"
 "$out/example" > "$out/example.txt"
 diff "$here/examples/example.out" "$out/example.txt"
 echo "cobol: tests passed"
