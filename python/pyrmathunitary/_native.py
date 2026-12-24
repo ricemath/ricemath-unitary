@@ -72,7 +72,12 @@ for names, parameters, kinds, out in [
     ("u3", "theta phi lambda_", "r r r", "mat2"),
     ("canonical_gate", "a b c", "r r r", "mat4"),
     ("kron", "a b", "mat2 mat2", "mat4"),
-    ("zyz_angles u3_angles zxz_angles xyx_angles xzx_angles yzy_angles", "u", "mat2", "euler_angles"),
+    (
+        "zyz_angles u3_angles zxz_angles xyx_angles xzx_angles yzy_angles",
+        "u",
+        "mat2",
+        "euler_angles",
+    ),
     ("rxx ryy rzz", "theta", "r", "mat4"),
     ("cphase", "phi", "r", "mat4"),
     ("fsim", "theta phi", "r r", "mat4"),

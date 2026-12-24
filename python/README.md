@@ -1386,7 +1386,11 @@ print(f"{unitary.operator_entanglement_from_weyl([0.7853981633974483, 0.0, 0.0])
 ```python
 import pyrmathunitary as unitary
 
-print(", ".join(f"{x:.6f}" for x in unitary.operator_schmidt_from_weyl([0.7853981633974483, 0.0, 0.0])))
+print(
+    ", ".join(
+        f"{x:.6f}" for x in unitary.operator_schmidt_from_weyl([0.7853981633974483, 0.0, 0.0])
+    )
+)
 ```
 
 ```text
@@ -1479,7 +1483,14 @@ print(", ".join(f"{x:.6f}" for x in unitary.mirror_from_weyl([0.0, 0.0, 0.0])))
 ```python
 import pyrmathunitary as unitary
 
-print(", ".join(f"{x:.6f}" for x in unitary.mirror_weyl_coordinates(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0))))
+print(
+    ", ".join(
+        f"{x:.6f}"
+        for x in unitary.mirror_weyl_coordinates(
+            unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)
+        )
+    )
+)
 ```
 
 ```text
