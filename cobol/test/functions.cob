@@ -156,6 +156,8 @@ MAIN.
         END-IF
     END-PERFORM
     DISPLAY "functions: rows passed " ROWS-OK ", error rows " ROWS-ERR ", bad " ROWS-BAD
+    *> A CALL without RETURNING sets RETURN-CODE: clear it before the verdict.
+    MOVE 0 TO RETURN-CODE
     IF ROWS-BAD > 0 OR ROWS-ERR = 0
         MOVE 1 TO RETURN-CODE
     END-IF
