@@ -718,3 +718,940 @@ check_fn_docs: all public functions have the required rustdoc sections
 
 == lint standard v1
 lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.25s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156554-7128e65bbdfc47d7b143b71d0e596892/demand-afe087ebbd714eadbc687f57109fe90b-20261223-235530/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running unittests src/lib.rs (target/debug/build/ricemath-unitary/0fbafbbf06b0dd63/out/ricemath_unitary-0fbafbbf06b0dd63)
+
+running 44 tests
+test chamber::tests::extrema_choose_first_tie ... ok
+test chamber::tests::identity_and_swap_classes ... ok
+test chamber::tests::snap_and_errors ... ok
+test complex::tests::argument_and_unit_numbers ... ok
+test complex::tests::arithmetic ... ok
+test complex::tests::modulus_and_flags ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test error::tests::symmetric_tolerance_boundary ... ok
+test error::tests::unitary_and_symmetric_checks ... ok
+test euler_zxz::tests::phase_exactly_pi_is_kept ... ok
+test euler_zxz::tests::phi_exactly_pi_is_kept ... ok
+test euler_zyz::mutation_tests::negative_real_argument_and_outer_endpoints ... ok
+test euler_zyz::shift_tests::a_positive_angle_adds_pi_to_the_phase ... ok
+test fidelity::mutation_tests::product_parts_keeps_the_exact_error_f32 ... ok
+test fidelity::mutants_10_tests::product_parts_error_is_exact_for_full_mantissas ... ok
+test fidelity::mutation_tests::product_parts_keeps_the_exact_error_f64 ... ok
+test fidelity::mutants_10_tests::product_parts_error_is_exact_for_full_mantissas_f32 ... ok
+test fidelity::mutation_tests::residual_part_adds_the_correction ... ok
+test fidelity::residual_tests::residual_part_adds_the_errors_of_both_subtractions ... ok
+test float::tests::constants_and_flags ... ok
+test float::tests::conversions ... ok
+test float::tests::libm_functions_are_used ... ok
+test gates::pauli_pair_tests::the_sign_multiplies_the_sine ... ok
+test gates::tests::canonical_and_kron ... ok
+test gates::tests::rotations_are_unitary_and_compose ... ok
+test linalg::tests::access_and_products ... ok
+test kak::mutation_tests::shift_powers_preserve_global_sign ... ok
+test kak::mutation_tests::swap_and_flip_rebuild_canonical_gate ... ok
+test linalg::tests::determinants ... ok
+test kak::mutation_tests::factor_phase_at_positive_endpoint ... ok
+test linalg::tests::polish_stops_when_defect_equals_the_tolerance ... ok
+test overlap::tests::overlap_and_defect ... ok
+test special::tests::determinant_one_and_phase ... ok
+test special::tests::magic_round_trip ... ok
+test symunitary::tests::equal_phases_keep_column_order ... ok
+test symunitary::tests::diagonal_and_degenerate_inputs ... ok
+test symunitary::tests::exact_jacobi_tolerance_does_not_rotate ... ok
+test symunitary::tests::input_checks ... ok
+test linalg::tests::polish_reaches_a_unitary_matrix ... ok
+test tests::version_is_set ... ok
+test types::tests::types ... ok
+test linalg::tests::magic_basis_is_unitary ... ok
+test symunitary::tests::noncommuting_parts_hit_sweep_limit ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-unitary/1493cda6743db4d4/out/batch-1493cda6743db4d4)
+
+running 11 tests
+test kernel_is_scalar ... ok
+test length_errors_f32 ... ok
+test length_errors_f64 ... ok
+test one_bad_lane_f32 ... ok
+test one_bad_lane_f64 ... ok
+test stress_lanes_both_floats ... ok
+test kron_lanes_f32 ... ok
+test kron_lanes_f64 ... ok
+test common::common_helpers_are_used ... ok
+test distance_and_overlap_f64 ... ok
+test distance_and_overlap_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/canonical_fidelity.rs (target/debug/build/ricemath-unitary/f7a0bffa3a8a82c8/out/canonical_fidelity-f7a0bffa3a8a82c8)
+
+running 3 tests
+test oracle_rows_both_precisions ... ok
+test coordinate_properties_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/chamber.rs (target/debug/build/ricemath-unitary/81dd23a44ddf56e5/out/chamber-81dd23a44ddf56e5)
+
+running 4 tests
+test steps_are_gate_identities ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/diamond.rs (target/debug/build/ricemath-unitary/ba41a4b78865ea85/out/diamond-ba41a4b78865ea85)
+
+running 2 tests
+test oracle_rows_and_properties ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/distance.rs (target/debug/build/ricemath-unitary/b38b13fd926cebed/out/distance-b38b13fd926cebed)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test replay_f32 ... ok
+test properties_f64 ... ok
+test common::common_helpers_are_used ... ok
+test properties_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-unitary/39709ee0274692ea/out/doc_examples-39709ee0274692ea)
+
+running 44 tests
+test average_gate_fidelity_and_unitary_distance_block_1 ... ok
+test euler_angles_of_a_single_qubit_gate_block_1 ... ok
+test link_checks_reject_missing_external_and_escaping_targets ... ok
+test build_quantum_gate_matrices_block_1 ... ok
+test kak_decomposition_of_a_two_qubit_gate_block_1 ... ok
+test function_index_lists_every_root_function ... ok
+test package_metadata_is_within_limits ... ok
+test guide_index_covers_readme_tasks_and_maps_questions ... ok
+test readme_example_average_gate_fidelity ... ok
+test readme_example_average_gate_infidelity ... ok
+test readme_example_canonical_gate ... ok
+test readme_example_frobenius_distance ... ok
+test readme_example_from_magic_basis ... ok
+test readme_example_kron ... ok
+test readme_example_magic_basis ... ok
+test readme_example_kron_factor ... ok
+test readme_example_makhlin_invariants ... ok
+test readme_example_kak_decompose ... ok
+test readme_example_makhlin_from_weyl ... ok
+test every_guide_has_sections_and_a_test_for_each_rust_block ... ok
+test readme_example_phase_invariant_distance ... ok
+test readme_example_process_fidelity ... ok
+test readme_example_ry ... ok
+test readme_example_rx ... ok
+test readme_example_special_unitary ... ok
+test readme_example_rz ... ok
+test readme_example_trace_overlap ... ok
+test readme_example_symmetric_unitary_eigen ... ok
+test readme_example_u3 ... ok
+test readme_example_weyl_chamber ... ok
+test readme_example_unitarity_defect ... ok
+test readme_example_u3_angles ... ok
+test readme_example_zxz_angles ... ok
+test readme_example_weyl_coordinates ... ok
+test readme_example_zyz_angles ... ok
+test readme_handle_errors ... ok
+test readme_quick_start_error ... ok
+test readme_number_types ... ok
+test readme_quick_start_result ... ok
+test weyl_chamber_coordinates_and_makhlin_invariants_block_1 ... ok
+test every_readme_rust_block_is_a_test ... ok
+test readme_sections_are_in_order ... ok
+test readme_and_guide_links_resolve_to_repository_files ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ent_power.rs (target/debug/build/ricemath-unitary/5576cd059bf41de3/out/ent_power-5576cd059bf41de3)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test oracle_rows_properties_and_tolerance_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/euler_other.rs (target/debug/build/ricemath-unitary/e8d91ed9ec6a6e3a/out/euler_other-e8d91ed9ec6a6e3a)
+
+running 4 tests
+test endpoints_and_f32_agreement ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/euler_sx.rs (target/debug/build/ricemath-unitary/6e009e464c4cb1ce/out/euler_sx-6e009e464c4cb1ce)
+
+running 4 tests
+test replay_f32 ... ok
+test replay_f64 ... ok
+test endpoints_wraps_and_f32_agreement ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/euler_zxz.rs (target/debug/build/ricemath-unitary/d581b6db15f96156/out/euler_zxz-d581b6db15f96156)
+
+running 7 tests
+test rejects_nan_and_nonunitary_input ... ok
+test f32_agrees_with_f64 ... ok
+test exact_endpoints_and_diagonal_convention ... ok
+test angles_rebuild_and_stay_in_range ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/euler_zyz.rs (target/debug/build/ricemath-unitary/d1e66461212db39b/out/euler_zyz-d1e66461212db39b)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fidelity.rs (target/debug/build/ricemath-unitary/3c962502242dceb5/out/fidelity-3c962502242dceb5)
+
+running 11 tests
+test bad_inputs_are_rejected ... ok
+test average_fidelity_and_infidelity_sum_to_one ... ok
+test fidelities_are_ordered ... ok
+test fidelity_is_symmetric ... ok
+test rz_infidelity_matches_closed_form ... ok
+test f32_matches_f64 ... ok
+test global_phase_fidelity_is_one ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test near_equal_f32_phase_and_dimension_edges ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-unitary/ea4ece79fa4c7d86/out/fixtures-ea4ece79fa4c7d86)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-unitary/777704c302ae67bd/out/fn_docs-777704c302ae67bd)
+
+running 7 tests
+test rx_states_numeric_policy_and_missing_locator ... ok
+test common::common_helpers_are_used ... ok
+test missing_sections_report_function_and_line ... ok
+test attributes_and_const_methods_keep_their_docs ... ok
+test crate_and_gate_enforce_function_documentation ... ok
+test unrelated_docs_comments_and_strings_do_not_count ... ok
+test result_returns_require_errors_but_result_arguments_do_not ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/gates.rs (target/debug/build/ricemath-unitary/57015a0782e6aebc/out/gates-57015a0782e6aebc)
+
+running 5 tests
+test canonical_group_law_and_kron_products ... ok
+test u3_and_rotations_agree ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gates2.rs (target/debug/build/ricemath-unitary/ddc92b1020b8b3ba/out/gates2-ddc92b1020b8b3ba)
+
+running 8 tests
+test invalid_inputs_by_name ... ok
+test named_gates ... ok
+test rotations_equal_canonical_gates ... ok
+test results_are_unitary ... ok
+test rzz_adds_angles ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/invariants.rs (target/debug/build/ricemath-unitary/bc8f74fb7d590795/out/invariants-bc8f74fb7d590795)
+
+running 8 tests
+test invalid_inputs_name_the_argument ... ok
+test canonical_and_coordinate_invariants_agree ... ok
+test named_gate_values ... ok
+test local_factors_preserve_invariants ... ok
+test precisions_agree ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/kak.rs (target/debug/build/ricemath-unitary/6a079ca231792f99/out/kak-6a079ca231792f99)
+
+running 7 tests
+test a_nan_entry_is_invalid_input ... ok
+test named_gates_have_their_coordinates ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test every_value_row_rebuilds_f32 ... ok
+test every_value_row_rebuilds_f64 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-unitary/6f4c2732dc797077/out/lint_standard-6f4c2732dc797077)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test lint_standard_self_test ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+
+     Running tests/local.rs (target/debug/build/ricemath-unitary/7e20933ebb18b0ab/out/local-7e20933ebb18b0ab)
+
+running 10 tests
+test invalid_inputs_f32 ... ok
+test invalid_inputs_f64 ... ok
+test non_products_f32 ... ok
+test non_products_f64 ... ok
+test products_rebuild_f64 ... ok
+test products_rebuild_f32 ... ok
+test precisions_agree ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_10_distance_fidelity.rs (target/debug/build/ricemath-unitary/d7da4bebf586428e/out/mutants_10_distance_fidelity-d7da4bebf586428e)
+
+running 3 tests
+test one_qubit_distance_matches_the_eigenphase_form_with_global_phase ... ok
+test one_qubit_distance_of_a_half_turn_is_two ... ok
+test perfect_entangler_at_corner_points ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_11_complex_kak.rs (target/debug/build/ricemath-unitary/81105f20bd505e9d/out/mutants_11_complex_kak-81105f20bd505e9d)
+
+running 1 test
+test minus_identity_has_phase_pi_not_minus_pi ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_12_distance_fidelity.rs (target/debug/build/ricemath-unitary/5bc6c057acd11da2/out/mutants_12_distance_fidelity-5bc6c057acd11da2)
+
+running 4 tests
+test kron_factor_rebuilds_a_product_of_rotations ... ok
+test perfect_entangler_border ... ok
+test phase_distance_at_the_half_turn_and_the_full_turn ... ok
+test one_qubit_distance_of_an_x_rotation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_13_complex_kak.rs (target/debug/build/ricemath-unitary/f3f7b88b4531ef99/out/mutants_13_complex_kak-f3f7b88b4531ef99)
+
+running 1 test
+test zero_has_zero_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_chamber_euler_zyz.rs (target/debug/build/ricemath-unitary/f640a646c3aa098f/out/mutants_1_chamber_euler_zyz-f640a646c3aa098f)
+
+running 6 tests
+test determinant_tolerance_is_inclusive ... ok
+test entangler_faces_and_wrapped_spectra ... ok
+test entangler_chamber_grid_matches_planar_faces ... ok
+test zero_coordinate_does_not_snap ... ok
+test exact_quarter_turn_matrices_keep_principal_phases ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_2_error_invariants.rs (target/debug/build/ricemath-unitary/74656eb97b934188/out/mutants_2_error_invariants-74656eb97b934188)
+
+running 3 tests
+test product_with_off_diagonal_pivot_rebuilds ... ok
+test invariant_sums_preserve_identity ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_distance_euler_zyz.rs (target/debug/build/ricemath-unitary/e3808cadb99a6b14/out/mutants_3_distance_euler_zyz-e3808cadb99a6b14)
+
+running 15 tests
+test antipodal_and_coincident_phases ... ok
+test chamber_adjust_half_turn_limits_are_invalid ... ok
+test chamber_face_has_no_spurious_shift ... ok
+test coincident_phases_with_negative_roundoff_remainder ... ok
+test complex_root_channels_both_precisions ... ok
+test entangler_faces_and_adjacent_points ... ok
+test diagonal_quarter_turn_channel ... ok
+test entangler_within_chamber_rounding_band ... ok
+test chamber_large_cancelling_boundary_terminates ... ok
+test perfect_entangler_wrap_boundaries ... ok
+test sx_zero_theta_and_phase_endpoints ... ok
+test u3_positive_pi_endpoint ... ok
+test local_pivots_in_each_block_column ... ok
+test u3_wraps_rebuild ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_4_kak_complex.rs (target/debug/build/ricemath-unitary/738aa59a90c01bf9/out/mutants_4_kak_complex-738aa59a90c01bf9)
+
+running 1 test
+test zero_is_the_additive_identity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_complex.rs (target/debug/build/ricemath-unitary/b859d4f6cf03a847/out/mutants_5_complex-b859d4f6cf03a847)
+
+running 3 tests
+test zero_is_positive_zero_in_both_parts_f64 ... ok
+test zero_is_positive_zero_in_both_parts_f32 ... ok
+test zero_keeps_the_sign_of_a_negative_zero_sum ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_distance_fidelity.rs (target/debug/build/ricemath-unitary/a988b4380a528f9f/out/mutants_6_distance_fidelity-a988b4380a528f9f)
+
+running 3 tests
+test average_gate_infidelity_far_pair ... ok
+test perfect_entangler_named_classes ... ok
+test perfect_entangler_grid_matches_polytope ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_kak_chamber.rs (target/debug/build/ricemath-unitary/746ead8b419e5b50/out/mutants_7_kak_chamber-746ead8b419e5b50)
+
+running 4 tests
+test complex_zero_is_positive_zero_in_both_parts ... ok
+test raw_coordinate_exactly_on_the_face_keeps_its_bits_and_takes_no_shift ... ok
+test one_sort_swap_negates_the_first_column ... ok
+test kak_phase_wrap_rebuilds_scalar_and_flipped_gates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_distance_fidelity.rs (target/debug/build/ricemath-unitary/bfcd6ef1897f3d8e/out/mutants_8_distance_fidelity-bfcd6ef1897f3d8e)
+
+running 3 tests
+test perfect_entangler_gap_limit_just_past_cnot ... ok
+test zsx_phase_of_rz_pi_is_exact ... ok
+test far_pairs_give_the_correctly_rounded_infidelity ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_kak_chamber.rs (target/debug/build/ricemath-unitary/d6e9c5ac5528c34a/out/mutants_9_kak_chamber-d6e9c5ac5528c34a)
+
+running 2 tests
+test controlled_rotation_phase_is_minus_pi_over_2_to_the_bit ... ok
+test controlled_s_like_phase_is_pi_over_8_to_the_bit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nuget_workflow.rs (target/debug/build/ricemath-unitary/e108723e70f8251d/out/nuget_workflow-e108723e70f8251d)
+
+running 3 tests
+test given_csproj_when_read_then_metadata_and_version_match_cargo ... ok
+test given_nuget_workflow_when_read_then_only_a_v_tag_publishes ... ok
+test given_nuget_workflow_when_read_then_actions_are_pinned_and_local ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/operator_schmidt.rs (target/debug/build/ricemath-unitary/bd93a5c1a3a68970/out/operator_schmidt-bd93a5c1a3a68970)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test oracle_rows_errors_and_entropy_identities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/overlap.rs (target/debug/build/ricemath-unitary/c88ce8c1423189fb/out/overlap-c88ce8c1423189fb)
+
+running 4 tests
+test overlap_symmetry_and_phase ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/perl_page.rs (target/debug/build/ricemath-unitary/5dceb6633d3e745c/out/perl_page-5dceb6633d3e745c)
+
+running 4 tests
+test page_error_example_matches_the_library ... ok
+test page_has_every_section ... ok
+test dump_examples ... ok
+test page_examples_match_the_library ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-unitary/c4414a57752545f2/out/readme_for_users-c4414a57752545f2)
+
+running 5 tests
+test readme_starts_with_the_name_the_languages_and_a_description ... ok
+test readme_has_release_notes_with_dates_and_the_footer ... ok
+test every_function_section_has_all_its_parts ... ok
+test readme_sections_are_in_the_order_of_a_new_user ... ok
+test readme_has_no_text_about_the_work_on_the_repository ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-unitary/020b80b7583c6638/out/replay_guard-020b80b7583c6638)
+
+running 11 tests
+test replay_rejects_a_result_of_the_wrong_length - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_the_infidelity_by_subtraction - should panic ... ok
+test replay_rejects_the_distance_by_the_overlap - should panic ... ok
+test common::common_helpers_are_used ... ok
+test replay_rejects_theta_by_acos - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/special.rs (target/debug/build/ricemath-unitary/c686d68d82ef1c5f/out/special-c686d68d82ef1c5f)
+
+running 4 tests
+test determinant_and_magic_basis_properties ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-unitary/95c3c4a47e4ecb82/out/sverif-95c3c4a47e4ecb82)
+
+running 55 tests
+test angle_edges_give_unitaries ... ok
+test citation_locators_are_missing_or_read ... ok
+test column_norms_and_determinism ... ok
+test binding_surfaces_match_declared_eligibility ... ok
+test common::common_helpers_are_used ... ok
+test common_unitary_leaves_fidelity_and_distance_unchanged ... ok
+test c_header_and_pure_go_hold_every_spec_function ... ok
+test dimension_range_ends_of_fidelity_and_distance ... ok
+test d2_7_symmetric_unitary_eigen_fresh_matrices_f64_f32 ... ok
+test eigen_decomposition_identity ... ok
+test equal_and_phase_shifted_operators_give_no_negative_distance ... ok
+test error_variants_are_reachable ... ok
+test euler_regime_changes_rebuild_the_operator ... ok
+test every_cfg_feature_is_declared ... ok
+test d2_10_makhlin_from_weyl_matches_makhlin_invariants_f64_f32 ... ok
+test d2_8_chamber_and_weyl_coordinates_are_in_the_chamber_f64_f32 ... ok
+test extension_endpoints_and_regime_changes ... ok
+test extension_nonfinite_first_argument_names ... ok
+test d2_5_special_unitary_has_unit_determinant_f64_f32 ... ok
+test d2_12_kak_decompose_rebuilds_and_matches_weyl_f64_f32 ... ok
+test f2a_raw_input_semantics ... ok
+test fidelity_and_distance_properties ... ok
+test f1_f32_infidelity_nearly_equal_pair ... ok
+test float_trait_is_sealed_in_the_source ... ok
+test d2_9_euler_angles_rebuild_the_operator_f64_f32 ... ok
+test every_ignore_in_binding_crates_names_an_open_finding ... ok
+test fidelity_properties_for_d_2_4_8 ... ok
+test fresh_points_f32 ... ok
+test extension_oracle_replay_both_types ... ok
+test infidelity_small_angle_keeps_relative_accuracy ... ok
+test kron_factor_rebuilds_products_and_pivot_edges ... ok
+test kron_matches_the_definition_in_both_types ... ok
+test magic_basis_is_real_for_local_operators_and_invertible ... ok
+test fresh_points_f64 ... ok
+test mutant_documents_state_measured_result_or_reason ... ok
+test named_gates_have_the_known_weyl_coordinates ... ok
+test guides_list_every_binding_function ... ok
+test non_finite_inputs_name_the_argument ... ok
+test near_unitary_inputs_give_the_polar_factor_value ... ok
+test range_note_ends_of_the_other_specs ... ok
+test report_names_owner_edit_as_open_step_of_d66 ... ok
+test rotations_and_u3_match_closed_forms_in_both_types ... ok
+test makhlin_and_class_properties ... ok
+test slice_dimension_edges ... ok
+test symmetric_eigen_degenerate_phases_converge_or_report_no_value ... ok
+test unitarity_limit ... ok
+test weyl_face_snap ... ok
+test oracle_generators_do_not_use_the_crate ... ok
+test weyl_local_invariance ... ok
+test fresh_points_upstream_f64 ... ok
+test round_trips_euler_kak_magic ... ok
+test fresh_inputs_are_not_fixture_inputs ... ok
+test d2_13_d2_15_fidelities_and_distances_at_d_2_4_8_f64_f32 ... ok
+test extension_fresh_counts_or_source_unavailable ... ok
+test downstream_crate_cannot_implement_float ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.16s
+
+     Running tests/symunitary.rs (target/debug/build/ricemath-unitary/1c7a4c1b3b68fc2a/out/symunitary-1c7a4c1b3b68fc2a)
+
+running 5 tests
+test a_matrix_that_is_not_symmetric_is_refused ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+test decomposition_rebuilds_the_input ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/synthesis.rs (target/debug/build/ricemath-unitary/c38127c0d3a1f1d6/out/synthesis-c38127c0d3a1f1d6)
+
+running 4 tests
+test named_gates_and_accepted_rounding ... ok
+test common::common_helpers_are_used ... ok
+test oracle_rows_and_errors ... ok
+test random_operators_rebuild_and_f32_agrees ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/version_check.rs (target/debug/build/ricemath-unitary/5ceb56b57c68f023/out/version_check-5ceb56b57c68f023)
+
+running 3 tests
+test gate_runs_the_version_check ... ok
+test common::common_helpers_are_used ... ok
+check_versions: ok
+check_versions: ok
+test python_version_equals_the_crate_version ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/weyl.rs (target/debug/build/ricemath-unitary/023274c9d61cb438/out/weyl-023274c9d61cb438)
+
+running 8 tests
+test invalid_input_names_u ... ok
+test canonical_gate_recovers_chamber_points ... ok
+test f32_agrees_with_f64 ... ok
+test named_gate_points ... ok
+test local_factors_preserve_coordinates ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/weyl_class.rs (target/debug/build/ricemath-unitary/b8a86903647493ee/out/weyl_class-b8a86903647493ee)
+
+running 4 tests
+test large_tol_chamber_band_and_error_order ... ok
+test named_gates_both_types ... ok
+test common::common_helpers_are_used ... ok
+test replay_both_types ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/weyl_mirror.rs (target/debug/build/ricemath-unitary/81c13a67ae1ceef5/out/weyl_mirror-81c13a67ae1ceef5)
+
+running 5 tests
+test invalid_coordinates_name_c ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test oracle_rows_both_types ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/wheels_manylinux.rs (target/debug/build/ricemath-unitary/f74ec7665dd80cf3/out/wheels_manylinux-f74ec7665dd80cf3)
+
+running 5 tests
+test given_built_wheels_when_tested_then_unitary_replay_runs_on_both_routes ... ok
+test given_pinned_templates_when_adapted_then_release_workflows_match ... ok
+test given_wheel_template_when_adapted_then_matrix_and_build_settings_stay ... ok
+test given_all_workflows_when_checked_then_actions_are_local_and_portable ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-unitary-capi/d88a57a0613aac37/out/ricemath_unitary_capi-d88a57a0613aac37)
+
+running 25 tests
+test tests::core_faults_and_text_boundaries ... ok
+test tests::decomp32::decomposition_layouts ... ok
+test tests::decomp32::decomposition_errors ... ok
+test tests::decomp64::decomposition_layouts ... ok
+test tests::detail_layout ... ok
+test tests::decomp64::decomposition_errors ... ok
+test tests::double::errors ... ok
+test tests::double::layout ... ok
+test tests::double::caller_details ... ok
+test tests::double::core_bits ... ok
+test tests::panic_detail ... ok
+test tests::single::layout ... ok
+test tests::single::caller_details ... ok
+test tests::independent_threads ... ok
+test tests::single::errors ... ok
+test tests::single::core_bits ... ok
+test tests::slice_double::slice_and_special_errors ... ok
+test tests::slice_single::slice_and_special_errors ... ok
+test tests::decomp32::decomposition_bits ... ok
+test tests::statuses_and_text ... ok
+test tests::slice_double::special_bits_and_layout ... ok
+test tests::slice_single::special_bits_and_layout ... ok
+test tests::slice_single::slice_bits ... ok
+test tests::slice_double::slice_bits ... ok
+test tests::decomp64::decomposition_bits ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-unitary-capi/845dd1f9ed410633/out/c_release_workflow-845dd1f9ed410633)
+
+running 3 tests
+test given_c_document_when_read_then_explains_archives_and_verification ... ok
+test given_workflow_when_read_then_builds_five_targets_with_safe_tag_releases ... ok
+test given_manual_release_or_unpinned_action_when_checked_then_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-unitary-capi/614a4215a17a531f/out/page_examples-614a4215a17a531f)
+
+running 1 test
+test page_tests::every_c_page_example_prints_what_the_page_shows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.27s
+
+     Running tests/replay.rs (target/debug/build/ricemath-unitary-capi/1fecc301c9ff583a/out/replay-1fecc301c9ff583a)
+
+running 3 tests
+test common::every_required_pointer_rejects_null ... ok
+test common::all_rows_match_core ... ok
+test common::binding_fresh_points ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/threads.rs (target/debug/build/ricemath-unitary-capi/81cff72e9aa6a5f5/out/threads-81cff72e9aa6a5f5)
+
+running 1 test
+test common::four_threads_match_sequential_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-unitary-wasm/f5409c8959181e67/out/ricemath_unitary_wasm-f5409c8959181e67)
+
+running 7 tests
+test tests::names_and_layout ... ok
+test tests::errors_and_state ... ok
+test tests::malformed_slice_calls ... ok
+test tests::excel_extension_bits ... ok
+test tests::fixed_bits ... ok
+test tests::slice_f64 ... ok
+test tests::slice_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_unitary
+
+running 74 tests
+test src/batch.rs - batch::batch_kernel (line 63) ... ok
+test src/complex.rs - complex::Complex<T>::arg (line 160) ... ok
+test src/batch.rs - batch::kron_batch (line 260) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 111) ... ok
+test src/batch.rs - batch::trace_overlap_batch (line 218) ... ok
+test src/chamber.rs - chamber::weyl_chamber (line 172) ... ok
+test src/complex.rs - complex::Complex<T>::cis (line 174) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 80) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 142) ... ok
+test src/batch.rs - batch::frobenius_distance_batch (line 173) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 24) ... ok
+test src/complex.rs - complex::Complex<T>::one (line 66) ... ok
+test src/complex.rs - complex::Complex<T>::mul_i (line 188) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 97) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 125) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 38) ... ok
+test src/distance.rs - distance::diamond_distance_from_phases (line 181) ... ok
+test src/distance.rs - distance::diamond_distance_one_qubit (line 238) ... ok
+test src/distance.rs - distance::frobenius_distance (line 68) ... ok
+test src/euler_zxz.rs - euler_zxz::xyx_angles (line 101) ... ok
+test src/complex.rs - complex::Complex<T>::zero (line 52) ... ok
+test src/distance.rs - distance::phase_invariant_distance (line 127) ... ok
+test src/euler_zxz.rs - euler_zxz::xzx_angles (line 128) ... ok
+test src/euler_zxz.rs - euler_zxz::yzy_angles (line 153) ... ok
+test src/euler_zxz.rs - euler_zxz::zxz_angles (line 31) ... ok
+test src/euler_zyz.rs - euler_zyz::psx_angles (line 241) ... ok
+test src/euler_zyz.rs - euler_zyz::u3_angles (line 167) ... ok
+test src/euler_zyz.rs - euler_zyz::zyz_angles (line 99) ... ok
+test src/fidelity.rs - fidelity::average_gate_fidelity (line 291) ... ok
+test src/fidelity.rs - fidelity::canonical_overlap (line 76) ... ok
+test src/fidelity.rs - fidelity::canonical_average_gate_infidelity (line 120) ... ok
+test src/euler_zyz.rs - euler_zyz::zsx_angles (line 215) ... ok
+test src/fidelity.rs - fidelity::average_gate_infidelity (line 348) ... ok
+test src/fidelity.rs - fidelity::canonical_process_fidelity (line 100) ... ok
+test src/fidelity.rs - fidelity::process_fidelity (line 235) ... ok
+test src/gates.rs - gates::canonical_gate (line 242) ... ok
+test src/gates.rs - gates::controlled (line 512) ... ok
+test src/gates.rs - gates::fsim (line 477) ... ok
+test src/gates.rs - gates::kron (line 305) ... ok
+test src/gates.rs - gates::rxx (line 377) ... ok
+test src/gates.rs - gates::rx (line 52) ... ok
+test src/gates.rs - gates::ryy (line 400) ... ok
+test src/gates.rs - gates::rz (line 143) ... ok
+test src/gates.rs - gates::ry (line 97) ... ok
+test src/gates.rs - gates::cphase (line 447) ... ok
+test src/gates.rs - gates::rzz (line 424) ... ok
+test src/invariants.rs - invariants::entangling_power (line 241) ... ok
+test src/gates.rs - gates::u3 (line 191) ... ok
+test src/invariants.rs - invariants::makhlin_invariants (line 71) ... ok
+test src/invariants.rs - invariants::makhlin_from_weyl (line 146) ... ok
+test src/invariants.rs - invariants::locally_equivalent (line 272) ... ok
+test src/invariants.rs - invariants::entangling_power_from_weyl (line 204) ... ok
+test src/kak.rs - kak::kak_decompose (line 76) ... ok
+test src/kak.rs - kak::synthesize (line 333) ... ok
+test src/kak.rs - kak::three_cnot_circuit (line 286) ... ok
+test src/kak.rs - kak::three_cnot_angles (line 253) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/local.rs - local::kron_factor (line 74) ... ok
+test src/local.rs - local::operator_entanglement_from_weyl (line 190) ... ok
+test src/lib.rs - (line 46) ... ok
+test src/local.rs - local::operator_entanglement (line 211) ... ok
+test src/local.rs - local::operator_schmidt_from_weyl (line 160) ... ok
+test src/overlap.rs - overlap::unitarity_defect (line 38) ... ok
+test src/special.rs - special::magic_basis (line 103) ... ok
+test src/special.rs - special::from_magic_basis (line 149) ... ok
+test src/overlap.rs - overlap::trace_overlap (line 88) ... ok
+test src/symunitary.rs - symunitary::symmetric_unitary_eigen (line 65) ... ok
+test src/weyl.rs - weyl::cnot_count_from_weyl (line 205) ... ok
+test src/special.rs - special::special_unitary (line 44) ... ok
+test src/weyl.rs - weyl::is_perfect_entangler (line 268) ... ok
+test src/weyl.rs - weyl::cnot_count (line 242) ... ok
+test src/weyl.rs - weyl::mirror_from_weyl (line 163) ... ok
+test src/weyl.rs - weyl::mirror_weyl_coordinates (line 133) ... ok
+test src/weyl.rs - weyl::weyl_coordinates (line 74) ... ok
+
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 1.03s; merged doctests compilation took 1.00s
+   Doc-tests ricemath_unitary_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_unitary_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== benchmark document table and SIMD instructions
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running benches/batch.rs (target/debug/build/ricemath-unitary/8c0f7292816a493c/out/batch-8c0f7292816a493c)
+
+running 3 tests
+test measured_table_has_all_cases ... ok
+test readme_explains_simd_bits ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+== validation report is current
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/validation_report`
+values_f32.tsv average_gate_fidelity: Report { rows: 17, error_rows: 4, x_rows: 13, worst: 1.408177706412971 }
+values_f32.tsv average_gate_infidelity: Report { rows: 17, error_rows: 4, x_rows: 0, worst: 0.5940879635481318 }
+values_f32.tsv canonical_gate: Report { rows: 9, error_rows: 3, x_rows: 6, worst: 0.3861141502857208 }
+values_f32.tsv frobenius_distance: Report { rows: 17, error_rows: 4, x_rows: 13, worst: 0.36367716190059673 }
+values_f32.tsv from_magic_basis: Report { rows: 5, error_rows: 1, x_rows: 0, worst: 0.342140543334294 }
+values_f32.tsv kak_decompose: Report { rows: 21, error_rows: 2, x_rows: 19, worst: 1.0080767011448375 }
+values_f32.tsv kron: Report { rows: 7, error_rows: 2, x_rows: 5, worst: 0.4032178521156311 }
+values_f32.tsv kron_factor: Report { rows: 13, error_rows: 4, x_rows: 0, worst: 1.0211718948557973 }
+values_f32.tsv magic_basis: Report { rows: 5, error_rows: 1, x_rows: 0, worst: 0.375 }
+values_f32.tsv makhlin_from_weyl: Report { rows: 9, error_rows: 3, x_rows: 0, worst: 1.350033132681068 }
+values_f32.tsv makhlin_invariants: Report { rows: 21, error_rows: 2, x_rows: 0, worst: 2.059871124956559 }
+values_f32.tsv phase_invariant_distance: Report { rows: 17, error_rows: 4, x_rows: 0, worst: 0.797469249391417 }
+values_f32.tsv process_fidelity: Report { rows: 17, error_rows: 4, x_rows: 13, worst: 1.604008651057073 }
+values_f32.tsv rx: Report { rows: 10, error_rows: 2, x_rows: 8, worst: 0.16958914175629616 }
+values_f32.tsv ry: Report { rows: 10, error_rows: 2, x_rows: 8, worst: 0.16958914175629616 }
+values_f32.tsv rz: Report { rows: 10, error_rows: 2, x_rows: 8, worst: 0.16958914175629616 }
+values_f32.tsv special_unitary: Report { rows: 13, error_rows: 2, x_rows: 0, worst: 0.5517785912379622 }
+values_f32.tsv symmetric_unitary_eigen: Report { rows: 15, error_rows: 3, x_rows: 12, worst: 0.8311078911647201 }
+values_f32.tsv trace_overlap: Report { rows: 17, error_rows: 4, x_rows: 13, worst: 1.7219002303599051 }
+values_f32.tsv u3: Report { rows: 9, error_rows: 3, x_rows: 0, worst: 0.15476384035105478 }
+values_f32.tsv u3_angles: Report { rows: 22, error_rows: 2, x_rows: 0, worst: 1.200342829642759 }
+values_f32.tsv unitarity_defect: Report { rows: 11, error_rows: 4, x_rows: 0, worst: 0.6695509259880055 }
+values_f32.tsv weyl_chamber: Report { rows: 12, error_rows: 2, x_rows: 0, worst: 0.23343427724173443 }
+values_f32.tsv weyl_coordinates: Report { rows: 21, error_rows: 2, x_rows: 19, worst: 0.92008841820368 }
+values_f32.tsv zxz_angles: Report { rows: 22, error_rows: 2, x_rows: 0, worst: 0.7237098137118035 }
+values_f32.tsv zyz_angles: Report { rows: 22, error_rows: 2, x_rows: 0, worst: 1.0490073408416836 }
+values.tsv average_gate_fidelity: Report { rows: 17, error_rows: 4, x_rows: 13, worst: 1.0 }
+values.tsv average_gate_infidelity: Report { rows: 17, error_rows: 4, x_rows: 0, worst: 19.38151812062848 }
+values.tsv canonical_gate: Report { rows: 9, error_rows: 3, x_rows: 6, worst: 0.5 }
+values.tsv frobenius_distance: Report { rows: 17, error_rows: 4, x_rows: 13, worst: 0.8256530034854939 }
+values.tsv from_magic_basis: Report { rows: 5, error_rows: 1, x_rows: 0, worst: 0.0 }
+values.tsv kak_decompose: Report { rows: 21, error_rows: 2, x_rows: 19, worst: 1.0 }
+values.tsv kron: Report { rows: 7, error_rows: 2, x_rows: 5, worst: 0.0 }
+values.tsv kron_factor: Report { rows: 13, error_rows: 4, x_rows: 0, worst: 2.0 }
+values.tsv magic_basis: Report { rows: 5, error_rows: 1, x_rows: 0, worst: 0.0 }
+values.tsv makhlin_from_weyl: Report { rows: 9, error_rows: 3, x_rows: 0, worst: 1.0772976875305176 }
+values.tsv makhlin_invariants: Report { rows: 21, error_rows: 2, x_rows: 0, worst: 0.6168412486365175 }
+values.tsv phase_invariant_distance: Report { rows: 17, error_rows: 4, x_rows: 0, worst: 0.7264310524403498 }
+values.tsv process_fidelity: Report { rows: 17, error_rows: 4, x_rows: 13, worst: 0.9999999900298805 }
+values.tsv rx: Report { rows: 10, error_rows: 2, x_rows: 8, worst: 6.666666666666667e-5 }
+values.tsv ry: Report { rows: 10, error_rows: 2, x_rows: 8, worst: 6.666666666666667e-5 }
+values.tsv rz: Report { rows: 10, error_rows: 2, x_rows: 8, worst: 6.666666666666667e-5 }
+values.tsv special_unitary: Report { rows: 13, error_rows: 2, x_rows: 0, worst: 5.25 }
+values.tsv symmetric_unitary_eigen: Report { rows: 15, error_rows: 3, x_rows: 12, worst: 1.0 }
+values.tsv trace_overlap: Report { rows: 17, error_rows: 4, x_rows: 13, worst: 0.9809735842836387 }
+values.tsv u3: Report { rows: 9, error_rows: 3, x_rows: 0, worst: 0.04310344685839137 }
+values.tsv u3_angles: Report { rows: 22, error_rows: 2, x_rows: 0, worst: 0.9581257955557463 }
+values.tsv unitarity_defect: Report { rows: 11, error_rows: 4, x_rows: 0, worst: 0.265625 }
+values.tsv weyl_chamber: Report { rows: 12, error_rows: 2, x_rows: 0, worst: 0.31830987732601135 }
+values.tsv weyl_coordinates: Report { rows: 21, error_rows: 2, x_rows: 19, worst: 1.0 }
+values.tsv zxz_angles: Report { rows: 22, error_rows: 2, x_rows: 0, worst: 0.9024385634457762 }
+values.tsv zyz_angles: Report { rows: 22, error_rows: 2, x_rows: 0, worst: 2.1617515762671182 }
+
+== cargo test --features simd (AVX2 kernels, bit-identical to the scalar kernels)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/batch.rs (target/debug/build/ricemath-unitary/ee1733a0a7b2c50c/out/batch-ee1733a0a7b2c50c)
+
+running 11 tests
+test length_errors_f32 ... ok
+test length_errors_f64 ... ok
+test one_bad_lane_f32 ... ok
+test one_bad_lane_f64 ... ok
+test stress_lanes_both_floats ... ok
+test common::common_helpers_are_used ... ok
+test kron_lanes_f32 ... ok
+test kron_lanes_f64 ... ok
+test kernel_names_and_forced_scalar ... ok
+test distance_and_overlap_f32 ... ok
