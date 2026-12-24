@@ -2657,3 +2657,21 @@ All checks passed!
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/unitary	2.613s
+ok  	ricemath.com/unitary/cgo	1.425s
+?   	ricemath.com/unitary/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/unitary	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/unitary/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkSymmetricUnitaryEigenGo-88     	       1	     54886 ns/op
+BenchmarkSymmetricUnitaryEigenCgo-88    	       1	     98458 ns/op
+BenchmarkWeylChamberGo-88               	       1	      2381 ns/op
+BenchmarkWeylChamberCgo-88              	       1	     55792 ns/op
+PASS
+ok  	ricemath.com/unitary/cgo	0.017s
+?   	ricemath.com/unitary/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
