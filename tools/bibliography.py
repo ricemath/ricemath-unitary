@@ -35,11 +35,11 @@ def public_functions(root: Path) -> dict[str, tuple[Path, int]]:
     for path in public_files(root):
         owner = None
         for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
-            m = IMPL_RE.match(line)
-            if m:
-                owner = m.group(1)
-            elif re.match(r"^(impl|}|\w)", line) and not line.startswith("}"):
-                owner = None if not line.startswith(("pub fn", "pub const fn")) else owner
+            if line.startswith("impl"):
+                m = IMPL_RE.match(line)
+                owner = m.group(1) if m else None
+            elif line[:1].strip() and not line.startswith(("}", "#", "//")):
+                owner = None
             f = FN_RE.match(line)
             if f:
                 name = f.group(2) if not f.group(1) else (f"{owner}::{f.group(2)}" if owner else None)
