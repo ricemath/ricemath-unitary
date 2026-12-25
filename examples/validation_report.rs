@@ -4,6 +4,24 @@ use std::io::{self, Write};
 use std::panic::catch_unwind;
 use std::process::ExitCode;
 
+use ricemath_unitary::distance::{diamond_distance_from_phases, diamond_distance_one_qubit};
+use ricemath_unitary::euler_zxz::{xyx_angles, xzx_angles, yzy_angles};
+use ricemath_unitary::euler_zyz::{psx_angles, zsx_angles};
+use ricemath_unitary::fidelity::{
+    canonical_average_gate_infidelity, canonical_overlap, canonical_process_fidelity,
+};
+use ricemath_unitary::gates::{controlled, fsim, rxx, ryy, rzz};
+use ricemath_unitary::invariants::{
+    entangling_power, entangling_power_from_weyl, locally_equivalent,
+};
+use ricemath_unitary::kak::{synthesize, three_cnot_angles, three_cnot_circuit};
+use ricemath_unitary::local::{
+    operator_entanglement, operator_entanglement_from_weyl, operator_schmidt_from_weyl,
+};
+use ricemath_unitary::weyl::{
+    cnot_count, cnot_count_from_weyl, is_perfect_entangler, mirror_from_weyl,
+    mirror_weyl_coordinates,
+};
 use ricemath_unitary::{
     Float, average_gate_fidelity, average_gate_infidelity, canonical_gate, frobenius_distance,
     from_magic_basis, kak_decompose, kron, kron_factor, magic_basis, makhlin_from_weyl,
@@ -21,6 +39,10 @@ fn reports<T: Float>() -> impl Iterator<Item = (&'static str, io::Result<common:
         .into_iter()
         .chain(second::<T>())
         .chain(third::<T>())
+        .chain(fourth::<T>())
+        .chain(fifth::<T>())
+        .chain(sixth::<T>())
+        .chain(seventh::<T>())
 }
 
 fn first<T: Float>() -> [(&'static str, io::Result<common::Report>); 9] {
@@ -203,29 +225,262 @@ fn third<T: Float>() -> [(&'static str, io::Result<common::Report>); 8] {
     ]
 }
 
+use common::{Opt, XMode};
+
+type Entry = (&'static str, io::Result<common::Report>);
+
+fn w3<T: Float>(a: &[T]) -> [T; 3] {
+    [arg(a, 0), arg(a, 1), arg(a, 2)]
+}
+
+fn rest<T: Float>(a: &[T], n: usize) -> Vec<T> {
+    a.get(n..).unwrap_or_default().to_vec()
+}
+
+fn one<T>(v: T) -> Vec<T> {
+    vec![v]
+}
+
+fn phases<T: Float>(e: ricemath_unitary::EulerAngles<T>) -> Vec<T> {
+    vec![e.theta, e.phi, e.lambda, e.phase]
+}
+
+fn flag<T: Float>(b: bool) -> Vec<T> {
+    vec![if b { T::ONE } else { T::ZERO }]
+}
+
+fn fourth<T: Float>() -> Vec<Entry> {
+    let all = Opt::new();
+    let first_x = Opt::new().x(XMode::First);
+    let no_x = Opt::new().x(XMode::Skip);
+    vec![
+        (
+            "diamond_distance_from_phases",
+            common::replay_data::<T, _>("diamond", "diamond_distance_from_phases", all, |a, _| {
+                diamond_distance_from_phases(a).map(one)
+            }),
+        ),
+        (
+            "diamond_distance_one_qubit",
+            common::replay_data::<T, _>("diamond", "diamond_distance_one_qubit", all, |a, _| {
+                diamond_distance_one_qubit(&common::m2(a)?, &common::m2(&rest(a, 8))?).map(one)
+            }),
+        ),
+        (
+            "xyx_angles",
+            common::replay_data::<T, _>("euler_other", "xyx_angles", first_x, |a, _| {
+                xyx_angles(&common::m2(a)?).map(phases)
+            }),
+        ),
+        (
+            "xzx_angles",
+            common::replay_data::<T, _>("euler_other", "xzx_angles", first_x, |a, _| {
+                xzx_angles(&common::m2(a)?).map(phases)
+            }),
+        ),
+        (
+            "yzy_angles",
+            common::replay_data::<T, _>("euler_other", "yzy_angles", first_x, |a, _| {
+                yzy_angles(&common::m2(a)?).map(phases)
+            }),
+        ),
+        (
+            "psx_angles",
+            common::replay_data::<T, _>("euler_sx", "psx_angles", no_x, |a, _| {
+                psx_angles(&common::m2(a)?).map(|v| v.to_vec())
+            }),
+        ),
+        (
+            "zsx_angles",
+            common::replay_data::<T, _>("euler_sx", "zsx_angles", no_x, |a, _| {
+                zsx_angles(&common::m2(a)?).map(|v| v.to_vec())
+            }),
+        ),
+    ]
+}
+
+fn fifth<T: Float>() -> Vec<Entry> {
+    let all = Opt::new();
+    vec![
+        (
+            "canonical_average_gate_infidelity",
+            common::replay_data::<T, _>(
+                "canonical_fidelity",
+                "canonical_average_gate_infidelity",
+                Opt::new().sel(3, 1),
+                |a, _| canonical_average_gate_infidelity(w3(a), w3(&rest(a, 3))).map(one),
+            ),
+        ),
+        (
+            "canonical_overlap",
+            common::replay_data::<T, _>(
+                "canonical_fidelity",
+                "canonical_overlap",
+                Opt::new().sel(0, 2),
+                |a, _| canonical_overlap(w3(a), w3(&rest(a, 3))).map(|z| vec![z.re, z.im]),
+            ),
+        ),
+        (
+            "canonical_process_fidelity",
+            common::replay_data::<T, _>(
+                "canonical_fidelity",
+                "canonical_process_fidelity",
+                Opt::new().sel(2, 1),
+                |a, _| canonical_process_fidelity(w3(a), w3(&rest(a, 3))).map(one),
+            ),
+        ),
+        (
+            "controlled",
+            common::replay_data::<T, _>("gates2", "controlled", all, |a, _| {
+                controlled(&common::m2(a)?).map(|m| common::flat4(&m))
+            }),
+        ),
+        (
+            "fsim",
+            common::replay_data::<T, _>("gates2", "fsim", all, |a, _| {
+                fsim(arg(a, 0), arg(a, 1)).map(|m| common::flat4(&m))
+            }),
+        ),
+        (
+            "rxx",
+            common::replay_data::<T, _>("gates2", "rxx", all, |a, _| {
+                rxx(arg(a, 0)).map(|m| common::flat4(&m))
+            }),
+        ),
+        (
+            "ryy",
+            common::replay_data::<T, _>("gates2", "ryy", all, |a, _| {
+                ryy(arg(a, 0)).map(|m| common::flat4(&m))
+            }),
+        ),
+        (
+            "rzz",
+            common::replay_data::<T, _>("gates2", "rzz", all, |a, _| {
+                rzz(arg(a, 0)).map(|m| common::flat4(&m))
+            }),
+        ),
+    ]
+}
+
+fn sixth<T: Float>() -> Vec<Entry> {
+    let all = Opt::new();
+    let exact = Opt::exact();
+    vec![
+        (
+            "entangling_power",
+            common::replay_data::<T, _>("ent_power", "entangling_power", all, |a, _| {
+                entangling_power(&common::m4(a)).map(one)
+            }),
+        ),
+        (
+            "entangling_power_from_weyl",
+            common::replay_data::<T, _>("ent_power", "entangling_power_from_weyl", all, |a, _| {
+                entangling_power_from_weyl(w3(a)).map(one)
+            }),
+        ),
+        (
+            "locally_equivalent",
+            common::replay_data::<T, _>("ent_power", "locally_equivalent", exact, |a, _| {
+                locally_equivalent(&common::m4(a), &common::m4(&rest(a, 32)), arg(a, 64)).map(flag)
+            }),
+        ),
+        (
+            "synthesize",
+            common::replay_data::<T, _>("synthesis", "synthesize", all, |a, _| {
+                synthesize(&common::m4(a)).map(|m| common::flat4(&m))
+            }),
+        ),
+        (
+            "three_cnot_angles",
+            common::replay_data::<T, _>("synthesis", "three_cnot_angles", all, |a, _| {
+                three_cnot_angles(w3(a)).map(|v| v.to_vec())
+            }),
+        ),
+        (
+            "three_cnot_circuit",
+            common::replay_data::<T, _>("synthesis", "three_cnot_circuit", all, |a, _| {
+                three_cnot_circuit(w3(a)).map(|m| common::flat4(&m))
+            }),
+        ),
+    ]
+}
+
+fn seventh<T: Float>() -> Vec<Entry> {
+    let all = Opt::new();
+    let exact = Opt::exact();
+    vec![
+        (
+            "operator_entanglement",
+            common::replay_data::<T, _>(
+                "operator_schmidt",
+                "operator_entanglement",
+                all,
+                |a, _| operator_entanglement(&common::m4(a)).map(one),
+            ),
+        ),
+        (
+            "operator_entanglement_from_weyl",
+            common::replay_data::<T, _>(
+                "operator_schmidt",
+                "operator_entanglement_from_weyl",
+                all,
+                |a, _| operator_entanglement_from_weyl(w3(a)).map(one),
+            ),
+        ),
+        (
+            "operator_schmidt_from_weyl",
+            common::replay_data::<T, _>(
+                "operator_schmidt",
+                "operator_schmidt_from_weyl",
+                all,
+                |a, _| operator_schmidt_from_weyl(w3(a)).map(|v| v.to_vec()),
+            ),
+        ),
+        (
+            "cnot_count",
+            common::replay_data::<T, _>("weyl_class", "cnot_count", exact, |a, tol| {
+                cnot_count(&common::m4(a), tol).map(|n| one(T::from_f64(f64::from(n))))
+            }),
+        ),
+        (
+            "cnot_count_from_weyl",
+            common::replay_data::<T, _>("weyl_class", "cnot_count_from_weyl", exact, |a, tol| {
+                cnot_count_from_weyl(w3(a), tol).map(|n| one(T::from_f64(f64::from(n))))
+            }),
+        ),
+        (
+            "is_perfect_entangler",
+            common::replay_data::<T, _>("weyl_class", "is_perfect_entangler", exact, |a, _| {
+                is_perfect_entangler(w3(a)).map(flag)
+            }),
+        ),
+        (
+            "mirror_from_weyl",
+            common::replay_data::<T, _>("weyl_mirror", "mirror_from_weyl", all, |a, _| {
+                mirror_from_weyl(w3(a)).map(|v| v.to_vec())
+            }),
+        ),
+        (
+            "mirror_weyl_coordinates",
+            common::replay_data::<T, _>("weyl_mirror", "mirror_weyl_coordinates", all, |a, _| {
+                mirror_weyl_coordinates(&common::m4(a)).map(|v| v.to_vec())
+            }),
+        ),
+    ]
+}
+
 fn write_type<T: Float>(out: &mut impl Write, name: &str) -> io::Result<()> {
-    let table = common::Table::read::<T>()?;
-    let cf = table.col("function")?;
-    let ck = table.col("k")?;
     writeln!(out, "  \"{name}\": {{")?;
-    for (index, (function, report)) in reports::<T>().enumerate() {
+    let mut all: Vec<_> = reports::<T>().collect();
+    all.sort_by_key(|(function, _)| *function);
+    let last = all.len().saturating_sub(1);
+    for (index, (function, report)) in all.into_iter().enumerate() {
         let report = report?;
-        let k = table
-            .rows
-            .iter()
-            .filter(|row| row.get(cf).is_some_and(|f| f == function))
-            .filter_map(|row| row.get(ck))
-            .filter(|field| field.as_str() != "-")
-            .map(|field| field.parse::<f64>())
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(io::Error::other)?
-            .into_iter()
-            .fold(0.0_f64, f64::max);
-        let comma = if index < 25 { "," } else { "" };
+        let comma = if index < last { "," } else { "" };
         writeln!(
             out,
-            "    \"{function}\": {{\"error_rows\": {}, \"k\": {k:.3}, \"rows\": {}, \"worst\": {:.3}, \"x_rows\": {}}}{comma}",
-            report.error_rows, report.rows, report.worst, report.x_rows
+            "    \"{function}\": {{\"error_rows\": {}, \"k\": {:.3}, \"rows\": {}, \"worst\": {:.3}, \"x_rows\": {}}}{comma}",
+            report.error_rows, report.k, report.rows, report.worst, report.x_rows
         )?;
     }
     write!(out, "  }}")
@@ -264,13 +519,18 @@ mod common {
 
     impl Table {
         pub(super) fn read<T: Float>() -> io::Result<Self> {
+            Self::open::<T>("tests/fixtures", "values")
+        }
+
+        pub(super) fn open<T: Float>(dir: &str, stem: &str) -> io::Result<Self> {
             let name = if T::MANTISSA_DIGITS == 53 {
-                "values.tsv"
+                format!("{stem}.tsv")
             } else {
-                "values_f32.tsv"
+                format!("{stem}_f32.tsv")
             };
+            let name = name.as_str();
             let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("tests/fixtures")
+                .join(dir)
                 .join(name);
             let text = std::fs::read_to_string(path)?;
             let mut lines = text.lines().filter(|line| !line.starts_with('#'));
@@ -384,6 +644,7 @@ mod common {
         pub(super) error_rows: usize,
         pub(super) x_rows: usize,
         pub(super) worst: f64,
+        pub(super) k: f64,
     }
 
     fn within(error: f64, bound: f64) -> bool {
@@ -437,6 +698,231 @@ mod common {
         Ok(())
     }
 
+    /// The largest k of a `k` field (`-` is none; `;` separates several values).
+    fn max_k(value: &str) -> io::Result<f64> {
+        numbers::<f64>(value).map(|v| v.into_iter().fold(0.0_f64, f64::max))
+    }
+
+    #[derive(Clone, Copy)]
+    pub(super) enum XMode {
+        /// Compare the whole value list with the x list.
+        All,
+        /// Compare only the first value with the single x value.
+        First,
+        /// The x column is not a value of the function: do not use it.
+        Skip,
+    }
+
+    #[derive(Clone, Copy)]
+    pub(super) struct Opt {
+        exact: bool,
+        x: XMode,
+        sel: Option<(usize, usize)>,
+    }
+
+    impl Opt {
+        pub(super) fn new() -> Self {
+            Self {
+                exact: false,
+                x: XMode::All,
+                sel: None,
+            }
+        }
+
+        /// Exact rows (counts and flags): the bound is zero and x is not used.
+        pub(super) fn exact() -> Self {
+            Self {
+                exact: true,
+                x: XMode::Skip,
+                sel: None,
+            }
+        }
+
+        pub(super) fn x(mut self, x: XMode) -> Self {
+            self.x = x;
+            self
+        }
+
+        /// Use only `len` values from `start` of the o, x, scale and k lists.
+        pub(super) fn sel(mut self, start: usize, len: usize) -> Self {
+            self.sel = Some((start, len));
+            self
+        }
+    }
+
+    fn pick(list: &[f64], i: usize) -> f64 {
+        list.get(i).or(list.first()).copied().unwrap_or(1.0)
+    }
+
+    fn check_error<T>(error: &str, got: &Result<Vec<T>, Error>) -> bool {
+        match error.strip_prefix("InvalidInput:") {
+            Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if *name == want),
+            None => matches!(got, Err(Error::NoValue { .. })),
+        }
+    }
+
+    /// The o, x, scale and k lists of one row, cut to the selected values.
+    struct Lists {
+        o: Vec<f64>,
+        scale: Vec<f64>,
+        k: Vec<f64>,
+        x: Option<Vec<f64>>,
+    }
+
+    impl Lists {
+        fn read(table: &Table, row: &[String], opt: Opt) -> io::Result<Self> {
+            let cut = |v: Vec<f64>| match opt.sel {
+                Some((start, len)) if v.len() > 1 => {
+                    v.into_iter().skip(start).take(len).collect::<Vec<_>>()
+                }
+                _ => v,
+            };
+            let get = |name: &str| -> io::Result<Vec<f64>> {
+                Ok(cut(numbers::<f64>(field(row, table.col(name)?)?)?))
+            };
+            let x = if field(row, table.col("x")?)? == "-" || matches!(opt.x, XMode::Skip) {
+                None
+            } else {
+                Some(get("x")?)
+            };
+            Ok(Self {
+                o: get("o")?,
+                scale: get("scale")?,
+                k: get("k")?,
+                x,
+            })
+        }
+    }
+
+    /// Route O and route X of one value row; failures are added to `failures`.
+    fn check_lists(
+        y: &[f64],
+        lists: &Lists,
+        (opt, eps): (Opt, f64),
+        at: &str,
+        (report, failures): (&mut Report, &mut Vec<String>),
+    ) {
+        let o = &lists.o;
+        if y.len() != o.len() {
+            failures.push(format!("{at}: {} values, oracle {}", y.len(), o.len()));
+            return;
+        }
+        let unit = |i: usize| eps * pick(&lists.scale, i);
+        let bound = |i: usize| {
+            if opt.exact {
+                0.0
+            } else {
+                pick(&lists.k, i) * unit(i)
+            }
+        };
+        for (i, (a, b)) in y.iter().zip(o).enumerate() {
+            let err = (a - b).abs();
+            if !opt.exact {
+                report.worst = report.worst.max(err / unit(i));
+            }
+            if !within(err, bound(i)) {
+                failures.push(format!(
+                    "{at}: route O: error {err:e}, bound {:e}",
+                    bound(i)
+                ));
+            }
+        }
+        let Some(x) = &lists.x else { return };
+        report.x_rows += 1;
+        let per_value = lists.k.len() > 1;
+        let cross = if x.len() == o.len() {
+            max_diff(x, o)
+        } else {
+            f64::INFINITY
+        };
+        let compared = if matches!(opt.x, XMode::First) {
+            1
+        } else {
+            y.len()
+        };
+        for i in 0..compared {
+            let (yi, xi, oi) = (pick(y, i), pick(x, i), pick(o, i));
+            let extra = if matches!(opt.x, XMode::First) || per_value {
+                (oi - xi).abs()
+            } else {
+                cross
+            };
+            if !within((yi - xi).abs(), bound(i) + extra) {
+                failures.push(format!("{at}: route X: error {:e}", (yi - xi).abs()));
+            }
+        }
+    }
+
+    /// Replays the rows of one function of `tests/data/<stem>.tsv` (or the f32 twin) by the rules
+    /// of the header: route O `|y-o| <= k eps scale`, route X `|y-x| <= bound + |o-x|`.
+    pub(super) fn replay_data<T: Float, F: Fn(&[T], T) -> Result<Vec<T>, Error>>(
+        stem: &str,
+        function: &str,
+        opt: Opt,
+        f: F,
+    ) -> io::Result<Report> {
+        let table = Table::open::<T>("tests/data", stem)?;
+        let (cf, ca, ce) = (
+            table.col("function")?,
+            table.col("args")?,
+            table.col("error")?,
+        );
+        let (ck, ct) = (table.col("k")?, table.col("tol").ok());
+        let mut report = Report::default();
+        let mut failures = Vec::new();
+        for row in table
+            .rows
+            .iter()
+            .filter(|r| r.get(cf).is_some_and(|v| v == function))
+        {
+            report.rows += 1;
+            report.k = report.k.max(max_k(field(row, ck)?)?);
+            let a: Vec<T> = numbers::<f64>(field(row, ca)?)?
+                .into_iter()
+                .map(T::from_f64)
+                .collect();
+            let tol = match ct.map(|c| field(row, c)).transpose()? {
+                Some(t) if t != "-" => T::from_f64(num(t)?),
+                _ => T::ZERO,
+            };
+            let at = format!("{} {function} args={}", table.name, field(row, ca)?);
+            let got = f(&a, tol);
+            let error = field(row, ce)?;
+            if error != "-" {
+                report.error_rows += 1;
+                if !check_error(error, &got) {
+                    failures.push(format!("{at}: expected {error}, got {got:?}"));
+                }
+                continue;
+            }
+            match got {
+                Ok(y) => {
+                    let y: Vec<f64> = y.iter().map(|v| v.to_f64()).collect();
+                    let lists = Lists::read(&table, row, opt)?;
+                    let eps = T::EPSILON.to_f64();
+                    check_lists(&y, &lists, (opt, eps), &at, (&mut report, &mut failures));
+                }
+                Err(err) => failures.push(format!("{at}: expected a value, got {err:?}")),
+            }
+        }
+        if report.rows == 0 {
+            return Err(io::Error::other(format!(
+                "{}: no rows of {function}",
+                table.name
+            )));
+        }
+        if !failures.is_empty() {
+            return Err(io::Error::other(format!(
+                "{}: {} failed rows:\n{}",
+                table.name,
+                failures.len(),
+                failures.join("\n")
+            )));
+        }
+        writeln!(io::stderr().lock(), "{} {function}: {report:?}", table.name)?;
+        Ok(report)
+    }
+
     pub(super) fn replay<T: Float, F: Fn(&str, &[usize], &[T]) -> Result<Vec<T>, Error>>(
         function: &str,
         f: F,
@@ -445,11 +931,13 @@ mod common {
         let cf = table.col("function")?;
         let mut report = Report::default();
         let mut failures = Vec::new();
+        let ck = table.col("k")?;
         for row in &table.rows {
             if field(row, cf)? != function {
                 continue;
             }
             report.rows += 1;
+            report.k = report.k.max(max_k(field(row, ck)?)?);
             let a: Vec<T> = numbers::<f64>(field(row, table.col("args")?)?)?
                 .into_iter()
                 .map(T::from_f64)
