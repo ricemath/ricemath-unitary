@@ -40,9 +40,7 @@ def flatten(value: object) -> list[float]:
     if isinstance(value, (int, float)):
         return [float(value)]
     if is_dataclass(value):
-        return [
-            v for field in fields(value) for v in flatten(getattr(value, field.name))
-        ]
+        return [v for field in fields(value) for v in flatten(getattr(value, field.name))]
     return [v for item in value for v in flatten(item)]
 
 
@@ -76,30 +74,20 @@ def test_replay() -> None:
             continue
         seen.add((name, precision))
         function = getattr(unitary, name + ("_f32" if precision == "f32" else ""))
-        values = [
-            struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")
-        ]
+        values = [struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")]
         args = arguments_for(name, values)
         if int(code):
             with pytest.raises(unitary.UnitaryError) as caught:
                 function(*args)
-            equal(
-                (row, caught.value.code, caught.value.name or "-"),
-                (row, int(code), field),
-            )
+            equal((row, caught.value.code, caught.value.name or "-"), (row, int(code), field))
             continue
         result = function(*args)
         flat = flatten(result)
         if name == "weyl_chamber":
             # The ABI includes all ten move slots; public values expose used moves only.
             flat = flat[:-1] + [0.0] * (3 * (10 - result.count)) + [float(result.count)]
-        equal(
-            (row, ",".join(struct.pack("<d", v)[::-1].hex() for v in flat)),
-            (row, expected),
-        )
-    equal(
-        seen, {(name, precision) for name in FUNCTIONS for precision in ("f64", "f32")}
-    )
+        equal((row, ",".join(struct.pack("<d", v)[::-1].hex() for v in flat)), (row, expected))
+    equal(seen, {(name, precision) for name in FUNCTIONS for precision in ("f64", "f32")})
 
 
 def test_example() -> None:
@@ -152,9 +140,7 @@ def test_errors(suffix: str) -> None:
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
-@pytest.mark.parametrize(
-    ("name", "size"), [("weyl_chamber", 4), ("makhlin_from_weyl", 3)]
-)
+@pytest.mark.parametrize(("name", "size"), [("weyl_chamber", 4), ("makhlin_from_weyl", 3)])
 def test_vector_shape(suffix: str, name: str, size: int) -> None:
     """Given a wrong vector length, when called, then reject it before C reads it."""
     for length in (0, size - 1, size + 1):

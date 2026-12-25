@@ -41,9 +41,7 @@ def test_replay() -> None:
             continue
         function = getattr(unitary, name + ("_f32" if precision == "f32" else ""))
         seen.add((name, precision))
-        values = [
-            struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")
-        ]
+        values = [struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")]
         if name in {"kron", "zyz_angles", "u3_angles", "zxz_angles"}:
             entries = [complex(*values[i : i + 2]) for i in range(0, len(values), 2)]
             values = [
@@ -61,13 +59,8 @@ def test_replay() -> None:
             if isinstance(result, unitary.EulerAngles)
             else tuple(v for r in result for z in r for v in (z.real, z.imag))
         )
-        equal(
-            (row, ",".join(struct.pack("<d", v)[::-1].hex() for v in flat)),
-            (row, expected),
-        )
-    equal(
-        seen, {(name, precision) for name in functions for precision in ("f64", "f32")}
-    )
+        equal((row, ",".join(struct.pack("<d", v)[::-1].hex() for v in flat)), (row, expected))
+    equal(seen, {(name, precision) for name in functions for precision in ("f64", "f32")})
 
 
 def test_example_and_errors() -> None:
@@ -85,10 +78,7 @@ def test_example_and_errors() -> None:
         equal(error.reason, "must be finite")
         with pytest.raises(unitary.InvalidInputError, match="phi") as caught:
             getattr(unitary, "u3" + suffix)(0.0, float("inf"), 0.0)
-        equal(
-            (caught.value.code, caught.value.position, caught.value.name),
-            (513, 1, "phi"),
-        )
+        equal((caught.value.code, caught.value.position, caught.value.name), (513, 1, "phi"))
         equal(caught.value.reason, "must be finite")
         with pytest.raises(ValueError, match="shape"):
             getattr(unitary, "zyz_angles" + suffix)(((0,) * 3,) * 3)

@@ -29,30 +29,14 @@ FUNCTIONS = {
         "uv",
     ),
     "canonical_gate": (unitary.canonical_gate, unitary.canonical_gate_f32, "scalars"),
-    "frobenius_distance": (
-        unitary.frobenius_distance,
-        unitary.frobenius_distance_f32,
-        "uv",
-    ),
-    "from_magic_basis": (
-        unitary.from_magic_basis,
-        unitary.from_magic_basis_f32,
-        "mat4",
-    ),
+    "frobenius_distance": (unitary.frobenius_distance, unitary.frobenius_distance_f32, "uv"),
+    "from_magic_basis": (unitary.from_magic_basis, unitary.from_magic_basis_f32, "mat4"),
     "kak_decompose": (unitary.kak_decompose, unitary.kak_decompose_f32, "mat4"),
     "kron": (unitary.kron, unitary.kron_f32, "kron"),
     "kron_factor": (unitary.kron_factor, unitary.kron_factor_f32, "mat4"),
     "magic_basis": (unitary.magic_basis, unitary.magic_basis_f32, "mat4"),
-    "makhlin_from_weyl": (
-        unitary.makhlin_from_weyl,
-        unitary.makhlin_from_weyl_f32,
-        "vector",
-    ),
-    "makhlin_invariants": (
-        unitary.makhlin_invariants,
-        unitary.makhlin_invariants_f32,
-        "mat4",
-    ),
+    "makhlin_from_weyl": (unitary.makhlin_from_weyl, unitary.makhlin_from_weyl_f32, "vector"),
+    "makhlin_invariants": (unitary.makhlin_invariants, unitary.makhlin_invariants_f32, "mat4"),
     "phase_invariant_distance": (
         unitary.phase_invariant_distance,
         unitary.phase_invariant_distance_f32,
@@ -73,11 +57,7 @@ FUNCTIONS = {
     "u3_angles": (unitary.u3_angles, unitary.u3_angles_f32, "mat2"),
     "unitarity_defect": (unitary.unitarity_defect, unitary.unitarity_defect_f32, "u"),
     "weyl_chamber": (unitary.weyl_chamber, unitary.weyl_chamber_f32, "vector"),
-    "weyl_coordinates": (
-        unitary.weyl_coordinates,
-        unitary.weyl_coordinates_f32,
-        "mat4",
-    ),
+    "weyl_coordinates": (unitary.weyl_coordinates, unitary.weyl_coordinates_f32, "mat4"),
     "zxz_angles": (unitary.zxz_angles, unitary.zxz_angles_f32, "mat2"),
     "zyz_angles": (unitary.zyz_angles, unitary.zyz_angles_f32, "mat2"),
 }
@@ -147,9 +127,7 @@ def flatten(value: object) -> list[float]:
             + [float(value.count)]
         )
     if is_dataclass(value):
-        return [
-            v for field in fields(value) for v in flatten(getattr(value, field.name))
-        ]
+        return [v for field in fields(value) for v in flatten(getattr(value, field.name))]
     if isinstance(value, (tuple, list)):
         return [v for item in value for v in flatten(item)]
     message = f"Unsupported replay result type: {type(value).__name__}"
@@ -167,9 +145,7 @@ def replay_line(line: str) -> None:
     values = (
         []
         if arguments == "-"
-        else [
-            struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")
-        ]
+        else [struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")]
     )
     args = arguments_for(layout, values)
     try:
@@ -195,9 +171,7 @@ def test_fixture_rows_replay() -> None:
             _, precision, name, row, *_ = line.split("\t")
             differences.append(f"{precision} {name} {row}: {error}")
     if differences:
-        pytest.fail(
-            f"{len(differences)} replay differences:\n" + "\n".join(differences[:10])
-        )
+        pytest.fail(f"{len(differences)} replay differences:\n" + "\n".join(differences[:10]))
 
 
 def test_every_function_covered() -> None:
@@ -248,24 +222,17 @@ def test_binding_fresh_points() -> None:
     for line in Path(path).read_text().splitlines():
         if not line.startswith("F\t"):
             continue
-        _, precision, name, dimension, arguments, oracle, bound, native = line.split(
-            "\t"
-        )
+        _, precision, name, dimension, arguments, oracle, bound, native = line.split("\t")
         counts[precision, name] += 1
         values = [float(x) for x in arguments.split(";")]
         wide, narrow, layout = FUNCTIONS[name]
         if layout in {"u", "uv"}:
             d = int(dimension)
             values = [float(d), float(d * d), *values]
-        result = (narrow if precision == "f32" else wide)(
-            *arguments_for(layout, values)
-        )
+        result = (narrow if precision == "f32" else wide)(*arguments_for(layout, values))
         raw = flatten(result)
         expected = [float(x) for x in native.split(";")]
-        equal(
-            [struct.pack("<d", x) for x in raw],
-            [struct.pack("<d", x) for x in expected],
-        )
+        equal([struct.pack("<d", x) for x in raw], [struct.pack("<d", x) for x in expected])
         observed = raw
         if name == "symmetric_unitary_eigen":
             observed = raw[:4]
@@ -278,10 +245,7 @@ def test_binding_fresh_points() -> None:
         reference = [float(x) for x in oracle.split(";")]
         equal(len(observed), len(reference))
         equal(
-            all(
-                abs(a - o) <= float(bound)
-                for a, o in zip(observed, reference, strict=True)
-            ),
+            all(abs(a - o) <= float(bound) for a, o in zip(observed, reference, strict=True)),
             expected=True,
         )
     equal(counts, {(p, n): 10 for p in ("f64", "f32") for n in FUNCTIONS})

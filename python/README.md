@@ -1266,9 +1266,7 @@ print(", ".join(f"{x:.6f}" for x in unitary.psx_angles(unitary.rx(0.5))))
 ```python
 import pyrmathunitary as unitary
 
-print(
-    f"{unitary.entangling_power(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}"
-)
+print(f"{unitary.entangling_power(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}")
 ```
 
 ```text
@@ -1328,9 +1326,7 @@ print(f"{unitary.entangling_power_from_weyl([0.7853981633974483, 0.0, 0.0]):.6f}
 ```python
 import pyrmathunitary as unitary
 
-print(
-    f"{unitary.operator_entanglement(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}"
-)
+print(f"{unitary.operator_entanglement(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}")
 ```
 
 ```text
@@ -1392,8 +1388,7 @@ import pyrmathunitary as unitary
 
 print(
     ", ".join(
-        f"{x:.6f}"
-        for x in unitary.operator_schmidt_from_weyl([0.7853981633974483, 0.0, 0.0])
+        f"{x:.6f}" for x in unitary.operator_schmidt_from_weyl([0.7853981633974483, 0.0, 0.0])
     )
 )
 ```
@@ -1742,9 +1737,7 @@ print(f"{unitary.canonical_process_fidelity([0.2, 0.1, 0.0], [0.25, 0.1, 0.0]):.
 ```python
 import pyrmathunitary as unitary
 
-print(
-    f"{unitary.canonical_average_gate_infidelity([0.0, 0.0, 0.0], [1e-9, 0.0, 0.0]):.6e}"
-)
+print(f"{unitary.canonical_average_gate_infidelity([0.0, 0.0, 0.0], [1e-9, 0.0, 0.0]):.6e}")
 ```
 
 ```text
@@ -1870,14 +1863,7 @@ import pyrmathunitary as unitary
 try:
     unitary.process_fidelity(0, [], [])
 except unitary.UnitaryError as error:
-    print(
-        error.code,
-        error.status,
-        error.status_name,
-        error.position,
-        error.name,
-        error.reason,
-    )
+    print(error.code, error.status, error.status_name, error.position, error.name, error.reason)
 ```
 
 ```text
@@ -1904,14 +1890,6 @@ The exceptions are `special_unitary` in f64 (64) and `average_gate_infidelity` (
 The Python package gives the same bits as the Rust core for all 738 rows.
 See the [validation report](https://github.com/ricemath/ricemath-unitary/blob/main/docs/validation-report.json)
 and the [Python guide](https://github.com/ricemath/ricemath-unitary/blob/main/docs/python.md), which also tells how the package loads its core.
-
-## Platforms and packages
-
-| Platform | Package | State |
-|---|---|---|
-| Linux, macOS and Windows (x86-64 and ARM64) | abi3 wheel for Python 3.11 and later | on PyPI |
-| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel built for 3.14t | built by the workflow, not on PyPI yet |
 
 ## Release notes
 

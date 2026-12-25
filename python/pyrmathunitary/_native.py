@@ -21,10 +21,7 @@ def module_file() -> str | None:
 
 def load() -> ct.CDLL:
     """Load the explicit path, the wheel _lib/ copy, the repository build, or the module file."""
-    libraries = {
-        "darwin": "libricemath_unitary_capi.dylib",
-        "win32": "ricemath_unitary_capi.dll",
-    }
+    libraries = {"darwin": "libricemath_unitary_capi.dylib", "win32": "ricemath_unitary_capi.dll"}
     filename = libraries.get(sys.platform, "libricemath_unitary_capi.so")
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
@@ -55,9 +52,7 @@ def layouts(real: type) -> dict:
     types = {n: getattr(ct, "c_" + n) for n in scalars.split()}
     types["r"] = real
     types["n"] = ct.c_size_t
-    detail = (
-        "error_detail code:int32 set:uint32 expected:uint64 found:uint64 index:uint64 "
-    )
+    detail = "error_detail code:int32 set:uint32 expected:uint64 found:uint64 index:uint64 "
     detail += "expected_value:double found_value:double field:char,32 reason:char,128"
     definitions = f"""{detail}
 chamber_move kind:int32 a:int32 b:int32
@@ -141,8 +136,7 @@ for suffix, types in TYPES.items():
     for name, kinds, output in PROTOTYPES:
         function = getattr(LIB, "rm_unitary_" + name + suffix)
         function.argtypes = [
-            types[k] if k in {"r", "n"} else ct.POINTER(types[k.lstrip("*")])
-            for k in kinds.split()
+            types[k] if k in {"r", "n"} else ct.POINTER(types[k.lstrip("*")]) for k in kinds.split()
         ] + [ct.POINTER(types[output]), ct.POINTER(Detail)]
         function.restype = ct.c_int32
 for name, arguments, result in (

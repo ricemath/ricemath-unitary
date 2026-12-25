@@ -17,16 +17,12 @@ def test_exports() -> None:
     """Given public exports, the stub preserves names and callable parameters."""
     tree = ast.parse(Path("python/pyrmathunitary/__init__.pyi").read_text())
     names = {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}
-    names.update(
-        a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names
-    )
+    names.update(a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names)
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
             names.add(node.name)
             fields = [n.target.id for n in node.body if isinstance(n, ast.AnnAssign)]
-            equal(
-                list(inspect.signature(getattr(unitary, node.name)).parameters), fields
-            )
+            equal(list(inspect.signature(getattr(unitary, node.name)).parameters), fields)
         if isinstance(node, ast.FunctionDef):
             names.add(node.name)
             equal(
@@ -34,10 +30,7 @@ def test_exports() -> None:
                 [a.arg for a in node.args.args],
             )
     equal(set(vars(unitary)["__all__"]) <= names, expected=True)
-    equal(
-        f'version = "{unitary.__version__}"' in Path("Cargo.toml").read_text(),
-        expected=True,
-    )
+    equal(f'version = "{unitary.__version__}"' in Path("Cargo.toml").read_text(), expected=True)
 
 
 def test_missing_library() -> None:

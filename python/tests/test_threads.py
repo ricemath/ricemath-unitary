@@ -21,9 +21,7 @@ def outcome(line: str) -> tuple:
     values = (
         []
         if arguments == "-"
-        else [
-            struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")
-        ]
+        else [struct.unpack("<d", bytes.fromhex(x)[::-1])[0] for x in arguments.split(",")]
     )
     args = arguments_for(layout, values)
     try:

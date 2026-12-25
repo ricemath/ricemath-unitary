@@ -19,9 +19,7 @@ sys.stdout.write(
     f"rx: {x[0][0].real:.17g} {x[0][0].imag:.17g} {x[0][1].real:.17g} {x[0][1].imag:.17g}\n",
 )
 sys.stdout.write(f"weyl: {c[0]:.17g} {c[1]:.17g} {c[2]:.17g}\n")
-sys.stdout.write(
-    f"kak: {kak.phase:.17g} {kak.c[0]:.17g} {kak.c[1]:.17g} {kak.c[2]:.17g}\n"
-)
+sys.stdout.write(f"kak: {kak.phase:.17g} {kak.c[0]:.17g} {kak.c[1]:.17g} {kak.c[2]:.17g}\n")
 sys.stdout.write(f"process fidelity: {fidelity:.17g}\n")
 sys.stdout.write(f"weyl f32: {c32[0]:.9g} {c32[1]:.9g} {c32[2]:.9g}\n")
 try:

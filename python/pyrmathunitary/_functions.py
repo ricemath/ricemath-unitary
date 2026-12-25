@@ -61,12 +61,7 @@ for _names, _parameters, _kinds, _output in [
     ("diamond_distance_one_qubit", "u v", "mat2 mat2", "r"),
     ("diamond_distance_from_phases", "phases", "rslice", "r"),
     ("canonical_overlap", "c e", "v3 v3", "complex"),
-    (
-        "canonical_process_fidelity canonical_average_gate_infidelity",
-        "c e",
-        "v3 v3",
-        "r",
-    ),
+    ("canonical_process_fidelity canonical_average_gate_infidelity", "c e", "v3 v3", "r"),
     (
         (
             "process_fidelity average_gate_fidelity average_gate_infidelity "

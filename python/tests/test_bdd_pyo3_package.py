@@ -32,9 +32,7 @@ def pyo3_module() -> ModuleType:
     """Load pyrmathunitary._native_pyo3 from the library that the gate built."""
     path = os.environ.get("RICEMATH_UNITARY_PYO3")
     if not path:
-        pytest.fail(
-            "RICEMATH_UNITARY_PYO3 must name the built pyo3 library (tools/gate.sh)"
-        )
+        pytest.fail("RICEMATH_UNITARY_PYO3 must name the built pyo3 library (tools/gate.sh)")
     spec = importlib.util.spec_from_file_location("pyrmathunitary._native_pyo3", path)
     assert spec is not None
     assert spec.loader is not None
@@ -70,9 +68,7 @@ def test_outside_root_workspace() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is excluded."""
     path = os.environ.get("RICEMATH_UNITARY_METADATA")
     if not path:
-        pytest.fail(
-            "RICEMATH_UNITARY_METADATA must name the cargo metadata output (tools/gate.sh)"
-        )
+        pytest.fail("RICEMATH_UNITARY_METADATA must name the cargo metadata output (tools/gate.sh)")
     out = Path(path).read_text()
     members = json.loads(out)["workspace_members"]
     assert members
@@ -106,17 +102,9 @@ def test_error_classes_match() -> None:
         ours, theirs = getattr(module, name), getattr(native, name)
         assert ours.__name__ == theirs.__name__
         assert ours.__module__ == "pyrmathunitary._native_pyo3"
-        assert [b.__name__ for b in ours.__bases__] == [
-            b.__name__ for b in theirs.__bases__
-        ]
-    for code, name in (
-        (1, "InvalidInputError"),
-        (2, "NoValueError"),
-        (5, "UnitaryError"),
-    ):
-        error = raised(
-            module.UnitaryError, getattr(module, RAISE_STATUS), code, "u", "reason"
-        )
+        assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
+    for code, name in ((1, "InvalidInputError"), (2, "NoValueError"), (5, "UnitaryError")):
+        error = raised(module.UnitaryError, getattr(module, RAISE_STATUS), code, "u", "reason")
         assert type(error).__name__ == name
         assert set(vars(error)) == fields["UnitaryError"]
         assert error.status == code  # type: ignore[attr-defined]
@@ -127,11 +115,7 @@ def test_each_status_maps_to_same_class() -> None:
     module = pyo3_module()
     for code in CODES:
         ours = raised(
-            module.UnitaryError,
-            getattr(module, RAISE_STATUS),
-            code,
-            "u",
-            "must be unitary",
+            module.UnitaryError, getattr(module, RAISE_STATUS), code, "u", "must be unitary"
         )
         detail = native.Detail()
         detail.field = b"u"
@@ -141,10 +125,7 @@ def test_each_status_maps_to_same_class() -> None:
         assert vars(ours) == vars(theirs), code
         assert str(ours) == str(theirs), code
         assert isinstance(ours, module.UnitaryError)
-    for no_value, name, status in (
-        (False, "InvalidInputError", 1),
-        (True, "NoValueError", 2),
-    ):
+    for no_value, name, status in ((False, "InvalidInputError", 1), (True, "NoValueError", 2)):
         error = raised(module.UnitaryError, getattr(module, RAISE_CORE), no_value)
         assert type(error).__name__ == name
         assert error.status == status  # type: ignore[attr-defined]
