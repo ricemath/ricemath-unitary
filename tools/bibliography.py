@@ -19,6 +19,8 @@ READ_WORDS = {"direct": "read directly", "via": "read through another work",
 FN_RE = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(?!.*\bfor\b)(\w+)")
 MARK = "/// # References"
+# The README uses absolute links.
+README_BASE = "https://github.com/ricemath/ricemath-unitary/blob/main/"
 
 
 def public_files(root: Path) -> list[Path]:
@@ -344,7 +346,8 @@ def readme_line(funcs: dict, works: dict, names: set[str]) -> str:
     done, total = counts(funcs, names)
     return (f"<!-- bib --> Sources: {done} of {total} public functions have a complete source and"
             f" method; the others are listed in docs/missing-citations.txt."
-            f" See [the bibliography](docs/pages/bibliography.md) ({len(works)} works).")
+            f" See [the bibliography]({README_BASE}docs/pages/bibliography.md)"
+            f" ({len(works)} works).")
 
 
 def readme_text(root: Path, line: str) -> str:
