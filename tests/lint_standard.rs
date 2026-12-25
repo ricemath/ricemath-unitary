@@ -2,9 +2,15 @@
 
 #[cfg(test)]
 mod common;
+#[cfg(unix)]
+mod tool_present;
 
+#[cfg(unix)]
 #[test]
 fn lint_standard_self_test() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let output = std::process::Command::new("python3")
         .args(["-I", "tools/lint/check_lints.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

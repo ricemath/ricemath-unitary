@@ -2,10 +2,17 @@
 
 #[cfg(test)]
 mod common;
+#[cfg(unix)]
+mod tool_present;
 
+#[cfg(unix)]
 use std::process::Command;
 
+#[cfg(unix)]
 fn check_versions(arguments: &[&str]) -> Option<bool> {
+    if !tool_present::tool_present("python3", "--version") {
+        return None;
+    }
     Command::new("python3")
         .args(["-I", "tools/check_versions.py"])
         .args(arguments)
@@ -22,6 +29,7 @@ fn check_versions(arguments: &[&str]) -> Option<bool> {
 
 /// Given the head, when the check and its self-test run, then both pass; the self-test holds a
 /// Python version that differs from the crate version, which the check must reject.
+#[cfg(unix)]
 #[test]
 fn python_version_equals_the_crate_version() {
     for arguments in [&[][..], &["--self-test"][..]] {

@@ -1,13 +1,22 @@
 //! Regression checks for the public-function rustdoc gate.
 #[cfg(test)]
 mod common;
+#[cfg(unix)]
+mod tool_present;
 
+#[cfg(unix)]
 use std::io::Write;
+#[cfg(unix)]
 use std::process::{Command, Output, Stdio};
 
+#[cfg(unix)]
 const SECTIONS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
+#[cfg(unix)]
 fn check(source: &str) -> Option<Output> {
+    if !tool_present::tool_present("python3", "--version") {
+        return None;
+    }
     let child = Command::new("python3")
         .args(["-I", "-c", "import runpy, sys; m = runpy.run_path('tools/lint/check_fn_docs.py'); e = m['check_source']('sample.rs', sys.stdin.read()); print('\\n'.join(e)); sys.exit(bool(e))"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -29,6 +38,7 @@ fn check(source: &str) -> Option<Output> {
     )
 }
 
+#[cfg(unix)]
 #[test]
 fn missing_sections_report_function_and_line() {
     // Given an undocumented public function, when checked, then all missing sections are reported.
@@ -44,6 +54,7 @@ fn missing_sections_report_function_and_line() {
     assert!(!text.contains("# Errors"));
 }
 
+#[cfg(unix)]
 #[test]
 fn result_returns_require_errors_but_result_arguments_do_not() {
     // Given multiline Result returns, when checked, then Errors is required only for the return.
@@ -66,6 +77,7 @@ fn result_returns_require_errors_but_result_arguments_do_not() {
     assert!(valid.status.success());
 }
 
+#[cfg(unix)]
 #[test]
 fn attributes_and_const_methods_keep_their_docs() {
     // Given attached docs and nested attributes, when checked, then public methods pass.
@@ -82,6 +94,7 @@ fn attributes_and_const_methods_keep_their_docs() {
     assert_eq!(missing.status.code(), Some(1));
 }
 
+#[cfg(unix)]
 #[test]
 fn unrelated_docs_comments_and_strings_do_not_count() {
     // Given comments, strings and detached docs, when checked, then only actual functions count.
@@ -112,9 +125,13 @@ fn rx_states_numeric_policy_and_missing_locator() {
     assert!(doc.contains("locator in a\n/// source text is `missing`"));
 }
 
+#[cfg(unix)]
 #[test]
 fn crate_and_gate_enforce_function_documentation() {
     // Given the crate and gate, when checked, then section and broken-link checks are enabled.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let result = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

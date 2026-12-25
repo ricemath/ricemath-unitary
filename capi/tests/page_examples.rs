@@ -1,4 +1,8 @@
 //! Runs each example of docs/c-api.md and compares its output with the block after it.
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
+#[cfg(all(unix, not(target_env = "musl")))]
 #[cfg(test)]
 mod page_tests {
     use std::path::{Path, PathBuf};
@@ -88,6 +92,9 @@ mod page_tests {
             list.len()
         );
         let lib = library(&root);
+        if !super::tool_present::tool_present("cc", "--version") {
+            return;
+        }
         let dir = std::env::temp_dir().join(format!("c_page_examples_{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
         for e in &list {
