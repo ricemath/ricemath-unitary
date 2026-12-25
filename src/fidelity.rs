@@ -1,8 +1,7 @@
 //! The process fidelity, the average gate fidelity and the average gate infidelity of two
 //! unitary operators.
 //!
-//! Status: implemented. Row `GATE-FIDELITIES` wrote this module and its test file
-//! `tests/fidelity.rs`, and set `status: implemented` in `spec/fidelity.yaml`.
+//! The specification is in spec/fidelity.yaml and the tests are in tests/fidelity.rs.
 //!
 //! Functions (each signature is fixed; the spec file holds the formula, the input rules,
 //! the citations and the routes):

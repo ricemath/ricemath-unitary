@@ -1,8 +1,8 @@
 //! The Weyl chamber coordinates from the phases of `U_B^T U_B`, with the list of reduction
 //! steps.
 //!
-//! Status: implemented in the seed (spec `spec/chamber.yaml`). The rows `weyl` and `kak`
-//! call [`weyl_chamber`] with the phases of [`symmetric_unitary_eigen`](crate::symunitary).
+//! The specification is in spec/chamber.yaml and the tests are in tests/chamber.rs.
+//! The modules weyl and kak call [`weyl_chamber`] with the phases of [`symmetric_unitary_eigen`](crate::symunitary).
 //!
 //! For `u` in `SU(4)` and `U_B` its matrix in the magic basis, `U_B^T U_B` has the
 //! eigenvalues `e^(2 i t_k)`, and `u` is locally equivalent to `Can(a, b, c)` with

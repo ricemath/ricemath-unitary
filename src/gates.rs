@@ -1,8 +1,8 @@
 //! Gate matrices: the one-qubit rotations, the `U3` gate, the two-qubit canonical gate and the
 //! Kronecker product of two one-qubit operators.
 //!
-//! Status: implemented in the seed (spec `spec/gates.yaml`). The tests of every row build
-//! their operators with these functions.
+//! The specification is in spec/gates.yaml and the tests are in tests/gates.rs. The tests of
+//! every module build their operators with these functions.
 //!
 //! Conventions: `Rx(t) = exp(-i t X / 2)`, `Ry(t) = exp(-i t Y / 2)`, `Rz(t) = exp(-i t Z / 2)`;
 //! `U3(theta, phi, lambda) = e^(i (phi + lambda) / 2) Rz(phi) Ry(theta) Rz(lambda)`; the

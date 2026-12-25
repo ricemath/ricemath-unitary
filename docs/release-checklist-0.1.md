@@ -77,7 +77,7 @@ Expected: the upload of `ricemath-unitary v0.1.0`. A published version cannot be
 
 ## Decisions open for the owner
 
-Adjustments to the plan row QUANTUM-3 (from `PLAN.md`):
+Adjustments to the item QUANTUM-3 (from `PLAN.md`):
 
 1. No dependency on the sibling `ricemath-qinfo`; shared code is written again here. A later shared base
    crate is an owner decision.
@@ -94,7 +94,7 @@ Later, not in 0.1:
 - decompositions of three or more qubits (quantum Shannon decomposition);
 - the minimal CNOT count and gate synthesis from the KAK factors;
 - other Euler bases (XYX, PSX, ZSX);
-- the diamond-norm distance (plan row QUANTUM-5);
+- the diamond-norm distance (item QUANTUM-5);
 - the Python package (its own repository), calculator pages, a C ABI and other languages;
 - the platform matrix of the owner decision of 2026-11-28.
 

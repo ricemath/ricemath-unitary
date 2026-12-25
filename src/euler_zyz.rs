@@ -1,6 +1,6 @@
 //! The ZYZ Euler angles and the `U3` angles of a one-qubit operator.
 //!
-//! Status: implemented (spec `spec/euler_zyz.yaml`). Row `EULER-ZYZ-AND-U3-ANGLES`.
+//! The specification is in `spec/euler_zyz.yaml` and the tests are in `tests/euler_zyz.rs`.
 //!
 //! Signatures (kept exactly; the spec file holds the formula, the input rules, the
 //! citations and the routes):

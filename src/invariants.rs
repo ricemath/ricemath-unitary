@@ -1,8 +1,7 @@
 //! The Makhlin local invariants of a two-qubit operator, and their values for Weyl chamber
 //! coordinates.
 //!
-//! Status: implemented. Row `MAKHLIN-LOCAL-INVARIANTS` writes this module and its test file
-//! `tests/invariants.rs`, and sets `status: implemented` in `spec/invariants.yaml`.
+//! The specification is in spec/invariants.yaml and the tests are in tests/invariants.rs.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
