@@ -61,10 +61,7 @@ fn given_wheel_template_when_adapted_then_matrix_and_build_settings_stay() {
 #[test]
 fn given_built_wheels_when_tested_then_unitary_replay_runs_on_both_routes() {
     let workflow = read(".github/workflows/wheels.yml");
-    let build = workflow
-        .split_once("\n  publish:\n")
-        .expect("publish job")
-        .0;
+    let build = workflow.split_once("\n  sdist:\n").expect("sdist job").0;
     for required in [
         "LIB_REPLAY_EXAMPLE: fixture_results",
         "--example \"$LIB_REPLAY_EXAMPLE\" > fixture_results.tsv",
