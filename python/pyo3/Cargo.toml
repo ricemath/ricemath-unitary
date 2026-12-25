@@ -13,7 +13,13 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ricemath-unitary = { path = "../.." }
-pyo3 = { version = "=0.30.1", default-features = false, features = ["macros", "abi3-py311", "extension-module"] }
+ricemath-unitary-capi = { path = "../../capi" }
+pyo3 = { version = "=0.30.1", default-features = false, features = ["macros", "extension-module"] }
+
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+free-threaded = []
 
 [lints]
 workspace = true
