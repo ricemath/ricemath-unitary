@@ -9,7 +9,7 @@ results="${2:?results file}"
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 folder="$(cd "$folder" && pwd)"
 results="$(cd "$(dirname "$results")" && pwd)/$(basename "$results")"
-fresh="${RICEMATH_UNITARY_FRESH_RESULTS:-$results}"
+fresh="${RICEMATH_UNITARY_FRESH_RESULTS:?RICEMATH_UNITARY_FRESH_RESULTS must name the fresh replay stream}"
 [ -f "$results" ] || { echo "sdist check: no results file $results" >&2; exit 1; }
 
 archives=("$folder"/*.tar.gz)
