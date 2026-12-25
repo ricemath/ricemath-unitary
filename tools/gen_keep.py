@@ -8,8 +8,6 @@ gen_keep.py --self-test.
 
 import pathlib
 import re
-import shutil
-import subprocess
 import sys
 
 HEADER = pathlib.Path("capi/include/ricemath_unitary.h")
@@ -42,7 +40,12 @@ def render(names: list[str]) -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
-    lines += [f"    AtomicPtr::new(ricemath_unitary_capi::{n} as *mut ())," for n in names]
+    for n in names:
+        one = f"    AtomicPtr::new(ricemath_unitary_capi::{n} as *mut ()),"
+        if len(one) <= 100:
+            lines.append(one)
+        else:
+            lines += ["    AtomicPtr::new(", f"        ricemath_unitary_capi::{n} as *mut (),", "    "+"),"]
     lines.append("];")
     return "\n".join(lines) + "\n"
 
@@ -82,9 +85,6 @@ def main() -> int:
             print(f"gate: ERROR: {error}; run tools/gen_keep.py", file=sys.stderr)
         return 1 if errors else 0
     KEEP.write_text(render(header_names(header)), encoding="utf-8")
-    if shutil.which("rustfmt"):
-        command = ["rustfmt", "--edition", "2024", str(KEEP)]
-        subprocess.run(command, check=True)
     return 0
 
 
