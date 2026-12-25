@@ -14,21 +14,25 @@ Source: [ricemath-unitary on GitHub](https://github.com/ricemath/ricemath-unitar
 ## Install
 
 You need Java 22 or later and the native library `libricemath_unitary_capi` (the file name is `ricemath_unitary_capi.dll` on Windows and `libricemath_unitary_capi.dylib` on macOS).
-Build the native library once with `cargo build --release -p ricemath-unitary-capi`.
 
-1. Compile the package: `javac --release 22 -d classes $(find java/src/main/java -name '*.java')`.
-2. Tell the package where the native file is. The package looks in this order:
+Until then, build it from the source. The package is not on Maven Central yet.
+
+1. Build the native library once: `cargo build --release -p ricemath-unitary-capi`.
+2. Compile the package: `javac --release 22 -d classes $(find java/src/main/java -name '*.java')`.
+3. Make the jar: `jar --create --file ricemath-unitary.jar -C classes .`.
+4. Tell the package where the native file is. The package looks in this order:
    1. the file named by the system property `ricemath.unitary.lib`,
    2. the file named by the environment variable `RICEMATH_UNITARY_LIB`,
    3. a library packed in the jar (in `native/<os>-<arch>/`),
    4. the system library path.
-3. Run your program with `java --enable-native-access=ALL-UNNAMED -Dricemath.unitary.lib=/path/to/libricemath_unitary_capi.so -cp classes:yourclasses YourMain`.
+5. Run your program with `java --enable-native-access=ALL-UNNAMED -Dricemath.unitary.lib=/path/to/libricemath_unitary_capi.so -cp ricemath-unitary.jar:yourclasses YourMain`.
 
 When no place works, the error message names the property `ricemath.unitary.lib` and the expected file name.
 
 ## Maven and Gradle
 
-The jar holds the native library for each platform. You install no C library.
+The jar is to hold the native library for each platform. You install no C library.
+When the package is on Maven Central, this command installs it:
 
 ```xml
 <dependency>
