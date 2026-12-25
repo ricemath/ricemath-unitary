@@ -1206,7 +1206,15 @@ fn every_cfg_feature_is_declared() {
         }
     }
     let mut undeclared = Vec::new();
-    for dir in ["src", "tests", "capi", "wasm", "excel-xll", "python", "python/pyo3"] {
+    for dir in [
+        "src",
+        "tests",
+        "capi",
+        "wasm",
+        "excel-xll",
+        "python",
+        "python/pyo3",
+    ] {
         for (path, text) in tree_files(dir) {
             if path.ends_with("tests/sverif.rs") {
                 continue;
