@@ -48,5 +48,3 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathunitary._native_pyo3"
 python-source = "."
 features = ["pyo3/extension-module"]
-exclude = [{ path = "LICENSE-*", format = "sdist" }]
-include = [{ path = "../LICENSE-*", format = "sdist" }]
