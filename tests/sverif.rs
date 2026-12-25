@@ -1199,14 +1199,14 @@ fn every_ignore_in_binding_crates_names_an_open_finding() {
 #[test]
 fn every_cfg_feature_is_declared() {
     let mut manifests = String::new();
-    for d in [".", "capi", "wasm", "excel-xll", "python"] {
+    for d in [".", "capi", "wasm", "excel-xll", "python", "python/pyo3"] {
         if let Ok(t) = fs::read_to_string(format!("{}/{d}/Cargo.toml", env!("CARGO_MANIFEST_DIR")))
         {
             manifests += &t;
         }
     }
     let mut undeclared = Vec::new();
-    for dir in ["src", "tests", "capi", "wasm", "excel-xll", "python"] {
+    for dir in ["src", "tests", "capi", "wasm", "excel-xll", "python", "python/pyo3"] {
         for (path, text) in tree_files(dir) {
             if path.ends_with("tests/sverif.rs") {
                 continue;
