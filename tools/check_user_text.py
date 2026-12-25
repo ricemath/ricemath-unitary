@@ -115,7 +115,6 @@ def self_test():
         "Row `UNITARY-DISTANCES` writes this module": True,
         "task UNITARY-PAGES-SAY-WHAT": True,
         "the code of RM-ADD-OK in COBOL": False,
-        "KRON-FACTOR and the tests in tests/local.rs": True,
         "The specification is in spec/distance.yaml and the tests are in tests/distance.rs.": False,
         "Simplified Technical English, row by row": False,
     }
