@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Prove 4 threads give the bits of one thread, and the import keeps a disabled GIL disabled."""
 

@@ -111,8 +111,7 @@ def main() -> None:
     eye = np.eye(2, dtype=complex)
     pairs = [("identity", eye, eye), ("x_vs_z", x, z), ("h_vs_i", h, eye)]
     pairs += [
-        (f"rz_{t}", np.array(f.g_rz(mp.mpf(t)), dtype=complex), eye)
-        for t in (1e-6, 0.5, 3.0, 3.5)
+        (f"rz_{t}", np.array(f.g_rz(mp.mpf(t)), dtype=complex), eye) for t in (1e-6, 0.5, 3.0, 3.5)
     ]
     for i in range(4):
         b = rng.uniform(-3, 3)
@@ -182,9 +181,7 @@ def main() -> None:
         ]
         path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
         path.mkdir(exist_ok=True)
-        (path / f"diamond{suffix}.tsv").write_text(
-            "\n".join(lines) + "\n", encoding="utf-8"
-        )
+        (path / f"diamond{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

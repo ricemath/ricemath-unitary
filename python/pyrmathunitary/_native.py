@@ -20,7 +20,7 @@ def module_file() -> str | None:
 
 
 def load() -> ct.CDLL:
-    """Load the explicit path, the wheel's _lib/ copy, the repository build, or the pyo3 module file."""
+    """Load the explicit path, the wheel _lib/ copy, the repository build, or the module file."""
     libraries = {"darwin": "libricemath_unitary_capi.dylib", "win32": "ricemath_unitary_capi.dll"}
     filename = libraries.get(sys.platform, "libricemath_unitary_capi.so")
     here = Path(__file__).resolve().parent

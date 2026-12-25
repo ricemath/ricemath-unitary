@@ -163,23 +163,38 @@ def render() -> tuple[dict[str, str], list[str], list[str]]:
             skipped.append(name)
             continue
         args = re.findall(r"(const )?(\w+) (\*?)(\w+)(\[\d+\])?", signature)
-        inputs = [a for a in args if not a[3].startswith("out")
-                  and a[3] != "detail" and not a[3].endswith("_len")]
+        inputs = [
+            a
+            for a in args
+            if not a[3].startswith("out") and a[3] != "detail" and not a[3].endswith("_len")
+        ]
         slices = {a[3][:-4] for a in args if a[3].endswith("_len")}
-        cores = [("-Inf" if "complex" in t else "Inf") if f in slices
-                 else -int(t[-1]) if "mat" in t else int(d[1:-1] or 0)
-                 for _, t, _, f, d in inputs]
+        cores = [
+            ("-Inf" if "complex" in t else "Inf")
+            if f in slices
+            else -int(t[-1])
+            if "mat" in t
+            else int(d[1:-1] or 0)
+            for _, t, _, f, d in inputs
+        ]
         names.append(name)
         code += adapters(name, args, inputs, structs)
         entries.append(f'{{"{name}", {len(inputs)}, call_{name}, call_{name}_f32}}')
         params = ", ".join(a[3] for a in inputs)
         help_inputs = "\n".join(
-            f"% {a[3]}: " + (
-                "flat row-major complex vector (dimensionless)" if core == "-Inf" else
-                "real phase vector (radians)" if core == "Inf" else
-                "integer dimension 1..16" if a[1] == "size_t" else
-                "matrix (dimensionless)" if core < 0 else "real radians"
-            ) + ". Single/double."
+            f"% {a[3]}: "
+            + (
+                "flat row-major complex vector (dimensionless)"
+                if core == "-Inf"
+                else "real phase vector (radians)"
+                if core == "Inf"
+                else "integer dimension 1..16"
+                if a[1] == "size_t"
+                else "matrix (dimensionless)"
+                if core < 0
+                else "real radians"
+            )
+            + ". Single/double."
             for a, core in zip(inputs, cores, strict=True)
         )
         help_text = f"% {name.upper()} Evaluate {name}.\n% Usage: result = {name}({params}).\n"
@@ -198,7 +213,8 @@ def render() -> tuple[dict[str, str], list[str], list[str]]:
     files["+ricemath/+unitary/version.m"] = (
         "function result = version()\n% VERSION Return the library version.\n"
         "% Usage: result = ricemath.unitary.version(). No inputs or errors.\n"
-        + COPYRIGHT + "    result = ricemath_unitary_mex('version');\nend\n"
+        + COPYRIGHT
+        + "    result = ricemath_unitary_mex('version');\nend\n"
     )
     return files, [*names, "version"], skipped
 

@@ -94,10 +94,21 @@ CLIPPY_CONF_DIR = { value = "tools/lint", relative = true }
 """,
 }
 TSCONFIG_OPTIONS = {
-    "strict": True, "allowJs": True, "checkJs": True, "noEmit": True, "noUnusedLocals": True,
-    "noUnusedParameters": True, "noImplicitReturns": True, "noFallthroughCasesInSwitch": True,
-    "exactOptionalPropertyTypes": True, "noImplicitOverride": True, "target": "es2022",
-    "lib": ["es2022", "dom"], "module": "nodenext", "moduleResolution": "nodenext", "types": [],
+    "strict": True,
+    "allowJs": True,
+    "checkJs": True,
+    "noEmit": True,
+    "noUnusedLocals": True,
+    "noUnusedParameters": True,
+    "noImplicitReturns": True,
+    "noFallthroughCasesInSwitch": True,
+    "exactOptionalPropertyTypes": True,
+    "noImplicitOverride": True,
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": [],
 }
 # Marker texts are built from parts, so that this file does not hold them itself.
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
@@ -108,9 +119,13 @@ EXPECT_UNSAFE = re.compile(r"expect\(\s*" + "unsafe_code")
 SIMD_MOD = re.compile(
     r'#\[cfg\(feature = "simd"\)\]\s*#\[cfg_attr\(\s*'
     r'any\(target_arch = "x86_64", target_arch = "aarch64"\),\s*expect\(\s*'
-    r'unsafe_code,\s*reason = "[^"]+",?\s*\),?\s*\)\]\s*mod simd;')
-ATTR = re.compile(r'#!?\[\s*((?:cfg_attr|allow|expect)\s*\('
-                  r'(?:[^"\]]|"(?:\\.|[^"\\])*")*)\]', re.DOTALL)
+    r'unsafe_code,\s*reason = "[^"]+",?\s*\),?\s*\)\]\s*mod simd;'
+)
+ATTR = re.compile(
+    r"#!?\[\s*((?:cfg_attr|allow|expect)\s*\("
+    r'(?:[^"\]]|"(?:\\.|[^"\\])*")*)\]',
+    re.DOTALL,
+)
 DIRECTIVE = re.compile(r"(?:^|[(,])\s*(allow|expect)\s*\(")
 TOKENS = re.compile(r'"(?:\\.|[^"\\])*"|[()]')
 
@@ -128,8 +143,9 @@ def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
 def meaningful(text: str) -> list[str]:
     """Return the lines that are not blank and not comments, stripped of the line end."""
     joined = text.replace("\\\n", "")
-    return [ln.rstrip() for ln in joined.splitlines()
-            if ln.strip() and not ln.lstrip().startswith("#")]
+    return [
+        ln.rstrip() for ln in joined.splitlines() if ln.strip() and not ln.lstrip().startswith("#")
+    ]
 
 
 def table(text: str, header: str) -> list[str]:
@@ -162,11 +178,16 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
     lib_text = lib.read_text(encoding="utf-8")
     lib_lines = [ln.strip() for ln in lib_text.splitlines()]
     faults.extend("src/lib.rs: needs " + want for want in (FORBID, DENY) if want not in lib_lines)
-    holders = [str(p.relative_to(root)) for p in files(root / "src", {".rs"})
-               if EXPECT_UNSAFE.search(p.read_text(encoding="utf-8"))]
+    holders = [
+        str(p.relative_to(root))
+        for p in files(root / "src", {".rs"})
+        if EXPECT_UNSAFE.search(p.read_text(encoding="utf-8"))
+    ]
     if holders != ["src/lib.rs"] or not SIMD_MOD.search(lib_text):
-        faults.append("src: needs exactly one unsafe_code expect, on mod simd; in src/lib.rs"
-                      " after the simd feature cfg")
+        faults.append(
+            "src: needs exactly one unsafe_code expect, on mod simd; in src/lib.rs"
+            " after the simd feature cfg"
+        )
 
 
 def rule_2(root: pathlib.Path, faults: list[str]) -> None:
@@ -203,7 +224,7 @@ def attributes(text: str) -> list[tuple[str, str]]:
                 if depth == 0:
                     end = token.start()
                     break
-            out.append((match.group(1), content[match.end():end]))
+            out.append((match.group(1), content[match.end() : end]))
             cursor = end + 1
     return out
 
@@ -256,7 +277,8 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
 async def run_captured(cmd: list[str], cwd: pathlib.Path) -> tuple[str, str]:
     """Run cmd in cwd; return its stdout and stderr texts (the exit code is not used)."""
     proc = await asyncio.create_subprocess_exec(
-        *cmd, cwd=cwd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        *cmd, cwd=cwd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+    )
     out, err = await proc.communicate()
     return out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
 
@@ -266,20 +288,24 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
     ruff = shutil.which("ruff")
     if ruff is None:
         return None
-    targets = [str(p.relative_to(root)) for p in files(root, {".py"})
-               if p.relative_to(root).parts[0] in {"tools", "tests"}]
+    targets = [
+        str(p.relative_to(root))
+        for p in files(root, {".py"})
+        if p.relative_to(root).parts[0] in {"tools", "tests"}
+    ]
     if not targets:
         return set()
-    cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
-           *targets]
+    cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *targets]
     out, err = asyncio.run(run_captured(cmd, root))
     try:
         found = json.loads(out or "[]")
     except ValueError:
         faults.append(f"ruff: no JSON output: {err.strip()[:200]}")
         return set()
-    return {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
-            for f in found}
+    return {
+        (str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
+        for f in found
+    }
 
 
 def rule_5(root: pathlib.Path, faults: list[str]) -> None:
@@ -287,8 +313,10 @@ def rule_5(root: pathlib.Path, faults: list[str]) -> None:
     text = (root / "tools" / "lint" / "ruff-baseline.toml").read_text(encoding="utf-8")
     lines = meaningful(text)
     if lines[:2] != ['extend = "ruff.toml"', "[lint.extend-per-file-ignores]"]:
-        faults.append("tools/lint/ruff-baseline.toml: must start with the extend line and"
-                      " [lint.extend-per-file-ignores]")
+        faults.append(
+            "tools/lint/ruff-baseline.toml: must start with the extend line and"
+            " [lint.extend-per-file-ignores]"
+        )
         return
     listed = set()
     for line in lines[2:]:
@@ -312,10 +340,12 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
     rule_2(root, faults)
     counts = rule_3_4(root, faults)
     baseline = read_baseline(root, faults)
-    faults.extend(f"{rel}: {counts.get(rel, 0)} lint exceptions, tools/lint/baseline.txt"
-                  f" says {baseline.get(rel, 0)}"
-                  for rel in sorted(set(counts) | set(baseline))
-                  if counts.get(rel, 0) != baseline.get(rel, 0))
+    faults.extend(
+        f"{rel}: {counts.get(rel, 0)} lint exceptions, tools/lint/baseline.txt"
+        f" says {baseline.get(rel, 0)}"
+        for rel in sorted(set(counts) | set(baseline))
+        if counts.get(rel, 0) != baseline.get(rel, 0)
+    )
     rule_5(root, faults)
     return faults, sum(baseline.values())
 
@@ -324,10 +354,11 @@ def self_test() -> list[str]:
     """Return the faults of the self test (R6): one pass and three failing changes."""
     out = []
     # A cfg_attr may contain several lint directives, including nested cfg_attr.
-    sample = ('#[cfg_attr(any(), expect(dead_code, reason = "x"), '
-              'cfg_attr(all(), allow(unused_imports)))]')
-    if attributes(sample) != [("expect", 'dead_code, reason = "x"'),
-                              ("allow", "unused_imports")]:
+    sample = (
+        '#[cfg_attr(any(), expect(dead_code, reason = "x"), '
+        "cfg_attr(all(), allow(unused_imports)))]"
+    )
+    if attributes(sample) != [("expect", 'dead_code, reason = "x"'), ("allow", "unused_imports")]:
         out.append("self-test: multiple cfg_attr lint directives are not found")
     quoted = '#![expect(dead_code, reason = "closing ) ] and , allow(unused)")]'
     if attributes(quoted) != [("expect", 'dead_code, reason = "closing ) ] and , allow(unused)"')]:
@@ -343,18 +374,30 @@ def self_test() -> list[str]:
         lib, cargo = copy / "src" / "lib.rs", copy / "Cargo.toml"
         changes = [
             (lib, lambda t: t + "\n#[allow(dead_code)]\nconst _X: u8 = 0;\n", "an allow"),
-            (cargo, lambda t: t.replace('pedantic = { level = "deny"',
-                                        'pedantic = { level = "warn"'), "pedantic set to warn"),
-            (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
-             'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
+            (
+                cargo,
+                lambda t: t.replace('pedantic = { level = "deny"', 'pedantic = { level = "warn"'),
+                "pedantic set to warn",
+            ),
+            (
+                lib,
+                lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nconst _Y: u8 = 0;\n',
+                "an expect that is not in the baseline",
+            ),
         ]
         other = copy / "src" / "float.rs"
         changes += [
-            (other, lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nconst _Z: u8 = 0;\n',
-             "an unsafe_code expect in another file"),
+            (
+                other,
+                lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nconst _Z: u8 = 0;\n',
+                "an unsafe_code expect in another file",
+            ),
             (lib, lambda t: t.replace(DENY, "#![deny(" + "unsafe_code)]"), "the old deny line"),
-            (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(',
-                                      "#[cfg_attr("), "a missing simd cfg"),
+            (
+                lib,
+                lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(', "#[cfg_attr("),
+                "a missing simd cfg",
+            ),
             (lib, lambda t: t.replace(DENY + "\n", ""), "a missing deny line"),
         ]
         for path, change, what in changes:

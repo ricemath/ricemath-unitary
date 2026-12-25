@@ -1,4 +1,5 @@
 """Generate the CNOT count and perfect-entangler rows, independently of the Rust code."""
+
 import argparse
 import itertools as it
 import pathlib
@@ -12,24 +13,41 @@ import formulas as f
 
 mp, Q = f.mp, f.mp.pi / 4
 FACE = mp.mpf("1e-6")  # |margin| below this: a named point on a face, up to input rounding
-NAMED = {"I": (0, 0, 0), "CNOT": (Q, 0, 0), "CZ": (Q, 0, 0), "SWAP": (Q, Q, Q),
-         "iSWAP": (Q, Q, 0), "sqrtSWAP": (Q/2, Q/2, Q/2), "B": (Q, Q/2, 0), "DCNOT": (Q, Q, 0)}
-H = (1+1j)/2
+NAMED = {
+    "I": (0, 0, 0),
+    "CNOT": (Q, 0, 0),
+    "CZ": (Q, 0, 0),
+    "SWAP": (Q, Q, Q),
+    "iSWAP": (Q, Q, 0),
+    "sqrtSWAP": (Q / 2, Q / 2, Q / 2),
+    "B": (Q, Q / 2, 0),
+    "DCNOT": (Q, Q, 0),
+}
+H = (1 + 1j) / 2
+
 
 def permutation(*p: int) -> list:
     """Return the matrix with a one in column p[i] of row i."""
     return [[int(k == j) for k in range(4)] for j in p]
 
-GATES = {"I": permutation(0, 1, 2, 3), "CNOT": permutation(0, 1, 3, 2),
-         "SWAP": permutation(0, 2, 1, 3), "DCNOT": permutation(0, 2, 3, 1),
-         "CZ": [*permutation(0, 1, 2)[:3], [0, 0, 0, -1]], "B": f.g_can(Q, Q/2, mp.mpf(0)),
-         "iSWAP": [[1, 0, 0, 0], [0, 0, 1j, 0], [0, 1j, 0, 0], [0, 0, 0, 1]],
-         "sqrtSWAP": [[1, 0, 0, 0], [0, H, 1-H, 0], [0, 1-H, H, 0], [0, 0, 0, 1]]}
+
+GATES = {
+    "I": permutation(0, 1, 2, 3),
+    "CNOT": permutation(0, 1, 3, 2),
+    "SWAP": permutation(0, 2, 1, 3),
+    "DCNOT": permutation(0, 2, 3, 1),
+    "CZ": [*permutation(0, 1, 2)[:3], [0, 0, 0, -1]],
+    "B": f.g_can(Q, Q / 2, mp.mpf(0)),
+    "iSWAP": [[1, 0, 0, 0], [0, 0, 1j, 0], [0, 1j, 0, 0], [0, 0, 0, 1]],
+    "sqrtSWAP": [[1, 0, 0, 0], [0, H, 1 - H, 0], [0, 1 - H, H, 0], [0, 0, 0, 1]],
+}
+
 
 def margin_of(angles: list) -> mp.mpf:
     """Return pi minus the largest gap of the angles on the circle."""
     s = sorted(mp.atan2(mp.sin(t), mp.cos(t)) for t in angles)
-    return mp.pi - max([*(q - p for p, q in it.pairwise(s)), s[0] + 2*mp.pi - s[-1]])
+    return mp.pi - max([*(q - p for p, q in it.pairwise(s)), s[0] + 2 * mp.pi - s[-1]])
+
 
 def hull_distance(points: list) -> mp.mpf:
     """Route S: the distance of 0 to the convex hull (0 inside a triangle, else to an edge)."""
@@ -38,8 +56,11 @@ def hull_distance(points: list) -> mp.mpf:
         if min(s) > FACE or max(s) < -FACE:
             return mp.mpf(0)
     edges = ((p, q - p) for p, q in it.combinations_with_replacement(points, 2))
-    return min(abs(p + (0 if d == 0 else min(1, max(0, -mp.re(mp.conj(d)*p) / abs(d)**2))) * d)
-               for p, d in edges)
+    return min(
+        abs(p + (0 if d == 0 else min(1, max(0, -mp.re(mp.conj(d) * p) / abs(d) ** 2))) * d)
+        for p, d in edges
+    )
+
 
 def count(c: list, tol: mp.mpf, quarter: mp.mpf) -> int:
     """Route O of the count rules."""
@@ -48,6 +69,7 @@ def count(c: list, tol: mp.mpf, quarter: mp.mpf) -> int:
     if all(abs(x) <= tol for x in (c[0] - quarter, c[1], c[2])):
         return 1
     return 2 if abs(c[2]) <= tol else 3
+
 
 def count_invariants(g: list, thr: float) -> int:
     """Routes S and X: the count from the Makhlin invariants [re G1, im G1, G2]."""
@@ -58,23 +80,29 @@ def count_invariants(g: list, thr: float) -> int:
         return 1
     return 2 if abs(g1.imag) <= thr and g1.real >= -thr else 3
 
+
 def eig_x(u: np.ndarray) -> tuple:
     """Route X: numpy eigvals of U_B^T U_B (determinant 1); also its invariants."""
     u, _ = f.scipy.linalg.polar(u)
     q = np.array(f.P_MAGIC) / np.sqrt(2)
     y = q.conj().T @ (u / np.linalg.det(u) ** 0.25) @ q
     eig = np.linalg.eigvals(y.T @ y)
-    t, t2 = eig.sum(), (eig ** 2).sum()
+    t, t2 = eig.sum(), (eig**2).sum()
     g1, g2 = t * t / 16, (t * t - t2) / 4
     return eig, [g1.real, g1.imag, g2.real]
+
 
 def points() -> list:
     """Return (case, c): named points, points 1e-6 from the entangler faces, random points."""
     out, d = [(n, [mp.mpf(x) for x in c]) for n, c in NAMED.items()], mp.mpf("1e-6")
-    out += [("face_sum01", [mp.mpf(a), Q - a + s*d, mp.mpf(c)])
-            for a, c, s in it.product((0.5, 0.65), (0.1, -0.12), (1, -1))]
-    out += [("face_sum12", [mp.mpf(b + 0.1), mp.mpf(b), m * (Q - b + s*d)])
-            for b, m, s in it.product((0.45, 0.6), (1, -1), (1, -1))]
+    out += [
+        ("face_sum01", [mp.mpf(a), Q - a + s * d, mp.mpf(c)])
+        for a, c, s in it.product((0.5, 0.65), (0.1, -0.12), (1, -1))
+    ]
+    out += [
+        ("face_sum12", [mp.mpf(b + 0.1), mp.mpf(b), m * (Q - b + s * d)])
+        for b, m, s in it.product((0.45, 0.6), (1, -1), (1, -1))
+    ]
     rng = np.random.default_rng(733)
     for i in range(24):
         a = rng.uniform(0.15, 0.73)
@@ -82,6 +110,7 @@ def points() -> list:
         c = 0 if i % 3 == 0 else rng.uniform(0.03, b) * rng.choice((-1, 1))
         out.append(("random", [mp.mpf(a), mp.mpf(b), mp.mpf(float(c))]))
     return out
+
 
 def matrices() -> list:
     """Return (case, matrix): named gates and local * Can(c) * local."""
@@ -91,8 +120,11 @@ def matrices() -> list:
     def local() -> list:
         return f.kron(*(f.g_u3(*map(mp.mpf, rng.uniform(-3, 3, 3).tolist())) for _ in range(2)))
 
-    return out + [(name, f.mul(local(), f.mul(f.g_can(*c), local())))
-                  for name, c in points()[-24:] + points()[8:16]]
+    return out + [
+        (name, f.mul(local(), f.mul(f.g_can(*c), local())))
+        for name, c in points()[-24:] + points()[8:16]
+    ]
+
 
 def row(fn: str, case: str, args: list, tol: str, results: tuple) -> tuple:
     """Return a value row; results are (route O, route X), which must agree."""
@@ -100,9 +132,11 @@ def row(fn: str, case: str, args: list, tol: str, results: tuple) -> tuple:
     assert o == x, (fn, case, args, tol, o, x)
     return (fn, case, join(args), tol, "-", str(o), "1", "32", str(x))
 
+
 def join(vals: list) -> str:
     """Join numbers with ';'."""
     return ";".join(repr(float(v)) for v in vals)
+
 
 def rows_of(dtype: type) -> list:
     """Return the rows of one table, with the three routes checked against each other."""
@@ -112,7 +146,7 @@ def rows_of(dtype: type) -> list:
         c = [float(dtype(float(v))) for v in point]
         mc = [mp.mpf(v) for v in c]
         assert Q + FACE > mc[0] >= mc[1] >= abs(mc[2]), (case, c)
-        a, b, d = (2*v for v in mc)
+        a, b, d = (2 * v for v in mc)
         angles = [a - b + d, a + b - d, -a - b - d, -a + b + d]
         exact = f.makhlin_weyl(mc)
         eig, inv = eig_x(np.array(f.g_can(*mc), dtype=complex))
@@ -142,18 +176,29 @@ def rows_of(dtype: type) -> list:
         out.append(row("cnot_count", case, args, repr(tol), results))
     return out
 
+
 def error_rows(dtype: type) -> list:
     """Return the error rows."""
     q, nan, inf = float(np.pi / 4), float("nan"), float("inf")
-    bad_c = ([nan, 0, 0], [inf, 0, 0], [q + 8192*float(np.finfo(dtype).eps), 0, 0],
-             [0.2, 0.3, 0], [0.3, 0.2, -0.25], [0.3, -0.1, 0])
+    bad_c = (
+        [nan, 0, 0],
+        [inf, 0, 0],
+        [q + 8192 * float(np.finfo(dtype).eps), 0, 0],
+        [0.2, 0.3, 0],
+        [0.3, 0.2, -0.25],
+        [0.3, -0.1, 0],
+    )
     identity, good = f.flat(f.eye(4)), [0.3, 0.2, 0.1]
-    rows = [(fn, join(c), t, "c") for c in bad_c
-            for fn, t in (("cnot_count_from_weyl", "0.0"), ("is_perfect_entangler", "-"))]
+    rows = [
+        (fn, join(c), t, "c")
+        for c in bad_c
+        for fn, t in (("cnot_count_from_weyl", "0.0"), ("is_perfect_entangler", "-"))
+    ]
     rows += [("cnot_count", join([v, *identity[1:]]), "0.0", "u") for v in (nan, 1.01)]
     tols = it.product((-1e-9, nan, inf), (("cnot_count_from_weyl", good), ("cnot_count", identity)))
     rows += [(fn, join(a), repr(t), "tol") for t, (fn, a) in tols]
     return [(fn, "error", a, t, "InvalidInput:" + n, "-", "-", "-", "-") for fn, a, t, n in rows]
+
 
 def main() -> None:
     """Write both tables."""
@@ -162,13 +207,18 @@ def main() -> None:
     date = parser.parse_args().date
     root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [(f"# generator: tools/oracle/gen_weyl_class.py v1; date {date}; python "
-                  f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; "
-                  f"scipy {f.scipy.__version__}; {mp.mp.dps} digits; eps {np.finfo(dtype).eps}."),
-                 "# args: c0;c1;c2 or row-major re;im matrix. o: exact count or 0/1 (k unused).",
-                 "function\tcase\targs\ttol\terror\to\tscale\tk\tx"]
+        lines = [
+            (
+                f"# generator: tools/oracle/gen_weyl_class.py v1; date {date}; python "
+                f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; "
+                f"scipy {f.scipy.__version__}; {mp.mp.dps} digits; eps {np.finfo(dtype).eps}."
+            ),
+            "# args: c0;c1;c2 or row-major re;im matrix. o: exact count or 0/1 (k unused).",
+            "function\tcase\targs\ttol\terror\to\tscale\tk\tx",
+        ]
         lines.extend("\t".join(r) for r in rows_of(dtype) + error_rows(dtype))
-        (root / f"weyl_class{suffix}.tsv").write_text("\n".join(lines)+"\n", encoding="utf-8")
+        (root / f"weyl_class{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
 
 if __name__ == "__main__":
     main()

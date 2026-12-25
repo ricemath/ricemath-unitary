@@ -13,10 +13,36 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["gates", "special", "symunitary", "chamber", "overlap", "euler_zyz", "euler_zxz", "weyl",
-           "invariants", "fidelity", "distance", "local", "kak"]
-KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
-        "formula", "range_note", "citations", "validation", "types"]
+MODULES = [
+    "gates",
+    "special",
+    "symunitary",
+    "chamber",
+    "overlap",
+    "euler_zyz",
+    "euler_zxz",
+    "weyl",
+    "invariants",
+    "fidelity",
+    "distance",
+    "local",
+    "kak",
+]
+KEYS = [
+    "name",
+    "module",
+    "status",
+    "row",
+    "functions",
+    "signatures",
+    "summary",
+    "fixture",
+    "formula",
+    "range_note",
+    "citations",
+    "validation",
+    "types",
+]
 READ = {"direct", "via", "none"}
 
 
@@ -25,8 +51,11 @@ def keys_of(fixture_file: str) -> set[str] | None:
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
         return None
-    return {line.split("\t", 1)[0] for line in path.read_text(encoding="utf-8").splitlines()
-            if not line.startswith("#")}
+    return {
+        line.split("\t", 1)[0]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    }
 
 
 def module_functions(errors: list[str]) -> dict[str, str]:
@@ -73,8 +102,9 @@ def check_text(where: str, text: str, errors: list[str]) -> None:
         errors.append(f"{where}: needs the routes O, X and P, each with a test")
 
 
-def check_status(where: str, top: dict[str, str], listed: list[str], fns: dict[str, str],
-                 errors: list[str]) -> None:
+def check_status(
+    where: str, top: dict[str, str], listed: list[str], fns: dict[str, str], errors: list[str]
+) -> None:
     """Check that the status matches the functions that exist."""
     mod, status = top["module"], top["status"]
     exist = [fns.get(f) == mod for f in listed]
@@ -83,16 +113,19 @@ def check_status(where: str, top: dict[str, str], listed: list[str], fns: dict[s
     elif any(exist) and not all(exist):
         errors.append(f"{where}: only some of {listed} exist in src/{mod}.rs")
     elif all(exist) != (status == "implemented"):
-        errors.append(f"{where}: status {status}, but the functions in src/{mod}.rs exist:"
-                      f" {all(exist)}")
+        errors.append(
+            f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}"
+        )
     elif status == "implemented":
         tests = set(re.findall(r"^\s+test:\s*(\S+)", top["_text"], re.MULTILINE))
-        errors.extend(f"{where}: test file {t} missing" for t in sorted(tests)
-                      if not (ROOT / t).is_file())
+        errors.extend(
+            f"{where}: test file {t} missing" for t in sorted(tests) if not (ROOT / t).is_file()
+        )
 
 
-def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str],
-               errors: list[str]) -> set[str]:
+def check_spec(
+    spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str], errors: list[str]
+) -> set[str]:
     """Check one spec file; record its functions in owner; return its fixture functions."""
     text = spec.read_text(encoding="utf-8")
     top = dict(re.findall(r"^(\w+):\s*(.*)$", text, re.MULTILINE))
@@ -129,16 +162,22 @@ def main() -> int:
     specs = sorted((ROOT / "spec").glob("*.yaml"))
     for spec in specs:
         fixture_functions |= check_spec(spec, fns, owner, errors)
-    errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items()
-               if n not in owner]
-    errors += [f"tests/fixtures: function {n} is in no spec"
-               for n in sorted(fixture_functions - {"function"}) if n not in owner]
+    errors += [
+        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+    ]
+    errors += [
+        f"tests/fixtures: function {n} is in no spec"
+        for n in sorted(fixture_functions - {"function"})
+        if n not in owner
+    ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
     if errors:
         return 1
-    print(f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented,"
-          " all consistent")
+    print(
+        f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented,"
+        " all consistent"
+    )
     return 0
 
 

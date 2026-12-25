@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Write python/pyo3/src/keep.rs from the C header, or check that it lists every exported function.
 

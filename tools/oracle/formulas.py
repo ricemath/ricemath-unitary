@@ -39,7 +39,7 @@ class OracleError(Exception):
 def to_mat(vals: list, n: int) -> list:
     """Return an n x n complex matrix from re, im pairs in row-major order."""
     z = [mp.mpc(vals[2 * k], vals[2 * k + 1]) for k in range(n * n)]
-    return [z[i * n:(i + 1) * n] for i in range(n)]
+    return [z[i * n : (i + 1) * n] for i in range(n)]
 
 
 def flat(m: list) -> list:
@@ -90,8 +90,11 @@ def defect(a: list) -> mp.mpf:
     """Return the largest real or imaginary part, in magnitude, of U^dagger U - I."""
     g = mul(adj(a), a)
     n = len(a)
-    return max(max(abs(mp.re(g[i][j] - (1 if i == j else 0))),
-                   abs(mp.im(g[i][j] - (1 if i == j else 0)))) for i in range(n) for j in range(n))
+    return max(
+        max(abs(mp.re(g[i][j] - (1 if i == j else 0))), abs(mp.im(g[i][j] - (1 if i == j else 0))))
+        for i in range(n)
+        for j in range(n)
+    )
 
 
 def check_finite(name: str, vals: list) -> None:
@@ -194,8 +197,11 @@ def pauli(k: int) -> list:
 
 def kron(a: list, b: list) -> list:
     """Return the Kronecker product: entry (2p + r, 2q + s) is a[p][q] b[r][s]."""
-    return [[mp.mpc(a[p][q]) * mp.mpc(b[r][s]) for q in range(2) for s in range(2)]
-            for p in range(2) for r in range(2)]
+    return [
+        [mp.mpc(a[p][q]) * mp.mpc(b[r][s]) for q in range(2) for s in range(2)]
+        for p in range(2)
+        for r in range(2)
+    ]
 
 
 def g_can(a: mp.mpf, b: mp.mpf, c: mp.mpf) -> list:
@@ -407,8 +413,9 @@ def kron_mags(u: list, route: str = "O") -> list:
     """
     x = polar(u)
     mx = max(abs(z) for row in x for z in row)
-    i, j = next((i, j) for i in range(4) for j in range(4)
-                if abs(x[i][j]) >= mx * mp.mpf("0.99609375"))
+    i, j = next(
+        (i, j) for i in range(4) for j in range(4) if abs(x[i][j]) >= mx * mp.mpf("0.99609375")
+    )
     p, r, q, s = i // 2, i % 2, j // 2, j % 2
     a = [[x[2 * pp + r][2 * qq + s] for qq in range(2)] for pp in range(2)]
     b = [[x[2 * p + rr][2 * q + ss] for ss in range(2)] for rr in range(2)]
@@ -416,8 +423,12 @@ def kron_mags(u: list, route: str = "O") -> list:
         msg = "NoValue"
         raise OracleError(msg)
     if route == "S":
-        return [blk(x, 0, 0, first=True), blk(x, 0, 1, first=True),
-                blk(x, 0, 0, first=False), blk(x, 0, 1, first=False)]
+        return [
+            blk(x, 0, 0, first=True),
+            blk(x, 0, 1, first=True),
+            blk(x, 0, 0, first=False),
+            blk(x, 0, 1, first=False),
+        ]
     out = []
     for m in (a, b):
         z = mp.sqrt(abs(det2(m)))
@@ -457,8 +468,11 @@ def is_local(x: list, a: list, b: list) -> bool:
     i, j = max(((i, j) for i in range(4) for j in range(4)), key=lambda p: abs(k[p[0]][p[1]]))
     w = x[i][j] / k[i][j]
     w = w / abs(w)
-    res = max(max(abs(mp.re(x[ii][jj] - w * k[ii][jj])), abs(mp.im(x[ii][jj] - w * k[ii][jj])))
-              for ii in range(4) for jj in range(4))
+    res = max(
+        max(abs(mp.re(x[ii][jj] - w * k[ii][jj])), abs(mp.im(x[ii][jj] - w * k[ii][jj])))
+        for ii in range(4)
+        for jj in range(4)
+    )
     return res <= UNITARY_TOL
 
 
@@ -497,8 +511,11 @@ def euler(fn: str, args: list, route: str = "O") -> list:
         m = arg(mz) if v10 != 0 else mp.mpf(0)
     else:
         h = mp.sqrt(abs(u[1][0]) ** 2 + abs(u[0][0]) ** 2)
-        theta = 2 * mp.asin(abs(u[1][0]) / h) if abs(u[1][0]) <= abs(u[0][0]) else \
-            PI - 2 * mp.asin(abs(u[0][0]) / h)
+        theta = (
+            2 * mp.asin(abs(u[1][0]) / h)
+            if abs(u[1][0]) <= abs(u[0][0])
+            else PI - 2 * mp.asin(abs(u[0][0]) / h)
+        )
         p = mp.im(mp.log(v11)) if v11 != 0 else mp.mpf(0)
         mz = 1j * v10 if fn == "zxz_angles" else v10
         m = mp.im(mp.log(mz)) if v10 != 0 else mp.mpf(0)
@@ -535,7 +552,7 @@ def slice_args(d: int, args: list, names: tuple) -> list:
     n = 2 * d * d
     mats = []
     for k, name in enumerate(names):
-        vals = args[k * n:(k + 1) * n]
+        vals = args[k * n : (k + 1) * n]
         if len(vals) != n:
             msg = "InvalidInput"
             raise OracleError(msg, name)
@@ -551,8 +568,13 @@ def o_slice(fn: str, d: int, args: list, route: str = "O") -> list:
         if route == "S":
             g = mp.matrix(to_mat(vals, d))
             e = g.H * g - mp.eye(d)
-            return [max(max(abs(mp.re(e[i, j])), abs(mp.im(e[i, j])))
-                        for i in range(d) for j in range(d))]
+            return [
+                max(
+                    max(abs(mp.re(e[i, j])), abs(mp.im(e[i, j])))
+                    for i in range(d)
+                    for j in range(d)
+                )
+            ]
         return [defect(to_mat(vals, d))]
     names = ("u", "v")
     if not 1 <= d <= 16:
@@ -560,7 +582,7 @@ def o_slice(fn: str, d: int, args: list, route: str = "O") -> list:
         raise OracleError(msg, "d")
     n = 2 * d * d
     for k, name in enumerate(names):
-        vals = args[k * n:(k + 1) * n]
+        vals = args[k * n : (k + 1) * n]
         if len(vals) != n:
             msg = "InvalidInput"
             raise OracleError(msg, name)
@@ -623,8 +645,10 @@ def _x_rot(fn: str, _ints: list, a: list, _eps: float) -> list:
 
 
 def _x_canonical(_fn: str, _ints: list, a: list, _eps: float) -> list:
-    h = sum(c * np.kron(np.array(pauli(k), dtype=complex), np.array(pauli(k), dtype=complex))
-            for c, k in zip(a, (1, 2, 3), strict=True))
+    h = sum(
+        c * np.kron(np.array(pauli(k), dtype=complex), np.array(pauli(k), dtype=complex))
+        for c, k in zip(a, (1, 2, 3), strict=True)
+    )
     return npflat(scipy.linalg.expm(1j * h))
 
 
@@ -659,9 +683,13 @@ def _x_fidelity(fn: str, ints: list, a: list, _eps: float) -> list:
     n = 2 * d * d
     u, v = npm(a[:n], d), npm(a[n:], d)
     t = abs(np.trace(u.conj().T @ v))
-    return [{"process_fidelity": (t / d) ** 2,
-             "average_gate_fidelity": (t * t / d + 1) / (d + 1),
-             "frobenius_distance": float(np.linalg.norm(u - v))}[fn]]
+    return [
+        {
+            "process_fidelity": (t / d) ** 2,
+            "average_gate_fidelity": (t * t / d + 1) / (d + 1),
+            "frobenius_distance": float(np.linalg.norm(u - v)),
+        }[fn]
+    ]
 
 
 _X_ROUTES = {
@@ -671,8 +699,9 @@ _X_ROUTES = {
     "symmetric_unitary_eigen": _x_sym,
     **dict.fromkeys(("weyl_coordinates", "kak_decompose"), _x_weyl),
     "trace_overlap": _x_trace,
-    **dict.fromkeys(("process_fidelity", "average_gate_fidelity", "frobenius_distance"),
-                    _x_fidelity),
+    **dict.fromkeys(
+        ("process_fidelity", "average_gate_fidelity", "frobenius_distance"), _x_fidelity
+    ),
 }
 
 

@@ -30,10 +30,28 @@ X_TOL = 1e-6
 K_FLOOR = 32
 UNITARY_TOL = 2.0**-10
 OPERATOR = "u"
-ANGLES = [("zero", 0.0), ("small", 1e-7), ("generic", 0.3), ("pi2", math.pi / 2),
-          ("pi", math.pi), ("negpi", -math.pi), ("twopi", 2 * math.pi), ("large", 1e3)]
-PAIRS = [(0.0, 0.0), (1e-7, 0.3), (0.3, 1e-7), (math.pi / 2, math.pi), (-math.pi, 0.3),
-         (0.3, -math.pi), (2 * math.pi, 0.0), (1e3, 1e3), (0.5, 1.25), (-1.25, 3.0)]
+ANGLES = [
+    ("zero", 0.0),
+    ("small", 1e-7),
+    ("generic", 0.3),
+    ("pi2", math.pi / 2),
+    ("pi", math.pi),
+    ("negpi", -math.pi),
+    ("twopi", 2 * math.pi),
+    ("large", 1e3),
+]
+PAIRS = [
+    (0.0, 0.0),
+    (1e-7, 0.3),
+    (0.3, 1e-7),
+    (math.pi / 2, math.pi),
+    (-math.pi, 0.3),
+    (0.3, -math.pi),
+    (2 * math.pi, 0.0),
+    (1e3, 1e3),
+    (0.5, 1.25),
+    (-1.25, 3.0),
+]
 SIGMA = {"x": [[0, 1], [1, 0]], "y": [[0, -1j], [1j, 0]], "z": [[1, 0], [0, -1]]}
 
 
@@ -98,8 +116,9 @@ def oracle(fn: str, a: list, route: str) -> list:
         m[1, 1] = m[2, 2] = c
         m[1, 2] = m[2, 1] = -1j * s
         return flat(m)
-    u = mpm([[complex(a[0], a[1]), complex(a[2], a[3])],
-             [complex(a[4], a[5]), complex(a[6], a[7])]])
+    u = mpm(
+        [[complex(a[0], a[1]), complex(a[2], a[3])], [complex(a[4], a[5]), complex(a[6], a[7])]]
+    )
     p0, p1 = mpm([[1, 0], [0, 0]]), mpm([[0, 0], [0, 1]])
     return flat(mkron(p0, mp.eye(2)) + mkron(p1, u))
 
@@ -118,8 +137,9 @@ def x_route(fn: str, a: list) -> list:
         m[1:3, 1:3] = blk
         m[3, 3] = np.exp(-1j * a[1])
         return flat_np(m)
-    u = np.array([[complex(a[0], a[1]), complex(a[2], a[3])],
-                  [complex(a[4], a[5]), complex(a[6], a[7])]])
+    u = np.array(
+        [[complex(a[0], a[1]), complex(a[2], a[3])], [complex(a[4], a[5]), complex(a[6], a[7])]]
+    )
     return flat_np(np.kron(np.diag([1, 0]), np.eye(2)) + np.kron(np.diag([0, 1]), u))
 
 
@@ -207,11 +227,15 @@ def cases() -> list:
         rows += [(fn, c, [r32(v)], "-") for c, v in ANGLES]
         rows += [(fn, "error", [float(v)], f"InvalidInput:{name}") for v in ("nan", "inf")]
     rows += [("fsim", "pair", [r32(p), r32(q)], "-") for p, q in PAIRS]
-    rows += [("fsim", "error", [float("nan"), 0.0], "InvalidInput:theta"),
-             ("fsim", "error", [0.0, float("inf")], "InvalidInput:phi")]
+    rows += [
+        ("fsim", "error", [float("nan"), 0.0], "InvalidInput:theta"),
+        ("fsim", "error", [0.0, float("inf")], "InvalidInput:phi"),
+    ]
     rows += [("controlled", c, v, "-") for c, v in controlled_inputs()]
-    rows += [("controlled", "error", [float("nan")] + [0.0] * 7, "InvalidInput:u"),
-             ("controlled", "error", [2.0, 0, 0, 0, 0, 0, 2.0, 0], "InvalidInput:u")]
+    rows += [
+        ("controlled", "error", [float("nan")] + [0.0] * 7, "InvalidInput:u"),
+        ("controlled", "error", [2.0, 0, 0, 0, 0, 0, 2.0, 0], "InvalidInput:u"),
+    ]
     return rows
 
 
@@ -262,8 +286,9 @@ def line_of(ty: str, row: tuple, v: tuple | None, k: int) -> str:
     xt = "-"
     if xv and max(abs(p - q) for p, q in zip(xv, of, strict=True)) <= X_TOL * sc:
         xt = ";".join(fmt(w) for w in xv)
-    return "\t".join([fn, "-", case, "-", args, "-", ";".join(fmt(w) for w in of), fmt(sc),
-                      str(k), xt])
+    return "\t".join(
+        [fn, "-", case, "-", args, "-", ";".join(fmt(w) for w in of), fmt(sc), str(k), xt]
+    )
 
 
 def build(ty: str, rows: list) -> list:
@@ -273,30 +298,46 @@ def build(ty: str, rows: list) -> list:
     for row, v in done:
         if v:
             kmax[row[:2]] = max(kmax.get(row[:2], 0.0), v[2])
-    return [line_of(ty, row, v, max(K_FLOOR, pow2_at_least(8 * kmax.get(row[:2], 0.0))))
-            for row, v in done]
+    return [
+        line_of(ty, row, v, max(K_FLOOR, pow2_at_least(8 * kmax.get(row[:2], 0.0))))
+        for row, v in done
+    ]
 
 
 def header(ty: str, n: int, date: str) -> list:
     """Return the header lines (the rules are those of tests/fixtures/values.tsv)."""
     eps = "2^-52" if ty == "f64" else "2^-23"
     return [
-        (f"# generator: tools/oracle/gen_gates2.py 1.0; python {platform.python_version()};"
-         f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__};"
-         f" date {date}"),
+        (
+            f"# generator: tools/oracle/gen_gates2.py 1.0; python {platform.python_version()};"
+            f" mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__};"
+            f" date {date}"
+        ),
         f"# file: {ty} values of the two-qubit parametric gates; {n} rows; eps = {eps}",
-        ("# inputs: every argument is an f32 value (both files hold the same inputs); route O: "
-         "mpmath at 60 digits of the closed forms; an oracle value is the nearest binary64 value"),
-        ("# columns: ints: '-'; args: the float arguments in the order of the signature, a complex "
-         "matrix as re;im pairs in row-major order; case: the kind of input"),
-        ("# error: '-' (a value) or InvalidInput:<name>; o: the oracle values (';' between them; "
-         "a complex matrix as re;im pairs)"),
-        ("# route O check: max over i of |y_i - o_i| <= k * eps * scale. scale: max(1, max |o_i|,"
-         " max |arg|)"),
-        ("# k: the smallest power of two >= 8 * (largest error of the float mirror of the stated "
-         "method in this type, in units of eps * scale) per function and case, at least 32"),
-        (f"# x (route X): numpy and scipy in float64 ('-': none, or dropped: farther than {X_TOL} "
-         "* scale from o); check max |y_i - x_i| <= k * eps * scale + max |x_i - o_i|"),
+        (
+            "# inputs: every argument is an f32 value (both files hold the same inputs); route O: "
+            "mpmath at 60 digits of the closed forms; an oracle value is the nearest binary64 value"
+        ),
+        (
+            "# columns: ints: '-'; args: the float arguments in the order of the signature, a complex "
+            "matrix as re;im pairs in row-major order; case: the kind of input"
+        ),
+        (
+            "# error: '-' (a value) or InvalidInput:<name>; o: the oracle values (';' between them; "
+            "a complex matrix as re;im pairs)"
+        ),
+        (
+            "# route O check: max over i of |y_i - o_i| <= k * eps * scale. scale: max(1, max |o_i|,"
+            " max |arg|)"
+        ),
+        (
+            "# k: the smallest power of two >= 8 * (largest error of the float mirror of the stated "
+            "method in this type, in units of eps * scale) per function and case, at least 32"
+        ),
+        (
+            f"# x (route X): numpy and scipy in float64 ('-': none, or dropped: farther than {X_TOL} "
+            "* scale from o); check max |y_i - x_i| <= k * eps * scale + max |x_i - o_i|"
+        ),
     ]
 
 

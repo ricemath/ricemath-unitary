@@ -158,9 +158,7 @@ class Gen:
                         noise = 1e-6 * self.rng.standard_normal((d, d))
                         w, _, vh = np.linalg.svd(u * np.exp(1j * 0.7) + noise)
                         v = w @ vh  # nearest unitary: keeps the phase relation
-                    self.emit(
-                        fn, (d,), flat(u) + flat(v), lambda a, fn=fn, d=d: sl(fn, d, a)
-                    )
+                    self.emit(fn, (d,), flat(u) + flat(v), lambda a, fn=fn, d=d: sl(fn, d, a))
             for fn in ("trace_overlap", "unitarity_defect"):
                 for _ in range(10):
                     u, v = self.haar(d), self.haar(d)
@@ -435,9 +433,7 @@ def extension_values(modules: dict, fn: str, a: list, dtype: type) -> tuple:
         o = f.oracle(fn, a, "O")
         y = f.mirror(fn, a, dtype)
         scale = max(1, *map(abs, a), *map(abs, o))
-        units = max(abs(float(v) - float(w)) for v, w in zip(o, y, strict=True)) / (
-            eps * scale
-        )
+        units = max(abs(float(v) - float(w)) for v, w in zip(o, y, strict=True)) / (eps * scale)
         return o, scale, max(32, 2 ** math.ceil(math.log2(max(1, 8 * units))))
     for group in ("diamond", "ent_power", "operator_schmidt", "synthesis"):
         if fn in EXTENSIONS[group]:
@@ -467,9 +463,7 @@ def extension_special(modules: dict, fn: str, a: list, dtype: type) -> tuple:
         v = [
             p / (2 if fn == "xzx_angles" else 4)
             for p in formulas.flat(
-                formulas.mul(
-                    w, formulas.mul(formulas.check_unitary("u", a, 2), formulas.adj(w))
-                )
+                formulas.mul(w, formulas.mul(formulas.check_unitary("u", a, 2), formulas.adj(w)))
             )
         ]
         o = formulas.euler("zxz_angles", v)
@@ -478,9 +472,7 @@ def extension_special(modules: dict, fn: str, a: list, dtype: type) -> tuple:
         module = modules["euler_sx"]
         o = module.convert(formulas.euler("u3_angles", a), fn[:3], +mp.pi)
         mirror = importlib.import_module("mirror")
-        y = module.convert(
-            mirror.euler(mirror.M(dtype), "u3_angles", a), fn[:3], dtype(np.pi)
-        )
+        y = module.convert(mirror.euler(mirror.M(dtype), "u3_angles", a), fn[:3], dtype(np.pi))
     elif fn in EXTENSIONS["canonical_fidelity"]:
         u, v = [formulas.g_can_s(*map(mp.mpf, c)) for c in (a[:3], a[3:])]
         product = formulas.mul(formulas.adj(u), v)
@@ -505,28 +497,17 @@ def extension_special(modules: dict, fn: str, a: list, dtype: type) -> tuple:
         return o, max(1, *map(abs, a)), 8192
     else:
         module = modules["weyl_class"]
-        c = (
-            formulas.weyl_of(formulas.to_mat(a[:32], 4), eps)
-            if fn == "cnot_count"
-            else a[:3]
-        )
+        c = formulas.weyl_of(formulas.to_mat(a[:32], 4), eps) if fn == "cnot_count" else a[:3]
         if fn == "is_perfect_entangler":
             x, y, z = [2 * mp.mpf(v) for v in c]
-            o = [
-                int(
-                    module.margin_of([x - y + z, x + y - z, -x - y - z, -x + y + z])
-                    >= 0
-                )
-            ]
+            o = [int(module.margin_of([x - y + z, x + y - z, -x - y - z, -x + y + z]) >= 0)]
         else:
             o = [module.count(c, mp.mpf(a[-1]), mp.mpf(float(dtype(np.pi / 4))))]
         return o, 1, 32
     scale = max(1, *map(abs, a), *(abs(float(v)) for v in o))
     if fn == "canonical_average_gate_infidelity":
         scale = max(abs(float(o[0])), eps)
-    units = max(abs(float(v) - float(w)) for v, w in zip(o, y, strict=True)) / (
-        eps * scale
-    )
+    units = max(abs(float(v) - float(w)) for v, w in zip(o, y, strict=True)) / (eps * scale)
     return o, scale, max(32, 2 ** math.ceil(math.log2(max(1, 8 * units))))
 
 
@@ -538,11 +519,7 @@ def extension_input(formulas: object, rng: object, group: str, fn: str, i: int) 
     qubit = flat(npc(formulas.g_u3(*map(mpmath.mpf, rng.uniform(0.2, 2.7, 3)))))
     a = c
     if group == "gates2":
-        a = (
-            qubit
-            if fn == "controlled"
-            else list(rng.uniform(-3, 3, 2 if fn == "fsim" else 1))
-        )
+        a = qubit if fn == "controlled" else list(rng.uniform(-3, 3, 2 if fn == "fsim" else 1))
     elif group in ("euler_other", "euler_sx"):
         a = qubit
     elif group == "diamond":
@@ -614,9 +591,7 @@ def extensions() -> None:
         ]
     else:
         lines = [metadata + f"; scipy {importlib.import_module('scipy').__version__}"]
-        for path in [
-            ROOT / "tools" / "oracle" / f"gen_{name}.py" for name in EXTENSIONS
-        ]:
+        for path in [ROOT / "tools" / "oracle" / f"gen_{name}.py" for name in EXTENSIONS]:
             lines.append(
                 f"# extension source {path.relative_to(ROOT)} sha256 "
                 f"{hashlib.sha256(path.read_bytes()).hexdigest()}"
@@ -645,9 +620,7 @@ def extensions() -> None:
                         ]
                         lines.append("\t".join(fields))
     source_paths = [ROOT / "tools" / "oracle" / f"gen_{name}.py" for name in EXTENSIONS]
-    source_paths += [
-        ROOT / "tools" / "oracle" / name for name in ("formulas.py", "mirror.py")
-    ]
+    source_paths += [ROOT / "tools" / "oracle" / name for name in ("formulas.py", "mirror.py")]
     for path in source_paths:
         marker = f"# extension source {path.relative_to(ROOT)} sha256 "
         if not any(line.startswith(marker) for line in lines):
