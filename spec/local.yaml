@@ -12,6 +12,7 @@ formula: "blocks of the polar factor through the pivot entry, each scaled to det
 range_note: "u finite and inside the unitarity rule (else InvalidInput u); NoValue when u is not a product within 2^-10"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen2000
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

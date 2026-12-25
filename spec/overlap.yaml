@@ -13,6 +13,7 @@ formula: "defect = max_ij max(|re|, |im|) of (U^dagger U - I)_ij; Tr(U^dagger V)
 range_note: "d in 1..=MAX_DIM (else InvalidInput d); d*d finite entries (else InvalidInput u or v); trace_overlap: the unitarity rule"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen2000
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

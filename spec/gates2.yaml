@@ -17,6 +17,7 @@ formula: "Rpp(t) = cos(t/2) I - i sin(t/2) kron(P, P); CPhase(p) = diag(1, 1, 1,
 range_note: "each angle finite (else InvalidInput theta or phi); controlled: u finite and unitary within the rule C4 (else InvalidInput u)"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read)"
+    work: nielsen2000
     locator: "missing"
     read: none
 validation:

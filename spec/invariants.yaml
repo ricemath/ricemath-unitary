@@ -13,9 +13,11 @@ formula: "G1 = tr(m)^2 / (16 det u), G2 = re((tr(m)^2 - tr(m^2)) / (4 det u)), m
 range_note: "u finite and inside the unitarity rule (else InvalidInput u); c finite (else InvalidInput c)"
 citations:
   - source: "Makhlin, Y., Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations (2002; not read in the seed session)"
+    work: makhlin2002
     locator: "missing"
     read: none
   - source: "Zhang, J., Vala, J., Sastry, S. and Whaley, K. B., Geometric theory of nonlocal two-qubit operations (2003; not read in the seed session)"
+    work: zhang2003
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

@@ -13,6 +13,7 @@ formula: "Delta=e-c; overlap=4(prod cos Delta+i prod sin Delta); Fpro=prod cos^2
 range_note: "Finite c then e, else InvalidInput with argument name; non-finite result gives NoValue. Angles in radians, no chamber restriction. Infidelity scale=max(|o|,eps); other values follow C9. Matrix property bounds: coordinate 32*eps*max(inf,eps), matrix 128*eps*max(matrix_inf,eps); compare their sum."
 citations:
   - source: Nielsen and Chuang
+    work: nielsen2000
     locator: missing
     read: none
 validation:

@@ -17,6 +17,7 @@ formula: "Rk(t) = exp(-i t P / 2); U3 = [[c, -e^(i l) s], [e^(i p) s, e^(i (p + 
 range_note: "each angle finite (else InvalidInput with its name); kron: finite entries (else InvalidInput a or b)"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen2000
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

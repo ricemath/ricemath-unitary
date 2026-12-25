@@ -12,6 +12,7 @@ formula: "u = e^(i phase) Rz(phi) Rx(theta) Rz(lambda); theta = 2 atan2(|u10|, |
 range_note: "u finite and inside the unitarity rule (else InvalidInput u); theta in [0, pi]; phi, lambda, phase in (-pi, pi]"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen2000
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
