@@ -1,7 +1,7 @@
 //! Pointers to every exported C function, written by `tools/gen_keep.py`; do not edit.
 //!
-//! The static below makes the linker keep the C exports of `capi/` in the module file, so
-//! the ctypes layer finds them there when no separate C library is installed.
+//! The static below makes the linker keep the C exports of `capi/` in the module file,
+//! so the ctypes layer finds them there when no separate C library is installed.
 
 use core::sync::atomic::AtomicPtr;
 

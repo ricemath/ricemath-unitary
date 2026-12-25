@@ -33,8 +33,8 @@ def render(names: list[str]) -> str:
     lines = [
         "//! Pointers to every exported C function, written by `tools/gen_keep.py`; do not edit.",
         "//!",
-        "//! The static below makes the linker keep the C exports of `capi/` in the module file, so",
-        "//! the ctypes layer finds them there when no separate C library is installed.",
+        "//! The static below makes the linker keep the C exports of `capi/` in the module file,",
+        "//! so the ctypes layer finds them there when no separate C library is installed.",
         "",
         "use core::sync::atomic::AtomicPtr;",
         "",
@@ -83,7 +83,8 @@ def main() -> int:
         return 1 if errors else 0
     KEEP.write_text(render(header_names(header)), encoding="utf-8")
     if shutil.which("rustfmt"):
-        subprocess.run(["rustfmt", "--edition", "2024", str(KEEP)], check=True)
+        command = ["rustfmt", "--edition", "2024", str(KEEP)]
+        subprocess.run(command, check=True)  # noqa: S603
     return 0
 
 
