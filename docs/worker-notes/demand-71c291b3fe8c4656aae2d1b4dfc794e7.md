@@ -2,3 +2,4 @@
 - Fix: make tool_present helper use std::io::Write to stderr; wrap cc-using tests with tool_present guard; cfg(unix) where needed.
 - Verify: focused cargo test on capi page_examples and tests/tool_present; then the PATH-stripped run.
 - turn3: base already has tool_present helper (io::Write) and guards; checking clippy on capi tests
+- turn4: stripped-PATH workspace test run exit 0, 489 passed, 8 SKIP lines; now clippy workspace
