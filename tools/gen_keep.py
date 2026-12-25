@@ -84,7 +84,7 @@ def main() -> int:
     KEEP.write_text(render(header_names(header)), encoding="utf-8")
     if shutil.which("rustfmt"):
         command = ["rustfmt", "--edition", "2024", str(KEEP)]
-        subprocess.run(command, check=True)
+        subprocess.run(command, check=True)  # noqa: S603
     return 0
 
 
