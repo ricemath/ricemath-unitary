@@ -27,6 +27,12 @@ Each wheel is one abi3 wheel per platform:
 - macOS: x86_64 and arm64.
 - Windows: AMD64.
 
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS and Windows (x86-64 and ARM64) | abi3 wheel for Python 3.11 and later | on PyPI |
+| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel built for 3.14t | built by the workflow, not on PyPI yet |
+
 A wheel has no runtime dependency. You do not need a Rust toolchain to install it.
 Then add this line to your program:
 
@@ -1890,14 +1896,6 @@ The exceptions are `special_unitary` in f64 (64) and `average_gate_infidelity` (
 The Python package gives the same bits as the Rust core for all 738 rows.
 See the [validation report](https://github.com/ricemath/ricemath-unitary/blob/main/docs/validation-report.json)
 and the [Python guide](https://github.com/ricemath/ricemath-unitary/blob/main/docs/python.md), which also tells how the package loads its core.
-
-## Platforms and packages
-
-| Platform | Package | State |
-|---|---|---|
-| Linux, macOS and Windows (x86-64 and ARM64) | abi3 wheel for Python 3.11 and later | on PyPI |
-| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel built for 3.14t | built by the workflow, not on PyPI yet |
 
 ## Release notes
 
