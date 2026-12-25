@@ -13,7 +13,14 @@ Source: [ricemath-unitary on GitHub](https://github.com/ricemath/ricemath-unitar
 
 ## Install
 
-Add the NuGet package. It holds the C library, so nothing else is to install:
+Until then, build it from the source. The package is not on NuGet yet.
+
+1. Build the C library: `cargo build --release -p ricemath-unitary-capi`. The file is `libricemath_unitary_capi.so` on Linux, `libricemath_unitary_capi.dylib` on macOS and `ricemath_unitary_capi.dll` on Windows.
+2. Build the assembly: `dotnet build csharp/src/RiceMath.Unitary.csproj -c Release`.
+3. Add a reference to the project in your own project: `dotnet add reference csharp/src/RiceMath.Unitary.csproj`.
+4. Set the environment variable `RICEMATH_UNITARY_LIB` to the full path of the C library file.
+
+When the package is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.Unitary
@@ -21,14 +28,8 @@ dotnet add package RiceMath.Unitary
 
 The assembly targets `net10.0`. The package has no dependency on another package.
 
-The package holds the C library in `runtimes/<runtime id>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+The package is to hold the C library in `runtimes/<runtime id>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
 `win-arm64` is not in the package: the release workflows do not build that platform yet. On it, build the C library yourself and name the file with `RICEMATH_UNITARY_LIB`.
-
-To build from source instead:
-
-1. Build the C library: `cargo build --release -p ricemath-unitary-capi`. The file is `libricemath_unitary_capi.so` on Linux, `libricemath_unitary_capi.dylib` on macOS and `ricemath_unitary_capi.dll` on Windows.
-2. Build the assembly: `dotnet build csharp/src/RiceMath.Unitary.csproj -c Release`.
-3. Add a reference to `RiceMath.Unitary.dll` (or to the project) in your own project.
 
 The library is found in this order:
 
