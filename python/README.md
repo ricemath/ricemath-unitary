@@ -1891,6 +1891,14 @@ The Python package gives the same bits as the Rust core for all 738 rows.
 See the [validation report](https://github.com/ricemath/ricemath-unitary/blob/main/docs/validation-report.json)
 and the [Python guide](https://github.com/ricemath/ricemath-unitary/blob/main/docs/python.md), which also tells how the package loads its core.
 
+## Platforms and packages
+
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS and Windows (x86-64 and ARM64) | abi3 wheel for Python 3.11 and later | on PyPI |
+| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel built for 3.14t | built by the workflow, not on PyPI yet |
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md) has all the notes.

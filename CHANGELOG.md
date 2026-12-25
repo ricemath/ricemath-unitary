@@ -4,6 +4,7 @@ Release notes for users of `ricemath-unitary`.
 
 ## Unreleased
 
+- Python: a source package that installs with no built C library, and wheels for free-threaded Python 3.14t (feature `free-threaded`). Both are built by `wheels.yml` and are not on PyPI yet.
 - C library: new release archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows. The normal archives stay baseline.
 - Fortran: 29 more routines (Euler angles in five more forms, the gates `rxx`, `ryy`, `rzz`, `fsim` and `controlled`, entangling power, operator entanglement, diamond distance, canonical fidelities, three-CNOT circuit, `synthesize`, mirror gate, CNOT count, perfect entangler test) and a new user page, `fortran/README.md`.
 - COBOL: a user page, `cobol/README.md`, and a test of 30 more functions of the C library against the reference files, with one wrong input for each function that has a check (`cobol/test/functions.cob`). The replay test now also covers `weyl_chamber`.
