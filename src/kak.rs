@@ -1,8 +1,7 @@
 //! The KAK (Cartan) decomposition of a two-qubit operator.
 //!
-//! Status: implemented. Row `KAK-DECOMPOSITION` provides this module and its test file
-//! `tests/kak.rs` (spec `spec/kak.yaml`). It calls `crate::local::kron_factor` (row
-//! `KRON-FACTOR`).
+//! The specification is in spec/kak.yaml and the tests are in tests/kak.rs.
+//! It calls `crate::local::kron_factor`.
 //!
 //! Function (the spec file holds the formula, the input rules, the citations and the routes):
 //!

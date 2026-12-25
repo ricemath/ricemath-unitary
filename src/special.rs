@@ -1,8 +1,8 @@
 //! The special unitary part of a two-qubit operator, and the change to and from the magic
 //! basis.
 //!
-//! Status: implemented in the seed (spec `spec/special.yaml`). The rows `weyl`, `invariants`
-//! and `kak` call these functions.
+//! The specification is in spec/special.yaml and the tests are in tests/special.rs. The
+//! modules weyl, invariants and kak call these functions.
 //!
 //! The magic basis `Q = P / sqrt(2)` has the columns `|00> + |11>`, `i (|01> + |10>)`,
 //! `|01> - |10>` and `i (|00> - |11>)` (each over `sqrt(2)`). In it, `kron(a, b)` with `a`, `b`

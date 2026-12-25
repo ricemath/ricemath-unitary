@@ -1,8 +1,8 @@
 //! The eigen decomposition of a symmetric unitary `4 x 4` matrix: `m = O diag(e^(i phi)) O^T`
 //! with a real orthogonal `O`.
 //!
-//! Status: implemented in the seed (spec `spec/symunitary.yaml`). The rows `weyl` and `kak`
-//! call [`symmetric_unitary_eigen`] for `m = U_B^T U_B` (`U_B` the operator in the magic
+//! The specification is in spec/symunitary.yaml and the tests are in tests/symunitary.rs.
+//! The modules weyl and kak call [`symmetric_unitary_eigen`] for `m = U_B^T U_B` (`U_B` the operator in the magic
 //! basis).
 //!
 //! A symmetric unitary `m = A + i B` has real symmetric parts `A` and `B` that commute, so one

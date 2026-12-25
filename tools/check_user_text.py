@@ -22,13 +22,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# Work notes under docs/ that no page links to: path -> reason. They are not read by this check.
-NOT_LINKED_WORK_NOTES = {
-    "docs/worker-notes": "run notes of the factory; not a page",
-    "docs/mutants": "mutation test output; not a page",
-    "docs/sverif": "verification working notes; not a page",
-    "docs/images": "binary images; not text",
-}
+# Work notes in the scanned pages that no page links to: path -> reason. Empty: none is exempt;
+# the one found (the release checklist) was corrected instead.
+NOT_LINKED_WORK_NOTES = {}
 
 PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
 UNITARY_NAME = re.compile(r"\bUNITARY-[A-Z0-9]")
