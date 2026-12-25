@@ -85,6 +85,11 @@ use crate::types::Mat2;
 ///
 /// - [`phase_invariant_distance`] — ignore global phase.
 /// - [`average_gate_infidelity`](crate::average_gate_infidelity) — measure a dimensionless gate error.
+///
+/// # References
+///
+/// - Method: `docs/methods/distance.md#frobenius_distance`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn frobenius_distance<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -143,6 +148,11 @@ pub fn frobenius_distance<T: Float>(
 ///
 /// - [`frobenius_distance`] — retain global phase differences.
 /// - [`average_gate_infidelity`](crate::average_gate_infidelity) — convert agreement into a gate error.
+///
+/// # References
+///
+/// - Method: `docs/methods/distance.md#phase_invariant_distance`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn phase_invariant_distance<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -186,6 +196,11 @@ pub fn phase_invariant_distance<T: Float>(
 /// # See also
 ///
 /// - [`diamond_distance_one_qubit`] — the same distance for two `2 x 2` operators.
+///
+/// # References
+///
+/// - Method: `docs/methods/distance.md#diamond_distance_from_phases`.
+/// - Watrous, J. (2018), The Theory of Quantum Information; formula; not read.
 pub fn diamond_distance_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> {
     if phases.is_empty() || phases.len() > 16 || phases.iter().any(|p| !p.is_finite()) {
         return Err(invalid("phases", "need 1 to 16 finite phases"));
@@ -245,6 +260,11 @@ pub fn diamond_distance_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> 
 /// # See also
 ///
 /// - [`diamond_distance_from_phases`] — the phase form.
+///
+/// # References
+///
+/// - Method: `docs/methods/distance.md#diamond_distance_one_qubit`.
+/// - Watrous, J. (2018), The Theory of Quantum Information; formula; not read.
 pub fn diamond_distance_one_qubit<T: Float>(u: &Mat2<T>, v: &Mat2<T>) -> Result<T, Error> {
     check_unitary("u", u)?;
     check_unitary("v", v)?;

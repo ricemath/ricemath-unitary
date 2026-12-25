@@ -337,9 +337,14 @@ def readme_line(funcs: dict, works: dict, names: set[str]) -> str:
 def readme_text(root: Path, line: str) -> str:
     """Return README.md with the bibliography line."""
     text = (root / "README.md").read_text(encoding="utf-8").split("\n")
-    text = [x for x in text if not x.startswith("<!-- bib -->")]
+    for n, x in enumerate(text):
+        if x.startswith("<!-- bib -->"):
+            del text[n:n + (2 if text[n + 1:n + 2] == [""] else 1)]
+            break
     k = next((n for n, x in enumerate(text) if x.startswith("# ")), -1)
     text[k + 1:k + 1] = ["", line]
+    if text[k + 3:k + 4] != [""]:
+        text.insert(k + 3, "")
     return "\n".join(text)
 
 
@@ -382,6 +387,8 @@ def run_check(root: Path) -> list[str]:
         if g not in first:
             errors.append(f"{g}: a gap that is not in docs/bibliography/first-gaps.txt (the list only"
                           f" gets shorter; write the entry instead)")
+    if errors:
+        return errors  # the register is wrong: the generated files cannot be compared yet
     for path, text in generated(root, works, funcs, fns).items():
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
             errors.append(f"{path.relative_to(root)}: differs from the generated text; run"

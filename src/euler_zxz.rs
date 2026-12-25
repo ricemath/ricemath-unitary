@@ -46,6 +46,11 @@ use crate::{Complex, Error, EulerAngles, Float, Mat2};
 /// - [`zyz_angles`](crate::zyz_angles) — extract a Z-Y-Z sequence.
 /// - [`u3_angles`](crate::u3_angles) — extract U3 parameters.
 /// - [`rx`](crate::rx) — build the middle X rotation.
+///
+/// # References
+///
+/// - Method: `docs/methods/euler_zxz.md#zxz_angles`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn zxz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     check_unitary("u", u)?;
     Ok(extract_zxz(u))
@@ -106,6 +111,11 @@ fn extract_zxz<T: Float>(u: &Mat2<T>) -> EulerAngles<T> {
 ///
 /// # See also
 /// [`xzx_angles`].
+///
+/// # References
+///
+/// - Method: `docs/methods/euler_zxz.md#xyx_angles`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn xyx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     other_angles(u, 0)
 }
@@ -133,6 +143,11 @@ pub fn xyx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 ///
 /// # See also
 /// [`zxz_angles`].
+///
+/// # References
+///
+/// - Method: `docs/methods/euler_zxz.md#xzx_angles`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn xzx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     other_angles(u, 1)
 }
@@ -158,6 +173,11 @@ pub fn xzx_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 ///
 /// # See also
 /// [`xyx_angles`].
+///
+/// # References
+///
+/// - Method: `docs/methods/euler_zxz.md#yzy_angles`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn yzy_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     other_angles(u, 2)
 }

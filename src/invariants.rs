@@ -92,6 +92,12 @@ use crate::types::Mat4;
 /// - [`makhlin_from_weyl`] — compute the same invariants from coordinates.
 /// - [`weyl_coordinates`](crate::weyl_coordinates) — describe the gate by chamber coordinates.
 /// - [`kak_decompose`](crate::kak_decompose) — recover local factors as well.
+///
+/// # References
+///
+/// - Method: `docs/methods/invariants.md#makhlin_invariants`.
+/// - Makhlin, Y. (2002), Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations; formula; not read.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn makhlin_invariants<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
     check_unitary("u", u)?;
     let y = to_magic(u);
@@ -162,6 +168,12 @@ pub fn makhlin_invariants<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
 /// - [`makhlin_invariants`] — compute the same invariants from a matrix.
 /// - [`canonical_gate`](crate::canonical_gate) — build the corresponding matrix.
 /// - [`weyl_chamber`](crate::weyl_chamber) — reduce eigenvalue phases to chamber coordinates.
+///
+/// # References
+///
+/// - Method: `docs/methods/invariants.md#makhlin_from_weyl`.
+/// - Makhlin, Y. (2002), Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations; formula; not read.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
     for coordinate in c {
         check_finite("c", coordinate)?;
@@ -205,6 +217,12 @@ pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
 /// assert!(p.abs() <= f64::EPSILON);
 /// # Ok::<(), ricemath_unitary::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/invariants.md#entangling_power_from_weyl`.
+/// - Zanardi, P. (2001), Entanglement of quantum evolutions; formula; not read.
+/// - Balakrishnan, S.; Sankaranarayanan, R. (2010), Entangling power and local invariants of two-qubit gates; formula; not read.
 pub fn entangling_power_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
     for x in c {
         check_finite("c", x)?;
@@ -242,6 +260,12 @@ pub fn entangling_power_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
 /// assert!(ricemath_unitary::invariants::entangling_power(&u)?.abs() < 1e-14);
 /// # Ok::<(), ricemath_unitary::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/invariants.md#entangling_power`.
+/// - Zanardi, P. (2001), Entanglement of quantum evolutions; formula; not read.
+/// - Balakrishnan, S.; Sankaranarayanan, R. (2010), Entangling power and local invariants of two-qubit gates; formula; not read.
 pub fn entangling_power<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
     let [re, im, _] = makhlin_invariants(u)?;
     Ok(T::from_f64(2.0 / 9.0) * (T::ONE - re.hypot(im)))
@@ -273,6 +297,13 @@ pub fn entangling_power<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
 /// assert!(ricemath_unitary::invariants::locally_equivalent(&u, &u, 0.0)?);
 /// # Ok::<(), ricemath_unitary::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/invariants.md#locally_equivalent`.
+/// - Makhlin, Y. (2002), Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations; formula; not read.
+/// - Zanardi, P. (2001), Entanglement of quantum evolutions; see-also; not read.
+/// - Balakrishnan, S.; Sankaranarayanan, R. (2010), Entangling power and local invariants of two-qubit gates; see-also; not read.
 pub fn locally_equivalent<T: Float>(u: &Mat4<T>, v: &Mat4<T>, tol: T) -> Result<bool, Error> {
     check_unitary("u", u)?;
     check_unitary("v", v)?;

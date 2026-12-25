@@ -73,6 +73,10 @@ impl core::error::Error for BatchError {}
 /// # See also
 ///
 /// - [`frobenius_distance_batch`]: a batch function that uses the kernel.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::name()
@@ -104,6 +108,10 @@ pub fn batch_kernel() -> &'static str {
 /// # See also
 ///
 /// - [`batch_kernel`]: the name of the kernel in use.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#force_scalar_kernel`.
 #[cfg(feature = "simd")]
 pub fn force_scalar_kernel(on: bool) {
     crate::simd::force_scalar(on);
@@ -188,6 +196,10 @@ fn pairs<T: Float, O>(
 ///
 /// - [`frobenius_distance`]: the scalar function.
 /// - [`trace_overlap_batch`]: the overlap for many pairs.
+///
+/// # References
+///
+/// - Same method as [`frobenius_distance`]; see its references.
 pub fn frobenius_distance_batch<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -232,6 +244,10 @@ pub fn frobenius_distance_batch<T: Float>(
 ///
 /// - [`trace_overlap`]: the scalar function.
 /// - [`frobenius_distance_batch`]: the distance for many pairs.
+///
+/// # References
+///
+/// - Same method as [`trace_overlap`]; see its references.
 pub fn trace_overlap_batch<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -273,6 +289,10 @@ pub fn trace_overlap_batch<T: Float>(
 /// # See also
 ///
 /// - [`kron`]: the scalar function.
+///
+/// # References
+///
+/// - Same method as [`kron`]; see its references.
 pub fn kron_batch<T: Float>(
     a: &[Mat2<T>],
     b: &[Mat2<T>],

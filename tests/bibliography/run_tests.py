@@ -74,7 +74,11 @@ def make(root: Path, funcs: str = FUNCS, gaps: str = "paper\tno source read\n",
     (root / "docs/methods/m.md").write_text(methods)
     (root / "README.md").write_text("# Sample\n\ntext\n")
     w, f, _, _ = bib.load(root)
-    for path, text in bib.generated(root, w, f, bib.public_functions(root)).items():
+    try:
+        files = bib.generated(root, w, f, bib.public_functions(root))
+    except KeyError:  # a sample with a bad ref: the check stops before it compares files
+        return
+    for path, text in files.items():
         path.write_text(text)
 
 

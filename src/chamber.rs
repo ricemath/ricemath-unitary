@@ -189,6 +189,12 @@ fn flip<T: Float>(c: &mut [T; 3], i: usize, j: usize, moves: &mut Moves) {
 /// - [`weyl_coordinates`](crate::weyl_coordinates) — extract coordinates directly from a matrix.
 /// - [`symmetric_unitary_eigen`](crate::symmetric_unitary_eigen) — obtain the eigenvalue phases.
 /// - [`canonical_gate`](crate::canonical_gate) — construct a gate from canonical coordinates.
+///
+/// # References
+///
+/// - Method: `docs/methods/chamber.md#weyl_chamber`.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; formula; not read.
+/// - Tucci, R. R. (2005), An introduction to Cartan's KAK decomposition for QC programmers; algorithm; not read.
 pub fn weyl_chamber<T: Float>(phases: [T; 4]) -> Result<ChamberReduction<T>, Error> {
     for p in phases {
         check_finite("phases", p)?;

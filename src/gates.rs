@@ -67,6 +67,11 @@ fn half<T: Float>(t: T) -> (T, T) {
 /// - [`ry`] — rotate about Y.
 /// - [`rz`] — rotate about Z.
 /// - [`zxz_angles`](crate::zxz_angles) — extract a sequence using X rotations.
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#rx`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     let (c, s) = half(theta);
@@ -112,6 +117,11 @@ pub fn rx<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// - [`rx`] — rotate about X.
 /// - [`rz`] — rotate about Z.
 /// - [`zyz_angles`](crate::zyz_angles) — extract a sequence using Y rotations.
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#ry`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     let (c, s) = half(theta);
@@ -158,6 +168,11 @@ pub fn ry<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 /// - [`rx`] — rotate about X.
 /// - [`ry`] — rotate about Y.
 /// - [`u3`] — build a gate with two outer phases.
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#rz`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     let (c, s) = half(theta);
@@ -205,6 +220,11 @@ pub fn rz<T: Float>(theta: T) -> Result<Mat2<T>, Error> {
 ///
 /// - [`u3_angles`](crate::u3_angles) — extract the parameters and global phase.
 /// - [`ry`] — build a Y rotation without outer phases.
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#u3`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
     check_finite("theta", theta)?;
     check_finite("phi", phi)?;
@@ -258,6 +278,11 @@ pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
 /// - [`kak_decompose`](crate::kak_decompose) — extract canonical and local factors.
 /// - [`weyl_coordinates`](crate::weyl_coordinates) — extract chamber coordinates.
 /// - [`kron`] — combine independent one-qubit operators.
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#canonical_gate`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
     check_finite("a", a)?;
     check_finite("b", b)?;
@@ -323,6 +348,11 @@ pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
 ///
 /// - [`kron_factor`](crate::kron_factor) — recover one-qubit factors.
 /// - [`canonical_gate`] — build a nonlocal two-qubit gate.
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#kron`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn kron<T: Float>(a: &Mat2<T>, b: &Mat2<T>) -> Result<Mat4<T>, Error> {
     check_entries("a", a)?;
     check_entries("b", b)?;
@@ -382,6 +412,11 @@ fn pauli_pair<T: Float>(
 ///
 /// # See also
 /// [`ryy`].
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#rxx`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn rxx<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
     pauli_pair("theta", theta, true, [T::ONE; 4])
 }
@@ -405,6 +440,11 @@ pub fn rxx<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
 ///
 /// # See also
 /// [`rxx`].
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#ryy`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn ryy<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
     pauli_pair("theta", theta, true, [-T::ONE, T::ONE, T::ONE, -T::ONE])
 }
@@ -429,6 +469,11 @@ pub fn ryy<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
 ///
 /// # See also
 /// [`canonical_gate`].
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#rzz`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn rzz<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
     pauli_pair("theta", theta, false, [T::ONE, -T::ONE, -T::ONE, T::ONE])
 }
@@ -452,6 +497,10 @@ pub fn rzz<T: Float>(theta: T) -> Result<Mat4<T>, Error> {
 ///
 /// # See also
 /// [`controlled`].
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#cphase`.
 pub fn cphase<T: Float>(phi: T) -> Result<Mat4<T>, Error> {
     check_finite("phi", phi)?;
     let mut m = [[Complex::zero(); 4]; 4];
@@ -482,6 +531,10 @@ pub fn cphase<T: Float>(phi: T) -> Result<Mat4<T>, Error> {
 ///
 /// # See also
 /// [`cphase`].
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#fsim`.
 pub fn fsim<T: Float>(theta: T, phi: T) -> Result<Mat4<T>, Error> {
     check_finite("theta", theta)?;
     check_finite("phi", phi)?;
@@ -520,6 +573,10 @@ pub fn fsim<T: Float>(theta: T, phi: T) -> Result<Mat4<T>, Error> {
 ///
 /// # See also
 /// [`cphase`].
+///
+/// # References
+///
+/// - Method: `docs/methods/gates.md#controlled`.
 pub fn controlled<T: Float>(u: &Mat2<T>) -> Result<Mat4<T>, Error> {
     check_unitary("u", u)?;
     let mut m = [[Complex::zero(); 4]; 4];

@@ -97,6 +97,13 @@ use crate::types::{ChamberMove, KakDecomposition, Mat2, Mat4, RealMat4};
 /// - [`kron_factor`](crate::kron_factor) — factor a product operator.
 /// - [`canonical_gate`](crate::canonical_gate) — build the nonlocal factor.
 /// - [`kron`] — combine the local factors.
+///
+/// # References
+///
+/// - Method: `docs/methods/kak.md#kak_decompose`.
+/// - Tucci, R. R. (2005), An introduction to Cartan's KAK decomposition for QC programmers; algorithm; not read.
+/// - Vatan, F.; Williams, C. (2004), Optimal quantum circuits for general two-qubit gates; see-also; not read.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn kak_decompose<T: Float>(u: &Mat4<T>) -> Result<KakDecomposition<T>, Error> {
     let (x, g) = crate::special::special_unitary(u)?;
     factor(&x, g).map_err(|_| no_value("KAK decomposition failed"))
@@ -257,6 +264,11 @@ fn conjugate<T: Float>(v: &Mat4<T>, left: &mut Mat4<T>, right: &mut Mat4<T>) {
 ///
 /// # See also
 /// [`three_cnot_circuit`] evaluates the circuit; [`synthesize`] adds local factors.
+///
+/// # References
+///
+/// - Method: `docs/methods/kak.md#three_cnot_angles`.
+/// - Vatan, F.; Williams, C. (2004), Optimal quantum circuits for general two-qubit gates; formula; not read.
 pub fn three_cnot_angles<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
     for v in c {
         crate::error::check_finite("c", v)?;
@@ -290,6 +302,11 @@ pub fn three_cnot_angles<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
 ///
 /// # See also
 /// [`three_cnot_angles`] maps coordinates to rotations; [`synthesize`] handles any unitary.
+///
+/// # References
+///
+/// - Method: `docs/methods/kak.md#three_cnot_circuit`.
+/// - Vatan, F.; Williams, C. (2004), Optimal quantum circuits for general two-qubit gates; formula; not read.
 pub fn three_cnot_circuit<T: Float>(angles: [T; 3]) -> Result<Mat4<T>, Error> {
     for v in angles {
         crate::error::check_finite("angles", v)?;
@@ -338,6 +355,11 @@ pub fn three_cnot_circuit<T: Float>(angles: [T; 3]) -> Result<Mat4<T>, Error> {
 ///
 /// # See also
 /// [`three_cnot_circuit`] evaluates just the canonical circuit.
+///
+/// # References
+///
+/// - Method: `docs/methods/kak.md#synthesize`.
+/// - Vatan, F.; Williams, C. (2004), Optimal quantum circuits for general two-qubit gates; formula; not read.
 pub fn synthesize<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
     let k = kak_decompose(u)?;
     let circuit = three_cnot_circuit(three_cnot_angles(k.c)?)?;
