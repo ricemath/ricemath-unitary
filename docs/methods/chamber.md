@@ -1,6 +1,6 @@
 # Methods: chamber
 
-## Weyl chamber
+## weyl_chamber
 `weyl_chamber(phases)` reduces the four phases `phi_k` of the eigenvalues `e^(i phi_k)` of
 `U_B^T U_B` (`U_B` is a two-qubit operator in the magic basis) to the Weyl chamber
 `pi/4 >= c0 >= c1 >= |c2|`, and lists the steps. Units: radians. Errors: a non-finite phase, and a
