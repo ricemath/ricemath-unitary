@@ -1,4 +1,6 @@
-"""Gate check of the text that users read (standard library only): python3 -I tools/check_user_text.py.
+"""Gate check of the text that users read (standard library only).
+
+Run: python3 -I tools/check_user_text.py
 
 It reads README.md, CHANGELOG.md, */README.md, docs/*.md, docs/pages/, docs/guide/,
 docs/validation/, the citation fields (source, via, read, locator, note) of spec/*.yaml and the
@@ -38,7 +40,8 @@ PAGE_GLOBS = ["README.md", "CHANGELOG.md", "*/README.md", "docs/*.md", "docs/pag
               "docs/guide/**/*", "docs/validation/**/*"]
 
 
-def problems(line):
+def problems(line: str) -> list[str]:
+    """Return the problem names found in one line of text."""
     found = []
     if PLAN_ROW.search(line):
         found.append("`plan row` in user text")
@@ -49,7 +52,8 @@ def problems(line):
     return found
 
 
-def scan_lines(path, lines, out):
+def scan_lines(path: str, lines: list[str], out: list[str]) -> None:
+    """Append a message to out for each problem in lines of a page."""
     fence = False
     for number, line in enumerate(lines, 1):
         if line.lstrip().startswith("```"):
@@ -57,11 +61,11 @@ def scan_lines(path, lines, out):
             continue
         if fence:
             continue
-        for text in problems(line):
-            out.append(f"{path}:{number}: {text}: {line.strip()}")
+        out.extend(f"{path}:{number}: {text}: {line.strip()}" for text in problems(line))
 
 
-def text_of_doc_comment(line):
+def text_of_doc_comment(line: str) -> str | None:
+    """Return the text after a doc-comment marker, or None."""
     stripped = line.lstrip()
     for prefix in ("//!", "///"):
         if stripped.startswith(prefix):
@@ -69,7 +73,8 @@ def text_of_doc_comment(line):
     return None
 
 
-def collect(root):
+def collect(root: pathlib.Path) -> list[pathlib.Path]:
+    """List the page files that are read."""
     files = set()
     for pattern in PAGE_GLOBS:
         for path in root.glob(pattern):
@@ -78,41 +83,46 @@ def collect(root):
     return sorted(files)
 
 
-def is_skipped(rel):
+def is_skipped(rel: str) -> bool:
+    """Tell whether a page path is left out of the scan."""
     if rel.startswith(SKIPPED_PREFIXES):
         return True
     return any(rel.startswith(d + "/") for d in NOT_LINKED_WORK_NOTES)
 
 
-def scan_pages(root, out):
+def scan_pages(root: pathlib.Path, out: list[str]) -> None:
+    """Scan the pages of the repository."""
     for path in collect(root):
         rel = path.relative_to(root).as_posix()
         if not is_skipped(rel):
             scan_lines(rel, path.read_text(encoding="utf-8").splitlines(), out)
 
 
-def scan_specs(root, out):
+def scan_specs(root: pathlib.Path, out: list[str]) -> None:
+    """Scan the citation fields of the spec files."""
     for path in sorted(root.glob("spec/*.yaml")):
         rel = path.relative_to(root).as_posix()
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             match = CITE_KEY.match(line)
             if match:
-                for text in problems(match.group(2)):
-                    out.append(f"{rel}:{number}: {text}: {line.strip()}")
+                out.extend(
+                    f"{rel}:{number}: {text}: {line.strip()}" for text in problems(match.group(2))
+                )
 
 
-def scan_sources(root, out):
+def scan_sources(root: pathlib.Path, out: list[str]) -> None:
+    """Scan the doc comments of the source files."""
     for path in sorted(root.glob("src/*.rs")):
         rel = path.relative_to(root).as_posix()
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             text = text_of_doc_comment(line)
             if text is None:
                 continue
-            for problem in problems(text):
-                out.append(f"{rel}:{number}: {problem}: {text.strip()}")
+            out.extend(f"{rel}:{number}: {problem}: {text.strip()}" for problem in problems(text))
 
 
-def check(root):
+def check(root: pathlib.Path) -> list[str]:
+    """Return all problems found in the repository."""
     out = []
     scan_pages(root, out)
     scan_specs(root, out)
@@ -120,7 +130,8 @@ def check(root):
     return out
 
 
-def self_test():
+def self_test() -> list[str]:
+    """Check that the rules fail and pass on the expected texts."""
     failures = []
     expect = {
         "see plan row QUANTUM-5": True,
@@ -141,7 +152,8 @@ def self_test():
     return failures
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or the repository check."""
     if "--self-test" in argv:
         failures = self_test()
         for failure in failures:
