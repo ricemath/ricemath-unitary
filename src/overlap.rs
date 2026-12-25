@@ -1,8 +1,8 @@
 //! The unitarity defect of an operator and the trace overlap `Tr(U^dagger V)` of two
 //! operators of any dimension up to [`MAX_DIM`](crate::MAX_DIM).
 //!
-//! Status: implemented in the seed (spec `spec/overlap.yaml`). The rows `fidelity` and
-//! `distance` call [`trace_overlap`].
+//! The specification is in spec/overlap.yaml and the tests are in tests/overlap.rs. The
+//! modules fidelity and distance call [`trace_overlap`].
 //!
 //! Operators are row-major slices of `d * d` [`Complex`] entries.
 

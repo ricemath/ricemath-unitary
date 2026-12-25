@@ -1,7 +1,6 @@
 //! The Weyl chamber coordinates of a two-qubit operator (its local equivalence class).
 //!
-//! Status: implemented. Row `WEYL-CHAMBER-COORDINATES` provides this module and its test
-//! file `tests/weyl.rs` (spec `spec/weyl.yaml`).
+//! The specification is in spec/weyl.yaml and the tests are in tests/weyl.rs.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):

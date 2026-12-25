@@ -1,8 +1,7 @@
 //! The factors of a two-qubit operator that is a product of one-qubit operators.
 //!
-//! Status: implemented. Row `KRON-FACTOR` writes this module and its test file `tests/local.rs`,
-//! and sets `status: implemented` in `spec/local.yaml`.
-//! The row `KAK-DECOMPOSITION` calls `kron_factor` (written by this row).
+//! The specification is in spec/local.yaml and the tests are in tests/local.rs.
+//! The module kak calls `kron_factor`.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):

@@ -1,8 +1,7 @@
 //! Distances between two unitary operators: the Frobenius distance and the distance up to a
 //! global phase.
 //!
-//! Status: implemented. Row `UNITARY-DISTANCES` writes this module and its test file
-//! `tests/distance.rs`, and sets `status: implemented` in `spec/distance.yaml`.
+//! The specification is in spec/distance.yaml and the tests are in tests/distance.rs.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
