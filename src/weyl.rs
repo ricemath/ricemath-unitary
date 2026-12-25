@@ -94,6 +94,12 @@ use crate::types::Mat4;
 /// - [`makhlin_invariants`](crate::makhlin_invariants): the same class as polynomial invariants.
 /// - [`canonical_gate`](crate::canonical_gate): builds the gate from coordinates.
 /// - [`cnot_count`]: the number of CNOT gates that the class needs.
+///
+/// # References
+///
+/// - Method: `docs/methods/weyl.md#weyl_coordinates`.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; formula; not read.
+/// - Tucci, R. R. (2005), An introduction to Cartan's KAK decomposition for QC programmers; algorithm; not read.
 pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
     let (x, _) = crate::special::special_unitary(u)?;
     let y = crate::special::magic_basis(&x)?;
@@ -139,6 +145,11 @@ pub fn weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
 ///
 /// # See also
 /// [`mirror_from_weyl`], [`weyl_coordinates`].
+///
+/// # References
+///
+/// - Method: `docs/methods/weyl.md#mirror_weyl_coordinates`.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn mirror_weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
     let mut swap = [[Complex::zero(); 4]; 4];
     put(&mut swap, 0, 0, Complex::one());
@@ -168,6 +179,11 @@ pub fn mirror_weyl_coordinates<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
 ///
 /// # See also
 /// [`mirror_weyl_coordinates`], [`weyl_coordinates`].
+///
+/// # References
+///
+/// - Method: `docs/methods/weyl.md#mirror_from_weyl`.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn mirror_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
     check_chamber(c)?;
     let can = crate::gates::canonical_gate(c[0], c[1], c[2])?;
@@ -208,6 +224,12 @@ fn check_chamber<T: Float>(c: [T; 3]) -> Result<(), Error> {
 ///
 /// # See also
 /// [`cnot_count`].
+///
+/// # References
+///
+/// - Method: `docs/methods/weyl.md#cnot_count_from_weyl`.
+/// - Vatan, F.; Williams, C. (2004), Optimal quantum circuits for general two-qubit gates; formula; not read.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
     check_chamber(c)?;
     check_finite("tol", tol)?;
@@ -246,6 +268,10 @@ pub fn cnot_count_from_weyl<T: Float>(c: [T; 3], tol: T) -> Result<u32, Error> {
 ///
 /// # See also
 /// [`cnot_count_from_weyl`].
+///
+/// # References
+///
+/// - Method: `docs/methods/weyl.md#cnot_count`.
 pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
     cnot_count_from_weyl(weyl_coordinates(u)?, tol)
 }
@@ -271,6 +297,11 @@ pub fn cnot_count<T: Float>(u: &Mat4<T>, tol: T) -> Result<u32, Error> {
 ///
 /// # See also
 /// [`weyl_coordinates`].
+///
+/// # References
+///
+/// - Method: `docs/methods/weyl.md#is_perfect_entangler`.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; formula; not read.
 pub fn is_perfect_entangler<T: Float>(c: [T; 3]) -> Result<bool, Error> {
     check_chamber(c)?;
     let [c0, c1, c2] = c;

@@ -54,6 +54,10 @@ use crate::linalg::{defect_slice, sat};
 /// - [`frobenius_distance`](crate::frobenius_distance): distance between two operators.
 /// - [`special_unitary`](crate::special_unitary): replaces a nearly unitary matrix by its
 ///   special unitary polar factor.
+///
+/// # References
+///
+/// - Method: `docs/methods/overlap.md#unitarity_defect`.
 pub fn unitarity_defect<T: Float>(d: usize, u: &[Complex<T>]) -> Result<T, Error> {
     check_dim("d", d)?;
     check_slice("u", d, u)?;
@@ -107,6 +111,11 @@ pub fn unitarity_defect<T: Float>(d: usize, u: &[Complex<T>]) -> Result<T, Error
 /// - [`phase_invariant_distance`](crate::phase_invariant_distance): a distance that ignores
 ///   the global phase.
 /// - [`unitarity_defect`]: checks one operator against the unitarity rule.
+///
+/// # References
+///
+/// - Method: `docs/methods/overlap.md#trace_overlap`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn trace_overlap<T: Float>(
     d: usize,
     u: &[Complex<T>],

@@ -65,6 +65,11 @@ use crate::types::Mat4;
 /// - [`magic_basis`]: the usual next step, a change of basis.
 /// - [`weyl_coordinates`](crate::weyl_coordinates): the local class, which uses this function.
 /// - [`unitarity_defect`](crate::unitarity_defect): tells how far an input is from unitary.
+///
+/// # References
+///
+/// - Method: `docs/methods/special.md#special_unitary`.
+/// - Higham, N. J. (2008), Functions of Matrices; algorithm; not read.
 pub fn special_unitary<T: Float>(u: &Mat4<T>) -> Result<(Mat4<T>, T), Error> {
     check_unitary("u", u)?;
     let mut x = polish(u)?;
@@ -121,6 +126,11 @@ pub fn special_unitary<T: Float>(u: &Mat4<T>) -> Result<(Mat4<T>, T), Error> {
 /// - [`special_unitary`]: removes the global phase first.
 /// - [`symmetric_unitary_eigen`](crate::symmetric_unitary_eigen): decomposes `y^T y` of the
 ///   result.
+///
+/// # References
+///
+/// - Method: `docs/methods/special.md#magic_basis`.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
     check_entries("u", u)?;
     Ok(to_magic(u))
@@ -164,6 +174,11 @@ pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
 ///
 /// - [`magic_basis`]: the inverse change of basis.
 /// - [`canonical_gate`](crate::canonical_gate): a gate that is diagonal in the magic basis.
+///
+/// # References
+///
+/// - Method: `docs/methods/special.md#from_magic_basis`.
+/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn from_magic_basis<T: Float>(y: &Mat4<T>) -> Result<Mat4<T>, Error> {
     check_entries("y", y)?;
     Ok(from_magic(y))

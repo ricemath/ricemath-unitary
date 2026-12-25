@@ -89,6 +89,11 @@ const MAX_SWEEPS: usize = 32;
 /// - [`magic_basis`](crate::magic_basis): gives the `y` from which `y^T y` is built.
 /// - [`weyl_chamber`](crate::weyl_chamber): reduces the four phases to chamber coordinates.
 /// - [`weyl_coordinates`](crate::weyl_coordinates): does all these steps from the gate.
+///
+/// # References
+///
+/// - Method: `docs/methods/symunitary.md#symmetric_unitary_eigen`.
+/// - Cardoso, J.-F.; Souloumiac, A. (1996), Jacobi angles for simultaneous diagonalization; see-also; not read.
 pub fn symmetric_unitary_eigen<T: Float>(m: &Mat4<T>) -> Result<SymmetricEigen<T>, Error> {
     check_unitary("m", m)?;
     check_symmetric("m", m)?;
