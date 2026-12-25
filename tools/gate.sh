@@ -406,7 +406,7 @@ target/wheel-venv/bin/python -m pip install --quiet --disable-pip-version-check 
 step "Python: source package holds the Rust sources and no built library; install with no C library"
 rm -rf target/sdist-out
 mkdir -p target/sdist-out
-(cd python && maturin sdist --quiet --out ../target/sdist-out)
+(cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PYSDIST'
 import glob, sys, tarfile
 
