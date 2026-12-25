@@ -1,0 +1,3 @@
+- Plan: fix ruff C901 in tools/check_user_text.py check() (split helpers, complexity<=10); fix clippy doc_markdown in src/euler_zyz.rs line 3 (backticks). Keep behavior.
+- fixed C901 (split check) and doc_markdown (backticks in euler_zyz.rs:3); ran self-test + ruff
+- clippy --lib clean (no euler_zyz warnings). Committing.

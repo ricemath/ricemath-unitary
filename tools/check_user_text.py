@@ -32,6 +32,8 @@ CAPS_NAME = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){3,}\b")
 ROW_OR_TASK = re.compile(r"\b(?:Row|task)\s+`?[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+`?")
 CITE_KEY = re.compile(r"^\s*(?:-\s*)?(source|via|read|locator|note):\s*(.*)$")
 
+SKIPPED_PREFIXES = ("docs/planning/", "docs/expansion/", "docs/sources/", "cobol/")
+
 PAGE_GLOBS = ["README.md", "CHANGELOG.md", "*/README.md", "docs/*.md", "docs/pages/**/*",
               "docs/guide/**/*", "docs/validation/**/*"]
 
@@ -76,15 +78,20 @@ def collect(root):
     return sorted(files)
 
 
-def check(root):
-    out = []
+def is_skipped(rel):
+    if rel.startswith(SKIPPED_PREFIXES):
+        return True
+    return any(rel.startswith(d + "/") for d in NOT_LINKED_WORK_NOTES)
+
+
+def scan_pages(root, out):
     for path in collect(root):
         rel = path.relative_to(root).as_posix()
-        if rel.startswith(("docs/planning/", "docs/expansion/", "docs/sources/", "cobol/")):
-            continue
-        if any(rel.startswith(d + "/") for d in NOT_LINKED_WORK_NOTES):
-            continue
-        scan_lines(rel, path.read_text(encoding="utf-8").splitlines(), out)
+        if not is_skipped(rel):
+            scan_lines(rel, path.read_text(encoding="utf-8").splitlines(), out)
+
+
+def scan_specs(root, out):
     for path in sorted(root.glob("spec/*.yaml")):
         rel = path.relative_to(root).as_posix()
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -92,6 +99,9 @@ def check(root):
             if match:
                 for text in problems(match.group(2)):
                     out.append(f"{rel}:{number}: {text}: {line.strip()}")
+
+
+def scan_sources(root, out):
     for path in sorted(root.glob("src/*.rs")):
         rel = path.relative_to(root).as_posix()
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -100,6 +110,13 @@ def check(root):
                 continue
             for problem in problems(text):
                 out.append(f"{rel}:{number}: {problem}: {text.strip()}")
+
+
+def check(root):
+    out = []
+    scan_pages(root, out)
+    scan_specs(root, out)
+    scan_sources(root, out)
     return out
 
 
