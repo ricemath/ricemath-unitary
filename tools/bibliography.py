@@ -53,8 +53,7 @@ def public_functions(root: Path) -> dict[str, tuple[Path, int]]:
 
 def slug(heading: str) -> str:
     """Return the anchor of a heading (the GitHub form)."""
-    s = re.sub(r"[^\w\- ]", "", heading.strip().lower().replace("`", ""))
-    return s.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower().replace("`", "")).replace(" ", "-")
 
 
 def headings(path: Path) -> set[str]:
@@ -238,11 +237,9 @@ def bib_page(works: dict, funcs: dict) -> str:
                 "", f"Data checked: {w['checked']}", ""]
         refs = use.get(k, [])
         state = read_state(refs) if refs else "not used by a function of this part"
-        out.append("Read state: " + state)
-        out.append("")
+        out.extend(("Read state: " + state, ""))
         if refs:
-            out.append("Functions: " + ", ".join(f"`{r['fn']}` ({r['role']})" for r in refs))
-            out.append("")
+            out.extend(("Functions: " + ", ".join(f"`{r['fn']}` ({r['role']})" for r in refs), ""))
     return "\n".join(out)
 
 
@@ -263,7 +260,7 @@ def ref_lines(e: dict, works: dict) -> list[str]:
 
 def rewrite_doc(lines: list[str], i: int, e: dict, works: dict) -> None:
     """Rewrite the `# References` part of the doc block above line `i` (in place)."""
-    ind = re.match(r"\s*", lines[i])[0]
+    ind = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
     end = i
     while end > 0 and lines[end - 1].lstrip().startswith("#["):
         end -= 1
@@ -294,7 +291,9 @@ def write_rustdoc(works: dict, funcs: dict, fns: dict) -> dict[Path, str]:
         text = path.read_text(encoding="utf-8")
         lines = text.split("\n")
         for i, name in sorted(items, reverse=True):
-            rewrite_doc(lines, i, entry_of(funcs, name)[1], works)
+            found = entry_of(funcs, name)
+            if found:
+                rewrite_doc(lines, i, found[1], works)
         if "\n".join(lines) != text:
             changed[path] = "\n".join(lines)
     return changed
