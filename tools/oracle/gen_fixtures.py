@@ -117,19 +117,12 @@ def can(a: float, b: float, c: float) -> np.ndarray:
 def gate2(name: str) -> np.ndarray:
     """Named one-qubit gates."""
     h = 1 / math.sqrt(2)
-    return np.array(
-        {
-            "I": [[1, 0], [0, 1]],
-            "X": [[0, 1], [1, 0]],
-            "Y": [[0, -1j], [1j, 0]],
-            "Z": [[1, 0], [0, -1]],
-            "H": [[h, h], [h, -h]],
-            "S": [[1, 0], [0, 1j]],
-            "T": [[1, 0], [0, (1 + 1j) * h]],
-            "SX": [[(1 + 1j) / 2, (1 - 1j) / 2], [(1 - 1j) / 2, (1 + 1j) / 2]],
-        }[name],
-        dtype=complex,
-    )
+    return np.array({
+        "I": [[1, 0], [0, 1]], "X": [[0, 1], [1, 0]], "Y": [[0, -1j], [1j, 0]],
+        "Z": [[1, 0], [0, -1]], "H": [[h, h], [h, -h]], "S": [[1, 0], [0, 1j]],
+        "T": [[1, 0], [0, (1 + 1j) * h]], "SX": [[(1 + 1j) / 2, (1 - 1j) / 2],
+                                                 [(1 - 1j) / 2, (1 + 1j) / 2]],
+    }[name], dtype=complex)
 
 
 def gate4(name: str) -> np.ndarray:
@@ -148,9 +141,8 @@ def gate4(name: str) -> np.ndarray:
         m[1, 2] = m[2, 1] = 1j
         return m
     q = math.pi / 4
-    return {"SQSWAP": can(q / 2, q / 2, q / 2), "B": can(q, q / 2, 0.0), "DCNOT": can(q, q, 0.0)}[
-        name
-    ]
+    return {"SQSWAP": can(q / 2, q / 2, q / 2), "B": can(q, q / 2, 0.0),
+            "DCNOT": can(q, q, 0.0)}[name]
 
 
 def with_nan(args: list, i: int) -> list:
@@ -172,47 +164,32 @@ def gate_cases() -> None:
     """rx, ry, rz, u3, canonical_gate, kron."""
     pi = math.pi
     for fn in ("rx", "ry", "rz"):
-        for c, t in (
-            ("zero", 0.0),
-            ("pi", pi),
-            ("generic", 0.5),
-            ("generic", -1.25),
-            ("generic", 3.0),
-            ("large", 100.0),
-            ("large", -7.5e3),
-            ("small", 1e-6),
-        ):
+        for c, t in (("zero", 0.0), ("pi", pi), ("generic", 0.5), ("generic", -1.25),
+                     ("generic", 3.0), ("large", 100.0), ("large", -7.5e3), ("small", 1e-6)):
             add(fn, c, [t])
         add(fn, "error", [float("nan")], error="InvalidInput:theta")
         add(fn, "error", [float("inf")], error="InvalidInput:theta")
-    for c, a in (
-        ("hadamard", (pi / 2, 0.0, pi)),
-        ("generic", (0.4, -1.1, 2.3)),
-        ("generic", (2.9, 0.7, 0.2)),
-        ("zero", (0.0, 0.0, 0.0)),
-        ("large", (40.0, -300.0, 125.5)),
-        ("generic", (-0.6, 3.1, -3.1)),
-    ):
+    for c, a in (("hadamard", (pi / 2, 0.0, pi)), ("generic", (0.4, -1.1, 2.3)),
+                 ("generic", (2.9, 0.7, 0.2)), ("zero", (0.0, 0.0, 0.0)),
+                 ("large", (40.0, -300.0, 125.5)), ("generic", (-0.6, 3.1, -3.1))):
         add("u3", c, list(a))
     for i, name in enumerate(("theta", "phi", "lambda")):
         add("u3", "error", with_nan([0.1, 0.2, 0.3], i), error=f"InvalidInput:{name}")
     q = pi / 4
-    for c, a in (
-        ("swap", (q, q, q)),
-        ("cnot", (q, 0.0, 0.0)),
-        ("generic", (0.3, -0.2, 1.7)),
-        ("generic", (0.5, 0.25, -0.125)),
-        ("large", (12.0, -30.0, 7.0)),
-        ("zero", (0.0, 0.0, 0.0)),
-    ):
+    for c, a in (("swap", (q, q, q)), ("cnot", (q, 0.0, 0.0)), ("generic", (0.3, -0.2, 1.7)),
+                 ("generic", (0.5, 0.25, -0.125)), ("large", (12.0, -30.0, 7.0)),
+                 ("zero", (0.0, 0.0, 0.0))):
         add("canonical_gate", c, list(a))
     for i, name in enumerate(("a", "b", "c")):
-        add("canonical_gate", "error", with_nan([0.1, 0.2, 0.3], i), error=f"InvalidInput:{name}")
+        add("canonical_gate", "error", with_nan([0.1, 0.2, 0.3], i),
+            error=f"InvalidInput:{name}")
     for _ in range(4):
         add("kron", "generic", mflat(haar(2)) + mflat(haar(2)))
     add("kron", "named", mflat(gate2("H")) + mflat(gate2("T")))
-    add("kron", "error", with_nan(mflat(gate2("X")), 3) + mflat(gate2("I")), error="InvalidInput:a")
-    add("kron", "error", mflat(gate2("X")) + with_nan(mflat(gate2("I")), 0), error="InvalidInput:b")
+    add("kron", "error", with_nan(mflat(gate2("X")), 3) + mflat(gate2("I")),
+        error="InvalidInput:a")
+    add("kron", "error", mflat(gate2("X")) + with_nan(mflat(gate2("I")), 0),
+        error="InvalidInput:b")
 
 
 def special_cases() -> None:
@@ -229,12 +206,8 @@ def special_cases() -> None:
             add(fn, "generic", mflat(haar(4)))
         add(fn, "general", list(RNG.standard_normal(32)))
         add(fn, "named", mflat(gate4("CNOT")))
-        add(
-            fn,
-            "error",
-            with_nan(mflat(gate4("I")), 7),
-            error="InvalidInput:" + ("u" if fn == "magic_basis" else "y"),
-        )
+        add(fn, "error", with_nan(mflat(gate4("I")), 7),
+            error="InvalidInput:" + ("u" if fn == "magic_basis" else "y"))
 
 
 def orth4() -> np.ndarray:
@@ -376,13 +349,8 @@ def two_qubit_inputs() -> list:
     names = ("I", "CNOT", "CZ", "SWAP", "ISWAP", "SQSWAP", "B", "DCNOT")
     rows = [("named", mflat(gate4(name))) for name in names]
     rows.extend(("generic", mflat(haar(4))) for _ in range(5))
-    for c in (
-        (0.5, 0.25, -0.125),
-        (0.7, 0.1, 0.05),
-        (0.3, 0.3 - 1e-5, 0.1),
-        (q - 1e-3, 0.3, -0.2),
-        (0.6, 0.2, -0.2),
-    ):
+    for c in ((0.5, 0.25, -0.125), (0.7, 0.1, 0.05), (0.3, 0.3 - 1e-5, 0.1),
+              (q - 1e-3, 0.3, -0.2), (0.6, 0.2, -0.2)):
         m = local(haar(2), haar(2), 0.3) @ can(*c) @ local(haar(2), haar(2))
         rows.append(("canonical", mflat(m)))
     rows.append(("local", mflat(local(haar(2), haar(2), 1.0))))
@@ -397,14 +365,8 @@ def class_cases() -> None:
         add(fn, "error", with_nan(mflat(gate4("CNOT")), 9), error="InvalidInput:u")
         add(fn, "error", scaled(gate4("SWAP"), 0.99), error="InvalidInput:u")
     q = math.pi / 4
-    for c in (
-        (0.0, 0.0, 0.0),
-        (q, 0.0, 0.0),
-        (q, q, q),
-        (0.5, 0.25, -0.125),
-        (1.3, -0.7, 2.2),
-        (q / 2, q / 2, q / 2),
-    ):
+    for c in ((0.0, 0.0, 0.0), (q, 0.0, 0.0), (q, q, q), (0.5, 0.25, -0.125), (1.3, -0.7, 2.2),
+              (q / 2, q / 2, q / 2)):
         add("makhlin_from_weyl", "generic", list(c))
     for i in range(3):
         add("makhlin_from_weyl", "error", with_nan([0.1, 0.2, 0.3], i), error="InvalidInput:c")
@@ -446,11 +408,8 @@ def _o_magic(c: Case, _eps: float, route: str) -> list:
 
 def _o_sym(c: Case, _eps: float, route: str) -> list:
     m = F.check_unitary("m", [mp.mpf(v) for v in c.args], 4)
-    if any(
-        max(abs(mp.re(m[i][j] - m[j][i])), abs(mp.im(m[i][j] - m[j][i]))) > F.UNITARY_TOL
-        for i in range(4)
-        for j in range(i)
-    ):
+    if any(max(abs(mp.re(m[i][j] - m[j][i])), abs(mp.im(m[i][j] - m[j][i]))) > F.UNITARY_TOL
+           for i in range(4) for j in range(i)):
         msg = "InvalidInput"
         raise F.OracleError(msg, "m")
     return F.sym_phases(m, route)
@@ -462,10 +421,8 @@ def _o_chamber(c: Case, eps: float, route: str) -> list:
     if route == "S":
         t = [v / 2 for v in a]
         raw = [(t[0] + t[1]) / 2, (t[1] + t[3]) / 2, (t[0] + t[3]) / 2]
-        gap = max(
-            abs(p - q)
-            for p, q in zip(F.makhlin_s(F.g_can_s(*raw)), F.makhlin_s(F.g_can_s(*cc)), strict=True)
-        )
+        gap = max(abs(p - q) for p, q in zip(F.makhlin_s(F.g_can_s(*raw)),
+                                             F.makhlin_s(F.g_can_s(*cc)), strict=True))
         ok = cc[0] <= F.PI / 4 + F.SNAP_ULPS * eps and cc[0] >= cc[1] >= abs(cc[2])
         if gap > mp.mpf(10) ** -40 or not ok:
             msg = f"route S: chamber check fails for {c}"
@@ -614,31 +571,19 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
-    for f in (
-        gate_cases,
-        special_cases,
-        symunitary_cases,
-        chamber_cases,
-        overlap_cases,
-        lambda: slice_pairs("process_fidelity"),
-        lambda: slice_pairs("average_gate_fidelity"),
-        lambda: slice_pairs("average_gate_infidelity"),
-        lambda: slice_pairs("frobenius_distance"),
-        lambda: slice_pairs("phase_invariant_distance"),
-        euler_cases,
-        class_cases,
-    ):
+    for f in (gate_cases, special_cases, symunitary_cases, chamber_cases, overlap_cases,
+              lambda: slice_pairs("process_fidelity"),
+              lambda: slice_pairs("average_gate_fidelity"),
+              lambda: slice_pairs("average_gate_infidelity"),
+              lambda: slice_pairs("frobenius_distance"),
+              lambda: slice_pairs("phase_invariant_distance"), euler_cases, class_cases):
         f()
     rows = {ty: [run_case(c, ty) for c in CASES] for ty in TYPES}
     xs = [r.x for r in rows["f64"]]
     FIX.mkdir(parents=True, exist_ok=True)
-    manifest = [
-        (
-            "# sha256 of each fixture file and of the generator sources; rows = data rows "
-            "(0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by "
-            "tools/check_fixtures.py."
-        )
-    ]
+    manifest = [("# sha256 of each fixture file and of the generator sources; rows = data rows "
+                "(0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by "
+                "tools/check_fixtures.py.")]
     worst = {}
     for ty, name in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
         eps = float(np.finfo(TYPES[ty]).eps)
@@ -653,35 +598,16 @@ def main() -> int:
             ints = ";".join(str(i) for i in c.ints) or "-"
             args = ";".join(fmt(v) for v in c.args)
             if r.error != "-":
-                lines.append(
-                    f"{c.fn}\t{c.variant}\t{c.case}\t{ints}\t{args}\t{r.error}\t-\t-\t-\t-"
-                )
+                lines.append(f"{c.fn}\t{c.variant}\t{c.case}\t{ints}\t{args}\t{r.error}\t-\t-\t-\t-")
                 continue
             k = max(K_FLOOR, pow2_at_least(K_FACTOR * kmax[(c.fn, c.case)]))
             sc = scale_of(c, r.o, eps)
             xt = "-"
-            if (
-                x is not None
-                and len(x) == len(r.o)
-                and max(abs(p - q) for p, q in zip(x, r.o, strict=True)) <= X_TOL * sc
-            ):
+            if x is not None and len(x) == len(r.o) and \
+                    max(abs(p - q) for p, q in zip(x, r.o, strict=True)) <= X_TOL * sc:
                 xt = ";".join(fmt(v) for v in x)
-            lines.append(
-                "\t".join(
-                    [
-                        c.fn,
-                        c.variant,
-                        c.case,
-                        ints,
-                        args,
-                        "-",
-                        ";".join(fmt(v) for v in r.o),
-                        fmt(sc),
-                        str(k),
-                        xt,
-                    ]
-                )
-            )
+            lines.append("\t".join([c.fn, c.variant, c.case, ints, args, "-",
+                                    ";".join(fmt(v) for v in r.o), fmt(sc), str(k), xt]))
             worst[(ty, c.fn)] = max(worst.get((ty, c.fn), 0), k)
         path = FIX / name
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -691,10 +617,8 @@ def main() -> int:
     for (ty, fn), k in sorted(worst.items()):
         print(f"{ty} {fn}: largest k {k}")
     strict = max(g for fn, g in GAPS.items() if fn not in LOOSE_S)
-    print(
-        f"largest O-S gap (relative to max(1, |o|)): {mp.nstr(strict, 3)} outside LOOSE_S; "
-        + ", ".join(f"{fn} {mp.nstr(GAPS[fn], 3)}" for fn in sorted(LOOSE_S))
-    )
+    print(f"largest O-S gap (relative to max(1, |o|)): {mp.nstr(strict, 3)} outside LOOSE_S; "
+          + ", ".join(f"{fn} {mp.nstr(GAPS[fn], 3)}" for fn in sorted(LOOSE_S)))
     print(f"{len(CASES)} rows per file")
     return 0
 
@@ -708,41 +632,27 @@ def header(ty: str, n: int, date: str) -> list:
     """Return the header lines of a fixture file."""
     eps = "2^-52" if ty == "f64" else "2^-23"
     return [
-        (
-            f"# generator: tools/oracle/gen_fixtures.py {VERSION};"
-            f" python {platform.python_version()}; mpmath {mp.__version__};"
-            f" numpy {np.__version__}; scipy {scipy.__version__}; date {date}"
-        ),
+        (f"# generator: tools/oracle/gen_fixtures.py {VERSION};"
+         f" python {platform.python_version()}; mpmath {mp.__version__};"
+         f" numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
         f"# file: {ty} values of every function of the plan; {n} rows; eps = {eps}",
-        (
-            "# inputs: every argument is an f32 value (both files hold the same inputs); route O: "
-            "mpmath at 60 digits of the definition or of the stated method; an oracle value is the "
-            "nearest binary64 value; the Weyl chamber snap uses the eps of this file"
-        ),
-        (
-            "# columns: ints: the integer arguments (';' between them, '-': none); args: the float "
-            "arguments in the order of the signature, a complex matrix as re;im pairs in row-major "
-            "order; case: the kind of input"
-        ),
-        (
-            "# error: '-' (a value), NoValue or InvalidInput:<name>; o: the oracle values (';' "
-            "between them; a complex matrix as re;im pairs; Euler angles as theta;phi;lambda;phase; "
-            "invariants as re G1;im G1;G2; kron_factor as |a00|;|a01|;|b00|;|b01|)"
-        ),
-        (
-            "# route O check: max over i of |y_i - o_i| <= k * eps * scale. scale: max(1, max |o_i|,"
-            " max |arg|); for average_gate_infidelity max(max |o_i|, eps) (a bound relative to the "
-            "value)"
-        ),
-        (
-            "# k: the smallest power of two >= 8 * (largest error of the float mirror of the stated "
-            "method in this type, tools/oracle/mirror.py, in units of eps * scale) per function and "
-            "case, at least 32"
-        ),
-        (
-            f"# x (route X): numpy and scipy in float64 ('-': none, or dropped: farther than {X_TOL} "
-            "* scale from o); check max |y_i - x_i| <= k * eps * scale + max |x_i - o_i|"
-        ),
+        ("# inputs: every argument is an f32 value (both files hold the same inputs); route O: "
+        "mpmath at 60 digits of the definition or of the stated method; an oracle value is the "
+        "nearest binary64 value; the Weyl chamber snap uses the eps of this file"),
+        ("# columns: ints: the integer arguments (';' between them, '-': none); args: the float "
+        "arguments in the order of the signature, a complex matrix as re;im pairs in row-major "
+        "order; case: the kind of input"),
+        ("# error: '-' (a value), NoValue or InvalidInput:<name>; o: the oracle values (';' "
+        "between them; a complex matrix as re;im pairs; Euler angles as theta;phi;lambda;phase; "
+        "invariants as re G1;im G1;G2; kron_factor as |a00|;|a01|;|b00|;|b01|)"),
+        ("# route O check: max over i of |y_i - o_i| <= k * eps * scale. scale: max(1, max |o_i|,"
+        " max |arg|); for average_gate_infidelity max(max |o_i|, eps) (a bound relative to the "
+        "value)"),
+        ("# k: the smallest power of two >= 8 * (largest error of the float mirror of the stated "
+        "method in this type, tools/oracle/mirror.py, in units of eps * scale) per function and "
+        "case, at least 32"),
+        (f"# x (route X): numpy and scipy in float64 ('-': none, or dropped: farther than {X_TOL} "
+        "* scale from o); check max |y_i - x_i| <= k * eps * scale + max |x_i - o_i|"),
     ]
 
 

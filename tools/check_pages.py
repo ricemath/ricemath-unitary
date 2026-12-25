@@ -41,8 +41,7 @@ BANNED = (
 PAGES = [
     *("README.md", "python/README.md", "wasm/js/README.md"),
     *("go/README.md", "r/README.md", "cobol/README.md", "java/README.md"),
-    "csharp/README.md",
-    "fortran/README.md",
+    "csharp/README.md", "fortran/README.md",
 ]
 GLOBS = ["docs/*.md", "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")

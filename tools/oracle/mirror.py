@@ -94,7 +94,7 @@ class M:
     def mat(self, vals: list, n: int) -> list:
         """Return an n x n matrix from re, im pairs."""
         z = [self.c(vals[2 * k], vals[2 * k + 1]) for k in range(n * n)]
-        return [z[i * n : (i + 1) * n] for i in range(n)]
+        return [z[i * n:(i + 1) * n] for i in range(n)]
 
     def zeros(self, n: int) -> list:
         """Return the zero matrix."""
@@ -166,7 +166,6 @@ class M:
 
     def det4(self, m: list) -> tuple:
         """Return the Laplace expansion of src/linalg.rs."""
-
         def minor(r: int, j: int, k: int) -> tuple:
             return self.sub(self.mul(m[r][j], m[r + 1][k]), self.mul(m[r][k], m[r + 1][j]))
 
@@ -195,10 +194,8 @@ class M:
                 msg = "NoValue"
                 raise MirrorError(msg)
             xg = self.mm(x, self.gram(x))
-            x = [
-                [self.sub(x[i][j], self.scale(xg[i][j], self.half)) for j in range(n)]
-                for i in range(n)
-            ]
+            x = [[self.sub(x[i][j], self.scale(xg[i][j], self.half)) for j in range(n)]
+                 for i in range(n)]
             e = self.defect(x)
             steps += 1
         return x
@@ -235,11 +232,9 @@ def _gate_rot(k: M, fn: str, a: list) -> list:
     h = k.t(a[0]) * k.half
     c, s = np.cos(h), np.sin(h)
     z = k.zero
-    m = {
-        "rx": [[(c, z), (z, -s)], [(z, -s), (c, z)]],
-        "ry": [[(c, z), (-s, z)], [(s, z), (c, z)]],
-        "rz": [[(c, -s), (z, z)], [(z, z), (c, s)]],
-    }[fn]
+    m = {"rx": [[(c, z), (z, -s)], [(z, -s), (c, z)]],
+         "ry": [[(c, z), (-s, z)], [(s, z), (c, z)]],
+         "rz": [[(c, -s), (z, z)], [(z, z), (c, s)]]}[fn]
     return k.flat(m)
 
 
@@ -250,9 +245,8 @@ def _gate_u3(k: M, _fn: str, a: list) -> list:
     h = t * k.half
     c, s = np.cos(h), np.sin(h)
     e01 = k.scale(k.cis(lam), s)
-    return k.flat(
-        [[(c, k.zero), (-e01[0], -e01[1])], [k.scale(k.cis(p), s), k.scale(k.cis(p + lam), c)]]
-    )
+    return k.flat([[(c, k.zero), (-e01[0], -e01[1])],
+                   [k.scale(k.cis(p), s), k.scale(k.cis(p + lam), c)]])
 
 
 def _gate_canonical(k: M, _fn: str, a: list) -> list:
@@ -283,14 +277,8 @@ def _gate_kron(k: M, _fn: str, a: list) -> list:
     return k.flat(m)
 
 
-_GATES = {
-    "rx": _gate_rot,
-    "ry": _gate_rot,
-    "rz": _gate_rot,
-    "u3": _gate_u3,
-    "canonical_gate": _gate_canonical,
-    "kron": _gate_kron,
-}
+_GATES = {"rx": _gate_rot, "ry": _gate_rot, "rz": _gate_rot, "u3": _gate_u3,
+          "canonical_gate": _gate_canonical, "kron": _gate_kron}
 
 
 def gate(k: M, fn: str, a: list) -> list:
@@ -377,7 +365,6 @@ def sym_eigen(k: M, a: list) -> list:
 
 def _shift_sum(k: M, t: list) -> None:
     """Shift the half-phases t by multiples of pi until their sum is within pi/2."""
-
     def s4() -> object:
         return ((t[0] + t[1]) + t[2]) + t[3]
 
@@ -514,7 +501,7 @@ def _slice_pair(k: M, d: int, a: list) -> tuple:
     n = 2 * d * d
     us = []
     for j, name in enumerate(("u", "v")):
-        vals = a[j * n : (j + 1) * n]
+        vals = a[j * n:(j + 1) * n]
         if len(vals) != n:
             msg = "InvalidInput"
             raise MirrorError(msg, name)
