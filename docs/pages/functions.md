@@ -238,6 +238,8 @@ Sources: a definition. Method: docs/methods/gates.md#kron.
 
 **How it fits:** [magic_basis](#magic_basis) is the usual next step. [weyl_coordinates](#weyl_coordinates) and [kak_decompose](#kak_decompose) call this function. [unitarity_defect](#unitarity_defect) tells how far a matrix is from unitary.
 
+Sources: Higham, N. J. (2008). Method: docs/methods/special.md#special_unitary.
+
 ### magic_basis
 
 **In plain words:** Writes a two-qubit gate in the magic basis. You need it when you study how much a gate entangles the qubits.
@@ -253,6 +255,8 @@ Sources: a definition. Method: docs/methods/gates.md#kron.
 **More detail:** The magic basis is a set of four two-qubit states: the [Bell states](https://en.wikipedia.org/wiki/Bell_state) with some phases. In this basis a product of two one-qubit gates with determinant 1 becomes a real orthogonal matrix, and a canonical gate becomes a diagonal matrix. That makes the two-qubit gate class easy to read. The result is Q-dagger times u times Q, where Q holds the four basis states as columns. This function does not remove the global phase, and it does not check that u is unitary.
 
 **How it fits:** Call [special_unitary](#special_unitary) first if you need determinant 1. [from_magic_basis](#from_magic_basis) undoes this step. [symmetric_unitary_eigen](#symmetric_unitary_eigen) works on the product of the result with its transpose.
+
+Sources: a definition. Method: docs/methods/special.md#magic_basis.
 
 ### from_magic_basis
 
@@ -270,6 +274,8 @@ Sources: a definition. Method: docs/methods/gates.md#kron.
 
 **How it fits:** Use it after work that you did in the magic basis, for example to turn the result of a decomposition back into a gate. [kak_decompose](#kak_decompose) uses it to build the one-qubit gates.
 
+Sources: a definition. Method: docs/methods/special.md#from_magic_basis.
+
 ### symmetric_unitary_eigen
 
 **In plain words:** Finds the hidden phases of a symmetric two-qubit matrix. You need it as a step to find the Weyl chamber point of a gate.
@@ -285,6 +291,8 @@ Sources: a definition. Method: docs/methods/gates.md#kron.
 **More detail:** A matrix m that is unitary and symmetric (m equals its transpose, which is not the same as Hermitian) can be written as m = O diag(e^(i phase)) O^T with a real [orthogonal matrix](https://en.wikipedia.org/wiki/Orthogonal_matrix) O. The function returns the four phases, smallest first, and O with determinant 1. The real part and the imaginary part of m commute, so one real turn makes both [diagonal](https://en.wikipedia.org/wiki/Diagonal_matrix). The method is the [Jacobi eigenvalue algorithm](https://en.wikipedia.org/wiki/Jacobi_eigenvalue_algorithm) on both parts together. It stops when the off-diagonal part is at most 8 machine epsilons of the size of the matrix, after at most 32 sweeps. If two phases are equal, the matching columns of O are not unique, so do not compare them.
 
 **How it fits:** Feed it the matrix y^T y, where y comes from [magic_basis](#magic_basis). Pass the phases to [weyl_chamber](#weyl_chamber). [weyl_coordinates](#weyl_coordinates) does all these steps for a gate.
+
+Sources: Cardoso, J.-F.; Souloumiac, A. (1996). Method: docs/methods/symunitary.md#symmetric_unitary_eigen.
 
 ## Check and compare gates
 
@@ -306,6 +314,8 @@ Sources: a definition. Method: docs/methods/gates.md#kron.
 
 **How it fits:** Call it before other functions when you doubt a matrix. [trace_overlap](#trace_overlap) compares two matrices that pass this test. [special_unitary](#special_unitary) can clean a matrix that is nearly unitary.
 
+Sources: a definition. Method: docs/methods/overlap.md#unitarity_defect.
+
 ### trace_overlap
 
 **In plain words:** Gives one complex number that tells how much two gates agree. You need it as a base for the other scores.
@@ -324,6 +334,8 @@ Sources: a definition. Method: docs/methods/gates.md#kron.
 **More detail:** The overlap of two gates U and V is the [trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)) of U-dagger times V, that is, the sum of conj(u_ij) times v_ij over all entries. It is a complex number. Its size is between 0 and d, and it is d exactly when the gates are the same up to a global phase. The angle of the number is that phase. All fidelities and distances of the library are built from it.
 
 **How it fits:** [process_fidelity](#process_fidelity) squares its size. [phase_invariant_distance](#phase_invariant_distance) uses its size. [trace_overlap_batch](#trace_overlap_batch) does many pairs in one call.
+
+Sources: a definition. Method: docs/methods/overlap.md#trace_overlap.
 
 ### process_fidelity
 
@@ -521,6 +533,8 @@ Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Tucci, R. R. (20
 **More detail:** The three numbers c0, c1 and c2 place the gate in the Weyl chamber. Two two-qubit gates have the same coordinates exactly when one is the other with one-qubit gates before and after. The identity gives (0, 0, 0), as a test in the library shows. A CNOT gate sits at (pi/4, 0, 0). The gate does not entangle the qubits when all three numbers are 0. The method is part of the [KAK decomposition](https://en.wikipedia.org/wiki/Cartan_decomposition): remove the global phase, go to the magic basis, find the phases of its product with its transpose, and fold them.
 
 **How it fits:** [kak_decompose](#kak_decompose) gives these numbers and the one-qubit gates. [makhlin_invariants](#makhlin_invariants) is another test for the same question. [canonical_gate](#canonical_gate) builds a gate from the numbers.
+
+Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Tucci, R. R. (2005). Method: docs/methods/weyl.md#weyl_coordinates.
 
 ### makhlin_invariants
 
@@ -986,6 +1000,8 @@ Sources: Vatan, F.; Williams, C. (2004). Method: docs/methods/kak.md#synthesize.
 
 **It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
 
+Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/weyl.md#mirror_weyl_coordinates.
+
 ### mirror_from_weyl
 
 **In plain words:** Gives the Weyl coordinates of a two-qubit gate followed by a SWAP gate, from the Weyl coordinates of the gate.
@@ -995,6 +1011,8 @@ Sources: Vatan, F.; Williams, C. (2004). Method: docs/methods/kak.md#synthesize.
 **Result:** `out(3)`, real, radians.
 
 **It fails when:** A coordinate is NaN or infinite.
+
+Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/weyl.md#mirror_from_weyl.
 
 ### cnot_count_from_weyl
 
@@ -1006,6 +1024,8 @@ Sources: Vatan, F.; Williams, C. (2004). Method: docs/methods/kak.md#synthesize.
 
 **It fails when:** A coordinate is NaN or infinite, or `tol` is negative, NaN or infinite.
 
+Sources: Vatan, F.; Williams, C. (2004), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/weyl.md#cnot_count_from_weyl.
+
 ### cnot_count
 
 **In plain words:** Tells how many CNOT gates a two-qubit gate needs (0 to 3).
@@ -1015,6 +1035,8 @@ Sources: Vatan, F.; Williams, C. (2004). Method: docs/methods/kak.md#synthesize.
 **Result:** `out`, integer from 0 to 3.
 
 **It fails when:** `u` is not a unitary 4 by 4 matrix, or `tol` is negative, NaN or infinite.
+
+Sources: a definition. Method: docs/methods/weyl.md#cnot_count.
 
 ### is_perfect_entangler
 
@@ -1046,6 +1068,8 @@ cnot_count_from_weyl with NaN: status 257
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/weyl.md#is_perfect_entangler.
 
 ## Functions that the language folders added
 

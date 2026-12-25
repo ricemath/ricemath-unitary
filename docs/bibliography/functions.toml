@@ -302,3 +302,63 @@ refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formu
 kind = "published"
 method = "docs/methods/local.md#operator_entanglement"
 refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formula"}]
+
+["unitarity_defect"]
+kind = "definition"
+method = "docs/methods/overlap.md#unitarity_defect"
+refs = []
+
+["trace_overlap"]
+kind = "definition"
+method = "docs/methods/overlap.md#trace_overlap"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["special_unitary"]
+kind = "algorithm"
+method = "docs/methods/special.md#special_unitary"
+refs = [{work = "higham2008", locator = "missing", read = "none", role = "algorithm"}]
+
+["magic_basis"]
+kind = "definition"
+method = "docs/methods/special.md#magic_basis"
+refs = [{work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+
+["from_magic_basis"]
+kind = "definition"
+method = "docs/methods/special.md#from_magic_basis"
+refs = [{work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+
+["symmetric_unitary_eigen"]
+kind = "algorithm"
+method = "docs/methods/symunitary.md#symmetric_unitary_eigen"
+refs = [{work = "cardoso1996", locator = "missing", read = "none", role = "see-also"}]
+
+["weyl_coordinates"]
+kind = "algorithm"
+method = "docs/methods/weyl.md#weyl_coordinates"
+refs = [{work = "zhang2003", locator = "missing", read = "none", role = "formula"}, {work = "tucci2005", locator = "missing", read = "none", role = "algorithm"}]
+
+["mirror_weyl_coordinates"]
+kind = "algorithm"
+method = "docs/methods/weyl.md#mirror_weyl_coordinates"
+refs = [{work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+
+["mirror_from_weyl"]
+kind = "algorithm"
+method = "docs/methods/weyl.md#mirror_from_weyl"
+refs = [{work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+
+["cnot_count_from_weyl"]
+kind = "published"
+method = "docs/methods/weyl.md#cnot_count_from_weyl"
+refs = [{work = "vatan2004", locator = "missing", read = "none", role = "formula"}, {work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+
+["cnot_count"]
+kind = "definition"
+method = "docs/methods/weyl.md#cnot_count"
+refs = []
+
+["is_perfect_entangler"]
+kind = "published"
+method = "docs/methods/weyl.md#is_perfect_entangler"
+refs = [{work = "zhang2003", locator = "missing", read = "none", role = "formula"}]

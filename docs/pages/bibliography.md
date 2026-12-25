@@ -22,7 +22,9 @@ Cardoso, J.-F.; Souloumiac, A. (1996). Jacobi angles for simultaneous diagonaliz
 
 Data checked: no
 
-Read state: not used by a function of this part
+Read state: not read (the formula is not checked against the text)
+
+Functions: `symmetric_unitary_eigen` (see-also)
 
 ## higham2008
 
@@ -30,7 +32,9 @@ Higham, N. J. (2008). Functions of Matrices.
 
 Data checked: no
 
-Read state: not used by a function of this part
+Read state: not read (the formula is not checked against the text)
+
+Functions: `special_unitary` (algorithm)
 
 ## makhlin2002
 
@@ -50,7 +54,7 @@ Data checked: no
 
 Read state: not read (the formula is not checked against the text)
 
-Functions: `rx` (see-also), `ry` (see-also), `rz` (see-also), `u3` (see-also), `canonical_gate` (see-also), `kron` (see-also), `rxx` (see-also), `ryy` (see-also), `rzz` (see-also), `frobenius_distance` (see-also), `phase_invariant_distance` (see-also), `zyz_angles` (see-also), `u3_angles` (see-also), `zsx_angles` (see-also), `psx_angles` (see-also), `zxz_angles` (see-also), `xyx_angles` (see-also), `xzx_angles` (see-also), `yzy_angles` (see-also), `process_fidelity` (see-also), `average_gate_fidelity` (see-also), `average_gate_infidelity` (see-also), `canonical_overlap` (see-also), `canonical_process_fidelity` (see-also), `canonical_average_gate_infidelity` (formula), `kron_factor` (see-also)
+Functions: `rx` (see-also), `ry` (see-also), `rz` (see-also), `u3` (see-also), `canonical_gate` (see-also), `kron` (see-also), `rxx` (see-also), `ryy` (see-also), `rzz` (see-also), `frobenius_distance` (see-also), `phase_invariant_distance` (see-also), `zyz_angles` (see-also), `u3_angles` (see-also), `zsx_angles` (see-also), `psx_angles` (see-also), `zxz_angles` (see-also), `xyx_angles` (see-also), `xzx_angles` (see-also), `yzy_angles` (see-also), `process_fidelity` (see-also), `average_gate_fidelity` (see-also), `average_gate_infidelity` (see-also), `canonical_overlap` (see-also), `canonical_process_fidelity` (see-also), `canonical_average_gate_infidelity` (formula), `kron_factor` (see-also), `trace_overlap` (see-also)
 
 ## nielsen2002
 
@@ -70,7 +74,7 @@ Data checked: no
 
 Read state: not read (the formula is not checked against the text)
 
-Functions: `weyl_chamber` (algorithm), `kak_decompose` (algorithm)
+Functions: `weyl_chamber` (algorithm), `kak_decompose` (algorithm), `weyl_coordinates` (algorithm)
 
 ## vatan2004
 
@@ -80,7 +84,7 @@ Data checked: Crossref register, 2026-12-25
 
 Read state: not read (the formula is not checked against the text)
 
-Functions: `kak_decompose` (see-also), `three_cnot_angles` (formula), `three_cnot_circuit` (formula), `synthesize` (formula)
+Functions: `kak_decompose` (see-also), `three_cnot_angles` (formula), `three_cnot_circuit` (formula), `synthesize` (formula), `cnot_count_from_weyl` (formula)
 
 ## watrous2018
 
@@ -110,5 +114,5 @@ Data checked: no
 
 Read state: not read (the formula is not checked against the text)
 
-Functions: `weyl_chamber` (formula), `makhlin_invariants` (see-also), `makhlin_from_weyl` (see-also), `kak_decompose` (see-also)
+Functions: `weyl_chamber` (formula), `makhlin_invariants` (see-also), `makhlin_from_weyl` (see-also), `kak_decompose` (see-also), `magic_basis` (see-also), `from_magic_basis` (see-also), `weyl_coordinates` (formula), `mirror_weyl_coordinates` (see-also), `mirror_from_weyl` (see-also), `cnot_count_from_weyl` (see-also), `is_perfect_entangler` (formula)
 
