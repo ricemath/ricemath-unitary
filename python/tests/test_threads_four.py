@@ -26,11 +26,11 @@ def test_import_keeps_a_disabled_gil_disabled() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "before = sys._is_gil_enabled() if hasattr(sys, '_is_gil_enabled') else True\n"
-            "import pyrmathunitary\n"
-            "after = sys._is_gil_enabled() if hasattr(sys, '_is_gil_enabled') else True\n"
-            "sys.exit(1 if (before is False and after is not False) else 0)\n",
+            (
+                "import sys; g = lambda: getattr(sys, '_is_gil_enabled', lambda: True)();"
+                "b = g(); import pyrmathunitary;"
+                "sys.exit(1 if b is False and g() is not False else 0)"
+            ),
         ],
         check=False,
         capture_output=True,
