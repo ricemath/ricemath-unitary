@@ -808,21 +808,38 @@ mod common {
             return;
         }
         let unit = |i: usize| eps * pick(&lists.scale, i);
-        let bound = |i: usize| if opt.exact { 0.0 } else { pick(&lists.k, i) * unit(i) };
+        let bound = |i: usize| {
+            if opt.exact {
+                0.0
+            } else {
+                pick(&lists.k, i) * unit(i)
+            }
+        };
         for (i, (a, b)) in y.iter().zip(o).enumerate() {
             let err = (a - b).abs();
             if !opt.exact {
                 report.worst = report.worst.max(err / unit(i));
             }
             if !within(err, bound(i)) {
-                failures.push(format!("{at}: route O: error {err:e}, bound {:e}", bound(i)));
+                failures.push(format!(
+                    "{at}: route O: error {err:e}, bound {:e}",
+                    bound(i)
+                ));
             }
         }
         let Some(x) = &lists.x else { return };
         report.x_rows += 1;
         let per_value = lists.k.len() > 1;
-        let cross = if x.len() == o.len() { max_diff(x, o) } else { f64::INFINITY };
-        let compared = if matches!(opt.x, XMode::First) { 1 } else { y.len() };
+        let cross = if x.len() == o.len() {
+            max_diff(x, o)
+        } else {
+            f64::INFINITY
+        };
+        let compared = if matches!(opt.x, XMode::First) {
+            1
+        } else {
+            y.len()
+        };
         for i in 0..compared {
             let (yi, xi, oi) = (pick(y, i), pick(x, i), pick(o, i));
             let extra = if matches!(opt.x, XMode::First) || per_value {
@@ -845,11 +862,19 @@ mod common {
         f: F,
     ) -> io::Result<Report> {
         let table = Table::open::<T>("tests/data", stem)?;
-        let (cf, ca, ce) = (table.col("function")?, table.col("args")?, table.col("error")?);
+        let (cf, ca, ce) = (
+            table.col("function")?,
+            table.col("args")?,
+            table.col("error")?,
+        );
         let (ck, ct) = (table.col("k")?, table.col("tol").ok());
         let mut report = Report::default();
         let mut failures = Vec::new();
-        for row in table.rows.iter().filter(|r| r.get(cf).is_some_and(|v| v == function)) {
+        for row in table
+            .rows
+            .iter()
+            .filter(|r| r.get(cf).is_some_and(|v| v == function))
+        {
             report.rows += 1;
             report.k = report.k.max(max_k(field(row, ck)?)?);
             let a: Vec<T> = numbers::<f64>(field(row, ca)?)?
@@ -881,7 +906,10 @@ mod common {
             }
         }
         if report.rows == 0 {
-            return Err(io::Error::other(format!("{}: no rows of {function}", table.name)));
+            return Err(io::Error::other(format!(
+                "{}: no rows of {function}",
+                table.name
+            )));
         }
         if !failures.is_empty() {
             return Err(io::Error::other(format!(
