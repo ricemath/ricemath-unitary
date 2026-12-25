@@ -40,6 +40,9 @@ fn reports<T: Float>() -> impl Iterator<Item = (&'static str, io::Result<common:
         .chain(second::<T>())
         .chain(third::<T>())
         .chain(fourth::<T>())
+        .chain(fifth::<T>())
+        .chain(sixth::<T>())
+        .chain(seventh::<T>())
 }
 
 fn first<T: Float>() -> [(&'static str, io::Result<common::Report>); 9] {
@@ -224,14 +227,30 @@ fn third<T: Float>() -> [(&'static str, io::Result<common::Report>); 8] {
 
 use common::{Opt, XMode};
 
-fn fourth<T: Float>() -> Vec<(&'static str, io::Result<common::Report>)> {
+type Entry = (&'static str, io::Result<common::Report>);
+
+fn w3<T: Float>(a: &[T]) -> [T; 3] {
+    [arg(a, 0), arg(a, 1), arg(a, 2)]
+}
+
+fn rest<T: Float>(a: &[T], n: usize) -> Vec<T> {
+    a.get(n..).unwrap_or_default().to_vec()
+}
+
+fn one<T>(v: T) -> Vec<T> {
+    vec![v]
+}
+
+fn phases<T: Float>(e: ricemath_unitary::EulerAngles<T>) -> Vec<T> {
+    vec![e.theta, e.phi, e.lambda, e.phase]
+}
+
+fn flag<T: Float>(b: bool) -> Vec<T> {
+    vec![if b { T::ONE } else { T::ZERO }]
+}
+
+fn fourth<T: Float>() -> Vec<Entry> {
     let all = Opt::new();
-    let exact = Opt::exact();
-    let w3 = |a: &[T]| [arg(a, 0), arg(a, 1), arg(a, 2)];
-    let rest = |a: &[T], n: usize| a.get(n..).unwrap_or_default().to_vec();
-    let phases = |e: ricemath_unitary::EulerAngles<T>| vec![e.theta, e.phi, e.lambda, e.phase];
-    let one = |v: T| vec![v];
-    let flag = |b: bool| vec![if b { T::ONE } else { T::ZERO }];
     let first_x = Opt::new().x(XMode::First);
     let no_x = Opt::new().x(XMode::Skip);
     vec![
@@ -277,6 +296,12 @@ fn fourth<T: Float>() -> Vec<(&'static str, io::Result<common::Report>)> {
                 zsx_angles(&common::m2(a)?).map(|v| v.to_vec())
             }),
         ),
+    ]
+}
+
+fn fifth<T: Float>() -> Vec<Entry> {
+    let all = Opt::new();
+    vec![
         (
             "canonical_average_gate_infidelity",
             common::replay_data::<T, _>(
@@ -334,6 +359,13 @@ fn fourth<T: Float>() -> Vec<(&'static str, io::Result<common::Report>)> {
                 rzz(arg(a, 0)).map(|m| common::flat4(&m))
             }),
         ),
+    ]
+}
+
+fn sixth<T: Float>() -> Vec<Entry> {
+    let all = Opt::new();
+    let exact = Opt::exact();
+    vec![
         (
             "entangling_power",
             common::replay_data::<T, _>("ent_power", "entangling_power", all, |a, _| {
@@ -370,6 +402,13 @@ fn fourth<T: Float>() -> Vec<(&'static str, io::Result<common::Report>)> {
                 three_cnot_circuit(w3(a)).map(|m| common::flat4(&m))
             }),
         ),
+    ]
+}
+
+fn seventh<T: Float>() -> Vec<Entry> {
+    let all = Opt::new();
+    let exact = Opt::exact();
+    vec![
         (
             "operator_entanglement",
             common::replay_data::<T, _>(
@@ -715,6 +754,88 @@ mod common {
         list.get(i).or(list.first()).copied().unwrap_or(1.0)
     }
 
+    fn check_error<T>(error: &str, got: &Result<Vec<T>, Error>) -> bool {
+        match error.strip_prefix("InvalidInput:") {
+            Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if *name == want),
+            None => matches!(got, Err(Error::NoValue { .. })),
+        }
+    }
+
+    /// The o, x, scale and k lists of one row, cut to the selected values.
+    struct Lists {
+        o: Vec<f64>,
+        scale: Vec<f64>,
+        k: Vec<f64>,
+        x: Option<Vec<f64>>,
+    }
+
+    impl Lists {
+        fn read(table: &Table, row: &[String], opt: Opt) -> io::Result<Self> {
+            let cut = |v: Vec<f64>| match opt.sel {
+                Some((start, len)) if v.len() > 1 => {
+                    v.into_iter().skip(start).take(len).collect::<Vec<_>>()
+                }
+                _ => v,
+            };
+            let get = |name: &str| -> io::Result<Vec<f64>> {
+                Ok(cut(numbers::<f64>(field(row, table.col(name)?)?)?))
+            };
+            let x = if field(row, table.col("x")?)? == "-" || matches!(opt.x, XMode::Skip) {
+                None
+            } else {
+                Some(get("x")?)
+            };
+            Ok(Self {
+                o: get("o")?,
+                scale: get("scale")?,
+                k: get("k")?,
+                x,
+            })
+        }
+    }
+
+    /// Route O and route X of one value row; failures are added to `failures`.
+    fn check_lists(
+        y: &[f64],
+        lists: &Lists,
+        (opt, eps): (Opt, f64),
+        at: &str,
+        (report, failures): (&mut Report, &mut Vec<String>),
+    ) {
+        let o = &lists.o;
+        if y.len() != o.len() {
+            failures.push(format!("{at}: {} values, oracle {}", y.len(), o.len()));
+            return;
+        }
+        let unit = |i: usize| eps * pick(&lists.scale, i);
+        let bound = |i: usize| if opt.exact { 0.0 } else { pick(&lists.k, i) * unit(i) };
+        for (i, (a, b)) in y.iter().zip(o).enumerate() {
+            let err = (a - b).abs();
+            if !opt.exact {
+                report.worst = report.worst.max(err / unit(i));
+            }
+            if !within(err, bound(i)) {
+                failures.push(format!("{at}: route O: error {err:e}, bound {:e}", bound(i)));
+            }
+        }
+        let Some(x) = &lists.x else { return };
+        report.x_rows += 1;
+        let per_value = lists.k.len() > 1;
+        let cross = if x.len() == o.len() { max_diff(x, o) } else { f64::INFINITY };
+        let compared = if matches!(opt.x, XMode::First) { 1 } else { y.len() };
+        for i in 0..compared {
+            let (yi, xi, oi) = (pick(y, i), pick(x, i), pick(o, i));
+            let extra = if matches!(opt.x, XMode::First) || per_value {
+                (oi - xi).abs()
+            } else {
+                cross
+            };
+            if !within((yi - xi).abs(), bound(i) + extra) {
+                failures.push(format!("{at}: route X: error {:e}", (yi - xi).abs()));
+            }
+        }
+    }
+
     /// Replays the rows of one function of `tests/data/<stem>.tsv` (or the f32 twin) by the rules
     /// of the header: route O `|y-o| <= k eps scale`, route X `|y-x| <= bound + |o-x|`.
     pub(super) fn replay_data<T: Float, F: Fn(&[T], T) -> Result<Vec<T>, Error>>(
@@ -724,25 +845,11 @@ mod common {
         f: F,
     ) -> io::Result<Report> {
         let table = Table::open::<T>("tests/data", stem)?;
-        let (cf, ca, ce) = (
-            table.col("function")?,
-            table.col("args")?,
-            table.col("error")?,
-        );
-        let (co, cs, ck, cx) = (
-            table.col("o")?,
-            table.col("scale")?,
-            table.col("k")?,
-            table.col("x")?,
-        );
-        let ct = table.col("tol").ok();
-        let eps = T::EPSILON.to_f64();
+        let (cf, ca, ce) = (table.col("function")?, table.col("args")?, table.col("error")?);
+        let (ck, ct) = (table.col("k")?, table.col("tol").ok());
         let mut report = Report::default();
         let mut failures = Vec::new();
-        for row in &table.rows {
-            if field(row, cf)? != function {
-                continue;
-            }
+        for row in table.rows.iter().filter(|r| r.get(cf).is_some_and(|v| v == function)) {
             report.rows += 1;
             report.k = report.k.max(max_k(field(row, ck)?)?);
             let a: Vec<T> = numbers::<f64>(field(row, ca)?)?
@@ -758,99 +865,23 @@ mod common {
             let error = field(row, ce)?;
             if error != "-" {
                 report.error_rows += 1;
-                let ok = match error.strip_prefix("InvalidInput:") {
-                    Some(want) => {
-                        matches!(got, Err(Error::InvalidInput { name, .. }) if name == want)
-                    }
-                    None => matches!(got, Err(Error::NoValue { .. })),
-                };
-                if !ok {
+                if !check_error(error, &got) {
                     failures.push(format!("{at}: expected {error}, got {got:?}"));
                 }
                 continue;
             }
-            let y: Vec<f64> = match got {
-                Ok(y) => y.iter().map(|v| v.to_f64()).collect(),
-                Err(err) => {
-                    failures.push(format!("{at}: expected a value, got the error {err:?}"));
-                    continue;
+            match got {
+                Ok(y) => {
+                    let y: Vec<f64> = y.iter().map(|v| v.to_f64()).collect();
+                    let lists = Lists::read(&table, row, opt)?;
+                    let eps = T::EPSILON.to_f64();
+                    check_lists(&y, &lists, (opt, eps), &at, (&mut report, &mut failures));
                 }
-            };
-            let cut = |v: Vec<f64>| match opt.sel {
-                Some((start, len)) if v.len() > 1 => {
-                    v.into_iter().skip(start).take(len).collect::<Vec<_>>()
-                }
-                _ => v,
-            };
-            let o = cut(numbers::<f64>(field(row, co)?)?);
-            let scale = cut(numbers::<f64>(field(row, cs)?)?);
-            let k = cut(numbers::<f64>(field(row, ck)?)?);
-            if y.len() != o.len() {
-                failures.push(format!("{at}: {} values, oracle {}", y.len(), o.len()));
-                continue;
-            }
-            let unit = |i: usize| eps * pick(&scale, i);
-            let bound = |i: usize| {
-                if opt.exact {
-                    0.0
-                } else {
-                    pick(&k, i) * unit(i)
-                }
-            };
-            for (i, (a, b)) in y.iter().zip(&o).enumerate() {
-                let err = (a - b).abs();
-                if !opt.exact {
-                    report.worst = report.worst.max(err / unit(i));
-                }
-                if !within(err, bound(i)) {
-                    failures.push(format!(
-                        "{at}: route O: error {err:e}, bound {:e}",
-                        bound(i)
-                    ));
-                }
-            }
-            let x = field(row, cx)?;
-            if x == "-" || matches!(opt.x, XMode::Skip) {
-                continue;
-            }
-            let x = cut(numbers::<f64>(x)?);
-            report.x_rows += 1;
-            let single = matches!(opt.x, XMode::First);
-            let cross = if single {
-                0.0
-            } else if x.len() != o.len() {
-                f64::INFINITY
-            } else if k.len() > 1 {
-                0.0
-            } else {
-                max_diff(&x, &o)
-            };
-            let pairs: Vec<(usize, f64, f64)> = if single {
-                match (y.first(), o.first(), x.first()) {
-                    (Some(y0), Some(o0), Some(x0)) => vec![(0, y0 - x0, (o0 - x0).abs())],
-                    _ => Vec::new(),
-                }
-            } else {
-                y.iter()
-                    .zip(&x)
-                    .zip(&o)
-                    .enumerate()
-                    .map(|(i, ((a, b), c))| {
-                        (i, a - b, if k.len() > 1 { (b - c).abs() } else { cross })
-                    })
-                    .collect()
-            };
-            for (i, d, extra) in pairs {
-                if !within(d.abs(), bound(i) + extra) {
-                    failures.push(format!("{at}: route X: error {:e}", d.abs()));
-                }
+                Err(err) => failures.push(format!("{at}: expected a value, got {err:?}")),
             }
         }
         if report.rows == 0 {
-            return Err(io::Error::other(format!(
-                "{}: no rows of {function}",
-                table.name
-            )));
+            return Err(io::Error::other(format!("{}: no rows of {function}", table.name)));
         }
         if !failures.is_empty() {
             return Err(io::Error::other(format!(

@@ -1,5 +1,5 @@
 //! Every function with a section in docs/pages/functions.md is in docs/validation-report.json or
-//! in NOT_IN_REPORT with a reason.
+//! in `NOT_IN_REPORT` with a reason.
 
 use std::collections::BTreeSet;
 
@@ -93,5 +93,5 @@ fn a_missing_name_and_a_double_name_are_errors() {
     assert!(found.iter().any(|f| f.starts_with("b:")));
     assert!(found.iter().any(|f| f.starts_with("c:")));
     assert_eq!(problems(&doc, &rep, &[("c", " ")]).len(), 1);
-    assert!(problems(&doc, &rep, &[("c", "why")]).is_empty());
+    assert_eq!(problems(&doc, &rep, &[("c", "why")]), Vec::<String>::new());
 }
