@@ -29,6 +29,7 @@ def test_four_threads_match_one_thread_bits() -> None:
 
 def test_import_keeps_a_disabled_gil_disabled() -> None:
     """Given a GIL that is off before the import, when the package loads, then it stays off."""
-    command = [sys.executable, "-c", CHECK]
-    done = subprocess.run(command, check=False, capture_output=True)
+    done = subprocess.run(
+        [sys.executable, "-c", CHECK], check=False, capture_output=True, timeout=30
+    )
     equal(done.returncode, 0)

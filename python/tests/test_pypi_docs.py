@@ -73,14 +73,22 @@ def test_install_guide_content() -> None:
 
 def test_wheel_notes_list_each_workflow_platform() -> None:
     """Given wheels.yml, when the wheel notes are read, then each platform has a table row."""
-    workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(
+        encoding="utf-8"
+    )
     platforms = re.findall(r"- \{ name: (\S+), os: ([^,]+),", workflow)
     assert platforms
-    rows = [r for r in DOCS["Wheels"].read_text(encoding="utf-8").splitlines() if r.startswith("|")]
+    rows = [
+        r
+        for r in DOCS["Wheels"].read_text(encoding="utf-8").splitlines()
+        if r.startswith("|")
+    ]
     for name, runner in platforms:
-        assert [r for r in rows if f"`{runner}`" in r and f"`{name}`" in r and "cp311-abi3" in r], (
-            name
-        )
+        assert [
+            r
+            for r in rows
+            if f"`{runner}`" in r and f"`{name}`" in r and "cp311-abi3" in r
+        ], name
     text = DOCS["Wheels"].read_text(encoding="utf-8")
     for part in ("pyrmathunitary._native_pyo3", "py.typed", "_native.py"):
         assert part in text, part
@@ -102,7 +110,9 @@ def test_python_notes_cover_the_topics() -> None:
 
 def test_pyproject_urls_and_readme_links() -> None:
     """Given pyproject.toml and the readme, when read, then both name the three documents."""
-    project = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8"))
+    project = tomllib.loads(
+        (ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8")
+    )
     urls = project["project"]["urls"]
     readme = (ROOT / "python" / "README.md").read_text(encoding="utf-8")
     install = readme.split("## Install\n", 1)[1].split("\n## ", 1)[0]

@@ -11,10 +11,10 @@ from typing import Any
 
 from . import _records
 
-_PUBLIC = "ChamberMove ChamberReduction EulerAngles KakDecomposition LocalFactors Mat2 Mat4 "
-_PUBLIC += (
-    "MoveKind SymmetricEigen InvalidInputError LibraryNotFoundError NoValueError UnitaryError"
+_PUBLIC = (
+    "ChamberMove ChamberReduction EulerAngles KakDecomposition LocalFactors Mat2 Mat4 "
 )
+_PUBLIC += "MoveKind SymmetricEigen InvalidInputError LibraryNotFoundError NoValueError UnitaryError"
 _ERRORS = ("InvalidInputError", "NoValueError", "UnitaryError")
 # Result records of the pyo3 functions, which return plain tuples in the field order.
 _RESULTS = {
@@ -42,7 +42,9 @@ def _record(name: str, value: tuple) -> object:
     """Build the public record of a pyo3 result tuple; other results pass unchanged."""
     if name == "ChamberReduction":
         theta, raw, c, moves, count = value
-        moves = tuple(_records.ChamberMove(_records.MoveKind(k), a, b) for k, a, b in moves)
+        moves = tuple(
+            _records.ChamberMove(_records.MoveKind(k), a, b) for k, a, b in moves
+        )
         return _records.ChamberReduction(theta, raw, c, moves, count)
     return _records.RECORDS[name](*value)
 
@@ -64,7 +66,9 @@ _pyo3 = _load_pyo3()
 if _pyo3 is not None:
     BACKEND = "pyo3"
     _names = sorted(
-        n for n in dir(_pyo3) if not n.startswith("_") and n not in _ERRORS and n.islower()
+        n
+        for n in dir(_pyo3)
+        if not n.startswith("_") and n not in _ERRORS and n.islower()
     )
     _EXPORTS = [*_PUBLIC.split(), "__version__", *_names]
     for _name in _PUBLIC.split():
@@ -80,9 +84,13 @@ else:
     BACKEND = "ctypes"
     # Exports come from the function table; the stub __init__.pyi declares them for type checkers.
     _EXPORTS = [*_PUBLIC.split(), "__version__"]
-    _EXPORTS += [entry[0] + suffix for entry in _functions.FUNCTIONS for suffix in _native.TYPES]
+    _EXPORTS += [
+        entry[0] + suffix for entry in _functions.FUNCTIONS for suffix in _native.TYPES
+    ]
     for _name in _EXPORTS:
         if _name != "__version__":
-            globals()[_name] = getattr(_functions, _name, None) or getattr(_native, _name)
+            globals()[_name] = getattr(_functions, _name, None) or getattr(
+                _native, _name
+            )
     __version__ = _native.LIB.rm_unitary_version().decode()
 globals()["__all__"] = _EXPORTS

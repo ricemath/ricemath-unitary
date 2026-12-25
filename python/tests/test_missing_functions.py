@@ -20,8 +20,20 @@ FILES = [
     "gates2",
 ]
 EPS = {"": 2.0**-52, "_f32": 2.0**-23}
-MATRIX = {"entangling_power", "operator_entanglement", "mirror_weyl_coordinates", "cnot_count"}
-MATRIX |= {"synthesize", "zsx_angles", "psx_angles", "xyx_angles", "xzx_angles", "yzy_angles"}
+MATRIX = {
+    "entangling_power",
+    "operator_entanglement",
+    "mirror_weyl_coordinates",
+    "cnot_count",
+}
+MATRIX |= {
+    "synthesize",
+    "zsx_angles",
+    "psx_angles",
+    "xyx_angles",
+    "xzx_angles",
+    "yzy_angles",
+}
 FIDELITY = {
     "canonical_overlap": (0, 1),
     "canonical_process_fidelity": (2,),
@@ -88,7 +100,11 @@ def rows(suffix: str) -> list[dict[str, str]]:
     names = {n for n in dir(unitary) if not n.startswith("_")}
     out = []
     for stem in FILES:
-        lines = [x for x in (DATA / f"{stem}{suffix}.tsv").read_text().splitlines() if x[:1] != "#"]
+        lines = [
+            x
+            for x in (DATA / f"{stem}{suffix}.tsv").read_text().splitlines()
+            if x[:1] != "#"
+        ]
         head = lines[0].split("\t")
         for line in lines[1:]:
             row = dict(zip(head, line.split("\t"), strict=True))
@@ -105,7 +121,13 @@ def call(row: dict[str, str], suffix: str) -> tuple[object, list[float]]:
     function = getattr(unitary, name + suffix)
     if name in MATRIX:
         args: list = [mat(values[:32] if name != "cnot_count" else values, 4)]
-        if name in {"zsx_angles", "psx_angles", "xyx_angles", "xzx_angles", "yzy_angles"}:
+        if name in {
+            "zsx_angles",
+            "psx_angles",
+            "xyx_angles",
+            "xzx_angles",
+            "yzy_angles",
+        }:
             args = [mat(values, 2)]
         if name == "cnot_count":
             args.append(float(row["tol"]))

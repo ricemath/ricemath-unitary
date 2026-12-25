@@ -12,7 +12,10 @@ from setuptools.command.build_py import build_py
 from setuptools.dist import Distribution
 
 ROOT = Path(__file__).resolve().parent.parent
-LIBRARIES = {"darwin": "libricemath_unitary_capi.dylib", "win32": "ricemath_unitary_capi.dll"}
+LIBRARIES = {
+    "darwin": "libricemath_unitary_capi.dylib",
+    "win32": "ricemath_unitary_capi.dll",
+}
 
 
 def library_name() -> str:
@@ -34,7 +37,11 @@ class BuildWithLibrary(build_py):
         build = ["build", "--release", "--locked", "-p", "ricemath-unitary-capi"]
         self.spawn([cargo, *build, "--manifest-path", manifest])
         triple = os.environ.get("CARGO_BUILD_TARGET")
-        release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
+        release = (
+            ROOT / "target" / triple / "release"
+            if triple
+            else ROOT / "target" / "release"
+        )
         source = release / library_name()
         if not source.is_file():
             message = f"cargo did not produce {source}"

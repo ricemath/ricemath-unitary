@@ -1266,7 +1266,9 @@ print(", ".join(f"{x:.6f}" for x in unitary.psx_angles(unitary.rx(0.5))))
 ```python
 import pyrmathunitary as unitary
 
-print(f"{unitary.entangling_power(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}")
+print(
+    f"{unitary.entangling_power(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}"
+)
 ```
 
 ```text
@@ -1326,7 +1328,9 @@ print(f"{unitary.entangling_power_from_weyl([0.7853981633974483, 0.0, 0.0]):.6f}
 ```python
 import pyrmathunitary as unitary
 
-print(f"{unitary.operator_entanglement(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}")
+print(
+    f"{unitary.operator_entanglement(unitary.canonical_gate(0.7853981633974483, 0.0, 0.0)):.6f}"
+)
 ```
 
 ```text
@@ -1388,7 +1392,8 @@ import pyrmathunitary as unitary
 
 print(
     ", ".join(
-        f"{x:.6f}" for x in unitary.operator_schmidt_from_weyl([0.7853981633974483, 0.0, 0.0])
+        f"{x:.6f}"
+        for x in unitary.operator_schmidt_from_weyl([0.7853981633974483, 0.0, 0.0])
     )
 )
 ```
@@ -1737,7 +1742,9 @@ print(f"{unitary.canonical_process_fidelity([0.2, 0.1, 0.0], [0.25, 0.1, 0.0]):.
 ```python
 import pyrmathunitary as unitary
 
-print(f"{unitary.canonical_average_gate_infidelity([0.0, 0.0, 0.0], [1e-9, 0.0, 0.0]):.6e}")
+print(
+    f"{unitary.canonical_average_gate_infidelity([0.0, 0.0, 0.0], [1e-9, 0.0, 0.0]):.6e}"
+)
 ```
 
 ```text
@@ -1863,7 +1870,14 @@ import pyrmathunitary as unitary
 try:
     unitary.process_fidelity(0, [], [])
 except unitary.UnitaryError as error:
-    print(error.code, error.status, error.status_name, error.position, error.name, error.reason)
+    print(
+        error.code,
+        error.status,
+        error.status_name,
+        error.position,
+        error.name,
+        error.reason,
+    )
 ```
 
 ```text

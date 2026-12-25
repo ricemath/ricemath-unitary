@@ -47,7 +47,9 @@ def public_functions() -> list[str]:
     """Return the f64 function names of the package."""
     names = [n for n in dir(pyrmathunitary) if callable(getattr(pyrmathunitary, n))]
     return sorted(
-        n for n in names if n[0].islower() and not n.endswith("_f32") and not n.startswith("_")
+        n
+        for n in names
+        if n[0].islower() and not n.endswith("_f32") and not n.startswith("_")
     )
 
 
@@ -99,7 +101,9 @@ def test_each_function_has_a_section() -> None:
     """Given the package, when the readme is read, then each function has all seven parts."""
     text = README.read_text(encoding="utf-8")
     parts = re.split(r"^### `(\w+)`$", text, flags=re.MULTILINE)
-    sections = {parts[i]: parts[i + 1].split("\n## ", 1)[0] for i in range(1, len(parts), 2)}
+    sections = {
+        parts[i]: parts[i + 1].split("\n## ", 1)[0] for i in range(1, len(parts), 2)
+    }
     assert sorted(sections) == public_functions()
     for name, body in sections.items():
         for field in FUNCTION_FIELDS:
