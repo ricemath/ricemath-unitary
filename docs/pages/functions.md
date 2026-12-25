@@ -1,6 +1,6 @@
 # ricemath-unitary
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-unitary/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-unitary/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-unitary/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-unitary/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-unitary/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-unitary/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-unitary/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-unitary/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#fortran) | [COBOL](https://github.com/ricemath/ricemath-unitary/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-unitary/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-unitary/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-unitary/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-unitary/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-unitary/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-unitary/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-unitary/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-unitary/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-unitary/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-unitary/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-unitary/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-unitary/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-unitary/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-unitary/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-unitary/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-unitary/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#vb)
 
 Every function of the library, in plain words, with its inputs, its result and the cases where it fails.
 
@@ -635,6 +635,314 @@ These functions are in the Rust library only. Each one does the work of a single
 **More detail:** This function exists only with the feature `simd`. With `true` it makes the batch functions use the plain scalar code, so you can compare it with the fast code in a test. With `false` it lets them choose again. The numbers do not change in either case.
 
 **How it fits:** After the call with `true`, [batch_kernel](#batch_kernel) returns "scalar". The batch functions are [frobenius_distance_batch](#frobenius_distance_batch), [trace_overlap_batch](#trace_overlap_batch) and [kron_batch](#kron_batch).
+
+## More functions in the Fortran package
+
+The Fortran package has 29 more routines of the C library. Each one is a call `rm_<name>`; the C name is `rm_unitary_<name>`. Each section has the plain words, the inputs with their units, the result and the cases where it fails. The example after the list is a real program with its real output.
+
+### xyx_angles
+
+**In plain words:** Splits a one-qubit gate into three turns about the X, Y and X axes and a global phase. Use it when a machine can turn only about these axes.
+
+**Inputs:** `u(2,2)` complex, a one-qubit gate.
+
+**Result:** `out`, `type(euler_angles)`: `theta`, `phi`, `lambda` and `phase`, all in radians.
+
+**It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
+
+### xzx_angles
+
+**In plain words:** Splits a one-qubit gate into three turns about the X, Z and X axes and a global phase.
+
+**Inputs:** `u(2,2)` complex, a one-qubit gate.
+
+**Result:** `out`, `type(euler_angles)`: `theta`, `phi`, `lambda` and `phase`, all in radians.
+
+**It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
+
+### yzy_angles
+
+**In plain words:** Splits a one-qubit gate into three turns about the Y, Z and Y axes and a global phase.
+
+**Inputs:** `u(2,2)` complex, a one-qubit gate.
+
+**Result:** `out`, `type(euler_angles)`: `theta`, `phi`, `lambda` and `phase`, all in radians.
+
+**It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
+
+### zsx_angles
+
+**In plain words:** Writes a one-qubit gate with Z turns and the square-root-of-X gate (SX), the basis of many real machines. It gives the angles a2, a1, a0 and a global phase.
+
+**Inputs:** `u(2,2)` complex, a one-qubit gate.
+
+**Result:** `out`, `type(sx_angles)`: `a2`, `a1`, `a0` and `phase`, all in radians.
+
+**It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
+
+### psx_angles
+
+**In plain words:** Writes a one-qubit gate with phase gates and the square-root-of-X gate (SX). It gives the angles a2, a1, a0 and a global phase.
+
+**Inputs:** `u(2,2)` complex, a one-qubit gate.
+
+**Result:** `out`, `type(sx_angles)`: `a2`, `a1`, `a0` and `phase`, all in radians.
+
+**It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
+
+### rxx
+
+**In plain words:** Builds the two-qubit gate that turns both qubits together about the X-X axis by an angle that you give.
+
+**Inputs:** `theta`, real, radians; finite.
+
+**Result:** `out(4,4)` complex, a unitary matrix.
+
+**It fails when:** `theta` is NaN or infinite.
+
+### ryy
+
+**In plain words:** Builds the two-qubit gate that turns both qubits together about the Y-Y axis by an angle that you give.
+
+**Inputs:** `theta`, real, radians; finite.
+
+**Result:** `out(4,4)` complex, a unitary matrix.
+
+**It fails when:** `theta` is NaN or infinite.
+
+### rzz
+
+**In plain words:** Builds the two-qubit gate that turns both qubits together about the Z-Z axis by an angle that you give.
+
+**Inputs:** `theta`, real, radians; finite.
+
+**Result:** `out(4,4)` complex, a unitary matrix.
+
+**It fails when:** `theta` is NaN or infinite.
+
+### fsim
+
+**In plain words:** Builds the fSim gate, a two-qubit gate that swaps part of the state and adds a phase. Many superconducting machines run it.
+
+**Inputs:** `theta` and `phi`, real, radians; both finite.
+
+**Result:** `out(4,4)` complex, a unitary matrix.
+
+**It fails when:** `theta` or `phi` is NaN or infinite.
+
+### controlled
+
+**In plain words:** Builds the two-qubit gate that applies a one-qubit gate to the second qubit when the first qubit is 1.
+
+**Inputs:** `u(2,2)` complex, a one-qubit gate.
+
+**Result:** `out(4,4)` complex, a unitary matrix.
+
+**It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
+
+### entangling_power_from_weyl
+
+**In plain words:** Tells how much a two-qubit gate entangles the qubits, from its Weyl coordinates (the three numbers that name its kind).
+
+**Inputs:** `c(3)`, real, radians; the Weyl coordinates.
+
+**Result:** `out`, real, no unit; from 0 to 2/9.
+
+**It fails when:** A coordinate is NaN or infinite.
+
+### entangling_power
+
+**In plain words:** Tells how much a two-qubit gate entangles the qubits. It is 0 for a gate that makes no entanglement.
+
+**Inputs:** `u(4,4)` complex, a two-qubit gate.
+
+**Result:** `out`, real, no unit; from 0 to 2/9.
+
+**It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
+
+### locally_equivalent
+
+**In plain words:** Tells if two two-qubit gates are the same kind of gate, that is, if they differ only by one-qubit gates before and after.
+
+**Inputs:** `u(4,4)` and `v(4,4)` complex; `tol` real, no unit, not negative and finite.
+
+**Result:** `out`, logical: true when the gates are of the same kind within `tol`.
+
+**It fails when:** `u` or `v` is not a unitary 4 by 4 matrix, or `tol` is negative, NaN or infinite.
+
+### operator_schmidt_from_weyl
+
+**In plain words:** Gives the four operator Schmidt weights of a two-qubit gate from its Weyl coordinates. They show how the gate splits into one-qubit parts.
+
+**Inputs:** `c(3)`, real, radians; the Weyl coordinates.
+
+**Result:** `out(4)`, real, no unit; the weights, which add up to 1.
+
+**It fails when:** A coordinate is NaN or infinite.
+
+### operator_entanglement_from_weyl
+
+**In plain words:** Gives the operator entanglement of a two-qubit gate from its Weyl coordinates. It is 0 for a gate of two one-qubit gates.
+
+**Inputs:** `c(3)`, real, radians; the Weyl coordinates.
+
+**Result:** `out`, real, no unit.
+
+**It fails when:** A coordinate is NaN or infinite.
+
+### operator_entanglement
+
+**In plain words:** Gives the operator entanglement of a two-qubit gate. It is 0 for a gate of two one-qubit gates.
+
+**Inputs:** `u(4,4)` complex, a two-qubit gate.
+
+**Result:** `out`, real, no unit.
+
+**It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
+
+### diamond_distance_one_qubit
+
+**In plain words:** Gives the diamond distance of two one-qubit gates: the largest difference that any input state can show between them. Use it for a worst-case error.
+
+**Inputs:** `u(2,2)` and `v(2,2)` complex, one-qubit gates.
+
+**Result:** `out`, real, no unit; from 0 to 2.
+
+**It fails when:** `u` or `v` is not a unitary 2 by 2 matrix.
+
+### diamond_distance_from_phases
+
+**In plain words:** Gives the diamond distance between a gate and the identity from the eigenphases of the gate.
+
+**Inputs:** `phases(:)`, real, radians; one or more finite numbers.
+
+**Result:** `out`, real, no unit; from 0 to 2.
+
+**It fails when:** The list is empty, or a phase is NaN or infinite.
+
+### canonical_overlap
+
+**In plain words:** Gives the overlap (the trace of U times the conjugate transpose of V) of two canonical two-qubit gates, from their Weyl coordinates.
+
+**Inputs:** `c(3)` and `e(3)`, real, radians; the Weyl coordinates of the two gates.
+
+**Result:** `out`, complex, no unit; its size is up to 4.
+
+**It fails when:** A coordinate is NaN or infinite.
+
+### canonical_process_fidelity
+
+**In plain words:** Scores how close two canonical two-qubit gates are, from their Weyl coordinates, as a number from 0 to 1.
+
+**Inputs:** `c(3)` and `e(3)`, real, radians.
+
+**Result:** `out`, real, no unit; from 0 to 1.
+
+**It fails when:** A coordinate is NaN or infinite.
+
+### canonical_average_gate_infidelity
+
+**In plain words:** Gives the average error of one canonical two-qubit gate for another, from their Weyl coordinates. It stays exact when the error is very small.
+
+**Inputs:** `c(3)` and `e(3)`, real, radians.
+
+**Result:** `out`, real, no unit; 0 for equal gates.
+
+**It fails when:** A coordinate is NaN or infinite.
+
+### three_cnot_angles
+
+**In plain words:** Gives the three angles of a circuit with three CNOT gates that makes the two-qubit gate with the Weyl coordinates that you give.
+
+**Inputs:** `c(3)`, real, radians; the Weyl coordinates.
+
+**Result:** `out(3)`, real, radians.
+
+**It fails when:** A coordinate is NaN or infinite.
+
+### three_cnot_circuit
+
+**In plain words:** Builds the matrix of the three-CNOT circuit from its three angles.
+
+**Inputs:** `angles(3)`, real, radians; finite.
+
+**Result:** `out(4,4)` complex, a unitary matrix.
+
+**It fails when:** An angle is NaN or infinite.
+
+### synthesize
+
+**In plain words:** Rebuilds a two-qubit gate from three CNOT gates and one-qubit gates, and gives the matrix of the circuit. Use it to check a decomposition.
+
+**Inputs:** `u(4,4)` complex, a two-qubit gate.
+
+**Result:** `out(4,4)` complex, a unitary matrix equal to `u` up to rounding.
+
+**It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
+
+### mirror_weyl_coordinates
+
+**In plain words:** Gives the Weyl coordinates of a two-qubit gate followed by a SWAP gate (the mirror gate).
+
+**Inputs:** `u(4,4)` complex, a two-qubit gate.
+
+**Result:** `out(3)`, real, radians.
+
+**It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
+
+### mirror_from_weyl
+
+**In plain words:** Gives the Weyl coordinates of a two-qubit gate followed by a SWAP gate, from the Weyl coordinates of the gate.
+
+**Inputs:** `c(3)`, real, radians.
+
+**Result:** `out(3)`, real, radians.
+
+**It fails when:** A coordinate is NaN or infinite.
+
+### cnot_count_from_weyl
+
+**In plain words:** Tells how many CNOT gates a two-qubit gate needs (0 to 3), from its Weyl coordinates.
+
+**Inputs:** `c(3)`, real, radians; `tol`, real, no unit, not negative and finite.
+
+**Result:** `out`, integer from 0 to 3.
+
+**It fails when:** A coordinate is NaN or infinite, or `tol` is negative, NaN or infinite.
+
+### cnot_count
+
+**In plain words:** Tells how many CNOT gates a two-qubit gate needs (0 to 3).
+
+**Inputs:** `u(4,4)` complex; `tol`, real, no unit, not negative and finite.
+
+**Result:** `out`, integer from 0 to 3.
+
+**It fails when:** `u` is not a unitary 4 by 4 matrix, or `tol` is negative, NaN or infinite.
+
+### is_perfect_entangler
+
+**In plain words:** Tells if a two-qubit gate can turn a product state into a maximally entangled state, from its Weyl coordinates.
+
+**Inputs:** `c(3)`, real, radians.
+
+**Result:** `out`, logical.
+
+**It fails when:** A coordinate is NaN or infinite.
+
+**Example:** the program `fortran/example/added.f90` gives this output.
+
+```text
+cnot_count_from_weyl: 1 status 0
+is_perfect_entangler: T
+entangling_power_from_weyl:  0.222222
+mirror_from_weyl:  0.785398 0.785398 0.000000
+rzz(pi/2) entry (1,1):  0.707107 -0.707107
+zsx_angles of rx(pi/2):   1.570796 -1.570796  1.570796 -1.570796
+canonical_process_fidelity:  0.500000
+cnot_count_from_weyl with NaN: status 257
+```
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

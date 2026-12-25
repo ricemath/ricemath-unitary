@@ -56,6 +56,10 @@ module ricemath_unitary
     complex(dp) :: a0(2, 2) = 0, a1(2, 2) = 0, b0(2, 2) = 0, b1(2, 2) = 0
     real(dp) :: c(3) = 0
   end type kak_decomposition
+  !> Result of rm_zsx_angles and rm_psx_angles: a2, a1, a0 and the global phase.
+  type, public :: sx_angles
+    real(dp) :: a2 = 0, a1 = 0, a0 = 0, phase = 0
+  end type sx_angles
   !> Result of rm_symmetric_unitary_eigen.
   type, public :: symmetric_eigen
     real(dp) :: phases(4) = 0
@@ -254,6 +258,219 @@ module ricemath_unitary
       type(c_detail), intent(out) :: d
       integer(c_int32_t) :: s
     end function c_kron_factor
+    function c_xyx_angles(u, o, d) bind(C, name="rm_unitary_xyx_angles") result(s)
+      import
+      real(c_double), intent(in) :: u(8)
+      real(c_double), intent(out) :: o(4)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_xyx_angles
+    function c_xzx_angles(u, o, d) bind(C, name="rm_unitary_xzx_angles") result(s)
+      import
+      real(c_double), intent(in) :: u(8)
+      real(c_double), intent(out) :: o(4)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_xzx_angles
+    function c_yzy_angles(u, o, d) bind(C, name="rm_unitary_yzy_angles") result(s)
+      import
+      real(c_double), intent(in) :: u(8)
+      real(c_double), intent(out) :: o(4)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_yzy_angles
+    function c_zsx_angles(u, o, d) bind(C, name="rm_unitary_zsx_angles") result(s)
+      import
+      real(c_double), intent(in) :: u(8)
+      real(c_double), intent(out) :: o(4)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_zsx_angles
+    function c_psx_angles(u, o, d) bind(C, name="rm_unitary_psx_angles") result(s)
+      import
+      real(c_double), intent(in) :: u(8)
+      real(c_double), intent(out) :: o(4)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_psx_angles
+    function c_rxx(t, o, d) bind(C, name="rm_unitary_rxx") result(s)
+      import
+      real(c_double), value :: t
+      real(c_double), intent(out) :: o(32)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_rxx
+    function c_ryy(t, o, d) bind(C, name="rm_unitary_ryy") result(s)
+      import
+      real(c_double), value :: t
+      real(c_double), intent(out) :: o(32)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_ryy
+    function c_rzz(t, o, d) bind(C, name="rm_unitary_rzz") result(s)
+      import
+      real(c_double), value :: t
+      real(c_double), intent(out) :: o(32)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_rzz
+    function c_fsim(t, p, o, d) bind(C, name="rm_unitary_fsim") result(s)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: p
+      real(c_double), intent(out) :: o(32)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_fsim
+    function c_controlled(u, o, d) bind(C, name="rm_unitary_controlled") result(s)
+      import
+      real(c_double), intent(in) :: u(8)
+      real(c_double), intent(out) :: o(32)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_controlled
+    function c_entangling_power_from_weyl(c, o, d) bind(C, name="rm_unitary_entangling_power_from_weyl") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      real(c_double), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_entangling_power_from_weyl
+    function c_entangling_power(u, o, d) bind(C, name="rm_unitary_entangling_power") result(s)
+      import
+      real(c_double), intent(in) :: u(32)
+      real(c_double), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_entangling_power
+    function c_locally_equivalent(u, v, t, o, d) bind(C, name="rm_unitary_locally_equivalent") result(s)
+      import
+      real(c_double), intent(in) :: u(32)
+      real(c_double), intent(in) :: v(32)
+      real(c_double), value :: t
+      integer(c_int32_t), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_locally_equivalent
+    function c_operator_schmidt_from_weyl(c, o, d) bind(C, name="rm_unitary_operator_schmidt_from_weyl") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      real(c_double), intent(out) :: o(4)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_operator_schmidt_from_weyl
+    function c_operator_entanglement_from_weyl(c, o, d) bind(C, name="rm_unitary_operator_entanglement_from_weyl") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      real(c_double), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_operator_entanglement_from_weyl
+    function c_operator_entanglement(u, o, d) bind(C, name="rm_unitary_operator_entanglement") result(s)
+      import
+      real(c_double), intent(in) :: u(32)
+      real(c_double), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_operator_entanglement
+    function c_diamond_distance_one_qubit(u, v, o, d) bind(C, name="rm_unitary_diamond_distance_one_qubit") result(s)
+      import
+      real(c_double), intent(in) :: u(8)
+      real(c_double), intent(in) :: v(8)
+      real(c_double), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_diamond_distance_one_qubit
+    function c_diamond_distance_from_phases(p, n, o, d) bind(C, name="rm_unitary_diamond_distance_from_phases") result(s)
+      import
+      real(c_double), intent(in) :: p(*)
+      integer(c_size_t), value :: n
+      real(c_double), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_diamond_distance_from_phases
+    function c_canonical_overlap(c, e, o, d) bind(C, name="rm_unitary_canonical_overlap") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      real(c_double), intent(in) :: e(3)
+      real(c_double), intent(out) :: o(2)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_canonical_overlap
+    function c_canonical_process_fidelity(c, e, o, d) bind(C, name="rm_unitary_canonical_process_fidelity") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      real(c_double), intent(in) :: e(3)
+      real(c_double), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_canonical_process_fidelity
+    function c_canonical_average_gate_infidelity(c, e, o, d) bind(C, name="rm_unitary_canonical_average_gate_infidelity") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      real(c_double), intent(in) :: e(3)
+      real(c_double), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_canonical_average_gate_infidelity
+    function c_three_cnot_angles(c, o, d) bind(C, name="rm_unitary_three_cnot_angles") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      real(c_double), intent(out) :: o(3)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_three_cnot_angles
+    function c_three_cnot_circuit(a, o, d) bind(C, name="rm_unitary_three_cnot_circuit") result(s)
+      import
+      real(c_double), intent(in) :: a(3)
+      real(c_double), intent(out) :: o(32)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_three_cnot_circuit
+    function c_synthesize(u, o, d) bind(C, name="rm_unitary_synthesize") result(s)
+      import
+      real(c_double), intent(in) :: u(32)
+      real(c_double), intent(out) :: o(32)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_synthesize
+    function c_mirror_weyl_coordinates(u, o, d) bind(C, name="rm_unitary_mirror_weyl_coordinates") result(s)
+      import
+      real(c_double), intent(in) :: u(32)
+      real(c_double), intent(out) :: o(3)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_mirror_weyl_coordinates
+    function c_mirror_from_weyl(c, o, d) bind(C, name="rm_unitary_mirror_from_weyl") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      real(c_double), intent(out) :: o(3)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_mirror_from_weyl
+    function c_cnot_count_from_weyl(c, t, o, d) bind(C, name="rm_unitary_cnot_count_from_weyl") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      real(c_double), value :: t
+      integer(c_int32_t), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_cnot_count_from_weyl
+    function c_cnot_count(u, t, o, d) bind(C, name="rm_unitary_cnot_count") result(s)
+      import
+      real(c_double), intent(in) :: u(32)
+      real(c_double), value :: t
+      integer(c_int32_t), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_cnot_count
+    function c_is_perfect_entangler(c, o, d) bind(C, name="rm_unitary_is_perfect_entangler") result(s)
+      import
+      real(c_double), intent(in) :: c(3)
+      integer(c_int32_t), intent(out) :: o
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_is_perfect_entangler
     function c_version() bind(C, name="rm_unitary_version") result(p)
       import
       type(c_ptr) :: p
@@ -273,6 +490,15 @@ module ricemath_unitary
   public :: rm_zyz_angles, rm_u3_angles, rm_zxz_angles
   public :: rm_weyl_chamber, rm_weyl_coordinates, rm_makhlin_invariants
   public :: rm_makhlin_from_weyl, rm_kak_decompose, rm_kron_factor, rm_version
+
+  public :: rm_canonical_average_gate_infidelity, rm_canonical_overlap, rm_canonical_process_fidelity, rm_cnot_count
+  public :: rm_cnot_count_from_weyl, rm_controlled, rm_diamond_distance_from_phases, rm_diamond_distance_one_qubit
+  public :: rm_entangling_power, rm_entangling_power_from_weyl, rm_fsim, rm_is_perfect_entangler
+  public :: rm_locally_equivalent, rm_mirror_from_weyl, rm_mirror_weyl_coordinates, rm_operator_entanglement
+  public :: rm_operator_entanglement_from_weyl, rm_operator_schmidt_from_weyl, rm_psx_angles, rm_rxx
+  public :: rm_ryy, rm_rzz, rm_synthesize, rm_three_cnot_angles
+  public :: rm_three_cnot_circuit, rm_xyx_angles, rm_xzx_angles, rm_yzy_angles
+  public :: rm_zsx_angles
 
 contains
 
@@ -650,6 +876,365 @@ contains
     out%a = unpack_c(2, o(2:9))
     out%b = unpack_c(2, o(10:17))
   end subroutine rm_kron_factor
+
+  !> Angles of a one-qubit gate in the X, Y, X order (radians; the last value is the global phase).
+  subroutine rm_xyx_angles(u, out, status, message)
+    complex(dp), intent(in) :: u(2, 2)
+    type(euler_angles), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(4)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_xyx_angles(pack_c(2, u), o, d), d, status, message)
+    out = euler_angles(o(1), o(2), o(3), o(4))
+  end subroutine rm_xyx_angles
+
+  !> Angles of a one-qubit gate in the X, Z, X order (radians; the last value is the global phase).
+  subroutine rm_xzx_angles(u, out, status, message)
+    complex(dp), intent(in) :: u(2, 2)
+    type(euler_angles), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(4)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_xzx_angles(pack_c(2, u), o, d), d, status, message)
+    out = euler_angles(o(1), o(2), o(3), o(4))
+  end subroutine rm_xzx_angles
+
+  !> Angles of a one-qubit gate in the Y, Z, Y order (radians; the last value is the global phase).
+  subroutine rm_yzy_angles(u, out, status, message)
+    complex(dp), intent(in) :: u(2, 2)
+    type(euler_angles), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(4)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_yzy_angles(pack_c(2, u), o, d), d, status, message)
+    out = euler_angles(o(1), o(2), o(3), o(4))
+  end subroutine rm_yzy_angles
+
+  !> Angles of a one-qubit gate in the Z and SX order (radians; the last value is the global phase).
+  subroutine rm_zsx_angles(u, out, status, message)
+    complex(dp), intent(in) :: u(2, 2)
+    type(sx_angles), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(4)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_zsx_angles(pack_c(2, u), o, d), d, status, message)
+    out = sx_angles(o(1), o(2), o(3), o(4))
+  end subroutine rm_zsx_angles
+
+  !> Angles of a one-qubit gate in the P and SX order (radians; the last value is the global phase).
+  subroutine rm_psx_angles(u, out, status, message)
+    complex(dp), intent(in) :: u(2, 2)
+    type(sx_angles), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(4)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_psx_angles(pack_c(2, u), o, d), d, status, message)
+    out = sx_angles(o(1), o(2), o(3), o(4))
+  end subroutine rm_psx_angles
+
+  !> The two-qubit rotation RXX; theta in radians.
+  subroutine rm_rxx(theta, out, status, message)
+    real(dp), intent(in) :: theta
+    complex(dp), intent(out) :: out(4, 4)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(32)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_rxx(theta, o, d), d, status, message)
+    out = unpack_c(4, o)
+  end subroutine rm_rxx
+
+  !> The two-qubit rotation RYY; theta in radians.
+  subroutine rm_ryy(theta, out, status, message)
+    real(dp), intent(in) :: theta
+    complex(dp), intent(out) :: out(4, 4)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(32)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_ryy(theta, o, d), d, status, message)
+    out = unpack_c(4, o)
+  end subroutine rm_ryy
+
+  !> The two-qubit rotation RZZ; theta in radians.
+  subroutine rm_rzz(theta, out, status, message)
+    real(dp), intent(in) :: theta
+    complex(dp), intent(out) :: out(4, 4)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(32)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_rzz(theta, o, d), d, status, message)
+    out = unpack_c(4, o)
+  end subroutine rm_rzz
+
+  !> The fSim gate; theta and phi in radians.
+  subroutine rm_fsim(theta, phi, out, status, message)
+    real(dp), intent(in) :: theta
+    real(dp), intent(in) :: phi
+    complex(dp), intent(out) :: out(4, 4)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(32)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_fsim(theta, phi, o, d), d, status, message)
+    out = unpack_c(4, o)
+  end subroutine rm_fsim
+
+  !> The gate u on the second qubit, controlled by the first qubit.
+  subroutine rm_controlled(u, out, status, message)
+    complex(dp), intent(in) :: u(2, 2)
+    complex(dp), intent(out) :: out(4, 4)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(32)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_controlled(pack_c(2, u), o, d), d, status, message)
+    out = unpack_c(4, o)
+  end subroutine rm_controlled
+
+  !> The matrix of the three-CNOT circuit with the three angles (radians).
+  subroutine rm_three_cnot_circuit(angles, out, status, message)
+    real(dp), intent(in) :: angles(3)
+    complex(dp), intent(out) :: out(4, 4)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(32)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_three_cnot_circuit(angles, o, d), d, status, message)
+    out = unpack_c(4, o)
+  end subroutine rm_three_cnot_circuit
+
+  !> A three-CNOT circuit that rebuilds the gate u (same Weyl class), as a 4-by-4 matrix.
+  subroutine rm_synthesize(u, out, status, message)
+    complex(dp), intent(in) :: u(4, 4)
+    complex(dp), intent(out) :: out(4, 4)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(32)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_synthesize(pack_c(4, u), o, d), d, status, message)
+    out = unpack_c(4, o)
+  end subroutine rm_synthesize
+
+  !> Entangling power (dimensionless) of the gate with Weyl coordinates c (radians).
+  subroutine rm_entangling_power_from_weyl(c, out, status, message)
+    real(dp), intent(in) :: c(3)
+    real(dp), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_entangling_power_from_weyl(c, out, d), d, status, message)
+  end subroutine rm_entangling_power_from_weyl
+
+  !> Operator entanglement (dimensionless) of the gate with Weyl coordinates c (radians).
+  subroutine rm_operator_entanglement_from_weyl(c, out, status, message)
+    real(dp), intent(in) :: c(3)
+    real(dp), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_operator_entanglement_from_weyl(c, out, d), d, status, message)
+  end subroutine rm_operator_entanglement_from_weyl
+
+  !> Entangling power (dimensionless) of a two-qubit gate.
+  subroutine rm_entangling_power(u, out, status, message)
+    complex(dp), intent(in) :: u(4, 4)
+    real(dp), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_entangling_power(pack_c(4, u), out, d), d, status, message)
+  end subroutine rm_entangling_power
+
+  !> Operator entanglement (dimensionless) of a two-qubit gate.
+  subroutine rm_operator_entanglement(u, out, status, message)
+    complex(dp), intent(in) :: u(4, 4)
+    real(dp), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_operator_entanglement(pack_c(4, u), out, d), d, status, message)
+  end subroutine rm_operator_entanglement
+
+  !> The four operator Schmidt weights (dimensionless) of the gate with Weyl coordinates c.
+  subroutine rm_operator_schmidt_from_weyl(c, out, status, message)
+    real(dp), intent(in) :: c(3)
+    real(dp), intent(out) :: out(4)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_operator_schmidt_from_weyl(c, out, d), d, status, message)
+  end subroutine rm_operator_schmidt_from_weyl
+
+  !> Diamond distance (dimensionless, 0 to 2) of two one-qubit gates.
+  subroutine rm_diamond_distance_one_qubit(u, v, out, status, message)
+    complex(dp), intent(in) :: u(2, 2)
+    complex(dp), intent(in) :: v(2, 2)
+    real(dp), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_diamond_distance_one_qubit(pack_c(2, u), pack_c(2, v), out, d), d, status, message)
+  end subroutine rm_diamond_distance_one_qubit
+
+  !> Process fidelity (dimensionless) of two canonical gates with Weyl coordinates c and e (radians).
+  subroutine rm_canonical_process_fidelity(c, e, out, status, message)
+    real(dp), intent(in) :: c(3)
+    real(dp), intent(in) :: e(3)
+    real(dp), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_canonical_process_fidelity(c, e, out, d), d, status, message)
+  end subroutine rm_canonical_process_fidelity
+
+  !> Average gate infidelity (dimensionless) of two canonical gates with Weyl coordinates c and e (radians).
+  subroutine rm_canonical_average_gate_infidelity(c, e, out, status, message)
+    real(dp), intent(in) :: c(3)
+    real(dp), intent(in) :: e(3)
+    real(dp), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_canonical_average_gate_infidelity(c, e, out, d), d, status, message)
+  end subroutine rm_canonical_average_gate_infidelity
+
+  !> The three angles (radians) of the three-CNOT circuit for the Weyl coordinates c.
+  subroutine rm_three_cnot_angles(c, out, status, message)
+    real(dp), intent(in) :: c(3)
+    real(dp), intent(out) :: out(3)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_three_cnot_angles(c, out, d), d, status, message)
+  end subroutine rm_three_cnot_angles
+
+  !> Weyl coordinates (radians) of the gate followed by SWAP.
+  subroutine rm_mirror_from_weyl(c, out, status, message)
+    real(dp), intent(in) :: c(3)
+    real(dp), intent(out) :: out(3)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_mirror_from_weyl(c, out, d), d, status, message)
+  end subroutine rm_mirror_from_weyl
+
+  !> Weyl coordinates (radians) of the gate u followed by SWAP.
+  subroutine rm_mirror_weyl_coordinates(u, out, status, message)
+    complex(dp), intent(in) :: u(4, 4)
+    real(dp), intent(out) :: out(3)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_mirror_weyl_coordinates(pack_c(4, u), out, d), d, status, message)
+  end subroutine rm_mirror_weyl_coordinates
+
+  !> Diamond distance (dimensionless) of a unitary with the given eigenphases (radians) and the identity.
+  subroutine rm_diamond_distance_from_phases(phases, out, status, message)
+    real(dp), intent(in) :: phases(:)
+    real(dp), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    type(c_detail) :: d
+    out = 0; d%code = 0
+    call finish(c_diamond_distance_from_phases(phases, int(size(phases), c_size_t), out, d), d, status, message)
+  end subroutine rm_diamond_distance_from_phases
+
+  !> Overlap tr(U V^dagger) of two canonical gates, as a complex number.
+  subroutine rm_canonical_overlap(c, e, out, status, message)
+    real(dp), intent(in) :: c(3), e(3)
+    complex(dp), intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(2)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_canonical_overlap(c, e, o, d), d, status, message)
+    out = cmplx(o(1), o(2), dp)
+  end subroutine rm_canonical_overlap
+
+  !> True when two two-qubit gates are equal up to one-qubit gates before and after (tolerance tol).
+  subroutine rm_locally_equivalent(u, v, tol, out, status, message)
+    complex(dp), intent(in) :: u(4, 4), v(4, 4)
+    real(dp), intent(in) :: tol
+    logical, intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    integer(c_int32_t) :: o
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_locally_equivalent(pack_c(4, u), pack_c(4, v), tol, o, d), d, status, message)
+    out = o /= 0
+  end subroutine rm_locally_equivalent
+
+  !> True when the gate with Weyl coordinates c is a perfect entangler.
+  subroutine rm_is_perfect_entangler(c, out, status, message)
+    real(dp), intent(in) :: c(3)
+    logical, intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    integer(c_int32_t) :: o
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_is_perfect_entangler(c, o, d), d, status, message)
+    out = o /= 0
+  end subroutine rm_is_perfect_entangler
+
+  !> The least number of CNOT gates (0 to 3) for the Weyl coordinates c (radians), with tolerance tol.
+  subroutine rm_cnot_count_from_weyl(c, tol, out, status, message)
+    real(dp), intent(in) :: c(3), tol
+    integer, intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    integer(c_int32_t) :: o
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_cnot_count_from_weyl(c, tol, o, d), d, status, message)
+    out = int(o)
+  end subroutine rm_cnot_count_from_weyl
+
+  !> The least number of CNOT gates (0 to 3) for a two-qubit gate, with tolerance tol.
+  subroutine rm_cnot_count(u, tol, out, status, message)
+    complex(dp), intent(in) :: u(4, 4)
+    real(dp), intent(in) :: tol
+    integer, intent(out) :: out
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    integer(c_int32_t) :: o
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_cnot_count(pack_c(4, u), tol, o, d), d, status, message)
+    out = int(o)
+  end subroutine rm_cnot_count
 
   !> The version text of the C library.
   function rm_version() result(text)
