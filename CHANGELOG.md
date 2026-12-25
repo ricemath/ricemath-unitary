@@ -4,6 +4,7 @@ Release notes for users of `ricemath-unitary`.
 
 ## Unreleased
 
+- Tests: `cargo test` runs with Rust only. A test that needs `python3` or `cc` prints `SKIP` and passes when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) fails instead.
 - Python: a source package that installs with no built C library, and wheels for free-threaded Python 3.14t (feature `free-threaded`). Both are built by `wheels.yml` and are not on PyPI yet.
 - C library: new release archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows. The normal archives stay baseline.
 - Fortran: 29 more routines (Euler angles in five more forms, the gates `rxx`, `ryy`, `rzz`, `fsim` and `controlled`, entangling power, operator entanglement, diamond distance, canonical fidelities, three-CNOT circuit, `synthesize`, mirror gate, CNOT count, perfect entangler test) and a new user page, `fortran/README.md`.
