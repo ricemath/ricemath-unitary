@@ -45,7 +45,9 @@ def render(names: list[str]) -> str:
         if len(one) <= 100:
             lines.append(one)
         else:
-            lines += ["    AtomicPtr::new(", f"        ricemath_unitary_capi::{n} as *mut (),", "    "+"),"]
+            lines.append("    AtomicPtr::new(")
+            lines.append(f"        ricemath_unitary_capi::{n} as *mut (),")
+            lines.append("    ),")
     lines.append("];")
     return "\n".join(lines) + "\n"
 
