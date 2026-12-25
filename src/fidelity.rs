@@ -79,6 +79,11 @@ fn canonical_result<T: Float>(value: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`canonical_process_fidelity`], [`crate::overlap::trace_overlap`].
+///
+/// # References
+///
+/// - Method: `docs/methods/fidelity.md#canonical_overlap`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn canonical_overlap<T: Float>(c: [T; 3], e: [T; 3]) -> Result<Complex<T>, Error> {
     let [(sa, ca), (sb, cb), (sc, cc)] = canonical_trig(c, e)?;
     let four = T::from_usize(4);
@@ -103,6 +108,11 @@ pub fn canonical_overlap<T: Float>(c: [T; 3], e: [T; 3]) -> Result<Complex<T>, E
 /// ```
 /// # See also
 /// [`canonical_overlap`], [`process_fidelity`].
+///
+/// # References
+///
+/// - Method: `docs/methods/fidelity.md#canonical_process_fidelity`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn canonical_process_fidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, Error> {
     let [(sa, ca), (sb, cb), (sc, cc)] = canonical_trig(c, e)?;
     canonical_result(ca * ca * cb * cb * cc * cc + sa * sa * sb * sb * sc * sc)
@@ -123,6 +133,11 @@ pub fn canonical_process_fidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, E
 /// ```
 /// # See also
 /// [`canonical_process_fidelity`], [`average_gate_infidelity`].
+///
+/// # References
+///
+/// - Method: `docs/methods/fidelity.md#canonical_average_gate_infidelity`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; formula; not read.
 pub fn canonical_average_gate_infidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, Error> {
     let [(sa, ca), (sb, cb), (sc, _)] = canonical_trig(c, e)?;
     let (sa2, ca2, sb2, cb2, sc2) = (sa * sa, ca * ca, sb * sb, cb * cb, sc * sc);
@@ -252,6 +267,11 @@ fn near_infidelity<T: Float>(
 ///
 /// - [`average_gate_fidelity`] — measure average gate agreement.
 /// - [`average_gate_infidelity`] — retain accuracy for small errors.
+///
+/// # References
+///
+/// - Method: `docs/methods/fidelity.md#process_fidelity`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn process_fidelity<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -307,6 +327,12 @@ pub fn process_fidelity<T: Float>(
 ///
 /// - [`process_fidelity`] — measure process overlap.
 /// - [`average_gate_infidelity`] — retain accuracy for small errors.
+///
+/// # References
+///
+/// - Method: `docs/methods/fidelity.md#average_gate_fidelity`.
+/// - Nielsen, M. A. (2002), A simple formula for the average gate fidelity of a quantum dynamical operation; formula; not read.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn average_gate_fidelity<T: Float>(
     d: usize,
     u: &[Complex<T>],
@@ -363,6 +389,12 @@ pub fn average_gate_fidelity<T: Float>(
 ///
 /// - [`average_gate_fidelity`] — measure agreement instead of error.
 /// - [`phase_invariant_distance`](crate::phase_invariant_distance) — measure the phase-aligned residual norm.
+///
+/// # References
+///
+/// - Method: `docs/methods/fidelity.md#average_gate_infidelity`.
+/// - Nielsen, M. A. (2002), A simple formula for the average gate fidelity of a quantum dynamical operation; formula; not read.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn average_gate_infidelity<T: Float>(
     d: usize,
     u: &[Complex<T>],

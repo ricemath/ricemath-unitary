@@ -13,6 +13,7 @@ formula: "t=[pi/2-2c2,2c0-pi/2,pi/2-2c1]; circuit=(I x Rz(pi/2)) C21 (Rz(t1) x R
 range_note: "finite c and angles; InvalidInput c or angles otherwise; u follows kak_decompose, including polar polishing and NoValue; output retains fixed phase exp(-i pi/4)"
 citations:
   - source: "Vatan, F. and Williams, C., Optimal quantum circuits for general two-qubit gates (2004)"
+    work: vatan2004
     locator: "missing"
     read: none
 validation:

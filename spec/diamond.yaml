@@ -13,6 +13,7 @@ formula: "2 sin(a/2) with a = 2 pi - g, g the largest circular gap of the eigenp
 range_note: "phases: 1 to 16 finite values (else InvalidInput phases); u, v 2 x 2 inside the unitarity rule (else InvalidInput u or v)"
 citations:
   - source: "Watrous, J., The Theory of Quantum Information (book; not read)"
+    work: watrous2018
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

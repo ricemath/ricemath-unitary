@@ -181,6 +181,8 @@ python3 -I tools/check_fixtures.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
+python3 -I tests/bibliography/run_tests.py
+python3 -I tools/bibliography.py --check
 
 step "user text: no task name, no plan row in pages, citations and doc comments"
 python3 -I tools/check_user_text.py --self-test

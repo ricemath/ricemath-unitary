@@ -13,6 +13,7 @@ formula: "||U - V||_F; min_g ||U - e^(i g) V||_F = sqrt(sum |u_k - w v_k|^2), w 
 range_note: "d in 1..=MAX_DIM (else InvalidInput d); u, v d*d finite entries inside the unitarity rule (else InvalidInput u or v)"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen2000
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

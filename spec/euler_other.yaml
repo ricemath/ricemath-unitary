@@ -13,6 +13,7 @@ formula: "u = exp(i phase) Ra(phi) Rb(theta) Ra(lambda); (a,b) = (X,Y), (X,Z), (
 range_note: "C4 on original u first; no polish; theta in [0,pi], others in (-pi,pi]; rotated u10=0 gives phi=lambda, rotated u11=0 gives phi=-lambda modulo wrapping and phase adjustment"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    work: nielsen2000
     locator: missing
     read: none
 validation:

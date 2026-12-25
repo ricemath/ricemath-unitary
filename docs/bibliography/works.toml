@@ -1,0 +1,85 @@
+# The works that the functions name. `checked` says where the data were checked.
+# A work is a pointer; the read state of the authors is in functions.toml.
+
+[balakrishnan2010]
+kind = "paper"
+authors = ["Balakrishnan, S.", "Sankaranarayanan, R."]
+title = "Entangling power and local invariants of two-qubit gates"
+year = 2010
+container = "Physical Review A 82(3)"
+doi = "10.1103/physreva.82.034301"
+checked = "Crossref register, 2026-12-25"
+
+[zanardi2001]
+kind = "paper"
+authors = ["Zanardi, P."]
+title = "Entanglement of quantum evolutions"
+year = 2001
+container = "Physical Review A 63(4)"
+doi = "10.1103/physreva.63.040304"
+checked = "Crossref register, 2026-12-25"
+
+[vatan2004]
+kind = "paper"
+authors = ["Vatan, F.", "Williams, C."]
+title = "Optimal quantum circuits for general two-qubit gates"
+year = 2004
+container = "Physical Review A 69(3)"
+doi = "10.1103/physreva.69.032315"
+checked = "Crossref register, 2026-12-25"
+
+[nielsen2000]
+kind = "book"
+authors = ["Nielsen, M. A.", "Chuang, I. L."]
+title = "Quantum Computation and Quantum Information"
+year = 2000
+checked = "no"
+
+[nielsen2002]
+kind = "paper"
+authors = ["Nielsen, M. A."]
+title = "A simple formula for the average gate fidelity of a quantum dynamical operation"
+year = 2002
+checked = "no"
+
+[zhang2003]
+kind = "paper"
+authors = ["Zhang, J.", "Vala, J.", "Sastry, S.", "Whaley, K. B."]
+title = "Geometric theory of nonlocal two-qubit operations"
+year = 2003
+checked = "no"
+
+[tucci2005]
+kind = "paper"
+authors = ["Tucci, R. R."]
+title = "An introduction to Cartan's KAK decomposition for QC programmers"
+year = 2005
+checked = "no"
+
+[makhlin2002]
+kind = "paper"
+authors = ["Makhlin, Y."]
+title = "Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations"
+year = 2002
+checked = "no"
+
+[watrous2018]
+kind = "book"
+authors = ["Watrous, J."]
+title = "The Theory of Quantum Information"
+year = 2018
+checked = "no"
+
+[higham2008]
+kind = "book"
+authors = ["Higham, N. J."]
+title = "Functions of Matrices"
+year = 2008
+checked = "no"
+
+[cardoso1996]
+kind = "paper"
+authors = ["Cardoso, J.-F.", "Souloumiac, A."]
+title = "Jacobi angles for simultaneous diagonalization"
+year = 1996
+checked = "no"

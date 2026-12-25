@@ -13,6 +13,7 @@ formula: "s=sorted sqrt of Pauli coefficient squared magnitudes; E=1-sum s^4=1-T
 range_note: "c finite, unrestricted radians; u finite and C4 unitary, polished by C6; sum s^2=1, s descending and nonnegative; 0<=E<=3/4 up to rounding"
 citations:
   - source: "Zanardi (2001)"
+    work: zanardi2001
     locator: missing
     read: none
 validation:

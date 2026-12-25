@@ -1,0 +1,304 @@
+# One table for each public function of the parts done. The form is in README.md.
+
+["Complex::new"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-new"
+refs = []
+
+["Complex::real"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-real"
+refs = []
+
+["Complex::zero"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-zero"
+refs = []
+
+["Complex::one"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-one"
+refs = []
+
+["Complex::conj"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-conj"
+refs = []
+
+["Complex::norm_sqr"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-norm_sqr"
+refs = []
+
+["Complex::abs"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-abs"
+refs = []
+
+["Complex::scale"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-scale"
+refs = []
+
+["Complex::is_finite"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-is_finite"
+refs = []
+
+["Complex::arg"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-arg"
+refs = []
+
+["Complex::cis"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-cis"
+refs = []
+
+["Complex::mul_i"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-mul_i"
+refs = []
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#force_scalar_kernel"
+refs = []
+
+["frobenius_distance_batch"]
+kind = "same-as"
+of = "frobenius_distance"
+
+["kron_batch"]
+kind = "same-as"
+of = "kron"
+
+["trace_overlap_batch"]
+kind = "same-as"
+of = "trace_overlap"
+
+["weyl_chamber"]
+kind = "algorithm"
+method = "docs/methods/chamber.md#weyl_chamber"
+refs = [{work = "zhang2003", locator = "missing", read = "none", role = "formula"}, {work = "tucci2005", locator = "missing", read = "none", role = "algorithm"}]
+
+["rx"]
+kind = "derived"
+method = "docs/methods/gates.md#rx"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["ry"]
+kind = "derived"
+method = "docs/methods/gates.md#ry"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["rz"]
+kind = "derived"
+method = "docs/methods/gates.md#rz"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["u3"]
+kind = "derived"
+method = "docs/methods/gates.md#u3"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["canonical_gate"]
+kind = "derived"
+method = "docs/methods/gates.md#canonical_gate"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["kron"]
+kind = "definition"
+method = "docs/methods/gates.md#kron"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["rxx"]
+kind = "derived"
+method = "docs/methods/gates.md#rxx"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["ryy"]
+kind = "derived"
+method = "docs/methods/gates.md#ryy"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["rzz"]
+kind = "derived"
+method = "docs/methods/gates.md#rzz"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["cphase"]
+kind = "definition"
+method = "docs/methods/gates.md#cphase"
+refs = []
+
+["fsim"]
+kind = "definition"
+method = "docs/methods/gates.md#fsim"
+refs = []
+
+["controlled"]
+kind = "definition"
+method = "docs/methods/gates.md#controlled"
+refs = []
+
+["frobenius_distance"]
+kind = "definition"
+method = "docs/methods/distance.md#frobenius_distance"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["phase_invariant_distance"]
+kind = "derived"
+method = "docs/methods/distance.md#phase_invariant_distance"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["diamond_distance_from_phases"]
+kind = "published"
+method = "docs/methods/distance.md#diamond_distance_from_phases"
+refs = [{work = "watrous2018", locator = "missing", read = "none", role = "formula"}]
+
+["diamond_distance_one_qubit"]
+kind = "published"
+method = "docs/methods/distance.md#diamond_distance_one_qubit"
+refs = [{work = "watrous2018", locator = "missing", read = "none", role = "formula"}]
+
+["zyz_angles"]
+kind = "derived"
+method = "docs/methods/euler_zyz.md#zyz_angles"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["u3_angles"]
+kind = "derived"
+method = "docs/methods/euler_zyz.md#u3_angles"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["zsx_angles"]
+kind = "algorithm"
+method = "docs/methods/euler_zyz.md#zsx_angles"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["psx_angles"]
+kind = "algorithm"
+method = "docs/methods/euler_zyz.md#psx_angles"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["zxz_angles"]
+kind = "derived"
+method = "docs/methods/euler_zxz.md#zxz_angles"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["xyx_angles"]
+kind = "derived"
+method = "docs/methods/euler_zxz.md#xyx_angles"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["xzx_angles"]
+kind = "derived"
+method = "docs/methods/euler_zxz.md#xzx_angles"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["yzy_angles"]
+kind = "derived"
+method = "docs/methods/euler_zxz.md#yzy_angles"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["process_fidelity"]
+kind = "definition"
+method = "docs/methods/fidelity.md#process_fidelity"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["average_gate_fidelity"]
+kind = "published"
+method = "docs/methods/fidelity.md#average_gate_fidelity"
+refs = [{work = "nielsen2002", locator = "missing", read = "none", role = "formula"}, {work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["average_gate_infidelity"]
+kind = "published"
+method = "docs/methods/fidelity.md#average_gate_infidelity"
+refs = [{work = "nielsen2002", locator = "missing", read = "none", role = "formula"}, {work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["canonical_overlap"]
+kind = "derived"
+method = "docs/methods/fidelity.md#canonical_overlap"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["canonical_process_fidelity"]
+kind = "derived"
+method = "docs/methods/fidelity.md#canonical_process_fidelity"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+
+["canonical_average_gate_infidelity"]
+kind = "published"
+method = "docs/methods/fidelity.md#canonical_average_gate_infidelity"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "formula"}]
+
+["makhlin_invariants"]
+kind = "published"
+method = "docs/methods/invariants.md#makhlin_invariants"
+refs = [{work = "makhlin2002", locator = "missing", read = "none", role = "formula"}, {work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+
+["makhlin_from_weyl"]
+kind = "published"
+method = "docs/methods/invariants.md#makhlin_from_weyl"
+refs = [{work = "makhlin2002", locator = "missing", read = "none", role = "formula"}, {work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+
+["entangling_power_from_weyl"]
+kind = "published"
+method = "docs/methods/invariants.md#entangling_power_from_weyl"
+refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formula"}, {work = "balakrishnan2010", locator = "missing", read = "none", role = "formula"}]
+
+["entangling_power"]
+kind = "published"
+method = "docs/methods/invariants.md#entangling_power"
+refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formula"}, {work = "balakrishnan2010", locator = "missing", read = "none", role = "formula"}]
+
+["locally_equivalent"]
+kind = "published"
+method = "docs/methods/invariants.md#locally_equivalent"
+refs = [{work = "makhlin2002", locator = "missing", read = "none", role = "formula"}, {work = "zanardi2001", locator = "missing", read = "none", role = "see-also"}, {work = "balakrishnan2010", locator = "missing", read = "none", role = "see-also"}]
+
+["kak_decompose"]
+kind = "algorithm"
+method = "docs/methods/kak.md#kak_decompose"
+refs = [{work = "tucci2005", locator = "missing", read = "none", role = "algorithm"}, {work = "vatan2004", locator = "missing", read = "none", role = "see-also"}, {work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+
+["three_cnot_angles"]
+kind = "published"
+method = "docs/methods/kak.md#three_cnot_angles"
+refs = [{work = "vatan2004", locator = "missing", read = "none", role = "formula"}]
+
+["three_cnot_circuit"]
+kind = "published"
+method = "docs/methods/kak.md#three_cnot_circuit"
+refs = [{work = "vatan2004", locator = "missing", read = "none", role = "formula"}]
+
+["synthesize"]
+kind = "published"
+method = "docs/methods/kak.md#synthesize"
+refs = [{work = "vatan2004", locator = "missing", read = "none", role = "formula"}]
+
+["kron_factor"]
+kind = "derived"
+method = "docs/methods/local.md#kron_factor"
+refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+note = "the polar factor step (polish) has its own method in a later part"
+
+["operator_schmidt_from_weyl"]
+kind = "published"
+method = "docs/methods/local.md#operator_schmidt_from_weyl"
+refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formula"}]
+
+["operator_entanglement_from_weyl"]
+kind = "published"
+method = "docs/methods/local.md#operator_entanglement_from_weyl"
+refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formula"}]
+
+["operator_entanglement"]
+kind = "published"
+method = "docs/methods/local.md#operator_entanglement"
+refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formula"}]

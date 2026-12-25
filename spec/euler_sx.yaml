@@ -13,6 +13,7 @@ formula: "[a2,a1,a0] = [phi+pi,theta+pi,lambda] from U3, wrapped; ZSX phase = g+
 range_note: "finite C4 input (else InvalidInput u); no polish; all four outputs in (-pi,pi]; U3 pole convention"
 citations:
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information"
+    work: nielsen2000
     locator: "missing"
     read: none
 validation:

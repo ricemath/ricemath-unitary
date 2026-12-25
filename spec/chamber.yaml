@@ -12,9 +12,11 @@ formula: "t_k = phi_k / 2 adjusted to sum 0; raw = ((t0 + t1)/2, (t1 + t3)/2, (t
 range_note: "phases finite and with a half sum within 2^-10 of a multiple of pi (else InvalidInput phases)"
 citations:
   - source: "Zhang, J., Vala, J., Sastry, S. and Whaley, K. B., Geometric theory of nonlocal two-qubit operations (2003; not read in the seed session)"
+    work: zhang2003
     locator: "missing"
     read: none
   - source: "Tucci, R. R., An introduction to Cartan's KAK decomposition for QC programmers (2005; not read in the seed session)"
+    work: tucci2005
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

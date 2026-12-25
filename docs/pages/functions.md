@@ -120,6 +120,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** Use [ry](#ry) and [rz](#rz) for the other two axes. Use [u3](#u3) for a general gate in one call. [zxz_angles](#zxz_angles) gives angles that use this gate as the middle turn.
 
+Sources: derived in this repository. Method: docs/methods/gates.md#rx.
+
 ### ry
 
 **In plain words:** Builds the gate that turns one qubit about the Y axis by an angle that you give. You need it when you build a circuit from simple turns.
@@ -136,6 +138,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** Use [rx](#rx) and [rz](#rz) for the other two axes. Use [u3](#u3) when you also need the outer phases. [zyz_angles](#zyz_angles) gives angles that use this gate as the middle turn.
 
+Sources: derived in this repository. Method: docs/methods/gates.md#ry.
+
 ### rz
 
 **In plain words:** Builds the gate that turns one qubit about the Z axis by an angle that you give. You need it when you build a circuit from simple turns.
@@ -151,6 +155,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 **More detail:** The result is the turn of one qubit about the Z axis of the [Bloch sphere](https://en.wikipedia.org/wiki/Bloch_sphere). The matrix is diagonal: diag(e^(-i theta/2), e^(i theta/2)). The angle is halved, so a turn by pi gives -i times the [Pauli matrix](https://en.wikipedia.org/wiki/Pauli_matrices) Z, and not Z itself. Any finite angle works, in radians.
 
 **How it fits:** Use [rx](#rx) and [ry](#ry) for the other two axes. [u3](#u3) is two of these turns around a Y turn, with a global phase. [zyz_angles](#zyz_angles) finds the angles of such a chain.
+
+Sources: derived in this repository. Method: docs/methods/gates.md#rz.
 
 ### u3
 
@@ -171,6 +177,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** [u3_angles](#u3_angles) is the inverse: it gives the three angles for a matrix. Use [ry](#ry) when you need a lone Y turn.
 
+Sources: derived in this repository. Method: docs/methods/gates.md#u3.
+
 ### canonical_gate
 
 **In plain words:** Builds the core part of a two-qubit gate from three numbers. You need it to make a test gate, or to put back the core part after a KAK decomposition.
@@ -190,6 +198,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** [kak_decompose](#kak_decompose) splits a gate into this core part and one-qubit gates, and [weyl_coordinates](#weyl_coordinates) gives its three numbers. Use [kron](#kron) to put one-qubit gates around it.
 
+Sources: derived in this repository. Method: docs/methods/gates.md#canonical_gate.
+
 ### kron
 
 **In plain words:** Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two gates act at the same time on two different qubits.
@@ -207,6 +217,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 **More detail:** The [Kronecker product](https://en.wikipedia.org/wiki/Kronecker_product) of two 2 by 2 matrices is a 4 by 4 matrix with entry [2p + r][2q + s] equal to a[p][q] times b[r][s]. The first matrix `a` acts on the first qubit, the one that counts as most significant. If you swap `a` and `b`, the gates act on the other qubits. A test in the library shows that kron(X, I) sends the state |00> to |10>. The function does not require unitary input, so it also works for other 2 by 2 matrices.
 
 **How it fits:** [kron_factor](#kron_factor) is the inverse for a gate that does not entangle. [canonical_gate](#canonical_gate) builds the part that does entangle. [kron_batch](#kron_batch) does many pairs in one call.
+
+Sources: a definition. Method: docs/methods/gates.md#kron.
 
 ## Change the form of a gate
 
@@ -332,6 +344,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** [average_gate_fidelity](#average_gate_fidelity) and [average_gate_infidelity](#average_gate_infidelity) are computed from this number. Use [phase_invariant_distance](#phase_invariant_distance) when you want a distance and not a score.
 
+Sources: a definition. Method: docs/methods/fidelity.md#process_fidelity.
+
 ### average_gate_fidelity
 
 **In plain words:** Gives the average score of a real gate over all input states. You need it when a paper or a machine report uses this score.
@@ -350,6 +364,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 **More detail:** This is the [fidelity](https://en.wikipedia.org/wiki/Fidelity_of_quantum_states) that a gate has on average over all input states. It is (d F + 1) / (d + 1), where F is the [process fidelity](#process_fidelity). The lowest value is 1/(d + 1), for a process fidelity of 0: for one qubit (d = 2) this is 1/3. The test in the library shows that X against Z gives 1/3. Papers and machine reports often quote this score.
 
 **How it fits:** It is built on [process_fidelity](#process_fidelity). Use [average_gate_infidelity](#average_gate_infidelity) when the gate is nearly perfect, because 1 minus a number near 1 loses digits.
+
+Sources: Nielsen, M. A. (2002), Nielsen, M. A.; Chuang, I. L. (2000). Method: docs/methods/fidelity.md#average_gate_fidelity.
 
 ### average_gate_infidelity
 
@@ -370,6 +386,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** It is the small-error partner of [average_gate_fidelity](#average_gate_fidelity). [process_fidelity](#process_fidelity) gives the plain score.
 
+Sources: Nielsen, M. A. (2002), Nielsen, M. A.; Chuang, I. L. (2000). Method: docs/methods/fidelity.md#average_gate_infidelity.
+
 ### frobenius_distance
 
 **In plain words:** Tells you how far apart two gates are, as a plain distance. A global phase counts as a difference. You need it when the phase matters.
@@ -388,6 +406,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 **More detail:** The distance is the square root of the sum of the squared sizes of the entries of U minus V. This is the [Frobenius norm](https://en.wikipedia.org/wiki/Matrix_norm#Frobenius_norm) of the difference of the matrices. It is 0 only for equal matrices. A global phase counts as a difference: the 1 by 1 matrices 1 and -1 are at distance 2, as a test in the library shows.
 
 **How it fits:** Use [phase_invariant_distance](#phase_invariant_distance) when a global phase must not count. [trace_overlap](#trace_overlap) gives the phase difference. [frobenius_distance_batch](#frobenius_distance_batch) does many pairs in one call.
+
+Sources: a definition. Method: docs/methods/distance.md#frobenius_distance.
 
 ### phase_invariant_distance
 
@@ -408,6 +428,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** It is the distance partner of [frobenius_distance](#frobenius_distance) for the case that a global phase does not matter. [process_fidelity](#process_fidelity) is the score form.
 
+Sources: derived in this repository. Method: docs/methods/distance.md#phase_invariant_distance.
+
 ## Euler angles of a one-qubit gate
 
 ### zyz_angles
@@ -426,6 +448,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** [rz](#rz) and [ry](#ry) rebuild the gate from the angles; keep the phase. [u3_angles](#u3_angles) gives the same angles with a different phase. [zxz_angles](#zxz_angles) is the form with an X middle turn.
 
+Sources: derived in this repository. Method: docs/methods/euler_zyz.md#zyz_angles.
+
 ### u3_angles
 
 **In plain words:** Gives the three angles that you need for the `u3` gate to make the same gate. You need it when a machine takes gates as `u3`.
@@ -442,6 +466,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** [u3](#u3) rebuilds the gate from the first three numbers. [zyz_angles](#zyz_angles) is the same split with the Z-Y-Z phase.
 
+Sources: derived in this repository. Method: docs/methods/euler_zyz.md#u3_angles.
+
 ### zxz_angles
 
 **In plain words:** Splits a one-qubit gate into a turn about Z, a turn about X and a second turn about Z. You need it when a machine can do only these turns.
@@ -457,6 +483,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 **More detail:** The function gives phi, theta, lambda and phase such that u = e^(i phase) times Rz(phi), Rx(theta) and Rz(lambda) in a row. The middle angle is theta = 2 atan2(|u10|, |u00|), in [0, pi]. The other angles are in (-pi, pi]. The method moves the gate by a fixed change of axes so that the Y turn of [zyz_angles](#zyz_angles) becomes an X turn. The input is not cleaned first. For an exactly diagonal gate the function gives phi = lambda, and the free angles can jump near the poles theta = 0 and theta = pi. These angles are [Euler angles](https://en.wikipedia.org/wiki/Euler_angles).
 
 **How it fits:** [rz](#rz) and [rx](#rx) rebuild the gate from the angles. [zyz_angles](#zyz_angles) is the form with a Y middle turn.
+
+Sources: derived in this repository. Method: docs/methods/euler_zxz.md#zxz_angles.
 
 ## Two-qubit gates
 
@@ -475,6 +503,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 **More detail:** A two-qubit gate with determinant 1 has four phases in the [magic basis](#magic_basis). The coordinates (c0, c1, c2) come from sums of pairs of these phases. Many triples give the same gate class, so the function folds the point into the Weyl chamber, where pi/4 is at least c0, c0 is at least c1, and c1 is at least the size of c2. The folding uses three kinds of steps: a shift by pi/2, a swap of two coordinates, and a sign flip of two coordinates. Each step is a gate identity with one-qubit gates, and the function returns the list of steps. Near the face c0 = pi/4, the value of c0 may be above pi/4 by at most 4096 machine epsilons.
 
 **How it fits:** [symmetric_unitary_eigen](#symmetric_unitary_eigen) gives the phases. [weyl_coordinates](#weyl_coordinates) starts from a matrix and calls this function. [kak_decompose](#kak_decompose) uses the list of steps.
+
+Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Tucci, R. R. (2005). Method: docs/methods/chamber.md#weyl_chamber.
 
 ### weyl_coordinates
 
@@ -508,6 +538,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** [makhlin_from_weyl](#makhlin_from_weyl) gives the same numbers from coordinates. [weyl_coordinates](#weyl_coordinates) answers the same question with three angles. Use [kak_decompose](#kak_decompose) when you also need the one-qubit gates.
 
+Sources: Makhlin, Y. (2002), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/invariants.md#makhlin_invariants.
+
 ### makhlin_from_weyl
 
 **In plain words:** Turns the three Weyl coordinates of a gate into its three Makhlin numbers. You need it when you have the coordinates and not the matrix.
@@ -523,6 +555,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 **More detail:** The function puts the three coordinates into closed formulas for G1 and G2. It first forms four angles from sums of the coordinates, then sums their complex exponentials. For the matrix of canonical_gate(c0, c1, c2), [makhlin_invariants](#makhlin_invariants) gives the same values. The coordinates do not have to lie in the Weyl chamber. They are canonical angles, and not the half angles of [rx](#rx).
 
 **How it fits:** Use it when you hold coordinates from [weyl_coordinates](#weyl_coordinates) and no matrix. [makhlin_invariants](#makhlin_invariants) takes the matrix instead.
+
+Sources: Makhlin, Y. (2002), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/invariants.md#makhlin_from_weyl.
 
 ### kak_decompose
 
@@ -540,6 +574,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 
 **How it fits:** [kron](#kron) and [canonical_gate](#canonical_gate) put the parts back together. [weyl_coordinates](#weyl_coordinates) gives only the coordinates. [kron_factor](#kron_factor) does the last step for each side.
 
+Sources: Tucci, R. R. (2005), Vatan, F.; Williams, C. (2004), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/kak.md#kak_decompose.
+
 ### kron_factor
 
 **In plain words:** Splits a two-qubit gate that does not entangle into its two one-qubit gates. You need it to find what each qubit does alone.
@@ -555,6 +591,8 @@ The two-qubit work follows this path. [weyl_coordinates](#weyl_coordinates) does
 **More detail:** For a gate that is a product of two one-qubit gates, the result is e^(i phase) times kron(a, b), with a and b of determinant 1. The sign of the pair is not fixed: (-a, -b) gives the same product. The function cleans the matrix, takes the blocks of the largest entry, and reads each factor from a block. If the product of the factors differs from the matrix by more than 2^-10 in any entry, the gate entangles the qubits and the function fails. A CNOT gate is an example.
 
 **How it fits:** [kron](#kron) is the inverse. [kak_decompose](#kak_decompose) handles every two-qubit gate and calls this function. [weyl_coordinates](#weyl_coordinates) tells you first if the gate is a product: the three numbers are then 0.
+
+Sources: derived in this repository. Method: docs/methods/local.md#kron_factor.
 
 ## Batch functions
 
@@ -579,6 +617,8 @@ These functions are in the Rust library only. Each one does the work of a single
 
 **How it fits:** It does the work of [frobenius_distance](#frobenius_distance) for many pairs. [batch_kernel](#batch_kernel) tells which code runs the chunks.
 
+Sources: the same method as frobenius_distance.
+
 ### trace_overlap_batch
 
 **In plain words:** Finds the overlap number of many pairs of gates in one call. You need it when you compare a long list of gates and want the phase too.
@@ -598,6 +638,8 @@ These functions are in the Rust library only. Each one does the work of a single
 
 **How it fits:** It does the work of [trace_overlap](#trace_overlap) for many pairs. [batch_kernel](#batch_kernel) tells which code runs the chunks.
 
+Sources: the same method as trace_overlap.
+
 ### kron_batch
 
 **In plain words:** Puts many pairs of one-qubit gates side by side in one call. You need it when you build a long list of two-qubit gates.
@@ -616,6 +658,8 @@ These functions are in the Rust library only. Each one does the work of a single
 
 **How it fits:** It does the work of [kron](#kron) for many pairs. [batch_kernel](#batch_kernel) tells which code runs the chunks.
 
+Sources: the same method as kron.
+
 ### batch_kernel
 
 **In plain words:** Tells you the name of the code that does the batch work. Today the name is "scalar". The name never changes the numbers.
@@ -626,6 +670,8 @@ These functions are in the Rust library only. Each one does the work of a single
 
 **How it fits:** It reports the kernel of [frobenius_distance_batch](#frobenius_distance_batch), [trace_overlap_batch](#trace_overlap_batch) and [kron_batch](#kron_batch). [force_scalar_kernel](#force_scalar_kernel) turns the plain kernel on.
 
+Sources: a definition. Method: docs/methods/batch.md#batch_kernel.
+
 ### force_scalar_kernel
 
 **In plain words:** Turns the scalar code on for the batch work, for tests. It never changes the numbers.
@@ -635,6 +681,8 @@ These functions are in the Rust library only. Each one does the work of a single
 **More detail:** This function exists only with the feature `simd`. With `true` it makes the batch functions use the plain scalar code, so you can compare it with the fast code in a test. With `false` it lets them choose again. The numbers do not change in either case.
 
 **How it fits:** After the call with `true`, [batch_kernel](#batch_kernel) returns "scalar". The batch functions are [frobenius_distance_batch](#frobenius_distance_batch), [trace_overlap_batch](#trace_overlap_batch) and [kron_batch](#kron_batch).
+
+Sources: a definition. Method: docs/methods/batch.md#force_scalar_kernel.
 
 ## More functions in the Fortran package
 
@@ -650,6 +698,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
 
+Sources: derived in this repository. Method: docs/methods/euler_zxz.md#xyx_angles.
+
 ### xzx_angles
 
 **In plain words:** Splits a one-qubit gate into three turns about the X, Z and X axes and a global phase.
@@ -659,6 +709,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out`, `type(euler_angles)`: `theta`, `phi`, `lambda` and `phase`, all in radians.
 
 **It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
+
+Sources: derived in this repository. Method: docs/methods/euler_zxz.md#xzx_angles.
 
 ### yzy_angles
 
@@ -670,6 +722,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
 
+Sources: derived in this repository. Method: docs/methods/euler_zxz.md#yzy_angles.
+
 ### zsx_angles
 
 **In plain words:** Writes a one-qubit gate with Z turns and the square-root-of-X gate (SX), the basis of many real machines. It gives the angles a2, a1, a0 and a global phase.
@@ -679,6 +733,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out`, `type(sx_angles)`: `a2`, `a1`, `a0` and `phase`, all in radians.
 
 **It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
+
+Sources: Nielsen, M. A.; Chuang, I. L. (2000). Method: docs/methods/euler_zyz.md#zsx_angles.
 
 ### psx_angles
 
@@ -690,6 +746,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
 
+Sources: Nielsen, M. A.; Chuang, I. L. (2000). Method: docs/methods/euler_zyz.md#psx_angles.
+
 ### rxx
 
 **In plain words:** Builds the two-qubit gate that turns both qubits together about the X-X axis by an angle that you give.
@@ -699,6 +757,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out(4,4)` complex, a unitary matrix.
 
 **It fails when:** `theta` is NaN or infinite.
+
+Sources: derived in this repository. Method: docs/methods/gates.md#rxx.
 
 ### ryy
 
@@ -710,6 +770,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** `theta` is NaN or infinite.
 
+Sources: derived in this repository. Method: docs/methods/gates.md#ryy.
+
 ### rzz
 
 **In plain words:** Builds the two-qubit gate that turns both qubits together about the Z-Z axis by an angle that you give.
@@ -719,6 +781,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out(4,4)` complex, a unitary matrix.
 
 **It fails when:** `theta` is NaN or infinite.
+
+Sources: derived in this repository. Method: docs/methods/gates.md#rzz.
 
 ### fsim
 
@@ -730,6 +794,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** `theta` or `phi` is NaN or infinite.
 
+Sources: a definition. Method: docs/methods/gates.md#fsim.
+
 ### controlled
 
 **In plain words:** Builds the two-qubit gate that applies a one-qubit gate to the second qubit when the first qubit is 1.
@@ -739,6 +805,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out(4,4)` complex, a unitary matrix.
 
 **It fails when:** `u` is not a unitary 2 by 2 matrix, or it has NaN or infinite entries.
+
+Sources: a definition. Method: docs/methods/gates.md#controlled.
 
 ### entangling_power_from_weyl
 
@@ -750,6 +818,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** A coordinate is NaN or infinite.
 
+Sources: Zanardi, P. (2001), Balakrishnan, S.; Sankaranarayanan, R. (2010). Method: docs/methods/invariants.md#entangling_power_from_weyl.
+
 ### entangling_power
 
 **In plain words:** Tells how much a two-qubit gate entangles the qubits. It is 0 for a gate that makes no entanglement.
@@ -759,6 +829,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out`, real, no unit; from 0 to 2/9.
 
 **It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
+
+Sources: Zanardi, P. (2001), Balakrishnan, S.; Sankaranarayanan, R. (2010). Method: docs/methods/invariants.md#entangling_power.
 
 ### locally_equivalent
 
@@ -770,6 +842,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** `u` or `v` is not a unitary 4 by 4 matrix, or `tol` is negative, NaN or infinite.
 
+Sources: Makhlin, Y. (2002), Zanardi, P. (2001), Balakrishnan, S.; Sankaranarayanan, R. (2010). Method: docs/methods/invariants.md#locally_equivalent.
+
 ### operator_schmidt_from_weyl
 
 **In plain words:** Gives the four operator Schmidt weights of a two-qubit gate from its Weyl coordinates. They show how the gate splits into one-qubit parts.
@@ -779,6 +853,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out(4)`, real, no unit; the weights, which add up to 1.
 
 **It fails when:** A coordinate is NaN or infinite.
+
+Sources: Zanardi, P. (2001). Method: docs/methods/local.md#operator_schmidt_from_weyl.
 
 ### operator_entanglement_from_weyl
 
@@ -790,6 +866,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** A coordinate is NaN or infinite.
 
+Sources: Zanardi, P. (2001). Method: docs/methods/local.md#operator_entanglement_from_weyl.
+
 ### operator_entanglement
 
 **In plain words:** Gives the operator entanglement of a two-qubit gate. It is 0 for a gate of two one-qubit gates.
@@ -799,6 +877,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out`, real, no unit.
 
 **It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
+
+Sources: Zanardi, P. (2001). Method: docs/methods/local.md#operator_entanglement.
 
 ### diamond_distance_one_qubit
 
@@ -810,6 +890,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** `u` or `v` is not a unitary 2 by 2 matrix.
 
+Sources: Watrous, J. (2018). Method: docs/methods/distance.md#diamond_distance_one_qubit.
+
 ### diamond_distance_from_phases
 
 **In plain words:** Gives the diamond distance between a gate and the identity from the eigenphases of the gate.
@@ -819,6 +901,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out`, real, no unit; from 0 to 2.
 
 **It fails when:** The list is empty, or a phase is NaN or infinite.
+
+Sources: Watrous, J. (2018). Method: docs/methods/distance.md#diamond_distance_from_phases.
 
 ### canonical_overlap
 
@@ -830,6 +914,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** A coordinate is NaN or infinite.
 
+Sources: derived in this repository. Method: docs/methods/fidelity.md#canonical_overlap.
+
 ### canonical_process_fidelity
 
 **In plain words:** Scores how close two canonical two-qubit gates are, from their Weyl coordinates, as a number from 0 to 1.
@@ -839,6 +925,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out`, real, no unit; from 0 to 1.
 
 **It fails when:** A coordinate is NaN or infinite.
+
+Sources: derived in this repository. Method: docs/methods/fidelity.md#canonical_process_fidelity.
 
 ### canonical_average_gate_infidelity
 
@@ -850,6 +938,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** A coordinate is NaN or infinite.
 
+Sources: Nielsen, M. A.; Chuang, I. L. (2000). Method: docs/methods/fidelity.md#canonical_average_gate_infidelity.
+
 ### three_cnot_angles
 
 **In plain words:** Gives the three angles of a circuit with three CNOT gates that makes the two-qubit gate with the Weyl coordinates that you give.
@@ -859,6 +949,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out(3)`, real, radians.
 
 **It fails when:** A coordinate is NaN or infinite.
+
+Sources: Vatan, F.; Williams, C. (2004). Method: docs/methods/kak.md#three_cnot_angles.
 
 ### three_cnot_circuit
 
@@ -870,6 +962,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 
 **It fails when:** An angle is NaN or infinite.
 
+Sources: Vatan, F.; Williams, C. (2004). Method: docs/methods/kak.md#three_cnot_circuit.
+
 ### synthesize
 
 **In plain words:** Rebuilds a two-qubit gate from three CNOT gates and one-qubit gates, and gives the matrix of the circuit. Use it to check a decomposition.
@@ -879,6 +973,8 @@ The Fortran package has 29 more routines of the C library. Each one is a call `r
 **Result:** `out(4,4)` complex, a unitary matrix equal to `u` up to rounding.
 
 **It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
+
+Sources: Vatan, F.; Williams, C. (2004). Method: docs/methods/kak.md#synthesize.
 
 ### mirror_weyl_coordinates
 

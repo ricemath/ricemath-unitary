@@ -12,12 +12,15 @@ formula: "the magic basis steps of weyl_coordinates, the real orthogonal factors
 range_note: "u finite and inside the unitarity rule (else InvalidInput u); NoValue when an iteration does not converge"
 citations:
   - source: "Tucci, R. R., An introduction to Cartan's KAK decomposition for QC programmers (2005; not read in the seed session)"
+    work: tucci2005
     locator: "missing"
     read: none
   - source: "Vatan, F. and Williams, C., Optimal quantum circuits for general two-qubit gates (2004; not read in the seed session)"
+    work: vatan2004
     locator: "missing"
     read: none
   - source: "Zhang, J., Vala, J., Sastry, S. and Whaley, K. B., Geometric theory of nonlocal two-qubit operations (2003; not read in the seed session)"
+    work: zhang2003
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

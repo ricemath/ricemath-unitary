@@ -15,9 +15,11 @@ method: "caller-type arithmetic; near equality uses compensated residual product
 range_note: "d in 1..=MAX_DIM (else InvalidInput d); u, v d*d finite entries inside the unitarity rule (else InvalidInput u or v)"
 citations:
   - source: "Nielsen, M. A., A simple formula for the average gate fidelity of a quantum dynamical operation (2002; not read in the seed session)"
+    work: nielsen2002
     locator: "missing"
     read: none
   - source: "Nielsen, M. A. and Chuang, I. L., Quantum Computation and Quantum Information (book; not read in the seed session)"
+    work: nielsen2000
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

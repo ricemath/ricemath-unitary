@@ -1,0 +1,33 @@
+average_gate_fidelity	published formula; the source was not read (read: none)
+average_gate_infidelity	published formula; the source was not read (read: none)
+canonical_average_gate_infidelity	published formula; the source was not read (read: none)
+cnot_count	next part
+cnot_count_from_weyl	next part
+diamond_distance_from_phases	published formula; the source was not read (read: none)
+diamond_distance_one_qubit	published formula; the source was not read (read: none)
+entangling_power	published formula; the source was not read (read: none)
+entangling_power_from_weyl	published formula; the source was not read (read: none)
+from_magic_basis	next part
+is_perfect_entangler	next part
+kak_decompose	own method; the source was not read (read: none)
+locally_equivalent	published formula; the source was not read (read: none)
+magic_basis	next part
+makhlin_from_weyl	published formula; the source was not read (read: none)
+makhlin_invariants	published formula; the source was not read (read: none)
+mirror_from_weyl	next part
+mirror_weyl_coordinates	next part
+operator_entanglement	published formula; the source was not read (read: none)
+operator_entanglement_from_weyl	published formula; the source was not read (read: none)
+operator_schmidt_from_weyl	published formula; the source was not read (read: none)
+psx_angles	the identity is not derived in the method section; the source was not read (read: none)
+special_unitary	next part
+symmetric_unitary_eigen	next part
+synthesize	published formula; the source was not read (read: none)
+three_cnot_angles	published formula; the source was not read (read: none)
+three_cnot_circuit	published formula; the source was not read (read: none)
+trace_overlap	next part
+trace_overlap_batch	same method as trace_overlap; next part
+unitarity_defect	next part
+weyl_chamber	own method; the source was not read (read: none)
+weyl_coordinates	next part
+zsx_angles	the identity is not derived in the method section; the source was not read (read: none)

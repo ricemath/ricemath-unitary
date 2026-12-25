@@ -117,6 +117,11 @@ fn wrap_outer<T: Float>(mut angle: T, phase: &mut T) -> T {
 /// - [`zxz_angles`](crate::zxz_angles) — extract a Z-X-Z sequence.
 /// - [`u3_angles`] — extract U3 parameters with a different phase.
 /// - [`ry`](crate::ry) — build the middle Y rotation.
+///
+/// # References
+///
+/// - Method: `docs/methods/euler_zyz.md#zyz_angles`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     check_unitary("u", u)?;
     let det = at(u, 0, 0) * at(u, 1, 1) - at(u, 0, 1) * at(u, 1, 0);
@@ -185,6 +190,11 @@ pub fn zyz_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 /// - [`u3`](crate::u3) — rebuild the gate apart from global phase.
 /// - [`zyz_angles`] — extract a Z-Y-Z sequence.
 /// - [`zxz_angles`](crate::zxz_angles) — extract a Z-X-Z sequence.
+///
+/// # References
+///
+/// - Method: `docs/methods/euler_zyz.md#u3_angles`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn u3_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
     let mut e = zyz_angles(u)?;
     e.phase = e.phase - (e.phi + e.lambda) * T::HALF;
@@ -220,6 +230,11 @@ pub fn u3_angles<T: Float>(u: &Mat2<T>) -> Result<EulerAngles<T>, Error> {
 ///
 /// # See also
 /// [`psx_angles`] for phase gates instead of Rz gates.
+///
+/// # References
+///
+/// - Method: `docs/methods/euler_zyz.md#zsx_angles`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn zsx_angles<T: Float>(u: &Mat2<T>) -> Result<[T; 4], Error> {
     sx_angles(u, false)
 }
@@ -246,6 +261,11 @@ pub fn zsx_angles<T: Float>(u: &Mat2<T>) -> Result<[T; 4], Error> {
 ///
 /// # See also
 /// [`zsx_angles`] for Rz gates and the definition of SX.
+///
+/// # References
+///
+/// - Method: `docs/methods/euler_zyz.md#psx_angles`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn psx_angles<T: Float>(u: &Mat2<T>) -> Result<[T; 4], Error> {
     sx_angles(u, true)
 }

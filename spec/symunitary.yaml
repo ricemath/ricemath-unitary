@@ -12,9 +12,11 @@ formula: "m = A + i B, A and B real symmetric and commuting; one real orthogonal
 range_note: "m finite, inside the unitarity rule and symmetric within 2^-10 (else InvalidInput m); NoValue when the polish or the sweeps do not converge"
 citations:
   - source: "Cardoso, J.-F. and Souloumiac, A., Jacobi angles for simultaneous diagonalization (1996; not read in the seed session)"
+    work: cardoso1996
     locator: "missing"
     read: none
   - source: "Higham, N. J., Functions of Matrices (book; the Newton-Schulz polar iteration; not read in the seed session)"
+    work: higham2008
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

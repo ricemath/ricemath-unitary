@@ -96,6 +96,11 @@ use crate::types::{LocalFactors, Mat2, Mat4};
 /// - [`kron`](crate::kron): the inverse, which builds the product from `a` and `b`.
 /// - [`kak_decompose`](crate::kak_decompose): factors any two-qubit gate, entangling or not.
 /// - [`weyl_coordinates`](crate::weyl_coordinates): all zero exactly for a local gate.
+///
+/// # References
+///
+/// - Method: `docs/methods/local.md#kron_factor`.
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn kron_factor<T: Float>(u: &Mat4<T>) -> Result<LocalFactors<T>, Error> {
     check_unitary("u", u)?;
     let x = polish(u)?;
@@ -163,6 +168,11 @@ fn normalize<T: Float>(m: &mut Mat2<T>) {
 /// ```
 /// # See also
 /// [`operator_entanglement_from_weyl`], [`crate::canonical_gate`].
+///
+/// # References
+///
+/// - Method: `docs/methods/local.md#operator_schmidt_from_weyl`.
+/// - Zanardi, P. (2001), Entanglement of quantum evolutions; formula; not read.
 pub fn operator_schmidt_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 4], Error> {
     for v in c {
         crate::error::check_finite("c", v)?;
@@ -193,6 +203,11 @@ pub fn operator_schmidt_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 4], Error> 
 /// ```
 /// # See also
 /// [`operator_schmidt_from_weyl`], [`operator_entanglement`].
+///
+/// # References
+///
+/// - Method: `docs/methods/local.md#operator_entanglement_from_weyl`.
+/// - Zanardi, P. (2001), Entanglement of quantum evolutions; formula; not read.
 pub fn operator_entanglement_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
     let s = operator_schmidt_from_weyl(c)?;
     Ok(T::ONE - s.into_iter().fold(T::ZERO, |sum, s| sum + s * s * s * s))
@@ -214,6 +229,11 @@ pub fn operator_entanglement_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> 
 /// ```
 /// # See also
 /// [`operator_entanglement_from_weyl`], [`crate::invariants::entangling_power`].
+///
+/// # References
+///
+/// - Method: `docs/methods/local.md#operator_entanglement`.
+/// - Zanardi, P. (2001), Entanglement of quantum evolutions; formula; not read.
 pub fn operator_entanglement<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
     check_unitary("u", u)?;
     let x = polish(u)?;
