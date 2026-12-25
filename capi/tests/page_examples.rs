@@ -91,10 +91,10 @@ mod page_tests {
             "the page has its examples: {}",
             list.len()
         );
-        let lib = library(&root);
         if !super::tool_present::tool_present("cc", "--version") {
             return;
         }
+        let lib = library(&root);
         let dir = std::env::temp_dir().join(format!("c_page_examples_{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
         for e in &list {
