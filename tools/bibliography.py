@@ -24,8 +24,8 @@ MARK = "/// # References"
 def public_files(root: Path) -> list[Path]:
     """Return the source files whose items are public."""
     lib = (root / "src" / "lib.rs").read_text(encoding="utf-8")
-    mods = set(re.findall(r"^pub mod (\w+);", lib, re.M))
-    mods |= set(re.findall(r"^pub use (\w+)::", lib, re.M))
+    mods = set(re.findall(r"^pub mod (\w+);", lib, re.MULTILINE))
+    mods |= set(re.findall(r"^pub use (\w+)::", lib, re.MULTILINE))
     return [root / "src" / f"{m}.rs" for m in sorted(mods) if (root / "src" / f"{m}.rs").is_file()]
 
 
@@ -58,7 +58,7 @@ def headings(path: Path) -> set[str]:
     """Return the anchors of the headings of a markdown file."""
     if not path.is_file():
         return set()
-    return {slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text(encoding="utf-8"), re.M)}
+    return {slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text(encoding="utf-8"), re.MULTILINE)}
 
 
 def load(root: Path) -> tuple[dict, dict, dict[str, str], set[str]]:
@@ -80,7 +80,7 @@ def entry_of(funcs: dict, name: str) -> tuple[str, dict] | None:
     """Return the entry key and entry for a function name."""
     if name in funcs:
         return name, funcs[name]
-    star = name.split("::")[0] + "::*" if "::" in name else None
+    star = name.split("::", maxsplit=1)[0] + "::*" if "::" in name else None
     if star and star in funcs:
         return star, funcs[star]
     return None
@@ -101,47 +101,54 @@ def is_complete(funcs: dict, name: str, seen: frozenset = frozenset()) -> bool:
                for r in e.get("refs", []))
 
 
+def check_ref(key: str, r: dict, works: dict, errors: list[str]) -> None:
+    """Check one ref of an entry."""
+    where = f"functions.toml: [{key!r}]"
+    if r.get("work") not in works:
+        errors.append(f"{where} ref names the work {r.get('work')!r} that is not in works.toml")
+    if r.get("read") not in READS:
+        errors.append(f"{where} ref read must be direct, via or none")
+    if r.get("role") not in ROLES:
+        errors.append(f"{where} ref role must be one of {sorted(ROLES)}")
+    if r.get("read") == "via" and r.get("via") not in works:
+        errors.append(f"{where} read via needs via = <key of a work>")
+    if r.get("read") in ("direct", "via") and r.get("locator") in (None, "", "missing"):
+        errors.append(f"{where} a direct or via ref needs a locator")
+    if r.get("read") == "none" and r.get("locator") != "missing":
+        errors.append(f'{where} a ref that was not read has locator "missing"')
+
+
+def check_entry(root: Path, key: str, e: dict, names: set[str], works: dict,
+                errors: list[str]) -> None:
+    """Check one entry of functions.toml."""
+    where = f"functions.toml: [{key!r}]"
+    base = key.split("::", maxsplit=1)[0]
+    known = any(n.startswith(base + "::") for n in names) if key.endswith("::*") else key in names
+    if not known:
+        errors.append(f"{where} is not a public function in src/")
+    kind = e.get("kind")
+    if kind not in KINDS:
+        errors.append(f"{where} kind {kind!r} is not one of {sorted(KINDS)}")
+        return
+    if kind == "same-as":
+        if e.get("of") not in names:
+            errors.append(f"{where} of = {e.get('of')!r} is not a function")
+        if e.get("refs"):
+            errors.append(f"{where} same-as takes no refs")
+        return
+    path, _, head = e.get("method", "").partition("#")
+    if not path or not head:
+        errors.append(f'{where} needs method = "docs/methods/<module>.md#<heading>"')
+    elif head not in headings(root / path):
+        errors.append(f"{where} heading #{head} is missing in {path}: write a section for it")
+    for r in e.get("refs", []):
+        check_ref(key, r, works, errors)
+
+
 def check_entries(root: Path, works: dict, funcs: dict, names: set[str], errors: list[str]) -> None:
-    """Check each entry of functions.toml."""
+    """Check each entry of functions.toml and each work."""
     for key, e in funcs.items():
-        base = key.split("::")[0]
-        if key.endswith("::*"):
-            ok = any(n.startswith(base + "::") for n in names)
-        else:
-            ok = key in names
-        if not ok:
-            errors.append(f"functions.toml: [{key!r}] is not a public function in src/")
-        kind = e.get("kind")
-        if kind not in KINDS:
-            errors.append(f"functions.toml: [{key!r}] kind {kind!r} is not one of {sorted(KINDS)}")
-            continue
-        if kind == "same-as":
-            if e.get("of") not in names:
-                errors.append(f"functions.toml: [{key!r}] of = {e.get('of')!r} is not a function")
-            if e.get("refs"):
-                errors.append(f"functions.toml: [{key!r}] same-as takes no refs")
-            continue
-        method = e.get("method", "")
-        path, _, head = method.partition("#")
-        if not path or not head:
-            errors.append(f"functions.toml: [{key!r}] needs method = \"docs/methods/<module>.md#<heading>\"")
-        elif head not in headings(root / path):
-            errors.append(f"functions.toml: [{key!r}] heading #{head} is missing in {path}:"
-                          f" write a section for it")
-        for r in e.get("refs", []):
-            if r.get("work") not in works:
-                errors.append(f"functions.toml: [{key!r}] ref names the work {r.get('work')!r}"
-                              f" that is not in works.toml")
-            if r.get("read") not in READS:
-                errors.append(f"functions.toml: [{key!r}] ref read must be direct, via or none")
-            if r.get("role") not in ROLES:
-                errors.append(f"functions.toml: [{key!r}] ref role must be one of {sorted(ROLES)}")
-            if r.get("read") == "via" and r.get("via") not in works:
-                errors.append(f"functions.toml: [{key!r}] read via needs via = <key of a work>")
-            if r.get("read") in ("direct", "via") and r.get("locator") in (None, "", "missing"):
-                errors.append(f"functions.toml: [{key!r}] a direct or via ref needs a locator")
-            if r.get("read") == "none" and r.get("locator") != "missing":
-                errors.append(f"functions.toml: [{key!r}] a ref that was not read has locator \"missing\"")
+        check_entry(root, key, e, names, works, errors)
     for k, w in works.items():
         if w.get("kind") not in WORK_KINDS or not w.get("authors") or not w.get("title") \
                 or not w.get("year") or not w.get("checked"):
@@ -374,11 +381,11 @@ def run_check(root: Path) -> list[str]:
         complete = is_complete(funcs, n)
         has = entry_of(funcs, n) is not None
         if not has and n not in gaps:
-            errors.append(f"{n}: no entry. Add [\"{n}\"] to docs/bibliography/functions.toml and a"
-                          f" section to docs/methods/, or add \"{n}<TAB>reason\" to docs/missing-citations.txt")
+            errors.append(f'{n}: no entry. Add ["{n}"] to docs/bibliography/functions.toml and a'
+                          f' section to docs/methods/, or add "{n}<TAB>reason" to docs/missing-citations.txt')
         elif has and not complete and n not in gaps:
             errors.append(f"{n}: not complete (no locator with read direct or via, and no full"
-                          f" derivation). Add \"{n}<TAB>reason\" to docs/missing-citations.txt")
+                          f' derivation). Add "{n}<TAB>reason" to docs/missing-citations.txt')
         elif complete and n in gaps:
             errors.append(f"{n}: is complete; remove it from docs/missing-citations.txt")
     for g in sorted(gaps):
