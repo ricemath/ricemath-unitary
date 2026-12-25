@@ -139,3 +139,9 @@ Do not change an input sequence while a call reads it.
 ## Version
 
 `pyrmathunitary.__version__` is the version of the package. It is the same as the version of the Rust core.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the core crate, of `capi/` and of `python/pyo3/`, and no built library: the pyo3 module links the C crate as a Rust library and keeps every C export (`python/pyo3/src/keep.rs`, written by `tools/gen_keep.py`), and the ctypes layer loads the C functions from the module file when it finds no other library.
+Free-threaded wheels for Python 3.14t are built with `--no-default-features --features free-threaded`, which turns off abi3 and declares the module with `gil_used = false`.
+The workflow jobs `sdist` and `freethreaded` upload artifacts named `extra-...`, so the job `publish` does not take them.

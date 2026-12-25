@@ -13,6 +13,7 @@ mod convert;
 mod euler;
 mod extra;
 mod gates;
+mod keep;
 mod overlap;
 mod special;
 mod weyl;
@@ -150,7 +151,11 @@ fn new_class<'py>(
 }
 
 /// Make the module: the exception classes and the test hooks.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let base_bases = PyTuple::new(py, [py.get_type::<PyException>()])?;

@@ -247,6 +247,9 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+step "Python: keep.rs lists every exported C function"
+python3 -I tools/gen_keep.py --self-test
+python3 -I tools/gen_keep.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-unitary-capi
 mkdir -p target/capi
@@ -400,6 +403,27 @@ target/wheel-venv/bin/python -m pip install --quiet --disable-pip-version-check 
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_BACKEND=pyo3 RICEMATH_UNITARY_RESULTS="$repo/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_replay.py"
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_UNITARY_WHEEL="$wheel_file" RICEMATH_UNITARY_PYO3="$repo/target/pyo3/release/lib_native_pyo3.so" RICEMATH_UNITARY_LIB="$repo/target/release/libricemath_unitary_capi.so" "$venv_python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_bdd_pyo3_wheel.py"
 )
+step "Python: source package holds the Rust sources and no built library; install with no C library"
+rm -rf target/sdist-out
+mkdir -p target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PYSDIST'
+import glob, sys, tarfile
+
+archives = glob.glob(sys.argv[1] + "/*.tar.gz")
+assert len(archives) == 1, archives
+names = tarfile.open(archives[0]).getnames()
+tails = {n.split("/", 1)[1] for n in names if "/" in n}
+required = ["Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs",
+            "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs"]
+missing = [r for r in required if r not in tails]
+banned = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if missing or banned:
+    sys.exit(f"gate: ERROR: source package: missing {missing}, built files {banned}")
+PYSDIST
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+step "Python: pyo3 package checks with the feature free-threaded (normal Python)"
+(cd python/pyo3 && cargo check --offline --no-default-features --features free-threaded --target-dir ../../target/pyo3-ft)
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 step "Go: build, vet, standard library only (go/)"

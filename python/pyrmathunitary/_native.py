@@ -2,6 +2,7 @@
 """Stateless ctypes ABI, shared layouts, prototypes, and error conversion."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -9,26 +10,38 @@ from pathlib import Path
 from ._records import LibraryNotFoundError
 
 
+def module_file() -> str | None:
+    """Return the file of the compiled pyo3 module without importing it, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return None if spec is None else spec.origin
+
+
 def load() -> ct.CDLL:
-    """Load an explicit library path, the wheel's _lib/ copy, or the repository release build."""
+    """Load the explicit path, the wheel _lib/ copy, the repository build, or the module file."""
     libraries = {"darwin": "libricemath_unitary_capi.dylib", "win32": "ricemath_unitary_capi.dll"}
     filename = libraries.get(sys.platform, "libricemath_unitary_capi.so")
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target" / "release" / filename
+    module = module_file()
     configured = os.environ.get("RICEMATH_UNITARY_LIB")
     if configured is not None:
         candidate = configured
     elif bundled.is_file():
         candidate = str(bundled)
-    else:
+    elif default.is_file() or module is None:
         candidate = str(default)
+    else:
+        candidate = module
     try:
         return ct.CDLL(candidate)
     except OSError as error:
         message = (
             f"RICEMATH_UNITARY_LIB={configured!r}; wheel library: {bundled}; "
-            f"repository library: {default}: {error}"
+            f"repository library: {default}; pyo3 module file: {module}: {error}"
         )
         raise LibraryNotFoundError(message) from error
 
