@@ -1265,14 +1265,20 @@ fn mutant_documents_state_measured_result_or_reason() {
     assert!(n >= 9, "expected the mutant documents, found {n}");
 }
 
+/// The downstream manifest. The path goes in a TOML literal string (single quotes),
+/// so backslashes in a Windows path are not read as escapes.
+fn downstream_manifest(name: &str, root: &str) -> String {
+    format!(
+        "[package]\nname = \"{name}\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\nricemath-unitary = {{ path = '{root}' }}\n\n[workspace]\n"
+    )
+}
+
 /// Build a throwaway downstream crate that depends on this crate by path.
 fn build_downstream(name: &str, lib: &str) -> (bool, String) {
     let dir = std::env::temp_dir().join(format!("sverif_{name}_{}", std::process::id()));
     fs::create_dir_all(dir.join("src")).unwrap();
     let root = env!("CARGO_MANIFEST_DIR");
-    let manifest = format!(
-        "[package]\nname = \"{name}\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\nricemath-unitary = {{ path = \"{root}\" }}\n\n[workspace]\n"
-    );
+    let manifest = downstream_manifest(name, root);
     fs::write(dir.join("Cargo.toml"), manifest).unwrap();
     fs::write(dir.join("src/lib.rs"), lib).unwrap();
     let out = std::process::Command::new(env!("CARGO"))
@@ -2327,4 +2333,22 @@ fn report_names_owner_edit_as_open_step_of_d66() {
     let row = r.lines().find(|l| l.starts_with("| D6.6 |")).unwrap();
     assert!(row.contains("owner edit"), "{row}");
     assert!(row.contains("only open step"), "{row}");
+}
+
+/// A path with backslashes is written into the manifest and read back without change.
+#[test]
+fn manifest_path_with_backslashes_is_written_and_read_back() {
+    let win = r"C:\Users\new\ricemath";
+    let text = downstream_manifest("probe", win);
+    let dir = std::env::temp_dir().join(format!("sverif_path_{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("Cargo.toml"), &text).unwrap();
+    let back = fs::read_to_string(dir.join("Cargo.toml")).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    assert_eq!(back, text);
+    let line = back
+        .lines()
+        .find(|l| l.starts_with("ricemath-unitary"))
+        .expect("dependency line");
+    assert_eq!(line, format!("ricemath-unitary = {{ path = '{win}' }}"));
 }
