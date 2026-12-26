@@ -4,6 +4,7 @@ Release notes for users of `ricemath-unitary`.
 
 ## Unreleased
 
+- `symmetric_unitary_eigen` (`f32` and `f64`) gave a wrong eigenvector matrix on s390x when built with optimization level 2 or 3 (Rust 1.100.1); `kak_decompose` then failed with "KAK decomposition failed". The columns are now copied once in sorted order. Results on other systems are unchanged.
 - Tests: the downstream manifest test now works with a Windows path: the path is written as a TOML literal string, so its backslashes are not read as escapes.
 - Package: the crate package no longer holds the tests of the repository itself (documents, workflows, lint, generators); `cargo test` in the unpacked package runs only function tests, and the gate and the platform runs test that package.
 - Weyl chamber: `weyl_chamber` no longer loops for huge phases. Step 1 counts its steps by one division; each phase must satisfy `|phase| <= 8193 pi` and the sum `|sum| <= 8193 pi` (at most 4096 steps). Larger phases return `InvalidInput "phases"` at once, in `f32` and `f64`. Results for smaller phases are unchanged.
