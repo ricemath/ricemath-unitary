@@ -1,3 +1,0 @@
-- Plan: find tests writing paths into TOML/JSON/YAML; use literal strings; add CHANGELOG line; commit. Focused tests only.
-- CHANGELOG line added; running focused test manifest_path_with_backslashes
-- focused test passes; committing. Last line before stop written.
