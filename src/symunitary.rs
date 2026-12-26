@@ -193,7 +193,10 @@ fn joint<T: Float>(m: &Mat4<T>) -> Result<SymmetricEigen<T>, Error> {
     let mut order = [0_usize, 1, 2, 3];
     for i in 1..4 {
         let mut j = i;
-        while j > 0 && phases.get(order.get(j - 1).copied().unwrap_or(0)) > phases.get(order.get(j).copied().unwrap_or(0)) {
+        while j > 0
+            && phases.get(order.get(j - 1).copied().unwrap_or(0))
+                > phases.get(order.get(j).copied().unwrap_or(0))
+        {
             order.swap(j - 1, j);
             j -= 1;
         }
