@@ -447,3 +447,30 @@ test("setup stops when lockfile discovery fails", () => {
   const r = runSetup(undefined, undefined, { gitExit: 74 });
   assert.equal(r.status, 74, r.stdout + r.stderr);
 });
+
+// release-ci.yml: each of the three jobs tests the unpacked package of the core crate.
+function releaseJobs() {
+  const text = readFileSync(resolve(".github/workflows/release-ci.yml"), "utf8");
+  const at = (name) => text.indexOf(`\n  ${name}:\n`);
+  const [native, musl, emulated] = [at("native"), at("musl"), at("emulated")];
+  assert.ok(native > 0 && musl > native && emulated > musl, "jobs native, musl and emulated in this order");
+  return { native: text.slice(native, musl), musl: text.slice(musl, emulated), emulated: text.slice(emulated) };
+}
+
+for (const job of ["native", "musl", "emulated"]) {
+  test(`release-ci ${job} job tests the unpacked package`, () => {
+    const body = releaseJobs()[job];
+    assert.match(body, /cargo package --no-verify --allow-dirty --locked/);
+    assert.match(body, /tar -xzf/);
+  });
+}
+
+for (const job of ["native", "musl"]) {
+  test(`release-ci ${job} job checks for exactly one .crate file`, () => {
+    assert.match(releaseJobs()[job], /expected exactly one \.crate file/);
+  });
+}
+
+test("release-ci native job converts the Windows path with cygpath", () => {
+  assert.match(releaseJobs().native, /RUNNER_OS" = Windows \]; then pkg_dir="\$\(cygpath -u "\$pkg_dir"\)"/);
+});
