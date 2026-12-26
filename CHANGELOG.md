@@ -4,6 +4,7 @@ Release notes for users of `ricemath-unitary`.
 
 ## Unreleased
 
+- Weyl chamber: `weyl_chamber` no longer loops for huge phases. Step 1 counts its steps by one division; each phase must satisfy `|phase| <= 8193 pi` and the sum `|sum| <= 8193 pi` (at most 4096 steps). Larger phases return `InvalidInput "phases"` at once, in `f32` and `f64`. Results for smaller phases are unchanged.
 - CI: the `gate` workflow runs for pushes to `main`, `dev-*` and `release/**` and for tags, not for each task branch; a newer push cancels the older run except for tags and release branches.
 - Tests: `cargo test` runs with Rust only. A test that needs `python3` or `cc` prints `SKIP` and passes when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) fails instead.
 - Python: a source package that installs with no built C library, and wheels for free-threaded Python 3.14t (feature `free-threaded`). Both are built by `wheels.yml` and are not on PyPI yet.

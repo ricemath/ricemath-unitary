@@ -89,10 +89,45 @@ fn extreme<T: Float>(t: &[T; 4], largest: bool) -> usize {
     k
 }
 
+/// The largest number of `pi` steps that step 1 may take (see the limit in the doc of
+/// [`weyl_chamber`]).
+const MAX_ADJUST_STEPS: u32 = 4096;
+
+/// The number of `pi` steps that step 1 takes for a half sum `s` (one division and a
+/// rounding up; 0 when `|s|` is at most `pi/2`). NaN or infinite when `s` is not finite.
+fn adjust_steps<T: Float>(s: T) -> T {
+    let a = s.abs();
+    if a > T::FRAC_PI_2 {
+        -((T::FRAC_PI_2 - a) / T::PI).floor()
+    } else {
+        T::ZERO
+    }
+}
+
 /// Step 1 of the module doc.
 fn adjust<T: Float>(phases: &[T; 4]) -> Result<[T; 4], Error> {
     let mut t = phases.map(|p| p * T::HALF);
-    let mut s = sum4(&t);
+    // Each half phase is bounded too: the shift steps of the later stage count from it.
+    let bound = T::from_u32(2 * MAX_ADJUST_STEPS + 1) * T::PI * T::HALF;
+    if !t.iter().all(|x| x.abs() <= bound) {
+        return Err(invalid(
+            "phases",
+            "a phase is too large: the reduction needs more than 4096 steps of pi; \
+             the limit is |phase| <= 8193 pi",
+        ));
+    }
+    let s0 = sum4(&t);
+    // The steps are counted first, so a huge sum returns at once and never starts the loop.
+    let steps = adjust_steps(s0).to_f64();
+    // A NaN step count is rejected too, as the comparison with NaN never holds.
+    if steps.is_nan() || steps > f64::from(MAX_ADJUST_STEPS) {
+        return Err(invalid(
+            "phases",
+            "the sum is too large: the reduction needs more than 4096 steps of pi; \
+             the limit is |sum of phases| <= 8193 pi",
+        ));
+    }
+    let mut s = s0;
     while s > T::FRAC_PI_2 {
         let k = extreme(&t, true);
         let v = get(&t, k) - T::PI;
@@ -166,6 +201,14 @@ fn flip<T: Float>(c: &mut [T; 3], i: usize, j: usize, moves: &mut Moves) {
 ///
 /// [`Error::InvalidInput`] `"phases"` for a NaN or infinite phase, or for phases whose half
 /// sum is not within `2^-10` of a multiple of `pi`.
+///
+/// Limit: the reduction takes one step of `pi` per unit of the half sum's excess, so it
+/// is defined only while the number of steps is at most 4096. That holds when every phase
+/// has `|phase| <= 8193 pi` (about `25 737`) and `|phases[0] + phases[1] + phases[2] +
+/// phases[3]| <= 8193 pi`. Larger phases, including `1e9`, `1e17`, `1.28e287` and the
+/// largest finite value, return
+/// [`Error::InvalidInput`] `"phases"` at once, without any step. The limit is the same in
+/// step count for `f32` and `f64`.
 ///
 /// # Examples
 ///
