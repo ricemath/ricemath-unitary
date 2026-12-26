@@ -223,7 +223,7 @@ mod tests {
     use crate::complex::Complex;
     use crate::error::Error;
     use crate::float::Float;
-    use crate::linalg::{identity, put};
+    use crate::linalg::{at, identity, put, rat, rdet4, rput};
     use crate::types::Mat4;
 
     #[test]
@@ -254,6 +254,94 @@ mod tests {
                 assert_eq!(x.to_bits(), if i == j { 1.0_f64 } else { 0.0 }.to_bits());
             }
         }
+    }
+
+    // Input for the order test: m = O diag(e^(i phase)) O^T with a fixed real orthogonal O.
+    fn build_input<T: Float>(phases: [f64; 4]) -> Mat4<T> {
+        let mut o = identity::<T, 4>().map(|row| row.map(|z| z.re));
+        for (p, q, theta) in [(0, 1, 0.4), (1, 2, 0.9), (2, 3, -0.6), (0, 3, 0.25)] {
+            let (c, s) = (T::from_f64(libm::cos(theta)), T::from_f64(libm::sin(theta)));
+            for i in 0..4 {
+                let (a, b) = (rat(&o, i, p), rat(&o, i, q));
+                rput(&mut o, i, p, c * a - s * b);
+                rput(&mut o, i, q, s * a + c * b);
+            }
+        }
+        let mut m = [[Complex::zero(); 4]; 4];
+        for i in 0..4 {
+            for j in 0..4 {
+                let mut acc = Complex::zero();
+                for (k, &phi) in phases.iter().enumerate() {
+                    let w = Complex::cis(T::from_f64(phi));
+                    let f = rat(&o, i, k) * rat(&o, j, k);
+                    acc = Complex::new(acc.re + f * w.re, acc.im + f * w.im);
+                }
+                put(&mut m, i, j, acc);
+            }
+        }
+        m
+    }
+
+    fn check_all_orders<T: Float>() {
+        let base = [0.3_f64, -1.1, 2.0, -2.5];
+        // Equal phases first, then the 24 orders of the four distinct phases.
+        let mut inputs = [[0.7_f64; 4]; 25];
+        let mut count = 1;
+        let pick = |i: usize| base.get(i).copied().unwrap_or(0.0);
+        for a in 0..4 {
+            for b in 0..4 {
+                for c in 0..4 {
+                    for d in 0..4 {
+                        let idx = [a, b, c, d];
+                        let distinct = (0..4).all(|x| idx.iter().filter(|&&y| y == x).count() == 1);
+                        if distinct {
+                            if let Some(slot) = inputs.get_mut(count) {
+                                *slot = [pick(a), pick(b), pick(c), pick(d)];
+                            }
+                            count += 1;
+                        }
+                    }
+                }
+            }
+        }
+        assert!(count >= 20);
+        let tol = T::from_u32(16384) * T::EPSILON;
+        for phases in inputs {
+            let m = build_input::<T>(phases);
+            let e = super::joint(&m).unwrap();
+            let o = e.o;
+            for i in 0..4 {
+                for j in 0..4 {
+                    let dot = (0..4).fold(T::ZERO, |s, k| s + rat(&o, k, i) * rat(&o, k, j));
+                    let want = if i == j { T::ONE } else { T::ZERO };
+                    assert!((dot - want).abs() <= tol, "orthogonality {i} {j}");
+                }
+            }
+            assert!((rdet4(&o) - T::ONE).abs() <= tol, "determinant");
+            for i in 0..4 {
+                for j in 0..4 {
+                    let mut acc = Complex::zero();
+                    for (k, &ph) in e.phases.iter().enumerate() {
+                        let f = rat(&o, i, k) * rat(&o, j, k);
+                        let w = Complex::cis(ph);
+                        acc = Complex::new(acc.re + f * w.re, acc.im + f * w.im);
+                    }
+                    let z = at(&m, i, j);
+                    assert!((acc.re - z.re).abs() <= tol, "rebuilt real {i} {j}");
+                    assert!((acc.im - z.im).abs() <= tol, "rebuilt imag {i} {j}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn all_phase_orders_rebuild_the_input_f32() {
+        check_all_orders::<f32>();
+    }
+
+    #[test]
+    fn all_phase_orders_rebuild_the_input_f64() {
+        check_all_orders::<f64>();
     }
 
     #[test]
