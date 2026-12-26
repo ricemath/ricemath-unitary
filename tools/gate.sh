@@ -189,6 +189,9 @@ target = os.path.join(repo, "target", "package-test")
 crate_glob = os.path.join(repo, "target", "package", "ricemath-unitary-*.crate")
 for old in glob.glob(crate_glob):
     os.remove(old)
+# The tests bake in CARGO_MANIFEST_DIR and the unpacked files all have the same mtime, so a build
+# of an earlier (removed) unpacked folder looks fresh. Start from an empty target folder.
+shutil.rmtree(target, ignore_errors=True)
 run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
                      capture_output=True, text=True, check=False)
 if run.returncode != 0:
