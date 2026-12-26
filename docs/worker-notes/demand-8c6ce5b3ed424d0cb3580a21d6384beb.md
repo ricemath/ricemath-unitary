@@ -1,0 +1,2 @@
+- Plan: find tests writing paths into TOML/JSON/YAML text; fix backslash escaping (TOML single quotes); add a test that writes C:\Users\new and reads it back.
+- Gate: run only focused tests, not full gate.
