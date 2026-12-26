@@ -1,9 +1,9 @@
 //! Tests of the step limit of the Weyl chamber reduction: huge phases return at once with
 //! `InvalidInput "phases"`, and phases up to 1000 keep their result.
 
+use core::time::Duration;
 use ricemath_unitary::chamber::weyl_chamber;
 use ricemath_unitary::{Error, Float};
-use core::time::Duration;
 use std::time::Instant;
 
 fn is_phases_error<T>(r: &Result<T, Error>) -> bool {
