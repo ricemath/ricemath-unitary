@@ -119,7 +119,8 @@ fn adjust<T: Float>(phases: &[T; 4]) -> Result<[T; 4], Error> {
     let s0 = sum4(&t);
     // The steps are counted first, so a huge sum returns at once and never starts the loop.
     let steps = adjust_steps(s0).to_f64();
-    if !(steps <= f64::from(MAX_ADJUST_STEPS)) {
+    // A NaN step count is rejected too, as the comparison with NaN never holds.
+    if steps.is_nan() || steps > f64::from(MAX_ADJUST_STEPS) {
         return Err(invalid(
             "phases",
             "the sum is too large: the reduction needs more than 4096 steps of pi; \
