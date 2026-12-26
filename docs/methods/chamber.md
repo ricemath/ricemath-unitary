@@ -24,3 +24,11 @@ Steps that the code does, in order:
 Each step is a gate identity with local operators (the module doc of `src/chamber.rs`). The source of
 the chamber is the Weyl chamber of Zhang et al. (2003) and Tucci (2005); neither was read, so the
 function stays in the gap list.
+
+## Step limit of `weyl_chamber`
+
+Step 1 counts its `pi` steps with one division and a rounding up, before any loop runs. The
+reduction is defined only while every phase has `|phase| <= 8193 pi` and the sum of the four
+phases has `|sum| <= 8193 pi`; that is 4096 steps of `pi` at most. A larger phase (for example
+`1e9`, `1e17`, `1.28e287` or the largest finite value) returns `InvalidInput "phases"` at once.
+The limit is the same for `f32` and `f64`, and for the `_u` and `_propagate` forms.
