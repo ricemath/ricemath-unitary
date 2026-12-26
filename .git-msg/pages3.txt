@@ -1,8 +1,0 @@
-UNITARY-PAGES-3-PYTHON: plain-language Python page, one section per function
-
-Rewrite python/README.md with the new section order, a section for each of
-the 26 functions, real example outputs, release notes and the page footer.
-Update python/tests/test_readme.py to run every example. Add keywords and
-classifiers to python/pyproject.toml.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

@@ -173,6 +173,69 @@ require(size <= LIMIT, f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package ok: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
 
+step "crates.io package: unpacked package passes cargo test with no python3, node or git"
+python3 -I - <<'PYPKGTEST'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = os.getcwd()
+target = os.path.join(repo, "target", "package-test")
+crate_glob = os.path.join(repo, "target", "package", "ricemath-unitary-*.crate")
+for old in glob.glob(crate_glob):
+    os.remove(old)
+# The tests bake in CARGO_MANIFEST_DIR and the unpacked files all have the same mtime, so a build
+# of an earlier (removed) unpacked folder looks fresh. Start from an empty target folder.
+shutil.rmtree(target, ignore_errors=True)
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+                     capture_output=True, text=True, check=False)
+if run.returncode != 0:
+    sys.exit(f"gate: ERROR: cargo package failed: {run.stderr.strip()}")
+crates = glob.glob(crate_glob)
+if len(crates) != 1:
+    sys.exit(f"gate: ERROR: expected exactly one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="ricemath-package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work, filter="data")
+    unpacked = glob.glob(os.path.join(work, "ricemath-unitary-*"))
+    if len(unpacked) != 1:
+        sys.exit("gate: ERROR: the .crate file holds no single package folder")
+    bindir = os.path.join(work, "bin")
+    os.mkdir(bindir)
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            os.symlink(found, os.path.join(bindir, name))
+    for name in ("python3", "node", "git"):
+        path = os.path.join(bindir, name)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(f"#!/bin/sh\necho '{name} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bindir
+    env["CARGO_TARGET_DIR"] = target
+    env["CARGO_NET_OFFLINE"] = "true"
+    env.pop("RICEMATH_REPO_TESTS", None)
+    test = subprocess.run(["cargo", "test", "--offline"], cwd=unpacked[0], env=env,
+                          capture_output=True, text=True, check=False)
+    if test.returncode != 0:
+        sys.stdout.write(test.stdout)
+        sys.stderr.write(test.stderr)
+        sys.exit("gate: ERROR: cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", test.stdout, re.M))
+    print(f"package test: {total} tests passed")
+    if total == 0:
+        sys.exit("gate: ERROR: the package test ran 0 tests")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PYPKGTEST
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
