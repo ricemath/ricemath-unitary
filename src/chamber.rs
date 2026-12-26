@@ -107,8 +107,17 @@ fn adjust_steps<T: Float>(s: T) -> T {
 /// Step 1 of the module doc.
 fn adjust<T: Float>(phases: &[T; 4]) -> Result<[T; 4], Error> {
     let mut t = phases.map(|p| p * T::HALF);
+    // Each half phase is bounded too: the shift steps of the later stage count from it.
+    let bound = T::from_u32(2 * MAX_ADJUST_STEPS + 1) * T::PI * T::HALF;
+    if !t.iter().all(|x| x.abs() <= bound) {
+        return Err(invalid(
+            "phases",
+            "a phase is too large: the reduction needs more than 4096 steps of pi; \
+             the limit is |phase| <= 8193 pi",
+        ));
+    }
     let s0 = sum4(&t);
-    // The steps are counted first, so a huge phase returns at once and never starts the loop.
+    // The steps are counted first, so a huge sum returns at once and never starts the loop.
     let steps = adjust_steps(s0).to_f64();
     if !(steps <= f64::from(MAX_ADJUST_STEPS)) {
         return Err(invalid(
@@ -193,9 +202,10 @@ fn flip<T: Float>(c: &mut [T; 3], i: usize, j: usize, moves: &mut Moves) {
 /// sum is not within `2^-10` of a multiple of `pi`.
 ///
 /// Limit: the reduction takes one step of `pi` per unit of the half sum's excess, so it
-/// is defined only while the number of steps is at most 4096, that is, while
-/// `|phases[0] + phases[1] + phases[2] + phases[3]| <= 8193 pi` (about `25 737`). Larger
-/// phases, including `1e9`, `1e17`, `1.28e287` and the largest finite value, return
+/// is defined only while the number of steps is at most 4096. That holds when every phase
+/// has `|phase| <= 8193 pi` (about `25 737`) and `|phases[0] + phases[1] + phases[2] +
+/// phases[3]| <= 8193 pi`. Larger phases, including `1e9`, `1e17`, `1.28e287` and the
+/// largest finite value, return
 /// [`Error::InvalidInput`] `"phases"` at once, without any step. The limit is the same in
 /// step count for `f32` and `f64`.
 ///
