@@ -188,15 +188,23 @@ fn joint<T: Float>(m: &Mat4<T>) -> Result<SymmetricEigen<T>, Error> {
     for (k, ph) in phases.iter_mut().enumerate() {
         *ph = Complex::new(rat(&a, k, k), rat(&b, k, k)).arg();
     }
-    // Stable insertion sort, ascending; the columns of O move with the phases.
+    // Sort the column numbers first (stable insertion sort, ascending by phase), then copy each
+    // column once. Swapping entries row by row was miscompiled on s390x at optimization level 2 and 3.
+    let mut order = [0_usize, 1, 2, 3];
     for i in 1..4 {
         let mut j = i;
-        while j > 0 && phases.get(j - 1) > phases.get(j) {
-            phases.swap(j - 1, j);
-            for row in &mut o {
-                row.swap(j - 1, j);
-            }
+        while j > 0 && phases.get(order.get(j - 1).copied().unwrap_or(0)) > phases.get(order.get(j).copied().unwrap_or(0)) {
+            order.swap(j - 1, j);
             j -= 1;
+        }
+    }
+    let (old_phases, old) = (phases, o);
+    for (k, &from) in order.iter().enumerate() {
+        if let Some(ph) = phases.get_mut(k) {
+            *ph = old_phases.get(from).copied().unwrap_or(T::ZERO);
+        }
+        for i in 0..4 {
+            rput(&mut o, i, k, rat(&old, i, from));
         }
     }
     if rdet4(&o) < T::ZERO {
