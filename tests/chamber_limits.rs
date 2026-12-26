@@ -3,7 +3,8 @@
 
 use ricemath_unitary::chamber::weyl_chamber;
 use ricemath_unitary::{Error, Float};
-use std::time::{Duration, Instant};
+use core::time::Duration;
+use std::time::Instant;
 
 fn is_phases_error<T>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { name: "phases", .. }))
