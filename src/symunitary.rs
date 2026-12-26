@@ -320,7 +320,7 @@ mod tests {
             assert!((rdet4(&o) - T::ONE).abs() <= tol, "determinant");
             for i in 0..4 {
                 for j in 0..4 {
-                    let mut acc = Complex::zero();
+                    let mut acc: Complex<T> = Complex::zero();
                     for (k, &ph) in e.phases.iter().enumerate() {
                         let f = rat(&o, i, k) * rat(&o, j, k);
                         let w = Complex::cis(ph);
