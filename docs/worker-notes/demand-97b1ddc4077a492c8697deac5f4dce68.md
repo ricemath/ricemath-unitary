@@ -1,0 +1,2 @@
+- Resolved CHANGELOG.md conflict: kept HEAD s390x bullet and dev-001 Windows-path test bullet, both under Unreleased. No markers left.
+- Launcher commits the resolved tree; no git merge/commit run by me.
