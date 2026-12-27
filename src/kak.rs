@@ -103,7 +103,7 @@ use crate::types::{ChamberMove, KakDecomposition, Mat2, Mat4, RealMat4};
 /// - Method: `docs/methods/kak.md#kak_decompose`.
 /// - Tucci, R. R. (2005), An introduction to Cartan's KAK decomposition for QC programmers; algorithm; not read.
 /// - Vatan, F.; Williams, C. (2004), Optimal quantum circuits for general two-qubit gates; see-also; not read.
-/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
+/// - Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn kak_decompose<T: Float>(u: &Mat4<T>) -> Result<KakDecomposition<T>, Error> {
     let (x, g) = crate::special::special_unitary(u)?;
     factor(&x, g).map_err(|_| no_value("KAK decomposition failed"))

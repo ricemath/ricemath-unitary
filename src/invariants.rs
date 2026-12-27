@@ -96,8 +96,8 @@ use crate::types::Mat4;
 /// # References
 ///
 /// - Method: `docs/methods/invariants.md#makhlin_invariants`.
-/// - Makhlin, Y. (2002), Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations; formula; not read.
-/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
+/// - Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Geometric theory of nonlocal two-qubit operations, Eqs. (28), (30), p. 8 of the arXiv PDF; formula; read through another work (zhang2003).
+/// - Makhlin, Y. (2002), Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations; see-also; not read.
 pub fn makhlin_invariants<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
     check_unitary("u", u)?;
     let y = to_magic(u);
@@ -172,8 +172,8 @@ pub fn makhlin_invariants<T: Float>(u: &Mat4<T>) -> Result<[T; 3], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/invariants.md#makhlin_from_weyl`.
-/// - Makhlin, Y. (2002), Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations; formula; not read.
-/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
+/// - Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Geometric theory of nonlocal two-qubit operations, Eqs. (28), (30), p. 8 of the arXiv PDF; formula; read through another work (zhang2003).
+/// - Makhlin, Y. (2002), Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations; see-also; not read.
 pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
     for coordinate in c {
         check_finite("c", coordinate)?;
@@ -301,9 +301,8 @@ pub fn entangling_power<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/invariants.md#locally_equivalent`.
-/// - Makhlin, Y. (2002), Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations; formula; not read.
-/// - Zanardi, P. (2001), Entanglement of quantum evolutions; see-also; not read.
-/// - Balakrishnan, S.; Sankaranarayanan, R. (2010), Entangling power and local invariants of two-qubit gates; see-also; not read.
+/// - Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Geometric theory of nonlocal two-qubit operations, Eqs. (28), (30), p. 8 of the arXiv PDF; formula; read through another work (zhang2003).
+/// - Makhlin, Y. (2002), Nonlocal properties of two-qubit gates and mixed states, and the optimization of quantum computations; see-also; not read.
 pub fn locally_equivalent<T: Float>(u: &Mat4<T>, v: &Mat4<T>, tol: T) -> Result<bool, Error> {
     check_unitary("u", u)?;
     check_unitary("v", v)?;

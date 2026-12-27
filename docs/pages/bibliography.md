@@ -14,7 +14,7 @@ Data checked: Crossref register, 2026-12-25
 
 Read state: not read (the formula is not checked against the text)
 
-Functions: `entangling_power_from_weyl` (formula), `entangling_power` (formula), `locally_equivalent` (see-also)
+Functions: `entangling_power_from_weyl` (formula), `entangling_power` (formula)
 
 ## cardoso1996
 
@@ -44,7 +44,7 @@ Data checked: no
 
 Read state: not read (the formula is not checked against the text)
 
-Functions: `makhlin_invariants` (formula), `makhlin_from_weyl` (formula), `locally_equivalent` (formula)
+Functions: `makhlin_invariants` (see-also), `makhlin_from_weyl` (see-also), `locally_equivalent` (see-also)
 
 ## nielsen2000
 
@@ -54,17 +54,17 @@ Data checked: no
 
 Read state: not read (the formula is not checked against the text)
 
-Functions: `rx` (see-also), `ry` (see-also), `rz` (see-also), `u3` (see-also), `canonical_gate` (see-also), `kron` (see-also), `rxx` (see-also), `ryy` (see-also), `rzz` (see-also), `frobenius_distance` (see-also), `phase_invariant_distance` (see-also), `zyz_angles` (see-also), `u3_angles` (see-also), `zsx_angles` (see-also), `psx_angles` (see-also), `zxz_angles` (see-also), `xyx_angles` (see-also), `xzx_angles` (see-also), `yzy_angles` (see-also), `process_fidelity` (see-also), `average_gate_fidelity` (see-also), `average_gate_infidelity` (see-also), `canonical_overlap` (see-also), `canonical_process_fidelity` (see-also), `canonical_average_gate_infidelity` (formula), `kron_factor` (see-also), `trace_overlap` (see-also)
+Functions: `rx` (see-also), `ry` (see-also), `rz` (see-also), `u3` (see-also), `canonical_gate` (see-also), `kron` (see-also), `rxx` (see-also), `ryy` (see-also), `rzz` (see-also), `frobenius_distance` (see-also), `phase_invariant_distance` (see-also), `zyz_angles` (see-also), `u3_angles` (see-also), `zsx_angles` (see-also), `psx_angles` (see-also), `zxz_angles` (see-also), `xyx_angles` (see-also), `xzx_angles` (see-also), `yzy_angles` (see-also), `process_fidelity` (see-also), `average_gate_fidelity` (see-also), `average_gate_infidelity` (see-also), `canonical_overlap` (see-also), `canonical_process_fidelity` (see-also), `canonical_average_gate_infidelity` (see-also), `kron_factor` (see-also), `trace_overlap` (see-also)
 
 ## nielsen2002
 
 Nielsen, M. A. (2002). A simple formula for the average gate fidelity of a quantum dynamical operation.
 
-Data checked: no
+Data checked: 2026-12-26
 
-Read state: not read (the formula is not checked against the text)
+Read state: read through another work
 
-Functions: `average_gate_fidelity` (formula), `average_gate_infidelity` (formula)
+Functions: `average_gate_fidelity` (formula), `average_gate_infidelity` (formula), `canonical_average_gate_infidelity` (formula)
 
 ## tucci2005
 
@@ -92,9 +92,7 @@ Watrous, J. (2018). The Theory of Quantum Information.
 
 Data checked: no
 
-Read state: not read (the formula is not checked against the text)
-
-Functions: `diamond_distance_from_phases` (formula), `diamond_distance_one_qubit` (formula)
+Read state: not used by a function of this part
 
 ## zanardi2001
 
@@ -104,15 +102,15 @@ Data checked: Crossref register, 2026-12-25
 
 Read state: not read (the formula is not checked against the text)
 
-Functions: `entangling_power_from_weyl` (formula), `entangling_power` (formula), `locally_equivalent` (see-also), `operator_schmidt_from_weyl` (formula), `operator_entanglement_from_weyl` (formula), `operator_entanglement` (formula)
+Functions: `entangling_power_from_weyl` (formula), `entangling_power` (formula)
 
 ## zhang2003
 
-Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Geometric theory of nonlocal two-qubit operations.
+Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003). Geometric theory of nonlocal two-qubit operations.
 
-Data checked: no
+Data checked: 2026-12-26
 
-Read state: not read (the formula is not checked against the text)
+Read state: read through another work
 
-Functions: `weyl_chamber` (formula), `makhlin_invariants` (see-also), `makhlin_from_weyl` (see-also), `kak_decompose` (see-also), `magic_basis` (see-also), `from_magic_basis` (see-also), `weyl_coordinates` (formula), `mirror_weyl_coordinates` (see-also), `mirror_from_weyl` (see-also), `cnot_count_from_weyl` (see-also), `is_perfect_entangler` (formula)
+Functions: `weyl_chamber` (formula), `makhlin_invariants` (formula), `makhlin_from_weyl` (formula), `locally_equivalent` (formula), `kak_decompose` (see-also), `magic_basis` (see-also), `from_magic_basis` (see-also), `weyl_coordinates` (formula), `mirror_weyl_coordinates` (see-also), `mirror_from_weyl` (see-also), `cnot_count_from_weyl` (see-also), `is_perfect_entangler` (formula)
 

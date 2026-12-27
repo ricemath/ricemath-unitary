@@ -236,7 +236,7 @@ fn flip<T: Float>(c: &mut [T; 3], i: usize, j: usize, moves: &mut Moves) {
 /// # References
 ///
 /// - Method: `docs/methods/chamber.md#weyl_chamber`.
-/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; formula; not read.
+/// - Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Geometric theory of nonlocal two-qubit operations; formula; not read.
 /// - Tucci, R. R. (2005), An introduction to Cartan's KAK decomposition for QC programmers; algorithm; not read.
 pub fn weyl_chamber<T: Float>(phases: [T; 4]) -> Result<ChamberReduction<T>, Error> {
     for p in phases {

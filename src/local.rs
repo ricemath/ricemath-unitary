@@ -172,7 +172,6 @@ fn normalize<T: Float>(m: &mut Mat2<T>) {
 /// # References
 ///
 /// - Method: `docs/methods/local.md#operator_schmidt_from_weyl`.
-/// - Zanardi, P. (2001), Entanglement of quantum evolutions; formula; not read.
 pub fn operator_schmidt_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 4], Error> {
     for v in c {
         crate::error::check_finite("c", v)?;
@@ -207,7 +206,6 @@ pub fn operator_schmidt_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 4], Error> 
 /// # References
 ///
 /// - Method: `docs/methods/local.md#operator_entanglement_from_weyl`.
-/// - Zanardi, P. (2001), Entanglement of quantum evolutions; formula; not read.
 pub fn operator_entanglement_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
     let s = operator_schmidt_from_weyl(c)?;
     Ok(T::ONE - s.into_iter().fold(T::ZERO, |sum, s| sum + s * s * s * s))
@@ -233,7 +231,6 @@ pub fn operator_entanglement_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> 
 /// # References
 ///
 /// - Method: `docs/methods/local.md#operator_entanglement`.
-/// - Zanardi, P. (2001), Entanglement of quantum evolutions; formula; not read.
 pub fn operator_entanglement<T: Float>(u: &Mat4<T>) -> Result<T, Error> {
     check_unitary("u", u)?;
     let x = polish(u)?;
