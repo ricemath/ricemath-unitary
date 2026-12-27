@@ -33,7 +33,9 @@ fn without_notice_check(text: &str) -> String {
 fn without_licence_copies(text: &str) -> String {
     text.split_inclusive('\n')
         .filter(|line| {
-            !(line.trim().starts_with("cp ") && line.contains("LICENSE-MIT") && line.contains("NOTICE"))
+            !(line.trim().starts_with("cp ")
+                && line.contains("LICENSE-MIT")
+                && line.contains("NOTICE"))
         })
         .collect()
 }
@@ -111,11 +113,9 @@ fn given_built_wheels_when_tested_then_unitary_replay_runs_on_both_routes() {
             "{required}"
         );
     }
-    assert!(
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("python/tests/test_replay.py")
-            .is_file()
-    );
+    assert!(Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("python/tests/test_replay.py")
+        .is_file());
     for pilot in [
         "catalog",
         "wheel_replay.py",
