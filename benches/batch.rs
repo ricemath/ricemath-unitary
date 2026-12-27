@@ -19,8 +19,8 @@ fn measured_table_has_all_cases() {
                 let matches: Vec<_> = rows.iter().filter(|r| r.starts_with(&prefix)).collect();
                 assert_eq!(matches.len(), 1, "missing or duplicate {prefix}");
                 let columns: Vec<_> = matches[0].split('|').map(str::trim).collect();
-                assert_eq!(columns.len(), 8);
-                for value in &columns[4..7] {
+                assert_eq!(columns.len(), 9);
+                for value in &columns[4..8] {
                     let value: f64 = value.parse().unwrap();
                     assert!(value.is_finite() && value > 0.0);
                 }
