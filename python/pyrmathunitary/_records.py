@@ -23,7 +23,6 @@ class MoveKind(IntEnum):
     FLIP = 3
 
 
-
 # Record schemas share the same field order as the public stubs.
 _RECORDS = """EulerAngles theta:real phi:real lambda_:real phase:real
 SymmetricEigen phases:vector o:rows
