@@ -235,7 +235,10 @@ import pathlib, sys, tarfile, zipfile
 archive = pathlib.Path(sys.argv[1])
 if archive.suffix == ".zip":
     with zipfile.ZipFile(archive) as package:
-        data = package.read("NOTICE")
+        candidates = [name for name in package.namelist() if name.endswith("/NOTICE")]
+        if len(candidates) != 1:
+            raise SystemExit(f"{archive}: expected one NOTICE, found {len(candidates)}")
+        data = package.read(candidates[0])
 else:
     with tarfile.open(archive, "r:gz") as package:
         candidates = [member for member in package.getmembers() if member.name.endswith("/NOTICE")]
