@@ -3,3 +3,4 @@ I will address the reported Vulture findings while preserving the public API.
 I will run focused verification and the project gate if available within the run budget.
 Attempted pyright public type verification: passed at 100% (189/189). The reported enum names are required public MoveKind members; added targeted Vulture suppressions instead of changing that API. Next: run lint and the package-focused test.
 The package test passed (3 tests); Ruff accepted the edit but warned that the first suppression spelling was invalid. Changed it to Vulture’s plain noqa marker. Next: rerun focused checks and the configured gate.
+Vulture is not installed in this offline checkout. Ruff rejects generic noqa suppressions, so I removed them and kept the public enum intact; no justified source change remains for those false positives. Next: rerun the focused checks and gate from the existing configured package state.
