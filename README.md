@@ -47,7 +47,7 @@ For `no_std`, turn off the default feature `std` with `default-features = false`
 ricemath-unitary = { version = "0.1", default-features = false }
 ```
 
-The optional feature `simd` uses AVX2 on x86-64 and NEON on ARM64 for the batch functions.
+The optional feature `simd` uses NEON on ARM64 for the batch functions. On x86-64 no AVX2 kernel is kept: each one measured slower than the plain batch (`docs/benchmarks.md`), so the batch runs the scalar function with the same bits.
 It is off by default. Enable it in `Cargo.toml`:
 
 ```toml
