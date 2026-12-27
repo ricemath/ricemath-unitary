@@ -10,12 +10,20 @@ The source is in the [r folder](https://github.com/ricemath/ricemath-unitary/tre
 
 ## How to install it
 
-You need R, a C compiler, and the C library of ricemath-unitary.
-The [C page](https://github.com/ricemath/ricemath-unitary/blob/main/docs/c-api.md) tells how to get the C library.
+You need R, a C compiler, and Rust (`cargo`).
+The package calls the C library, which this block builds from the same source.
+Run these shell commands in a fresh clone, from the first to the last:
 
-1. Get the source folder.
-2. In the main folder, run `R CMD INSTALL r`.
-3. Set `RICEMATH_UNITARY_LIB` to the C library file (on Linux, `libricemath_unitary_capi.so`).
+```sh
+git clone https://github.com/ricemath/ricemath-unitary.git
+cd ricemath-unitary
+cargo build --release --manifest-path capi/Cargo.toml
+R CMD INSTALL r
+export RICEMATH_UNITARY_LIB="$PWD/target/release/libricemath_unitary_capi.so"
+```
+
+The last line tells R where the C library is (on Linux, `libricemath_unitary_capi.so`; on macOS, `libricemath_unitary_capi.dylib` in the same folder).
+Set it in every new shell before you load the package.
 
 You can also name the file in R with `load_library("/path/to/libricemath_unitary_capi.so")`.
 
