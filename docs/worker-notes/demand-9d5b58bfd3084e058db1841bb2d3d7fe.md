@@ -27,3 +27,4 @@
 - 2026-12-27T06:27:20Z launcher: no commit for 60 s; 1487 s elapsed. Files changed so far: docs/worker-notes/demand-9d5b58bfd3084e058db1841bb2d3d7fe.md, python/pyproject.toml, python/pyrmathunitary/_records.py, python/tests/test_package.py, tests/wheels_manylinux.rs, tools/gate.sh.
 - 2026-12-27T06:28:22Z launcher: no commit for 60 s; 1549 s elapsed. Files changed so far: docs/worker-notes/demand-9d5b58bfd3084e058db1841bb2d3d7fe.md, python/pyproject.toml, python/pyrmathunitary/_records.py, python/tests/test_package.py, tests/wheels_manylinux.rs, tools/gate.sh.
 - 2026-12-27T06:29:23Z launcher: no commit for 60 s; 1610 s elapsed. Files changed so far: docs/worker-notes/demand-9d5b58bfd3084e058db1841bb2d3d7fe.md, python/pyproject.toml, python/pyrmathunitary/_records.py, python/tests/test_package.py, tests/wheels_manylinux.rs, tools/gate.sh.
+- Gate (after pyproject fix) killed by background time limit at step: . Not GATE GREEN. Wrapping up.
