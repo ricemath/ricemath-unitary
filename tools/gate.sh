@@ -430,7 +430,7 @@ node wasm/js/example.mjs target/wasm/ricemath_unitary_wasm.wasm > target/wasm/ex
 mkdir -p target/npm
 cp target/wasm/ricemath_unitary_wasm.wasm wasm/js/
 cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/
-(cd wasm/js && npm pack --offline --pack-destination "$PWD/../../target/npm" >/dev/null)
+(cd wasm/js && npm pack --offline --cache "$PWD/../../target/npm-cache" --pack-destination "$PWD/../../target/npm" >/dev/null)
 python3 -I - target/npm <<'PYNPM'
 import pathlib, sys, tarfile
 
@@ -485,7 +485,7 @@ import pathlib, sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as wheel:
     names = wheel.namelist()
     for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-        matches = [path for path in names if path.endswith(".dist-info/" + name)]
+        matches = [path for path in names if path.endswith(".dist-info/licenses/" + name)]
         if len(matches) != 1 or wheel.read(matches[0]) != pathlib.Path(name).read_bytes():
             raise SystemExit(f"wheel: {name} is missing or differs from the root file")
 PYWHEEL
