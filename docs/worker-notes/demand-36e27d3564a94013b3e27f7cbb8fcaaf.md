@@ -19,3 +19,5 @@ Next: finish remaining gate bindings and verify final GATE GREEN line.
 First gate run reached Go staticcheck then failed: default cache under read-only home.
 Retry gate with XDG_CACHE_HOME under writable /tmp; no source failure observed.
 - 2026-12-27T07:15:15Z launcher: no commit for 60 s; 487 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-36e27d3564a94013b3e27f7cbb8fcaaf.md, tests/wheels_manylinux.rs, tools/gate.sh, tools/python/build_sdist.sh.
+Retry gate passed staticcheck with writable XDG cache and progressed through Java and C#.
+Next: wait for gate completion, then check changed-file list and GATE GREEN.
