@@ -9,7 +9,12 @@ fn library_path() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary path");
     let profile_dir = exe
         .ancestors()
-        .find(|dir| matches!(dir.file_name().and_then(|name| name.to_str()), Some("debug" | "release")))
+        .find(|dir| {
+            matches!(
+                dir.file_name().and_then(|name| name.to_str()),
+                Some("debug" | "release")
+            )
+        })
         .expect("profile folder")
         .to_path_buf();
     let lib = profile_dir.join("libricemath_unitary_capi.so");
@@ -20,28 +25,56 @@ fn library_path() -> PathBuf {
         if profile_dir.ends_with("release") {
             build.arg("--release");
         }
-        assert!(build.status().expect("cargo runs").success(), "cargo build of the library");
+        assert!(
+            build.status().expect("cargo runs").success(),
+            "cargo build of the library"
+        );
     }
-    assert!(lib.exists(), "shared library at {} (test binary {})", lib.display(), exe.display());
+    assert!(
+        lib.exists(),
+        "shared library at {} (test binary {})",
+        lib.display(),
+        exe.display()
+    );
     lib
 }
 
 fn needed_entries(path: &Path) -> Vec<String> {
-    let out = Command::new("readelf").arg("-d").arg(path).output().expect("readelf runs");
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(path)
+        .output()
+        .expect("readelf runs");
     assert!(out.status.success(), "readelf -d {}", path.display());
     String::from_utf8_lossy(&out.stdout)
         .lines()
         .filter(|line| line.contains("(NEEDED)"))
-        .filter_map(|line| line.split('[').nth(1)?.split(']').next().map(str::to_string))
+        .filter_map(|line| {
+            line.split('[')
+                .nth(1)?
+                .split(']')
+                .next()
+                .map(str::to_string)
+        })
         .collect()
 }
 
 fn soname(path: &Path) -> Option<String> {
-    let out = Command::new("readelf").arg("-d").arg(path).output().expect("readelf runs");
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(path)
+        .output()
+        .expect("readelf runs");
     String::from_utf8_lossy(&out.stdout)
         .lines()
         .find(|line| line.contains("(SONAME)"))
-        .and_then(|line| line.split('[').nth(1)?.split(']').next().map(str::to_string))
+        .and_then(|line| {
+            line.split('[')
+                .nth(1)?
+                .split(']')
+                .next()
+                .map(str::to_string)
+        })
 }
 
 #[test]
@@ -68,6 +101,11 @@ fn given_program_linked_by_full_path_when_read_then_needed_has_only_short_name()
     assert!(status.success(), "link by full path");
     let needed = needed_entries(&program);
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(needed.iter().any(|name| name == "libricemath_unitary_capi.so"), "{needed:?}");
+    assert!(
+        needed
+            .iter()
+            .any(|name| name == "libricemath_unitary_capi.so"),
+        "{needed:?}"
+    );
     assert!(needed.iter().all(|name| !name.contains('/')), "{needed:?}");
 }
