@@ -17,10 +17,10 @@ class LibraryNotFoundError(OSError):
 class MoveKind(IntEnum):
     """Native Weyl chamber reduction operations, numbered as in the C header."""
 
-    NONE = 0  # noqa
+    NONE = 0
     SHIFT = 1
-    SWAP = 2  # noqa
-    FLIP = 3  # noqa
+    SWAP = 2
+    FLIP = 3
 
 
 # Record schemas share the same field order as the public stubs.
