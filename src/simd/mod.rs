@@ -10,8 +10,6 @@ use crate::types::{Mat2, Mat4};
 
 #[cfg(target_arch = "aarch64")]
 mod aarch64;
-#[cfg(target_arch = "x86_64")]
-mod x86_64;
 
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
@@ -37,12 +35,11 @@ pub(crate) fn neon() -> bool {
     cfg!(target_arch = "aarch64") && !FORCE_SCALAR.load(Ordering::Relaxed)
 }
 
+// No AVX2 kernel is kept for `kron`: it was 1.3 to 2.3 times slower than the scalar batch (see
+// `docs/benchmarks.md`), so on x86-64 these functions give `None` and the scalar function runs.
+
 /// The SIMD `kron` of one lane in f64, or `None` for the scalar function.
 pub(crate) fn kron_f64(a: &Mat2<f64>, b: &Mat2<f64>) -> Option<Mat4<f64>> {
-    #[cfg(target_arch = "x86_64")]
-    if avx2() {
-        return x86_64::kron_f64(a, b);
-    }
     #[cfg(target_arch = "aarch64")]
     if neon() {
         return aarch64::kron_f64(a, b);
@@ -53,10 +50,6 @@ pub(crate) fn kron_f64(a: &Mat2<f64>, b: &Mat2<f64>) -> Option<Mat4<f64>> {
 
 /// The SIMD `kron` of one lane in f32, or `None` for the scalar function.
 pub(crate) fn kron_f32(a: &Mat2<f32>, b: &Mat2<f32>) -> Option<Mat4<f32>> {
-    #[cfg(target_arch = "x86_64")]
-    if avx2() {
-        return x86_64::kron_f32(a, b);
-    }
     #[cfg(target_arch = "aarch64")]
     if neon() {
         return aarch64::kron_f32(a, b);
