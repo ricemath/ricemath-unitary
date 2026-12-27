@@ -15,3 +15,4 @@ The rerun with XDG_CACHE_HOME progressed through prerequisite tests, Rust tests,
 The redirected-cache gate has again passed Rust/no_std/SIMD/QEMU, Java, C#, and WebAssembly checks, and is rebuilding the pyo3 package before the Python type completeness step. I will confirm it passes and finish the gate.
 - 2026-12-27T05:07:04Z launcher: no commit for 60 s; 701 s elapsed. Files changed so far: docs/worker-notes/demand-59a5bb46fa1c4bd0954e15bd91cdac44.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tools/gate.sh.
 - 2026-12-27T05:08:04Z launcher: no commit for 60 s; 761 s elapsed. Files changed so far: docs/worker-notes/demand-59a5bb46fa1c4bd0954e15bd91cdac44.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tools/gate.sh.
+The full gate passed with XDG_CACHE_HOME redirected and ended in GATE GREEN. Final review: keep the one-line Ruff formatting correction and this work record; no runtime behavior or exported names changed.
