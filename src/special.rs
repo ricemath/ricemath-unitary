@@ -130,7 +130,7 @@ pub fn special_unitary<T: Float>(u: &Mat4<T>) -> Result<(Mat4<T>, T), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/special.md#magic_basis`.
-/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
+/// - Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
     check_entries("u", u)?;
     Ok(to_magic(u))
@@ -178,7 +178,7 @@ pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/special.md#from_magic_basis`.
-/// - Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
+/// - Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn from_magic_basis<T: Float>(y: &Mat4<T>) -> Result<Mat4<T>, Error> {
     check_entries("y", y)?;
     Ok(from_magic(y))

@@ -200,7 +200,6 @@ pub fn phase_invariant_distance<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/distance.md#diamond_distance_from_phases`.
-/// - Watrous, J. (2018), The Theory of Quantum Information; formula; not read.
 pub fn diamond_distance_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> {
     if phases.is_empty() || phases.len() > 16 || phases.iter().any(|p| !p.is_finite()) {
         return Err(invalid("phases", "need 1 to 16 finite phases"));
@@ -264,7 +263,6 @@ pub fn diamond_distance_from_phases<T: Float>(phases: &[T]) -> Result<T, Error> 
 /// # References
 ///
 /// - Method: `docs/methods/distance.md#diamond_distance_one_qubit`.
-/// - Watrous, J. (2018), The Theory of Quantum Information; formula; not read.
 pub fn diamond_distance_one_qubit<T: Float>(u: &Mat2<T>, v: &Mat2<T>) -> Result<T, Error> {
     check_unitary("u", u)?;
     check_unitary("v", v)?;

@@ -46,5 +46,6 @@ Steps: `check_chamber(c)`; each angle `2 l_k` is moved to `(-pi, pi]` (subtract 
 sort the four angles by a fixed network of compares; the answer is true when each of the gaps
 between neighbours, and the wrap gap `first - last + 2 pi`, is at most `pi + 16 eps`. Points on a
 circle have 0 in their convex hull when no gap is larger than `pi`; the `16 eps` makes CNOT and iSWAP
-(on a face) count as perfect. The criterion is the published test of Zhang et al. (2003), not read
-here, so the function stays in the gap list.
+(on a face) count as perfect. The criterion is Theorem 1, p. 10 of the arXiv PDF, of Zhang et al.
+(2003): `U` is a perfect entangler if and only if the convex hull of the eigenvalues of `m(U)`
+contains zero (place read by the planner, 2026-12-26).

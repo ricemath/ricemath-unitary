@@ -40,14 +40,16 @@ kind = "paper"
 authors = ["Nielsen, M. A."]
 title = "A simple formula for the average gate fidelity of a quantum dynamical operation"
 year = 2002
-checked = "no"
+url = "https://arxiv.org/abs/quant-ph/0205035"
+checked = "2026-12-26"
 
 [zhang2003]
 kind = "paper"
-authors = ["Zhang, J.", "Vala, J.", "Sastry, S.", "Whaley, K. B."]
+authors = ["Zhang, J.", "Vala, J.", "Whaley, K. B.", "Sastry, S."]
 title = "Geometric theory of nonlocal two-qubit operations"
 year = 2003
-checked = "no"
+url = "https://arxiv.org/abs/quant-ph/0209120"
+checked = "2026-12-26"
 
 [tucci2005]
 kind = "paper"

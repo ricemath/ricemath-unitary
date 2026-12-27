@@ -137,7 +137,8 @@ pub fn canonical_process_fidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, E
 /// # References
 ///
 /// - Method: `docs/methods/fidelity.md#canonical_average_gate_infidelity`.
-/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; formula; not read.
+/// - Nielsen, M. A. (2002), A simple formula for the average gate fidelity of a quantum dynamical operation, Eq. (3), p. 1 of the arXiv PDF; formula; read through another work (nielsen2002).
+/// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn canonical_average_gate_infidelity<T: Float>(c: [T; 3], e: [T; 3]) -> Result<T, Error> {
     let [(sa, ca), (sb, cb), (sc, _)] = canonical_trig(c, e)?;
     let (sa2, ca2, sb2, cb2, sc2) = (sa * sa, ca * ca, sb * sb, cb * cb, sc * sc);
@@ -331,7 +332,7 @@ pub fn process_fidelity<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/fidelity.md#average_gate_fidelity`.
-/// - Nielsen, M. A. (2002), A simple formula for the average gate fidelity of a quantum dynamical operation; formula; not read.
+/// - Nielsen, M. A. (2002), A simple formula for the average gate fidelity of a quantum dynamical operation, Eq. (3), p. 1 of the arXiv PDF; formula; read through another work (nielsen2002).
 /// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn average_gate_fidelity<T: Float>(
     d: usize,
@@ -393,7 +394,7 @@ pub fn average_gate_fidelity<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/fidelity.md#average_gate_infidelity`.
-/// - Nielsen, M. A. (2002), A simple formula for the average gate fidelity of a quantum dynamical operation; formula; not read.
+/// - Nielsen, M. A. (2002), A simple formula for the average gate fidelity of a quantum dynamical operation, Eq. (3), p. 1 of the arXiv PDF; formula; read through another work (nielsen2002).
 /// - Nielsen, M. A.; Chuang, I. L. (2000), Quantum Computation and Quantum Information; see-also; not read.
 pub fn average_gate_infidelity<T: Float>(
     d: usize,

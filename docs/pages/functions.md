@@ -516,7 +516,7 @@ Sources: derived in this repository. Method: docs/methods/euler_zxz.md#zxz_angle
 
 **How it fits:** [symmetric_unitary_eigen](#symmetric_unitary_eigen) gives the phases. [weyl_coordinates](#weyl_coordinates) starts from a matrix and calls this function. [kak_decompose](#kak_decompose) uses the list of steps.
 
-Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Tucci, R. R. (2005). Method: docs/methods/chamber.md#weyl_chamber.
+Sources: Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Tucci, R. R. (2005). Method: docs/methods/chamber.md#weyl_chamber.
 
 ### weyl_coordinates
 
@@ -534,7 +534,7 @@ Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Tucci, R. R. (20
 
 **How it fits:** [kak_decompose](#kak_decompose) gives these numbers and the one-qubit gates. [makhlin_invariants](#makhlin_invariants) is another test for the same question. [canonical_gate](#canonical_gate) builds a gate from the numbers.
 
-Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Tucci, R. R. (2005). Method: docs/methods/weyl.md#weyl_coordinates.
+Sources: Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Tucci, R. R. (2005). Method: docs/methods/weyl.md#weyl_coordinates.
 
 ### makhlin_invariants
 
@@ -552,7 +552,7 @@ Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003), Tucci, R. R. (20
 
 **How it fits:** [makhlin_from_weyl](#makhlin_from_weyl) gives the same numbers from coordinates. [weyl_coordinates](#weyl_coordinates) answers the same question with three angles. Use [kak_decompose](#kak_decompose) when you also need the one-qubit gates.
 
-Sources: Makhlin, Y. (2002), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/invariants.md#makhlin_invariants.
+Sources: Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Makhlin, Y. (2002). Method: docs/methods/invariants.md#makhlin_invariants.
 
 ### makhlin_from_weyl
 
@@ -570,7 +570,7 @@ Sources: Makhlin, Y. (2002), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (200
 
 **How it fits:** Use it when you hold coordinates from [weyl_coordinates](#weyl_coordinates) and no matrix. [makhlin_invariants](#makhlin_invariants) takes the matrix instead.
 
-Sources: Makhlin, Y. (2002), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/invariants.md#makhlin_from_weyl.
+Sources: Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Makhlin, Y. (2002). Method: docs/methods/invariants.md#makhlin_from_weyl.
 
 ### kak_decompose
 
@@ -588,7 +588,7 @@ Sources: Makhlin, Y. (2002), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (200
 
 **How it fits:** [kron](#kron) and [canonical_gate](#canonical_gate) put the parts back together. [weyl_coordinates](#weyl_coordinates) gives only the coordinates. [kron_factor](#kron_factor) does the last step for each side.
 
-Sources: Tucci, R. R. (2005), Vatan, F.; Williams, C. (2004), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/kak.md#kak_decompose.
+Sources: Tucci, R. R. (2005), Vatan, F.; Williams, C. (2004), Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003). Method: docs/methods/kak.md#kak_decompose.
 
 ### kron_factor
 
@@ -856,7 +856,7 @@ Sources: Zanardi, P. (2001), Balakrishnan, S.; Sankaranarayanan, R. (2010). Meth
 
 **It fails when:** `u` or `v` is not a unitary 4 by 4 matrix, or `tol` is negative, NaN or infinite.
 
-Sources: Makhlin, Y. (2002), Zanardi, P. (2001), Balakrishnan, S.; Sankaranarayanan, R. (2010). Method: docs/methods/invariants.md#locally_equivalent.
+Sources: Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Makhlin, Y. (2002). Method: docs/methods/invariants.md#locally_equivalent.
 
 ### operator_schmidt_from_weyl
 
@@ -868,7 +868,7 @@ Sources: Makhlin, Y. (2002), Zanardi, P. (2001), Balakrishnan, S.; Sankaranaraya
 
 **It fails when:** A coordinate is NaN or infinite.
 
-Sources: Zanardi, P. (2001). Method: docs/methods/local.md#operator_schmidt_from_weyl.
+Sources: derived in this repository. Method: docs/methods/local.md#operator_schmidt_from_weyl.
 
 ### operator_entanglement_from_weyl
 
@@ -880,7 +880,7 @@ Sources: Zanardi, P. (2001). Method: docs/methods/local.md#operator_schmidt_from
 
 **It fails when:** A coordinate is NaN or infinite.
 
-Sources: Zanardi, P. (2001). Method: docs/methods/local.md#operator_entanglement_from_weyl.
+Sources: derived in this repository. Method: docs/methods/local.md#operator_entanglement_from_weyl.
 
 ### operator_entanglement
 
@@ -892,7 +892,7 @@ Sources: Zanardi, P. (2001). Method: docs/methods/local.md#operator_entanglement
 
 **It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
 
-Sources: Zanardi, P. (2001). Method: docs/methods/local.md#operator_entanglement.
+Sources: derived in this repository. Method: docs/methods/local.md#operator_entanglement.
 
 ### diamond_distance_one_qubit
 
@@ -904,7 +904,7 @@ Sources: Zanardi, P. (2001). Method: docs/methods/local.md#operator_entanglement
 
 **It fails when:** `u` or `v` is not a unitary 2 by 2 matrix.
 
-Sources: Watrous, J. (2018). Method: docs/methods/distance.md#diamond_distance_one_qubit.
+Sources: derived in this repository. Method: docs/methods/distance.md#diamond_distance_one_qubit.
 
 ### diamond_distance_from_phases
 
@@ -916,7 +916,7 @@ Sources: Watrous, J. (2018). Method: docs/methods/distance.md#diamond_distance_o
 
 **It fails when:** The list is empty, or a phase is NaN or infinite.
 
-Sources: Watrous, J. (2018). Method: docs/methods/distance.md#diamond_distance_from_phases.
+Sources: derived in this repository. Method: docs/methods/distance.md#diamond_distance_from_phases.
 
 ### canonical_overlap
 
@@ -952,7 +952,7 @@ Sources: derived in this repository. Method: docs/methods/fidelity.md#canonical_
 
 **It fails when:** A coordinate is NaN or infinite.
 
-Sources: Nielsen, M. A.; Chuang, I. L. (2000). Method: docs/methods/fidelity.md#canonical_average_gate_infidelity.
+Sources: Nielsen, M. A. (2002), Nielsen, M. A.; Chuang, I. L. (2000). Method: docs/methods/fidelity.md#canonical_average_gate_infidelity.
 
 ### three_cnot_angles
 
@@ -1000,7 +1000,7 @@ Sources: Vatan, F.; Williams, C. (2004). Method: docs/methods/kak.md#synthesize.
 
 **It fails when:** `u` is not a unitary 4 by 4 matrix, or it has NaN or infinite entries.
 
-Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/weyl.md#mirror_weyl_coordinates.
+Sources: Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003). Method: docs/methods/weyl.md#mirror_weyl_coordinates.
 
 ### mirror_from_weyl
 
@@ -1012,7 +1012,7 @@ Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/met
 
 **It fails when:** A coordinate is NaN or infinite.
 
-Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/weyl.md#mirror_from_weyl.
+Sources: Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003). Method: docs/methods/weyl.md#mirror_from_weyl.
 
 ### cnot_count_from_weyl
 
@@ -1024,7 +1024,7 @@ Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/met
 
 **It fails when:** A coordinate is NaN or infinite, or `tol` is negative, NaN or infinite.
 
-Sources: Vatan, F.; Williams, C. (2004), Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/weyl.md#cnot_count_from_weyl.
+Sources: Vatan, F.; Williams, C. (2004), Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003). Method: docs/methods/weyl.md#cnot_count_from_weyl.
 
 ### cnot_count
 
@@ -1069,7 +1069,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Sources: Zhang, J.; Vala, J.; Sastry, S.; Whaley, K. B. (2003). Method: docs/methods/weyl.md#is_perfect_entangler.
+Sources: Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003). Method: docs/methods/weyl.md#is_perfect_entangler.
 
 ## Functions that the language folders added
 
