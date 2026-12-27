@@ -8,12 +8,14 @@ from pathlib import Path
 BASE = "https://github.com/ricemath/ricemath-unitary/blob/main/"
 UC = BASE + "docs/pages/under-construction.md#"
 MARK = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 _LANGS = (
     "Rust=README.md;Go=go/README.md;Python=python/README.md;"
-    "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=r/README.md;Perl=docs/perl.md;"
-    "Java=java/README.md;Ada=#ada;Kotlin=#kotlin;Fortran=fortran/README.md;COBOL=cobol/README.md;"
-    "MATLAB and Octave=docs/matlab.md;"
-    "C# and .NET=csharp/README.md;Excel=docs/excel.md;PHP=#php;Swift=#swift;Visual Basic=#vb"
+    "JavaScript and TypeScript=wasm/js/README.md;C=docs/c-api.md;R=r/README.md;"
+    "Perl=docs/perl.md;Java=java/README.md;Ada=#ada;Kotlin=kotlin/README.md;"
+    "Fortran=fortran/README.md;COBOL=cobol/README.md;MATLAB and Octave=docs/matlab.md;"
+    "C# and .NET=csharp/README.md;Excel=docs/excel.md;PHP=php/README.md;"
+    "Swift=swift/README.md;Visual Basic=vb/README.md"
 )
 
 
@@ -42,6 +44,7 @@ PAGES = [
     *("README.md", "python/README.md", "wasm/js/README.md"),
     *("go/README.md", "r/README.md", "cobol/README.md", "java/README.md"),
     "csharp/README.md", "fortran/README.md",
+    *("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"),
 ]
 GLOBS = ["docs/*.md", "docs/pages/*.md"]
 SPECIAL = ("functions.md", "under-construction.md")
@@ -119,7 +122,7 @@ def check_page(name: str, text: str, funcs: list[str], ref: dict) -> list[str]:
         faults.append("## Release notes is missing")
     low = text.split("\n## Technical notes", maxsplit=1)[0].lower()
     faults += [f"banned text: {b}" for b in BANNED if b.lower() in low]
-    if base in SPECIAL:
+    if base in SPECIAL or PREP in text.split("\n"):
         return faults
     return faults + check_functions_in_page(text, funcs, ref)
 
@@ -188,6 +191,12 @@ def self_test() -> None:
     skip = page.replace("### Slope", "### Other") + "\nNot in this language: slope\n"
     for ok in (skip, page + "\n## Technical notes\n\nThe fixture is here.\n", page):
         assert not check_page("go/README.md", ok, funcs, ref)
+    prep = (
+        "# Kotlin\n\n" + PREP + "\nThe Kotlin package is in preparation.\n" + tail
+    )
+    assert not check_page("kotlin/README.md", prep, funcs, ref)
+    assert check_page("kotlin/README.md", prep.replace(PREP + "\n", ""), funcs, ref)
+    assert check_page("kotlin/README.md", prep.replace("## Release notes", "## Notes"), funcs, ref)
     print("check_pages self-test ok")
 
 

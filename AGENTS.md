@@ -105,6 +105,7 @@
 12. The Java binding `java/` (package `com.ricemath.unitary`) uses the Foreign Function and Memory API over the C library (no JNI, no other package, `--release 22`); Java rows edit only `java/` (the document row also `java/README.md` and the page checker), add at most 30 new files, write tests as plain programs with a `main` under `java/src/test/java/`, and keep the Java step of `tools/gate.sh` green (`javac -Xlint:all -Werror`, `javadoc -Xdoclint:all` with no warning).
 
 13. The C# binding `csharp/` (assembly `RiceMath.Unitary`, `net10.0`) uses source-generated P/Invoke over the C library (no other package); C# rows edit only `csharp/` (the document row also `csharp/README.md` and the page checker), add at most 30 new files, write tests as a console program under `csharp/tests/`, and keep the C# step of `tools/gate.sh` green (`dotnet build` with warnings as errors, `dotnet format --verify-no-changes`).
+14. The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold a package, its tests, its page and its own `gate.sh`; a task of one language changes only its folder and its generator in `tools/`.
 
 ## 7. Where things are
 
