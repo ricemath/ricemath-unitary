@@ -39,8 +39,8 @@ Pauli factor is `k1 k2 k3`; the term with all three is `i^3 n1 n2 n3 (-II) = i n
 Step 4. `II`, `XX`, `YY`, `ZZ` are orthogonal under `Tr(A^dagger B)` with the norm squared 4. So
 `Can(c) = sum_P g_P P` with `P = A (x) B` already a product of two Pauli operators, and the Schmidt
 coefficient of each term is `|g_P|` (the Paulis have the same norm, so all are scaled alike). The
-squares are `k1^2 k2^2 k3^2 + n1^2 n2^2 n3^2` (`II`; the cross term has no real part to add because
-the two parts of the coefficient have a phase difference of `pi/2`), `n1^2 k2^2 k3^2 + k1^2 n2^2 n3^2`
+squares are `k1^2 k2^2 k3^2 + n1^2 n2^2 n3^2` (`II`; `|a + i b|^2 = a^2 + b^2` for real `a`, `b`: the
+real and imaginary parts add as squares), `n1^2 k2^2 k3^2 + k1^2 n2^2 n3^2`
 (`XX`) and the two analogues. These are the four numbers under the root in the list above (the code
 sorts them), and their sum is `(c1^2 + s1^2)(c2^2 + s2^2)(c3^2 + s3^2) = 1`.
 
