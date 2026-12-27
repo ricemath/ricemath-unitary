@@ -2,3 +2,6 @@ I will inspect the Python package exports and the existing gate’s Python secti
 I will run the named pyright verifytypes check first, then make typing fixes with the smallest public-surface impact.
 I will regenerate generated files only through their generator and verify no public behavior or names changed.
 I will run the relevant Python checks and the configured project gate, recording outcomes below.
+Baseline pyright reported 98.4% due to the dynamically created MoveKind enum and its public field annotation.
+Replaced the dynamic enum declaration with an equivalent typed IntEnum and inserted a required pyright gate step after pyo3 build.
+The focused verifytypes command now reports 100%; next I will run Python checks and inspect the final diff.
