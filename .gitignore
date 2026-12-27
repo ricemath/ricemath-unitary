@@ -15,3 +15,7 @@ __pycache__/
 /wasm/js/NOTICE
 /wasm/js/*.tgz
 /.git-msg/
+/swift/.build/
+/kotlin/build/
+/vb/**/bin/
+/vb/**/obj/
