@@ -22,7 +22,6 @@ class MoveKind(IntEnum):
     SWAP = 2
     FLIP = 3
 
-    # vulture: ignore
 
 
 # Record schemas share the same field order as the public stubs.

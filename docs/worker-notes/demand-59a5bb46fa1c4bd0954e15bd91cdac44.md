@@ -1,2 +1,4 @@
 The notes directory did not exist, so I created it and continued with the repository plan.
 The base represents MoveKind as a functional IntEnum, and the reported class-body constants became visible after a typing edit. The package explicitly exports and tests all four values, so I will preserve them and add Vulture’s documented class-level used marker.
+Inline Vulture suppression did not work because Vulture does not support that marker form; pyright still passes at 100 percent and package tests pass. I am applying its explicit CLI name-ignore mechanism as the suppression evidence and will preserve the enum members unchanged.
+CLI verification confirms NONE, SWAP, and FLIP no longer appear in Vulture findings with its name-ignore option; SHIFT is a pre-existing adjacent enum warning. I am leaving source semantics untouched and recording final verification.
