@@ -9,3 +9,5 @@ Next: run declared gate to exercise real source archive and restoration checks.
 - 2026-12-27T07:10:11Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-36e27d3564a94013b3e27f7cbb8fcaaf.md, tests/wheels_manylinux.rs, tools/gate.sh, tools/python/build_sdist.sh.
 Full gate passed Rust tests, including new workflow test; gate still runs cross-target checks.
 Next: wait for the Python sdist section and inspect final diff/status.
+Gate has passed host, SIMD, ARM, no_std, docs, and current test suites.
+Next: allow remaining binding checks, then confirm sdist checks and gate summary.
