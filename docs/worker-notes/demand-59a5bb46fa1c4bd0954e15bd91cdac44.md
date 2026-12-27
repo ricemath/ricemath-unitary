@@ -9,3 +9,5 @@ The focused package test passed (3 passed) after building the local C library; l
 The full gate is running and has passed workflow checks, version checks, release metadata, and package listing so far.
 The complete Python package pytest step passed (332 tests); the gate has advanced into its prerequisite regression tests.
 The base-relative diff is limited to the enum type, its preservation test, the gate step, and this required notes file.
+The gate prerequisite regression suite found that `require_tool pyright` would need an out-of-scope image-provider update.
+Changed the Python gate step to an explicit `command -v` check with the required failure text; rerunning the gate now.
