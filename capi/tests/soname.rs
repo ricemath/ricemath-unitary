@@ -4,9 +4,11 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn library_path() -> PathBuf {
-    // The test binary lives in target/<profile>/deps/; the shared library is in target/<profile>/.
-    let exe = std::env::current_exe().expect("test binary path");
+type TestResult = Result<(), String>;
+
+fn library_path() -> Result<PathBuf, String> {
+    // The test binary lives under target/<profile>/; the shared library is in target/<profile>/.
+    let exe = std::env::current_exe().map_err(|error| error.to_string())?;
     let profile_dir = exe
         .ancestors()
         .find(|dir| {
@@ -15,7 +17,7 @@ fn library_path() -> PathBuf {
                 Some("debug" | "release")
             )
         })
-        .expect("profile folder")
+        .ok_or("no profile folder above the test binary")?
         .to_path_buf();
     let lib = profile_dir.join("libricemath_unitary_capi.so");
     if !lib.exists() {
@@ -25,69 +27,69 @@ fn library_path() -> PathBuf {
         if profile_dir.ends_with("release") {
             build.arg("--release");
         }
-        assert!(
-            build.status().expect("cargo runs").success(),
-            "cargo build of the library"
-        );
+        let status = build.status().map_err(|error| error.to_string())?;
+        if !status.success() {
+            return Err("cargo build of the library failed".to_string());
+        }
     }
-    assert!(
-        lib.exists(),
-        "shared library at {} (test binary {})",
-        lib.display(),
-        exe.display()
-    );
-    lib
+    if lib.exists() {
+        Ok(lib)
+    } else {
+        Err(format!("shared library missing at {}", lib.display()))
+    }
 }
 
-fn needed_entries(path: &Path) -> Vec<String> {
+fn readelf_dynamic(path: &Path) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
         .output()
-        .expect("readelf runs");
-    assert!(out.status.success(), "readelf -d {}", path.display());
-    String::from_utf8_lossy(&out.stdout)
+        .map_err(|error| error.to_string())?;
+    if !out.status.success() {
+        return Err(format!("readelf -d failed on {}", path.display()));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+fn tagged_value(line: &str) -> Option<String> {
+    line.split('[')
+        .nth(1)?
+        .split(']')
+        .next()
+        .map(str::to_string)
+}
+
+fn soname(dynamic: &str) -> Option<String> {
+    dynamic
+        .lines()
+        .find(|line| line.contains("(SONAME)"))
+        .and_then(tagged_value)
+}
+
+fn needed(dynamic: &str) -> Vec<String> {
+    dynamic
         .lines()
         .filter(|line| line.contains("(NEEDED)"))
-        .filter_map(|line| {
-            line.split('[')
-                .nth(1)?
-                .split(']')
-                .next()
-                .map(str::to_string)
-        })
+        .filter_map(tagged_value)
         .collect()
 }
 
-fn soname(path: &Path) -> Option<String> {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("readelf runs");
-    String::from_utf8_lossy(&out.stdout)
-        .lines()
-        .find(|line| line.contains("(SONAME)"))
-        .and_then(|line| {
-            line.split('[')
-                .nth(1)?
-                .split(']')
-                .next()
-                .map(str::to_string)
-        })
+#[test]
+fn given_linux_build_when_read_then_soname_is_short_library_name() -> TestResult {
+    let lib = library_path()?;
+    let dynamic = readelf_dynamic(&lib)?;
+    if soname(&dynamic).as_deref() == Some("libricemath_unitary_capi.so") {
+        Ok(())
+    } else {
+        Err(format!("SONAME is {:?}", soname(&dynamic)))
+    }
 }
 
 #[test]
-fn given_linux_build_when_read_then_soname_is_short_library_name() {
-    let lib = library_path();
-    assert_eq!(soname(&lib).as_deref(), Some("libricemath_unitary_capi.so"));
-}
-
-#[test]
-fn given_program_linked_by_full_path_when_read_then_needed_has_only_short_name() {
-    let lib = library_path();
+fn given_program_linked_by_full_path_when_read_then_needed_has_only_short_name() -> TestResult {
+    let lib = library_path()?;
     let dir = std::env::temp_dir().join(format!("soname-test-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp folder");
+    std::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
     let program = dir.join("smoke");
     let status = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
@@ -97,15 +99,21 @@ fn given_program_linked_by_full_path_when_read_then_needed_has_only_short_name()
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&program)
         .status()
-        .expect("cc runs");
-    assert!(status.success(), "link by full path");
-    let needed = needed_entries(&program);
+        .map_err(|error| error.to_string())?;
+    let result = if status.success() {
+        readelf_dynamic(&program).map(|dynamic| needed(&dynamic))
+    } else {
+        Err("linking by full path failed".to_string())
+    };
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(
-        needed
-            .iter()
-            .any(|name| name == "libricemath_unitary_capi.so"),
-        "{needed:?}"
-    );
-    assert!(needed.iter().all(|name| !name.contains('/')), "{needed:?}");
+    let needed = result?;
+    if needed
+        .iter()
+        .any(|name| name == "libricemath_unitary_capi.so")
+        && needed.iter().all(|name| !name.contains('/'))
+    {
+        Ok(())
+    } else {
+        Err(format!("NEEDED is {needed:?}"))
+    }
 }
