@@ -41,6 +41,9 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
+step "compiled third-party licence texts are current"
+python3 -I tools/third_party_notices.py --check
+
 step "workflow actions are pinned by full commit hash"
 PIN_DIR="${GATE_WORKFLOW_DIR:-.github/workflows}"
 pin_bad=0
@@ -424,6 +427,22 @@ node wasm/tests/replay.mjs target/wasm/ricemath_unitary_wasm.wasm < target/wasm/
 RICEMATH_UNITARY_WASM="$PWD/target/wasm/ricemath_unitary_wasm.wasm" node --test wasm/tests/readme.mjs
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_unitary_wasm.wasm > target/wasm/example.actual
+mkdir -p target/npm
+cp target/wasm/ricemath_unitary_wasm.wasm wasm/js/
+cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/
+(cd wasm/js && npm pack --offline --cache "$PWD/../../target/npm-cache" --pack-destination "$PWD/../../target/npm" >/dev/null)
+python3 -I - target/npm <<'PYNPM'
+import pathlib, sys, tarfile
+
+packages = list(pathlib.Path(sys.argv[1]).glob("*.tgz"))
+if len(packages) != 1:
+    raise SystemExit(f"npm package: expected one archive, found {len(packages)}")
+with tarfile.open(packages[0], "r:gz") as archive:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        member = archive.extractfile(f"package/{name}")
+        if member is None or member.read() != pathlib.Path(name).read_bytes():
+            raise SystemExit(f"npm package: {name} is missing or differs from the root file")
+PYNPM
 awk '
   $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
   marker && $0 == "```text" { block = 1; marker = 0; next }
@@ -458,10 +477,21 @@ step "Python: maturin wheel build, install, pyo3 module check and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (pyo3 wheel build)"
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheels target/wheel-run
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --quiet --release --offline --locked -i python3 --target-dir ../target/pyo3-wheel -o ../target/wheels)
 wheels=(target/wheels/*.whl)
 [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
 wheel_file="$PWD/${wheels[0]}"
+python3 -I - "$wheel_file" <<'PYWHEEL'
+import pathlib, sys, zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [path for path in names if path.endswith(".dist-info/licenses/" + name)]
+        if len(matches) != 1 or wheel.read(matches[0]) != pathlib.Path(name).read_bytes():
+            raise SystemExit(f"wheel: {name} is missing or differs from the root file")
+PYWHEEL
 case "$(basename "$wheel_file")" in
   pyrmathunitary-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel is not an abi3 pyo3 wheel: $wheel_file" ;;
@@ -479,6 +509,7 @@ target/wheel-venv/bin/python -m pip install --quiet --disable-pip-version-check 
 step "Python: source package holds the Rust sources and no built library; install with no C library"
 rm -rf target/sdist-out
 mkdir -p target/sdist-out
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PYSDIST'
 import glob, sys, tarfile

@@ -229,6 +229,28 @@ jobs:
             grep -q "include/$LIB_HEADER" listing.txt
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
+            python - "$f" <<'PYNOTICE'
+import pathlib, sys, tarfile, zipfile
+
+archive = pathlib.Path(sys.argv[1])
+if archive.suffix == ".zip":
+    with zipfile.ZipFile(archive) as package:
+        candidates = [name for name in package.namelist() if name.endswith("/NOTICE")]
+        if len(candidates) != 1:
+            raise SystemExit(f"{archive}: expected one NOTICE, found {len(candidates)}")
+        data = package.read(candidates[0])
+else:
+    with tarfile.open(archive, "r:gz") as package:
+        candidates = [member for member in package.getmembers() if member.name.endswith("/NOTICE")]
+        if len(candidates) != 1:
+            raise SystemExit(f"{archive}: expected one NOTICE, found {len(candidates)}")
+        stream = package.extractfile(candidates[0])
+        if stream is None:
+            raise SystemExit(f"{archive}: NOTICE is not a file")
+        data = stream.read()
+if data != pathlib.Path("NOTICE").read_bytes():
+    raise SystemExit(f"{archive}: NOTICE differs from the root file")
+PYNOTICE
             rm -f listing.txt
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

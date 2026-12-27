@@ -9,6 +9,37 @@ fn read(path: &str) -> String {
         .expect("workflow input exists")
 }
 
+/// Removes the NOTICE check block that the c-release workflow adds on top of the pinned template.
+/// Every other line must still match the template exactly.
+fn without_notice_check(text: &str) -> String {
+    let mut out = Vec::new();
+    let mut in_block = false;
+    for line in text.split_inclusive('\n') {
+        if in_block {
+            in_block = line.trim() != "PYNOTICE";
+            continue;
+        }
+        if line.contains("<<'PYNOTICE'") {
+            in_block = true;
+            continue;
+        }
+        out.push(line);
+    }
+    out.concat()
+}
+
+/// Removes the `cp` lines that stage LICENSE-MIT, LICENSE-APACHE and NOTICE in the wheels workflow,
+/// which the pinned wheels template does not have.
+fn without_licence_copies(text: &str) -> String {
+    text.split_inclusive('\n')
+        .filter(|line| {
+            !(line.trim().starts_with("cp ")
+                && line.contains("LICENSE-MIT")
+                && line.contains("NOTICE"))
+        })
+        .collect()
+}
+
 fn for_unitary(template: &str) -> String {
     template
         .replace("ricemath-roots", "ricemath-unitary")
@@ -22,7 +53,7 @@ fn given_pinned_templates_when_adapted_then_release_workflows_match() {
     let expected = for_unitary(&template).replace("  LIB_REPLAY_EXAMPLE: catalog_results\n", "");
     assert_eq!(read(".github/workflows/release-ci.yml"), expected);
     assert_eq!(
-        read(".github/workflows/c-release.yml"),
+        without_notice_check(&read(".github/workflows/c-release.yml")),
         for_unitary(&read("docs/sources/ci-template/c-release.yml"))
             .replace("catalog_results", "fixture_results")
     );
@@ -42,7 +73,7 @@ fn given_pinned_templates_when_adapted_then_release_workflows_match() {
 
 #[test]
 fn given_wheel_template_when_adapted_then_matrix_and_build_settings_stay() {
-    let workflow = read(".github/workflows/wheels.yml");
+    let workflow = without_licence_copies(&read(".github/workflows/wheels.yml"));
     let template = for_unitary(&read("docs/sources/ci-template/wheels.yml"))
         .replace("catalog_results", "fixture_results");
     // The prefix includes the full matrix, images, LF settings, toolchain and maturin build.
