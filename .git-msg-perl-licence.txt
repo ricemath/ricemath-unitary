@@ -1,7 +1,0 @@
-UNITARY-PERL-LICENCE-FILE-HAS-THE-APACHE-TEXT: perl/LICENSE has the full text of both licences
-
-perl/LICENSE now carries the full Apache-2.0 text (copied from LICENSE-APACHE)
-in place of the pointer to a web address, and keeps the MIT text.
-perl/t/00-dist.t checks that both texts are present.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
