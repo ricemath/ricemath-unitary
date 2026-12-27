@@ -6,3 +6,4 @@
 - CHANGELOG.d/ does not exist; add the line to the Unreleased section of CHANGELOG.md.
 - Run gate last; it must end with GATE GREEN.
 - 2026-12-27T17:08:29Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-82dd78a1ee9b4f8a8382fe5f5ecfa869.md, perl/LICENSE, perl/t/00-dist.t.
+- 2026-12-27T17:09:30Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-82dd78a1ee9b4f8a8382fe5f5ecfa869.md, perl/LICENSE, perl/t/00-dist.t.
