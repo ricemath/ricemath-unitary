@@ -474,6 +474,7 @@ step "Python: maturin wheel build, install, pyo3 module check and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (pyo3 wheel build)"
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheels target/wheel-run
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --quiet --release --offline --locked -i python3 --target-dir ../target/pyo3-wheel -o ../target/wheels)
 wheels=(target/wheels/*.whl)
 [ "${#wheels[@]}" = 1 ] || fail "expected exactly one wheel in target/wheels: ${wheels[*]}"
