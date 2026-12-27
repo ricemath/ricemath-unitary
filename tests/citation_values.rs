@@ -29,7 +29,7 @@ fn near(a: f64, b: f64, tol: f64) {
     assert!((a - b).abs() <= tol, "{a} vs {b}");
 }
 
-/// Nielsen 2002, Eq. (3): F = (d F_e + 1)/(d + 1), F_e = |tr(U^dagger V)|^2/d^2.
+/// Nielsen 2002, Eq. (3): `F = (d F_e + 1)/(d + 1)`, `F_e = abs(tr(U^dagger V))^2/d^2`.
 #[test]
 fn nielsen_average_fidelity_formula() {
     let one = Complex::new(1.0_f64, 0.0);
