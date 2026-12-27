@@ -20,3 +20,5 @@ The no_std tests passed, as did host Rust tests, C smoke/replay, and Java checks
 - 2026-12-27T04:30:11Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: docs/worker-notes/demand-59a5bb46fa1c4bd0954e15bd91cdac44.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tools/gate.sh.
 - 2026-12-27T04:31:12Z launcher: no commit for 60 s; 638 s elapsed. Files changed so far: docs/worker-notes/demand-59a5bb46fa1c4bd0954e15bd91cdac44.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tools/gate.sh.
 - 2026-12-27T04:32:13Z launcher: no commit for 60 s; 700 s elapsed. Files changed so far: docs/worker-notes/demand-59a5bb46fa1c4bd0954e15bd91cdac44.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tools/gate.sh.
+The gate reached Go static analysis but failed because staticcheck wrote to a read-only home cache.
+Rerunning the gate with XDG_CACHE_HOME under target/ to keep all cache writes inside the workspace.
