@@ -31,7 +31,7 @@ There is no import line. After you load the add-in, type a formula such as `=UNI
 
 ### Build and sideload
 
-Owner steps, outside the gate: use an Excel host that supports CustomFunctionsRuntime and SharedRuntime,
+Do these steps by hand on your computer. Use an Excel host that supports CustomFunctionsRuntime and SharedRuntime,
 Node 22 with type stripping, the Rust Wasm target, and the host TypeScript tools described below.
 From the repository root, build the module and add-in:
 
@@ -47,16 +47,15 @@ The build checks metadata and manifest, compiles TypeScript and copies the wrapp
 manifest and already-built Wasm module. It reports a skip if the module is missing, so confirm that
 `target/excel/dist/excel/src/ricemath_unitary_wasm.wasm` exists before sideloading.
 
-Owner steps: serve `target/excel/dist` as the HTTPS document root on `localhost:3000` with a locally
+Serve `target/excel/dist` as the HTTPS document root on `localhost:3000` with a locally
 trusted certificate. The manifest's `https://localhost:3000` URLs are sideload placeholders, not a
 published service. Keep the output directory layout so the page is at
 `https://localhost:3000/excel/src/functions.html` and the metadata at
 `https://localhost:3000/excel/generated/functions.json`.
 In Excel, choose **Insert > Add-ins > Upload My Add-in**, then select
 `target/excel/dist/excel/manifest.xml`. Enter a formula such as `=UNITARY.RY(0.5)` in an empty region.
-Certificate setup, HTTPS serving and Excel interaction are owner actions; the gate does not perform them.
 The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` command is an additional
-owner check, separate from the gate's offline manifest check. Nothing here publishes the add-in.
+check that you can run. Nothing here publishes the add-in.
 
 
 ## Quick start

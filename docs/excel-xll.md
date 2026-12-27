@@ -1,11 +1,5 @@
 # Excel XLL
 
-## Status
-
-The native XLL supports **64-bit Excel for Windows only**. It is not published.
-It is not signed and will never be code-signed (owner decision D55, 2026-12-02).
-The build has no signing step or certificate placeholder.
-
 ## Which route
 
 Use the Office.js add-in where that route is available: Excel on the web, Mac and
@@ -131,17 +125,10 @@ cell rather than a C status number. The ABI constants are `xlerrNum = 36` and
 
 ## Build
 
-Run from the repository root. The XLL gate steps need `x86_64-w64-mingw32-gcc`,
-the installed Rust target `x86_64-pc-windows-gnu`, and Wine for runtime checks.
-They skip checks whose required tools or target are absent. No Microsoft SDK is
-needed. The normal project check is:
+Run from the repository root. The XLL build needs `x86_64-w64-mingw32-gcc` and
+the installed Rust target `x86_64-pc-windows-gnu`. Wine is needed for runtime
+checks. No Microsoft SDK is needed.
 
-```sh
-nice -n 10 tools/gate.sh
-```
-
-It must exit zero and end with `GATE GREEN`. Its four XLL steps build the C API
-static library, cross-build with warnings as errors, lint, and run the UDF harness.
 The build output is `target/xll/ricemath_unitary.xll`. To reproduce the build steps:
 
 ```sh
@@ -157,7 +144,13 @@ nice -n 10 "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL
 nice -n 10 "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 ```
 
-## Install and unblock (owner steps)
+## Install and unblock
+
+The native XLL supports **64-bit Excel for Windows only**. It is not published.
+It is never code-signed. The build has no signing step or certificate placeholder.
+
+Do these steps by hand on your computer.
+
 
 1. Obtain the built XLL and copy it to a trusted folder that you control on Windows.
 2. For a downloaded file, right-click `ricemath_unitary.xll`, choose **Properties**,
@@ -166,7 +159,7 @@ nice -n 10 "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o 
 3. In 64-bit desktop Excel open **File > Options > Add-ins**. In **Manage** choose
    **Excel Add-ins**, click **Go**, then **Browse**, select the XLL and enable it.
 4. Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is never
-   signed (D55). Follow the owner's security policy; an enforced policy can prevent
+   signed. Follow your security policy; an enforced policy can prevent
    loading it. A trusted folder and Unblock do not override an enforced policy.
 5. Load only this XLL or the Office.js route at a time because the names overlap.
    Try `=UNITARY.RX(0.5)` and allow eight columns for its result.
@@ -184,7 +177,35 @@ Compile-time size checks pin 8-byte pointers, `xltype` at byte offset 24 and
 padding bytes after the type field. The local declarations cover only the ABI
 members and constants used by this XLL, not the complete Excel SDK.
 
-## Lint and tests
+## Example
+
+[excel-xll/tests/harness.c](../excel-xll/tests/harness.c) calls three exported UDFs
+from the gates, invariants and fidelity modules, then demonstrates an invalid
+angle. Numeric values are printed with 12 significant digits (`%.12g`).
+Here `c = [0.3, 0.2, 0.1]` and `d = [0.2, 0.1, 0]`, in radians.
+`NaN` is supplied by the C harness to exercise `#NUM!`; it is not an Excel formula
+literal. The RX line lists all eight row-major real/imaginary cells.
+
+<!-- expected output of the XLL harness example -->
+```text
+UNITARY.RX(0.5): 0.968912421711 0 0 -0.247403959255 0 -0.247403959255 0.968912421711 0
+UNITARY.MAKHLIN_FROM_WEYL(c): 0.553163456426 0.0650916570869 1.98012545783
+UNITARY.CANONICAL_PROCESS_FIDELITY(c,d): 0.970397872751
+UNITARY.RX(NaN): #NUM!
+```
+
+## Technical notes
+
+### Gate run
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+It must exit zero and end with `GATE GREEN`. Its four XLL steps build the C API
+static library, cross-build with warnings as errors, lint, and run the UDF harness.
+
+### Lint and tests
 
 The gcc flags above include `-std=c11`, `-Werror` and `-fanalyzer`. The gate also
 runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck with `--platform=win64`,
@@ -210,20 +231,3 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The isolated Wine prefix is `target/xll/wine`. The DLL overrides disable
 `mscoree` and `mshtml` loading; Wine uses no installed Excel. This checks the
 callback protocol and UDFs, while installation in desktop Excel remains an owner step.
-
-## Example
-
-[excel-xll/tests/harness.c](../excel-xll/tests/harness.c) calls three exported UDFs
-from the gates, invariants and fidelity modules, then demonstrates an invalid
-angle. Numeric values are printed with 12 significant digits (`%.12g`).
-Here `c = [0.3, 0.2, 0.1]` and `d = [0.2, 0.1, 0]`, in radians.
-`NaN` is supplied by the C harness to exercise `#NUM!`; it is not an Excel formula
-literal. The RX line lists all eight row-major real/imaginary cells.
-
-<!-- expected output of the XLL harness example -->
-```text
-UNITARY.RX(0.5): 0.968912421711 0 0 -0.247403959255 0 -0.247403959255 0.968912421711 0
-UNITARY.MAKHLIN_FROM_WEYL(c): 0.553163456426 0.0650916570869 1.98012545783
-UNITARY.CANONICAL_PROCESS_FIDELITY(c,d): 0.970397872751
-UNITARY.RX(NaN): #NUM!
-```
