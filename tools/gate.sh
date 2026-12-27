@@ -465,6 +465,9 @@ step "Python: pyo3 package python/pyo3 (outside the root workspace): fmt, clippy
 (cd python/pyo3 && cargo clippy --offline --locked $J --target-dir ../../target/pyo3 --all-targets -- -D warnings)
 (cd python/pyo3 && cargo build --offline --locked $J --release --target-dir ../../target/pyo3)
 test -s target/pyo3/release/lib_native_pyo3.so
+step "Python: public type completeness"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed"
+PYTHONPATH=python pyright --verifytypes pyrmathunitary --ignoreexternal
 cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/metadata.json
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
