@@ -33,6 +33,15 @@ def test_exports() -> None:
     equal(f'version = "{unitary.__version__}"' in Path("Cargo.toml").read_text(), expected=True)
 
 
+def test_move_kind_values() -> None:
+    """Given the public enum, preserve its names, values, and export identity."""
+    equal(
+        [(member.name, member.value) for member in unitary.MoveKind],
+        [("NONE", 0), ("SHIFT", 1), ("SWAP", 2), ("FLIP", 3)],
+    )
+    equal(unitary.ChamberMove(unitary.MoveKind.SHIFT, 0, 1).kind, unitary.MoveKind.SHIFT)
+
+
 def test_missing_library() -> None:
     """Given an explicit missing library, import fails with its named error."""
     env = dict(os.environ, RICEMATH_UNITARY_LIB="/missing/ricemath-unitary-library")
