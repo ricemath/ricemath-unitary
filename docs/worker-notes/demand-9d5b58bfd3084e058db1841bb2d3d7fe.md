@@ -19,3 +19,4 @@
 - Gate fails at python sdist: root LICENSE-MIT vs python/LICENSE-MIT collide (path dep ../..). Experimenting.
 - Removed license-files from pyproject (sdist collision); PEP639 default globs include LICEN*/NOTICE*. Rerunning gate.
 - 2026-12-27T06:21:16Z launcher: no commit for 60 s; 1123 s elapsed. Files changed so far: docs/worker-notes/demand-9d5b58bfd3084e058db1841bb2d3d7fe.md, python/pyproject.toml, python/pyrmathunitary/_records.py, python/tests/test_package.py, tests/wheels_manylinux.rs, tools/gate.sh.
+- 2026-12-27T06:22:17Z launcher: no commit for 60 s; 1184 s elapsed. Files changed so far: docs/worker-notes/demand-9d5b58bfd3084e058db1841bb2d3d7fe.md, python/pyproject.toml, python/pyrmathunitary/_records.py, python/tests/test_package.py, tests/wheels_manylinux.rs, tools/gate.sh.
