@@ -39,7 +39,7 @@ await test("Given the guide, when checked, then every function and required sect
     "Example source",
   ])
     assert.ok(doc.includes(`## ${section}\n`), section);
-  assert.match(doc, /Owner steps/);
+  assert.match(doc, /by hand on your computer/);
   assert.ok(!doc.includes("TO" + "DO"));
 });
 
