@@ -55,6 +55,17 @@ my @on_disk = dist_files();
 my @listed  = manifest_entries();
 my %listed  = map { $_ => 1 } @listed;
 
+# The distribution carries the full text of both licences: LICENSE must hold the Apache-2.0 text
+# and the MIT text, not a pointer to a web address.
+{
+    my $license = File::Spec->catfile( $root, 'LICENSE' );
+    my $text    = join "\n", read_lines($license);
+    ok( index( $text, 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' ) >= 0,
+        'LICENSE holds the Apache-2.0 terms' );
+    ok( $text =~ m{^Permission \s is \s hereby \s granted, \s free \s of \s charge}mx,
+        'LICENSE holds the MIT licence text' );
+}
+
 is( [ grep { !$listed{$_} } @on_disk ], [], 'every file of perl/ is in MANIFEST' );
 is( [ grep { !-e File::Spec->catfile( $root, $_ ) } @listed ], [], 'every MANIFEST line exists' );
 

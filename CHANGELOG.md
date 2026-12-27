@@ -4,6 +4,7 @@ Release notes for users of `ricemath-unitary`.
 
 ## Unreleased
 
+- Perl: the distribution's `LICENSE` now has the full Apache-2.0 text in place of the pointer to a web address, next to the MIT text, and `perl/t/00-dist.t` checks that both texts are there.
 - `symmetric_unitary_eigen` (`f32` and `f64`) gave a wrong eigenvector matrix on s390x when built with optimization level 2 or 3 (Rust 1.100.1); `kak_decompose` then failed with "KAK decomposition failed". The columns are now copied once in sorted order. Results on other systems are unchanged.
 - Tests: the downstream manifest test now works with a Windows path: the path is written as a TOML literal string, so its backslashes are not read as escapes.
 - Package: the crate package no longer holds the tests of the repository itself (documents, workflows, lint, generators); `cargo test` in the unpacked package runs only function tests, and the gate and the platform runs test that package.
