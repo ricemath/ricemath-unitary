@@ -11,3 +11,5 @@ The complete Python package pytest step passed (332 tests); the gate has advance
 The base-relative diff is limited to the enum type, its preservation test, the gate step, and this required notes file.
 The gate prerequisite regression suite found that `require_tool pyright` would need an out-of-scope image-provider update.
 Changed the Python gate step to an explicit `command -v` check with the required failure text; rerunning the gate now.
+The adjusted gate has passed its initial workflow and release checks; its unpacked package test is still running.
+A separate verification again reports 100% pyright completeness, and the modified Python files pass ruff and formatting checks.
