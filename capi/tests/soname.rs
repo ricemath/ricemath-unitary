@@ -7,7 +7,11 @@ use std::process::Command;
 fn library_path() -> PathBuf {
     // The test binary lives in target/<profile>/deps/; the shared library is in target/<profile>/.
     let exe = std::env::current_exe().expect("test binary path");
-    let profile_dir = exe.parent().and_then(Path::parent).expect("profile folder");
+    let profile_dir = exe
+        .ancestors()
+        .find(|dir| matches!(dir.file_name().and_then(|name| name.to_str()), Some("debug" | "release")))
+        .expect("profile folder")
+        .to_path_buf();
     let lib = profile_dir.join("libricemath_unitary_capi.so");
     if !lib.exists() {
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
@@ -18,7 +22,7 @@ fn library_path() -> PathBuf {
         }
         assert!(build.status().expect("cargo runs").success(), "cargo build of the library");
     }
-    assert!(lib.exists(), "shared library at {}", lib.display());
+    assert!(lib.exists(), "shared library at {} (test binary {})", lib.display(), exe.display());
     lib
 }
 

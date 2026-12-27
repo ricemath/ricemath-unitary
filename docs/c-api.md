@@ -1203,7 +1203,7 @@ cc -std=c99 -I capi/include prog.c target/release/libricemath_unitary_capi.a -ld
 ./prog
 ```
 
-Or link and run with the shared library:
+Or link and run with the shared library. The library records its short name (`libricemath_unitary_capi.so`, or `@rpath/libricemath_unitary_capi.dylib` on macOS), so a program finds it through the library search path or an rpath, not through the build folder.
 
 ```sh
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_unitary_capi -lm -o prog

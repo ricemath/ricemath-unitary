@@ -4,6 +4,7 @@ Release notes for users of `ricemath-unitary`.
 
 ## Unreleased
 
+- C library: the shared library now records its name (`libricemath_unitary_capi.so` on Linux, `@rpath/libricemath_unitary_capi.dylib` on macOS) instead of the folder of the build machine, so a program linked with it starts on another machine.
 - Perl: the distribution's `LICENSE` now has the full Apache-2.0 text in place of the pointer to a web address, next to the MIT text, and `perl/t/00-dist.t` checks that both texts are there.
 - `symmetric_unitary_eigen` (`f32` and `f64`) gave a wrong eigenvector matrix on s390x when built with optimization level 2 or 3 (Rust 1.100.1); `kak_decompose` then failed with "KAK decomposition failed". The columns are now copied once in sorted order. Results on other systems are unchanged.
 - Tests: the downstream manifest test now works with a Windows path: the path is written as a TOML literal string, so its backslashes are not read as escapes.
