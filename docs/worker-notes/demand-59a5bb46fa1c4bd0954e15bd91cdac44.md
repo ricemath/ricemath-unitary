@@ -7,3 +7,5 @@ Replaced the dynamic enum declaration with an equivalent typed IntEnum and inser
 The focused verifytypes command now reports 100%; next I will run Python checks and inspect the final diff.
 The focused package test passed (3 passed) after building the local C library; lint and format checks also passed.
 The full gate is running and has passed workflow checks, version checks, release metadata, and package listing so far.
+The complete Python package pytest step passed (332 tests); the gate has advanced into its prerequisite regression tests.
+The base-relative diff is limited to the enum type, its preservation test, the gate step, and this required notes file.
