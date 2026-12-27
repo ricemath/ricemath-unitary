@@ -3,3 +3,4 @@
 - c-release.yml: template expects cp LICENSE-MIT LICENSE-APACHE NOTICE line; added it. Test helpers strip only the PYNOTICE block (c-release) and cp lines (wheels).
 - Committed wheel test fix. Next: run notices --check and gate.
 - 2026-12-27T06:06:04Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-9d5b58bfd3084e058db1841bb2d3d7fe.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tests/wheels_manylinux.rs, tools/gate.sh.
+- 2026-12-27T06:07:05Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-9d5b58bfd3084e058db1841bb2d3d7fe.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tests/wheels_manylinux.rs, tools/gate.sh.
