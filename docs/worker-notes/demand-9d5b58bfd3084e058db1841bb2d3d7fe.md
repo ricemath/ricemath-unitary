@@ -1,1 +1,3 @@
 - Plan: fix failing wheels_manylinux tests (gate red), then add tools/third_party_notices.py, gate step, NOTICE, copies.
+- Fixed wheels_manylinux: test strips licence-step lines (cp, PYNOTICE block) before template compare.
+- c-release.yml: template expects cp LICENSE-MIT LICENSE-APACHE NOTICE line; added it. Test helpers strip only the PYNOTICE block (c-release) and cp lines (wheels).
