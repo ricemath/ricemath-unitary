@@ -113,9 +113,11 @@ fn given_built_wheels_when_tested_then_unitary_replay_runs_on_both_routes() {
             "{required}"
         );
     }
-    assert!(Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("python/tests/test_replay.py")
-        .is_file());
+    assert!(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("python/tests/test_replay.py")
+            .is_file()
+    );
     for pilot in [
         "catalog",
         "wheel_replay.py",
