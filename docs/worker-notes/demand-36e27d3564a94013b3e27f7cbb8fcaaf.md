@@ -22,3 +22,5 @@ Retry gate with XDG_CACHE_HOME under writable /tmp; no source failure observed.
 Retry gate passed staticcheck with writable XDG cache and progressed through Java and C#.
 Next: wait for gate completion, then check changed-file list and GATE GREEN.
 - 2026-12-27T07:16:46Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-36e27d3564a94013b3e27f7cbb8fcaaf.md, tests/wheels_manylinux.rs, tools/gate.sh, tools/python/build_sdist.sh.
+Retry gate passed Go staticcheck, Go tests, and Python sdist/install replay again.
+Next: complete Go cross-build and remaining optional binding checks; preserve final gate status.
