@@ -33,7 +33,7 @@ fn without_notice_check(text: &str) -> String {
 fn without_licence_copies(text: &str) -> String {
     text.split_inclusive('\n')
         .filter(|line| {
-            !(line.trim().starts_with("cp ") && line.contains("LICENSE-MIT LICENSE-APACHE NOTICE"))
+            !(line.trim().starts_with("cp ") && line.contains("LICENSE-MIT") && line.contains("NOTICE"))
         })
         .collect()
 }
