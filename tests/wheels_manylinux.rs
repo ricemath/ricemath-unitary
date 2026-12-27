@@ -129,6 +129,35 @@ fn given_built_wheels_when_tested_then_unitary_replay_runs_on_both_routes() {
 }
 
 #[test]
+fn given_workflow_files_when_checked_then_sdist_uses_shared_builder() {
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
+    let mut workflows = 0;
+    for entry in std::fs::read_dir(directory).expect("workflow directory") {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|extension| extension != "yml") {
+            continue;
+        }
+        let workflow = std::fs::read_to_string(&path).expect("workflow readable");
+        assert!(
+            !workflow.contains("maturin sdist"),
+            "{} runs maturin sdist directly",
+            path.display()
+        );
+        if path.ends_with("wheels.yml") {
+            workflows += 1;
+            let (_, sdist_job) = workflow.split_once("\n  sdist:\n").expect("sdist job");
+            let (sdist_job, _) = sdist_job
+                .split_once("\n  freethreaded:")
+                .expect("next job after sdist");
+            assert!(sdist_job.contains("bash tools/python/build_sdist.sh \"$PWD/sdist-out\""));
+            assert!(!sdist_job.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE python/"));
+            assert!(workflow.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE python/"));
+        }
+    }
+    assert_eq!(workflows, 1);
+}
+
+#[test]
 fn given_all_workflows_when_checked_then_actions_are_local_and_portable() {
     let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
     for entry in std::fs::read_dir(directory).expect("workflow directory") {
