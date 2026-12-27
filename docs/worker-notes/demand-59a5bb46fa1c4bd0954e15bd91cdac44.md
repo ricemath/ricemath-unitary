@@ -24,3 +24,4 @@ The gate reached Go static analysis but failed because staticcheck wrote to a re
 Rerunning the gate with XDG_CACHE_HOME under target/ to keep all cache writes inside the workspace.
 With the workspace cache override, the full gate passed prerequisite, lint, and host Rust stages and is continuing through ARM64 tests.
 - 2026-12-27T04:34:45Z launcher: no commit for 60 s; 852 s elapsed. Files changed so far: docs/worker-notes/demand-59a5bb46fa1c4bd0954e15bd91cdac44.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tools/gate.sh.
+- 2026-12-27T04:35:46Z launcher: no commit for 60 s; 912 s elapsed. Files changed so far: docs/worker-notes/demand-59a5bb46fa1c4bd0954e15bd91cdac44.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tools/gate.sh.
