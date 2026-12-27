@@ -72,7 +72,7 @@ mod float;
 mod linalg;
 #[cfg(feature = "simd")]
 #[cfg_attr(
-    target_arch = "aarch64",
+    any(target_arch = "x86_64", target_arch = "aarch64"),
     expect(
         unsafe_code,
         reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
