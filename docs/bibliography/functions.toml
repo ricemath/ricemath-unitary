@@ -158,14 +158,14 @@ method = "docs/methods/distance.md#phase_invariant_distance"
 refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
 
 ["diamond_distance_from_phases"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/distance.md#diamond_distance_from_phases"
-refs = [{work = "watrous2018", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["diamond_distance_one_qubit"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/distance.md#diamond_distance_one_qubit"
-refs = [{work = "watrous2018", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["zyz_angles"]
 kind = "derived"
@@ -215,12 +215,14 @@ refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-a
 ["average_gate_fidelity"]
 kind = "published"
 method = "docs/methods/fidelity.md#average_gate_fidelity"
-refs = [{work = "nielsen2002", locator = "missing", read = "none", role = "formula"}, {work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+refs = [{work = "nielsen2002", locator = "Eq. (3), p. 1 of the arXiv PDF", read = "via", via = "nielsen2002", role = "formula"}, {work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26."
 
 ["average_gate_infidelity"]
 kind = "published"
 method = "docs/methods/fidelity.md#average_gate_infidelity"
-refs = [{work = "nielsen2002", locator = "missing", read = "none", role = "formula"}, {work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+refs = [{work = "nielsen2002", locator = "Eq. (3), p. 1 of the arXiv PDF", read = "via", via = "nielsen2002", role = "formula"}, {work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26."
 
 ["canonical_overlap"]
 kind = "derived"
@@ -235,17 +237,20 @@ refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-a
 ["canonical_average_gate_infidelity"]
 kind = "published"
 method = "docs/methods/fidelity.md#canonical_average_gate_infidelity"
-refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "nielsen2002", locator = "Eq. (3), p. 1 of the arXiv PDF", read = "via", via = "nielsen2002", role = "formula"}, {work = "nielsen2000", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26. d = 4: 4 (1 - F_pro)/5."
 
 ["makhlin_invariants"]
 kind = "published"
 method = "docs/methods/invariants.md#makhlin_invariants"
-refs = [{work = "makhlin2002", locator = "missing", read = "none", role = "formula"}, {work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+refs = [{work = "zhang2003", locator = "Eqs. (28), (30), p. 8 of the arXiv PDF", read = "via", via = "zhang2003", role = "formula"}, {work = "makhlin2002", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26. Can(c) of the code has no factor 1/2, so its c is one half of the c of the paper (exp((i/2)(c1 XX + c2 YY + c3 ZZ)))."
 
 ["makhlin_from_weyl"]
 kind = "published"
 method = "docs/methods/invariants.md#makhlin_from_weyl"
-refs = [{work = "makhlin2002", locator = "missing", read = "none", role = "formula"}, {work = "zhang2003", locator = "missing", read = "none", role = "see-also"}]
+refs = [{work = "zhang2003", locator = "Eqs. (28), (30), p. 8 of the arXiv PDF", read = "via", via = "zhang2003", role = "formula"}, {work = "makhlin2002", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26. Can(c) of the code has no factor 1/2, so its c is one half of the c of the paper (exp((i/2)(c1 XX + c2 YY + c3 ZZ)))."
 
 ["entangling_power_from_weyl"]
 kind = "published"
@@ -260,7 +265,8 @@ refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formu
 ["locally_equivalent"]
 kind = "published"
 method = "docs/methods/invariants.md#locally_equivalent"
-refs = [{work = "makhlin2002", locator = "missing", read = "none", role = "formula"}, {work = "zanardi2001", locator = "missing", read = "none", role = "see-also"}, {work = "balakrishnan2010", locator = "missing", read = "none", role = "see-also"}]
+refs = [{work = "zhang2003", locator = "Eqs. (28), (30), p. 8 of the arXiv PDF", read = "via", via = "zhang2003", role = "formula"}, {work = "makhlin2002", locator = "missing", read = "none", role = "see-also"}]
+note = "Place read by the planner, 2026-12-26. Can(c) of the code has no factor 1/2, so its c is one half of the c of the paper (exp((i/2)(c1 XX + c2 YY + c3 ZZ)))."
 
 ["kak_decompose"]
 kind = "algorithm"
@@ -289,19 +295,19 @@ refs = [{work = "nielsen2000", locator = "missing", read = "none", role = "see-a
 note = "the polar factor step (polish) has its own method in a later part"
 
 ["operator_schmidt_from_weyl"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/local.md#operator_schmidt_from_weyl"
-refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["operator_entanglement_from_weyl"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/local.md#operator_entanglement_from_weyl"
-refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["operator_entanglement"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/local.md#operator_entanglement"
-refs = [{work = "zanardi2001", locator = "missing", read = "none", role = "formula"}]
+refs = []
 
 ["unitarity_defect"]
 kind = "definition"
@@ -361,4 +367,5 @@ refs = []
 ["is_perfect_entangler"]
 kind = "published"
 method = "docs/methods/weyl.md#is_perfect_entangler"
-refs = [{work = "zhang2003", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "zhang2003", locator = "Theorem 1, p. 10 of the arXiv PDF", read = "via", via = "zhang2003", role = "formula"}]
+note = "Place read by the planner, 2026-12-26."
