@@ -16,3 +16,4 @@ A separate verification again reports 100% pyright completeness, and the modifie
 The second full gate passed all 117 gate-prerequisite tests, fixture/spec/bibliography checks, lint, and has reached Rust tests.
 - 2026-12-27T04:27:09Z launcher: no commit for 60 s; 395 s elapsed. Files changed so far: docs/worker-notes/demand-59a5bb46fa1c4bd0954e15bd91cdac44.md, python/pyrmathunitary/_records.py, python/tests/test_package.py, tools/gate.sh.
 Rust host tests, SIMD tests, and ARM64 NEON QEMU tests passed in the gate; it is now running the no_std suite.
+The no_std tests passed, as did host Rust tests, C smoke/replay, and Java checks; the gate is validating C# and remaining bindings.
