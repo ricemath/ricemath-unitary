@@ -2,3 +2,4 @@
 - Plan: ci.yml gate job -> image digest, fetch-depth 0, safe.directory, drop tool install steps.
 - gate-setup.sh: keep only cargo fetch loop; gate-prerequisites.mjs: replace setup-audit cases with new ones.
 - Not changing tools/gate.sh. Check: does gate.sh call tools the image lacks (report in commit msg).
+- ci.yml and gate-setup.sh rewritten. gate-setup keeps NUL-safe lock loop (proven loop breaks on spaces; existing test covers it). Next: gate-prerequisites.mjs
