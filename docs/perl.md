@@ -897,13 +897,6 @@ If something is wrong or unclear, open a ticket on the [issues page](https://git
 Not in this language: batch_kernel, force_scalar_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
 The batch functions are in the Rust library only.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 These notes are for people who work on the binding.
@@ -913,3 +906,10 @@ These notes are for people who work on the binding.
 - `perl/lib/Math/RiceMath/Unitary/Error.pm` makes the error objects from the C error record.
 - Each call makes its own result record and error record.
 - The test `perl/t/10-replay.t` replays the results of the native test run. The test `perl/t/20-page.t` runs each example of this page and compares its output with the page. The Rust test `tests/perl_page.rs` replays the same examples with the library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

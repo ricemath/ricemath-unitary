@@ -19,8 +19,8 @@ This page is for MATLAB and Octave. Each function has its own section below.
 
 The package is not in a registry and is not on the MATLAB File Exchange. You build it from a checkout of the repository.
 
-- **Octave:** version 8.0.0 or newer. The gate builds and tests the package on Linux with Octave.
-- **MATLAB:** build the MEX file with `mex -R2017b`. The gate has no MATLAB licence, so no MATLAB version is tested here.
+- **Octave:** version 8.0.0 or newer. It is built and tested on Linux with Octave.
+- **MATLAB:** build the MEX file with `mex -R2017b`. No MATLAB licence was available, so no MATLAB version is tested here.
 - **Build tools:** a Rust toolchain (`cargo`), a C compiler and, for Octave, `mkoctfile`.
 
 Build the C library and the MEX file from the repository root (Octave):
@@ -1132,7 +1132,7 @@ result = ricemath.unitary.rx(0.5); [result, err] = ricemath.unitary.rx(0.5);
 
 - Octave builds with `mkoctfile --mex`. MATLAB builds with `mex -R2017b`.
 - Octave can install the package with `pkg install`. See the technical notes. MATLAB uses `addpath`.
-- The gate runs the tests in Octave only. Nobody ran this package in MATLAB on the gate host.
+- The tests run in Octave only. Nobody ran this package in MATLAB.
 - The examples on this page use only `fprintf`, `disp` and `mat2str`. They print the same text in both programs.
 
 ## Accuracy
@@ -1153,13 +1153,6 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 Not in this language: batch_kernel, force_scalar_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch.
 The batch functions are in the Rust library only.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ## Technical notes
 
@@ -1195,3 +1188,10 @@ RICEMATH_UNITARY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gu
 ```
 
 `test_docs.m` checks this document. `test_pkg.m` installs the tarball. `test_errors.m` checks both output forms. `test_replay.m` checks the fixture bits. `test_part1.m` and `test_shapes.m` check the early binding behaviour.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
