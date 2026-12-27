@@ -11,3 +11,5 @@ Full gate passed Rust tests, including new workflow test; gate still runs cross-
 Next: wait for the Python sdist section and inspect final diff/status.
 Gate has passed host, SIMD, ARM, no_std, docs, and current test suites.
 Next: allow remaining binding checks, then confirm sdist checks and gate summary.
+Gate has passed C, Java, C#, and WebAssembly checks; Python sdist section remains.
+Next: finish gate, then inspect changed paths and final source-package evidence.
