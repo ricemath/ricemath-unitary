@@ -13,3 +13,4 @@ The gate prerequisite regression suite found that `require_tool pyright` would n
 Changed the Python gate step to an explicit `command -v` check with the required failure text; rerunning the gate now.
 The adjusted gate has passed its initial workflow and release checks; its unpacked package test is still running.
 A separate verification again reports 100% pyright completeness, and the modified Python files pass ruff and formatting checks.
+The second full gate passed all 117 gate-prerequisite tests, fixture/spec/bibliography checks, lint, and has reached Rust tests.
