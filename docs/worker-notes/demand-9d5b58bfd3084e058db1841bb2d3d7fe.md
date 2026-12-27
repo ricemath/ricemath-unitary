@@ -1,0 +1,1 @@
+- Plan: fix failing wheels_manylinux tests (gate red), then add tools/third_party_notices.py, gate step, NOTICE, copies.
