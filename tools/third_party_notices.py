@@ -1,7 +1,8 @@
 """Write the licence texts of the compiled-in crates into NOTICE.
 
-A wheel, an npm package and a C archive contain machine code of other crates. Their licences ask
-that the copyright notice goes with each copy. --write writes NOTICE; --check fails when it is old.
+A wheel, an npm package and a C archive contain machine code of other crates. Their
+licences ask that the copyright notice goes with each copy. --write writes NOTICE;
+--check fails when it is old.
 """
 
 import json
@@ -39,7 +40,14 @@ def tree(folder: Path) -> str:
 def packages(folder: Path) -> list[dict]:
     """Return the package entries of cargo metadata for the workspace in folder."""
     text = subprocess.run(
-        ["/usr/bin/env", "cargo", "metadata", "--format-version=1", "--locked", "--offline"],
+        [
+            "/usr/bin/env",
+            "cargo",
+            "metadata",
+            "--format-version=1",
+            "--locked",
+            "--offline",
+        ],
         cwd=folder,
         capture_output=True,
         text=True,
@@ -49,9 +57,10 @@ def packages(folder: Path) -> list[dict]:
 
 
 def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
-    """Return (name, version) -> (licence, source folder) of each crate in a compiled package."""
+    """Return each crate name and version with its licence and source folder."""
     found = {}
-    locks = [p for g in ("Cargo.lock", "*/Cargo.lock", "*/*/Cargo.lock") for p in ROOT.glob(g)]
+    patterns = ("Cargo.lock", "*/Cargo.lock", "*/*/Cargo.lock")
+    locks = [path for pattern in patterns for path in ROOT.glob(pattern)]
     for lock in sorted(locks):
         if not lock.with_name("Cargo.toml").is_file():
             continue
@@ -69,9 +78,14 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
 def licence_text(folder: Path) -> str:
     """Return the MIT text of a crate when it has one, or all its licence files."""
     names = ("LICEN", "COPY", "NOTICE")
-    files = sorted(p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names))
+    files = sorted(
+        p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names)
+    )
     if not files:
-        message = f"third_party_notices: {folder.name} has no licence file; add its text by hand"
+        message = (
+            f"third_party_notices: {folder.name} has no licence file; "
+            "add its text by hand"
+        )
         raise SystemExit(message)
     chosen = [p for p in files if "MIT" in p.name.upper()] or files
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in chosen)
@@ -80,13 +94,19 @@ def licence_text(folder: Path) -> str:
 def notice() -> str:
     """Return NOTICE with a new last section."""
     head = (ROOT / "NOTICE").read_text(encoding="utf-8").split(MARK)[0].rstrip()
-    head = head.replace(
-        "5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with\n   the crate).",
-        "5. libm (Rust crate), the only dependency, MIT (see the compiled-code licence section below).",
+    old_libm = (
+        "5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 "
+        "(its own licence files ship with\n   the crate)."
     )
+    new_libm = (
+        "5. libm (Rust crate), the only dependency, MIT "
+        "(see the compiled-code licence section below)."
+    )
+    head = head.replace(old_libm, new_libm)
     parts = [MARK, STD]
     for (name, version), (licence, folder) in sorted(compiled_crates().items()):
-        parts.append(f"---- {name} {version} ({licence}) ----\n\n{licence_text(folder)}")
+        label = f"---- {name} {version} ({licence}) ----"
+        parts.append(f"{label}\n\n{licence_text(folder)}")
     lines = "\n\n".join([head, *parts]).splitlines()
     return "\n".join(line.rstrip() for line in lines) + "\n"
 
