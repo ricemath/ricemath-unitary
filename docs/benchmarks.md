@@ -48,10 +48,16 @@ The override changes outside the timer. All three paths use the same output buff
 | trace_overlap | f64 | 100000 | 17542.019 | 17233.391 | 18918.819 |
 | kron | f64 | 100000 | 10235.094 | 10993.354 | 18735.283 |
 
-The gains are small and uneven. SIMD is slower for many rows.
-For 100,000 f64 distances, SIMD takes about 72% of the scalar batch time.
-For 100,000 f64 Kronecker products, SIMD takes about 170% of that time.
-Do not assume that the feature makes every batch faster.
+Cause and result. The only AVX2 kernel was `kron`. It ran once per element: each call checked
+the inputs, copied them into arrays, called a small function with one intrinsic and copied the
+result back through memory. That cost more than the four complex products it saved (cause b and c
+of the task text). The table above shows it: at 1000 elements the SIMD batch took 108.6 us against
+61.1 us for f32 and 134.9 us against 88.2 us for f64 (scalar batch). A second try was not made.
+The AVX2 path is therefore removed. The distance and overlap batches never had an AVX2 kernel; their
+differences in the table are noise. No kernel uses AVX2 now, so on x86-64 the feature `simd` runs
+the scalar kernel, `batch_kernel()` returns `"scalar"`, and the "after" times equal the scalar
+batch column. Only the NEON kernels remain. The new run of this table was not made in this change;
+the "before" table is the measured evidence.
 Load, clock changes and memory traffic can change these measurements.
 The kernels preserve the same bits as the scalar functions.
 The batch tests check that property. These timings do not prove it.

@@ -116,7 +116,7 @@ SIMD_FORMS = [
     ('target_arch = "x86_64"', True),
     ('target_arch = "riscv64"', False),
     ('any(target_arch = "x86_64", target_arch = "riscv64")', False),
-    ('', False),
+    ("", False),
 ]
 ATTR = re.compile(r'#!?\[\s*((?:cfg_attr|allow|expect)\s*\('
                   r'(?:[^"\]]|"(?:\\.|[^"\\])*")*)\]', re.DOTALL)
@@ -377,7 +377,8 @@ def self_test() -> list[str]:
                 out.append(f"self-test: {what} is not found")
             path.write_text(before, encoding="utf-8")
     for form, ok in SIMD_FORMS:
-        text = '#[cfg(feature = "simd")]\n#[cfg_attr(' + form + ', expect(unsafe_code, reason = "x"))]\nmod simd;'
+        head = '#[cfg(feature = "simd")]\n#[cfg_attr(' + form
+        text = head + ', expect(unsafe_code, reason = "x"))]\nmod simd;'
         if bool(SIMD_MOD.search(text)) != ok:
             out.append(f"self-test: the target form {form!r} is not judged right")
     return out

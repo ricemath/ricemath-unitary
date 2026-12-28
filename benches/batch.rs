@@ -147,10 +147,7 @@ mod measure {
     fn benchmark() -> Result<(), Box<dyn core::error::Error>> {
         force_scalar_kernel(false);
         let selected = batch_kernel();
-        assert_ne!(
-            selected, "scalar",
-            "this run requires an available SIMD kernel"
-        );
+        // On x86-64 no AVX2 kernel is left, so the SIMD column then equals the scalar batch.
         writeln!(io::stdout().lock(), "Kernel: {selected}")?;
         floats::<f32>("f32")?;
         floats::<f64>("f64")?;
