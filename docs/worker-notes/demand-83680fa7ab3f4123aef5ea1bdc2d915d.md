@@ -4,3 +4,4 @@ read AGENTS, header, java page, check_pages. Design: gen_php.py makes declaratio
 - 2026-12-28T00:37:03Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-83680fa7ab3f4123aef5ea1bdc2d915d.md.
 gen_php.py written, ruff clean. next: php handwritten files (Library, Marshal, Errors, autoload), tests, gate.sh, README
 - 2026-12-28T00:39:35Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-83680fa7ab3f4123aef5ea1bdc2d915d.md, php/README.md, php/composer.json, php/src/Errors.php, php/src/Library.php, php/src/Marshal.php, php/src/Results.php, php/src/Unitary.php, php/src/autoload.php, php/src/declarations.h, tools/gen_php.py.
+wrote php handwritten, tests, gate.sh; next: README, run gate
