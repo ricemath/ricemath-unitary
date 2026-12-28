@@ -107,8 +107,17 @@ DENY = '#![cfg_attr(feature = "simd", deny(' + "unsafe_code))]"
 EXPECT_UNSAFE = re.compile(r"expect\(\s*" + "unsafe_code")
 SIMD_MOD = re.compile(
     r'#\[cfg\(feature = "simd"\)\]\s*#\[cfg_attr\(\s*'
-    r'any\(target_arch = "x86_64", target_arch = "aarch64"\),\s*expect\(\s*'
+    r'(?:any\(target_arch = "x86_64", target_arch = "aarch64"\)|target_arch = "aarch64"'
+    r'|target_arch = "x86_64"),\s*expect\(\s*'
     r'unsafe_code,\s*reason = "[^"]+",?\s*\),?\s*\)\]\s*mod simd;')
+SIMD_FORMS = [
+    ('any(target_arch = "x86_64", target_arch = "aarch64")', True),
+    ('target_arch = "aarch64"', True),
+    ('target_arch = "x86_64"', True),
+    ('target_arch = "riscv64"', False),
+    ('any(target_arch = "x86_64", target_arch = "riscv64")', False),
+    ('', False),
+]
 ATTR = re.compile(r'#!?\[\s*((?:cfg_attr|allow|expect)\s*\('
                   r'(?:[^"\]]|"(?:\\.|[^"\\])*")*)\]', re.DOTALL)
 DIRECTIVE = re.compile(r"(?:^|[(,])\s*(allow|expect)\s*\(")
@@ -356,6 +365,10 @@ def self_test() -> list[str]:
             (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(',
                                       "#[cfg_attr("), "a missing simd cfg"),
             (lib, lambda t: t.replace(DENY + "\n", ""), "a missing deny line"),
+            (lib, lambda t: t.replace('target_arch = "aarch64",\n    expect(',
+                                      'target_arch = "riscv64",\n    expect('), "another target"),
+            (lib, lambda t: t.replace('    target_arch = "aarch64",\n    expect(', "    expect("),
+             "no target condition"),
         ]
         for path, change, what in changes:
             before = path.read_text(encoding="utf-8")
@@ -363,6 +376,10 @@ def self_test() -> list[str]:
             if not check(copy)[0]:
                 out.append(f"self-test: {what} is not found")
             path.write_text(before, encoding="utf-8")
+    for form, ok in SIMD_FORMS:
+        text = '#[cfg(feature = "simd")]\n#[cfg_attr(' + form + ', expect(unsafe_code, reason = "x"))]\nmod simd;'
+        if bool(SIMD_MOD.search(text)) != ok:
+            out.append(f"self-test: the target form {form!r} is not judged right")
     return out
 
 
