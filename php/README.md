@@ -2,21 +2,136 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-unitary/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-unitary/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-unitary/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-unitary/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-unitary/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-unitary/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-unitary/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-unitary/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-unitary/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-unitary/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-unitary/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-unitary/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-unitary/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-unitary/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-unitary/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-unitary/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-unitary/blob/main/vb/README.md)
 
-<!-- package: in preparation -->
-The PHP package is in preparation.
-A PHP program can call the C library of this project now with the FFI extension of PHP.
-Use the page [C](https://github.com/ricemath/ricemath-unitary/blob/main/docs/c-api.md) now.
+The library builds quantum gates, compares them and splits them into simple parts.
+A gate is a table of numbers (a matrix), and a program must often build, compare or take apart such tables.
+This package does that work for gates on one quantum bit (a qubit) and on two qubits.
+It gives each function in `double` and in `float` (32-bit) form.
+It calls the native C library of ricemath-unitary with the FFI extension of PHP.
+It needs no other package.
 
-## Release notes
+Source: [ricemath-unitary on GitHub](https://github.com/ricemath/ricemath-unitary/tree/main/php).
 
-No release yet.
+## Install
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+You need PHP 8.2 or later with the extension `ffi`, and the native library `libricemath_unitary_capi` (the file name is `ricemath_unitary_capi.dll` on Windows and `libricemath_unitary_capi.dylib` on macOS).
+The package is not on Packagist. Build it from the source:
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.
+1. Build the native library once: `cargo build --release -p ricemath-unitary-capi`.
+2. Copy the folder `php/` of the repository into your project, for example to `libs/ricemath-unitary-php`.
+3. Add the folder as a Composer path repository in the `composer.json` of your project:
 
-<!-- user-page -->
+```json
+{
+    "repositories": [{"type": "path", "url": "libs/ricemath-unitary-php"}],
+    "require": {"ricemath/unitary": "*@dev"}
+}
+```
+
+4. Run `composer update ricemath/unitary`.
+5. Tell the package where the native file is. The package looks in this order:
+   1. the file named by the environment variable `RICEMATH_UNITARY_LIB`,
+   2. the folder `lib/` of the package (copy the native file there),
+   3. the system library path.
+
+When no place works, the exception names each place that it tried.
+
+## The FFI setting and a web server
+
+The command line allows FFI by default. A web server does not: the setting `ffi.enable` is `preload` by default, and then FFI works only in the command line and in a preloaded script.
+For a web server, use one of these two ways:
+
+- Set `ffi.enable=1` in `php.ini`. Any script can then use FFI.
+- Keep `ffi.enable=preload` and set `opcache.preload` to a script of yours that loads the package, for example `require '/path/to/vendor/autoload.php';` followed by `RiceMath\Unitary\Library::ffi();`. This is safer, because only the preloaded script can call FFI.
+
+The package loads the native library on the first call, one time for each process.
+
+## Example
+
+The example builds a CNOT-like gate, finds its Weyl coordinates, counts the CNOT gates it needs, checks a one-qubit gate and then shows an error.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\Unitary\Unitary;
+use RiceMath\Unitary\UnitaryException;
+
+$gate = Unitary::canonicalGate(M_PI / 4, 0.0, 0.0);
+$weyl = Unitary::weylCoordinates($gate);
+printf("Weyl coordinates: %.6f %.6f %.6f\n", $weyl[0], $weyl[1] + 0.0, $weyl[2] + 0.0);
+echo 'CNOT gates needed: ', Unitary::cnotCount($gate, 1e-9), "\n";
+$rx = Unitary::rx(M_PI / 2);
+printf("Defect of rx(pi/2): %.6f\n", Unitary::unitarityDefect(2, $rx->data));
+try {
+    Unitary::rx(NAN);
+} catch (UnitaryException $e) {
+    echo 'Error kind: ', $e->kind->name, "\n";
+    echo 'Field: ', $e->field, "\n";
+    echo 'Reason: ', $e->reason, "\n";
+}
+```
+
+<!-- expected output of the example -->
+
+```text
+Weyl coordinates: 0.785398 0.000000 0.000000
+CNOT gates needed: 1
+Defect of rx(pi/2): 0.000000
+Error kind: InvalidInput
+Field: theta
+Reason: must be finite
+```
+
+## Numbers and matrices
+
+- Angles and phases are in radians.
+- A matrix is a `Matrix` object (2 by 2 or 4 by 4). `$m->dim` is 2 or 4. `$m->data` is a list of the real and imaginary part of every entry, row by row. `$m->re($row, $col)` and `$m->im($row, $col)` read one entry. The two-qubit basis order is `2 q0 + q1`. A `Matrix` with a wrong number of values throws an exception when you make it.
+- A function with the argument `$d` takes a flat list of `d * d` complex numbers, given as `re, im` pairs (`2 * d * d` numbers), with `1 <= d <= 16`.
+- A list of three or four numbers (`$c`, `$angles`) is a plain PHP array of `float` values with exactly that length.
+- The `float` form of a function has the name of the `double` form with `F32` at the end, for example `rx` and `rxF32`. Both take and give PHP `float` values. The `F32` form does its work in 32-bit numbers.
+- Results are `readonly` objects. A result of three or four numbers is an array.
+- A function with two results gives an object with one field for each result.
+
+## Errors
+
+A call that the library refuses throws `RiceMath\Unitary\UnitaryException`. It extends `RuntimeException`. The process does not stop.
+The status number of the library never reaches you. You read the fields instead:
+
+- `kind`: a value of the enum `ErrorKind`: `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, or `Load` when the native library cannot be loaded.
+- `argumentIndex`: the zero-based place of the bad argument, or -1.
+- `field`: the name of the bad field. `reason`: a short text.
+- `expected`, `found` and `index`: counts, when the library sets them (else `null`).
+- `expectedValue` and `foundValue`: numbers, when the library sets them (else `null`).
+
+The package checks the length and the type of each list and each `Matrix` before the call. It throws the same exception with the kind `InvalidInput` and the name of the argument.
+
+```php
+try {
+    Unitary::rx(NAN);
+} catch (UnitaryException $e) {
+    echo $e->kind->name, ' ', $e->field, ' ', $e->reason, "\n";
+}
+```
+
+```text
+InvalidInput theta must be finite
+```
+
+## Results with a standard deviation
+
+No function of this library gives a result with a standard deviation or a note about uncertainty. Each function gives exact numbers for the numbers that you give. So the package has no type for an uncertain value.
+
+## Threads and memory
+
+Every call makes its own C data, and PHP frees it when the call ends. The library keeps no state.
+
+## Functions
+
+Each function is a static method of `RiceMath\Unitary\Unitary` in lowerCamelCase. `rx` and `rxF32` are the two forms of one function; they share one line in the table.
+
 <!-- functions:begin -->
 
 ### `rx`
@@ -529,3 +644,30 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 Not in this language: force_scalar_kernel, batch_kernel, frobenius_distance_batch, kron_batch, trace_overlap_batch. These functions exist in the Rust crate only; the C library does not export them.
 
 <!-- functions:end -->
+
+## Functions that cannot be called this way
+
+These functions of the C header have no PHP method. The package decodes the status itself, so a status number never reaches you.
+
+| C function | Reason |
+| --- | --- |
+| `rm_unitary_error_kind` | The package calls it inside and turns the status into `ErrorKind`. |
+| `rm_unitary_error_kind_name` | The enum has the names, so no text lookup by number is needed. |
+
+The function `rm_unitary_version` is `Unitary::version()`.
+
+## Release notes
+
+Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md) has all the notes.
+
+- **Unreleased:** the first PHP package. It has every function of the C library, in `double` and `float` form, and errors as `UnitaryException`. It is not published to a package index yet.
+
+The PHP source is at [github.com/ricemath/ricemath-unitary/tree/main/php](https://github.com/ricemath/ricemath-unitary/tree/main/php).
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-unitary/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
