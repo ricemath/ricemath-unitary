@@ -54,7 +54,7 @@ def read_docs(lines: list[str], end: int) -> tuple[str, dict[str, str]]:
         text = raw.strip().lstrip("*").strip()
         if text.startswith("@param"):
             parts = text.split(None, 2)
-            params[parts[1]] = parts[2] if len(parts) > 2 else ""  # noqa: PLR2004
+            params[parts[1]] = parts[2] if len(parts) > 2 else ""
         elif text and not text.startswith("@") and not summary:
             summary = text
     return summary, params
@@ -112,7 +112,7 @@ def render_source(records: list[str], methods: list[dict[str, object]]) -> str:
         "// DO NOT EDIT: written by tools/gen_kotlin.py from the Java package.\n"
         "// Change the Java source or the generator, then run the generator again.\n"
         "// The functions only call the Java methods. They do no calculation.\n"
-        "@file:JvmName(\"UnitaryFunctions\")\n\n"
+        '@file:JvmName("UnitaryFunctions")\n\n'
         "package com.ricemath.unitary.kotlin\n\n"
         "import com.ricemath.unitary.Unitary as J\n\n"
         "/** The error that a rejected call throws. */\n"
