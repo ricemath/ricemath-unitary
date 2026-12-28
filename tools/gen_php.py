@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the PHP binding from the C header (standard library only).
 
 It writes php/src/declarations.h, php/src/Unitary.php, php/src/Results.php and the function
@@ -164,6 +163,13 @@ def plan_input(p: Param, pos: int, following: Param | None) -> Piece:
     if p.dim:
         prep = f"${p.name}_c = Marshal::vec($ffi, '{p.ctype}', {var}, {p.dim}, {where});"
         return Piece(f"array {var}", [prep], [f"${p.name}_c"], f"vec:{p.dim}")
+    return plan_slice(p, pos, following)
+
+
+def plan_slice(p: Param, pos: int, following: Param | None) -> Piece:
+    """Plan the PHP text of an array input that has a length parameter."""
+    var = f"${p.name}"
+    where = f"'{p.name}', {pos}"
     ctype = p.ctype
     if following is not None and following.name == p.name + "_len" and "complex" in ctype:
         prep = f"[${p.name}_c, ${p.name}_n] = Marshal::complexes($ffi, '{ctype}', {var}, {where});"
@@ -235,7 +241,8 @@ def render_method(f: Func, doc: str) -> str:
         ret, expr = result_class_name(f), f"new {result_class_name(f)}({', '.join(reads)})"
     lines.append(f"        return {expr};")
     sig = ", ".join(pc.sig for pc in pieces if pc.sig)
-    head = [f"    /** {doc} */", f"    public static function {camel(f.name)}({sig}): {ret}", "    {"]
+    decl = f"    public static function {camel(f.name)}({sig}): {ret}"
+    head = [f"    /** {doc} */", decl, "    {"]
     return "\n".join([*head, *lines, "    }"])
 
 
@@ -269,7 +276,7 @@ def render_unitary(funcs: list[Func], docs: dict[str, str]) -> str:
     return head + "\n\n".join(methods) + "\n}\n"
 
 
-def render_field_read(fld: Field, fields: list[Field]) -> str:
+def render_field_read(fld: Field) -> str:
     """Return the PHP expression that reads one struct field."""
     src = f"$c->{fld.name}"
     if fld.dims and fld.ctype in SCALARS:
@@ -303,7 +310,7 @@ def render_struct(name: str, fields: list[Field]) -> str:
             kind = "float" if fld.ctype in SCALARS else kind
             kind = "int" if fld.ctype.endswith("int32_t") else kind
             params.append(f"public {kind} ${fld.name}")
-    reads = ", ".join(render_field_read(f, fields) for f in shown)
+    reads = ", ".join(render_field_read(f) for f in shown)
     ctor = ",\n        ".join(params)
     pre_text = ("\n".join(pre) + "\n") if pre else ""
     return (
@@ -371,7 +378,8 @@ def render_results(funcs: list[Func], structs: dict[str, list[Field]]) -> str:
         for n, f in structs.items()
         if n != PREFIX + "error_detail" and not n.endswith("_f32") and not mat_dim(n)
     ]
-    multi = [render_multi(f) for f in funcs if len(split_params(f)[1]) > 1 and f.name[-4:] != "_f32"]
+    wide = [f for f in funcs if len(split_params(f)[1]) > 1 and not f.name.endswith("_f32")]
+    multi = [render_multi(f) for f in wide]
     head = f"<?php\n// {BANNER}\ndeclare(strict_types=1);\n\nnamespace RiceMath\\Unitary;\n\n"
     return head + "\n\n".join([MATRIX, *classes, *multi]) + "\n"
 
@@ -449,7 +457,8 @@ def render_functions(funcs: list[Func], plain: dict[str, str], lib: str) -> str:
             f"| {describe_inputs(f)} | {describe_result(f)} | {first_sentence(words)} |"
         )
     missing = [n for n in dict.fromkeys(rust_functions(lib)) if n not in names]
-    table = "| Function | Inputs (unit) | Result (unit) | What it does |\n| --- | --- | --- | --- |\n"
+    head = "| Function | Inputs (unit) | Result (unit) | What it does |\n"
+    table = head + "| --- | --- | --- | --- |\n"
     note = (
         "Not in this language: " + ", ".join(missing) + ". These functions exist in the Rust "
         "crate only; the C library does not export them.\n"

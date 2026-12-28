@@ -2,3 +2,4 @@ Plan: read AGENTS.md, mimic java/csharp pkg; write tools/gen_php.py, php/ packag
 - 2026-12-28T00:35:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-83680fa7ab3f4123aef5ea1bdc2d915d.md.
 read AGENTS, header, java page, check_pages. Design: gen_php.py makes declarations.h, Unitary.php, Results.php, README section; hand: Library/Marshal/Errors; tests in php/tests.
 - 2026-12-28T00:37:03Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-83680fa7ab3f4123aef5ea1bdc2d915d.md.
+gen_php.py written, ruff clean. next: php handwritten files (Library, Marshal, Errors, autoload), tests, gate.sh, README
