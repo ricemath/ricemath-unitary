@@ -448,7 +448,7 @@ def field_flat(name: str, kind: str) -> str:
         return f"[Double({name})]"
     if kind[0] == "m":
         return f"{name}.flat"
-    return f"{name}.map(Double.init)"
+    return f"{name}.map {{ Double($0) }}"
 
 
 def render_struct(name: str, *, f32: bool) -> str:
@@ -479,7 +479,7 @@ def render_types() -> str:
     for name, dim in (("Mat2", 2), ("Mat4", 4)):
         for f32 in (False, True):
             t = real(f32=f32)
-            flat = "data.map(Double.init)"
+            flat = "data.map { Double($0) }"
             word = "single" if f32 else "double"
             parts.append(
                 MAT_TEMPLATE.format(
@@ -615,11 +615,11 @@ struct ArgReader {
     mutating func scalarF() throws -> Float { Float(try scalar()) }
     func dim() -> Int { Int(ints[0]) }
     mutating func mat2() throws -> Mat2 { try Mat2(data: take(8)) }
-    mutating func mat2F() throws -> Mat2F { try Mat2F(data: take(8).map(Float.init)) }
+    mutating func mat2F() throws -> Mat2F { try Mat2F(data: take(8).map { Float($0) }) }
     mutating func mat4() throws -> Mat4 { try Mat4(data: take(32)) }
-    mutating func mat4F() throws -> Mat4F { try Mat4F(data: take(32).map(Float.init)) }
+    mutating func mat4F() throws -> Mat4F { try Mat4F(data: take(32).map { Float($0) }) }
     mutating func rest() throws -> [Double] { try take(a.count - at) }
-    mutating func restF() throws -> [Float] { try rest().map(Float.init) }
+    mutating func restF() throws -> [Float] { try rest().map { Float($0) } }
 
     mutating func slice(_ i: Int) throws -> [Double] {
         if i == count - 1 { return try rest() }
@@ -628,7 +628,7 @@ struct ArgReader {
         return try take(ok ? full : (a.count / 2) / 2 * 2)
     }
 
-    mutating func sliceF(_ i: Int) throws -> [Float] { try slice(i).map(Float.init) }
+    mutating func sliceF(_ i: Int) throws -> [Float] { try slice(i).map { Float($0) } }
 
     func finish() throws {
         guard at == a.count else { throw ReplayError(description: "unused numbers") }
@@ -661,7 +661,7 @@ def replay_result(f: Func) -> str:
         "T": "[Double(value)]",
         "bool": "[value ? 1 : 0]",
         "count": "[Double(value)]",
-        "vec": "value.map(Double.init)",
+        "vec": "value.map { Double($0) }",
     }
     return simple.get(kind, "value.flat")
 

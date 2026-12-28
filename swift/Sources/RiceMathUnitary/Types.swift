@@ -113,7 +113,7 @@ public struct Mat2: Sendable, Equatable {
     /// The imaginary part of one entry.
     public func im(_ row: Int, _ column: Int) -> Double { data[2 * (2 * row + column) + 1] }
 
-    public var flat: [Double] { data.map(Double.init) }
+    public var flat: [Double] { data.map { Double($0) } }
 }
 
 /// A 2 by 2 complex matrix in single precision. Row by row, real part then imaginary part.
@@ -139,7 +139,7 @@ public struct Mat2F: Sendable, Equatable {
     /// The imaginary part of one entry.
     public func im(_ row: Int, _ column: Int) -> Float { data[2 * (2 * row + column) + 1] }
 
-    public var flat: [Double] { data.map(Double.init) }
+    public var flat: [Double] { data.map { Double($0) } }
 }
 
 /// A 4 by 4 complex matrix in double precision. Row by row, real part then imaginary part.
@@ -165,7 +165,7 @@ public struct Mat4: Sendable, Equatable {
     /// The imaginary part of one entry.
     public func im(_ row: Int, _ column: Int) -> Double { data[2 * (4 * row + column) + 1] }
 
-    public var flat: [Double] { data.map(Double.init) }
+    public var flat: [Double] { data.map { Double($0) } }
 }
 
 /// A 4 by 4 complex matrix in single precision. Row by row, real part then imaginary part.
@@ -191,7 +191,7 @@ public struct Mat4F: Sendable, Equatable {
     /// The imaginary part of one entry.
     public func im(_ row: Int, _ column: Int) -> Float { data[2 * (4 * row + column) + 1] }
 
-    public var flat: [Double] { data.map(Double.init) }
+    public var flat: [Double] { data.map { Double($0) } }
 }
 
 /// The result type EulerAngles.
@@ -232,7 +232,7 @@ public struct SymmetricEigen: Sendable, Equatable {
         phases = Array(r[0..<4])
         o = Array(r[4..<20])
     }
-    public var flat: [Double] { phases.map(Double.init) + o.map(Double.init) }
+    public var flat: [Double] { phases.map { Double($0) } + o.map { Double($0) } }
 }
 
 /// The result type SymmetricEigenF.
@@ -243,7 +243,7 @@ public struct SymmetricEigenF: Sendable, Equatable {
         phases = Array(r[0..<4])
         o = Array(r[4..<20])
     }
-    public var flat: [Double] { phases.map(Double.init) + o.map(Double.init) }
+    public var flat: [Double] { phases.map { Double($0) } + o.map { Double($0) } }
 }
 
 /// The result type ChamberReduction.
@@ -258,7 +258,7 @@ public struct ChamberReduction: Sendable, Equatable {
         c = Array(r[7..<10])
         moves = m
     }
-    public var flat: [Double] { theta.map(Double.init) + raw.map(Double.init) + c.map(Double.init) }
+    public var flat: [Double] { theta.map { Double($0) } + raw.map { Double($0) } + c.map { Double($0) } }
 }
 
 /// The result type ChamberReductionF.
@@ -273,7 +273,7 @@ public struct ChamberReductionF: Sendable, Equatable {
         c = Array(r[7..<10])
         moves = m
     }
-    public var flat: [Double] { theta.map(Double.init) + raw.map(Double.init) + c.map(Double.init) }
+    public var flat: [Double] { theta.map { Double($0) } + raw.map { Double($0) } + c.map { Double($0) } }
 }
 
 /// The result type LocalFactors.
@@ -318,7 +318,7 @@ public struct KakDecomposition: Sendable, Equatable {
         b0 = Mat2(raw: Array(r[20..<28]))
         b1 = Mat2(raw: Array(r[28..<36]))
     }
-    public var flat: [Double] { [Double(phase)] + a0.flat + a1.flat + c.map(Double.init) + b0.flat + b1.flat }
+    public var flat: [Double] { [Double(phase)] + a0.flat + a1.flat + c.map { Double($0) } + b0.flat + b1.flat }
 }
 
 /// The result type KakDecompositionF.
@@ -337,7 +337,7 @@ public struct KakDecompositionF: Sendable, Equatable {
         b0 = Mat2F(raw: Array(r[20..<28]))
         b1 = Mat2F(raw: Array(r[28..<36]))
     }
-    public var flat: [Double] { [Double(phase)] + a0.flat + a1.flat + c.map(Double.init) + b0.flat + b1.flat }
+    public var flat: [Double] { [Double(phase)] + a0.flat + a1.flat + c.map { Double($0) } + b0.flat + b1.flat }
 }
 
 /// The result type SpecialUnitary.

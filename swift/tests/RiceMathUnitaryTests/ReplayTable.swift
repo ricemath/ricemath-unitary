@@ -29,11 +29,11 @@ struct ArgReader {
     mutating func scalarF() throws -> Float { Float(try scalar()) }
     func dim() -> Int { Int(ints[0]) }
     mutating func mat2() throws -> Mat2 { try Mat2(data: take(8)) }
-    mutating func mat2F() throws -> Mat2F { try Mat2F(data: take(8).map(Float.init)) }
+    mutating func mat2F() throws -> Mat2F { try Mat2F(data: take(8).map { Float($0) }) }
     mutating func mat4() throws -> Mat4 { try Mat4(data: take(32)) }
-    mutating func mat4F() throws -> Mat4F { try Mat4F(data: take(32).map(Float.init)) }
+    mutating func mat4F() throws -> Mat4F { try Mat4F(data: take(32).map { Float($0) }) }
     mutating func rest() throws -> [Double] { try take(a.count - at) }
-    mutating func restF() throws -> [Float] { try rest().map(Float.init) }
+    mutating func restF() throws -> [Float] { try rest().map { Float($0) } }
 
     mutating func slice(_ i: Int) throws -> [Double] {
         if i == count - 1 { return try rest() }
@@ -42,7 +42,7 @@ struct ArgReader {
         return try take(ok ? full : (a.count / 2) / 2 * 2)
     }
 
-    mutating func sliceF(_ i: Int) throws -> [Float] { try slice(i).map(Float.init) }
+    mutating func sliceF(_ i: Int) throws -> [Float] { try slice(i).map { Float($0) } }
 
     func finish() throws {
         guard at == a.count else { throw ReplayError(description: "unused numbers") }
@@ -153,21 +153,21 @@ let replayDouble: [String: Replay] = [
         let a0 = try r.mat4()
         try r.finish()
         let value = try weylCoordinates(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "makhlin_invariants": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
         let a0 = try r.mat4()
         try r.finish()
         let value = try makhlinInvariants(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "makhlin_from_weyl": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
         let a0 = try r.rest()
         try r.finish()
         let value = try makhlinFromWeyl(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "kak_decompose": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
@@ -278,14 +278,14 @@ let replayDouble: [String: Replay] = [
         let a0 = try r.mat2()
         try r.finish()
         let value = try zsxAngles(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "psx_angles": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
         let a0 = try r.mat2()
         try r.finish()
         let value = try psxAngles(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "rxx": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
@@ -358,7 +358,7 @@ let replayDouble: [String: Replay] = [
         let a0 = try r.rest()
         try r.finish()
         let value = try operatorSchmidtFromWeyl(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "operator_entanglement_from_weyl": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
@@ -387,7 +387,7 @@ let replayDouble: [String: Replay] = [
         let a0 = try r.rest()
         try r.finish()
         let value = try threeCnotAngles(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "three_cnot_circuit": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
@@ -408,14 +408,14 @@ let replayDouble: [String: Replay] = [
         let a0 = try r.mat4()
         try r.finish()
         let value = try mirrorWeylCoordinates(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "mirror_from_weyl": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
         let a0 = try r.rest()
         try r.finish()
         let value = try mirrorFromWeyl(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "cnot_count": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 2)
@@ -543,21 +543,21 @@ let replayFloat: [String: Replay] = [
         let a0 = try r.mat4F()
         try r.finish()
         let value = try weylCoordinates(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "makhlin_invariants": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
         let a0 = try r.mat4F()
         try r.finish()
         let value = try makhlinInvariants(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "makhlin_from_weyl": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
         let a0 = try r.restF()
         try r.finish()
         let value = try makhlinFromWeyl(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "kak_decompose": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
@@ -668,14 +668,14 @@ let replayFloat: [String: Replay] = [
         let a0 = try r.mat2F()
         try r.finish()
         let value = try zsxAngles(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "psx_angles": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
         let a0 = try r.mat2F()
         try r.finish()
         let value = try psxAngles(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "rxx": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
@@ -748,7 +748,7 @@ let replayFloat: [String: Replay] = [
         let a0 = try r.restF()
         try r.finish()
         let value = try operatorSchmidtFromWeyl(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "operator_entanglement_from_weyl": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
@@ -777,7 +777,7 @@ let replayFloat: [String: Replay] = [
         let a0 = try r.restF()
         try r.finish()
         let value = try threeCnotAngles(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "three_cnot_circuit": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
@@ -798,14 +798,14 @@ let replayFloat: [String: Replay] = [
         let a0 = try r.mat4F()
         try r.finish()
         let value = try mirrorWeylCoordinates(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "mirror_from_weyl": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 1)
         let a0 = try r.restF()
         try r.finish()
         let value = try mirrorFromWeyl(a0)
-        return value.map(Double.init)
+        return value.map { Double($0) }
     },
     "cnot_count": { ints, a in
         var r = ArgReader(a: a, ints: ints, count: 2)
