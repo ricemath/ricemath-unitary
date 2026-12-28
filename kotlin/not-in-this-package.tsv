@@ -1,0 +1,2 @@
+error_kind	The package decodes the status inside and throws UnitaryException with a Kind.
+error_kind_name	The enum ErrorKind has the names, so no text lookup by number is needed.
