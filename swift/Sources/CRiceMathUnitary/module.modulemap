@@ -1,0 +1,5 @@
+module CRiceMathUnitary [system] {
+    header "../../../capi/include/ricemath_unitary.h"
+    link "ricemath_unitary_capi"
+    export *
+}
