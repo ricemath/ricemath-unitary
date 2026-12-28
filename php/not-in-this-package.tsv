@@ -1,0 +1,2 @@
+rm_unitary_error_kind	The package reads the kind from the status inside and gives it as ErrorKind.
+rm_unitary_error_kind_name	The enum ErrorKind has the names, so no text lookup by number is needed.

@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/unitary",
+    "description": "Quantum gate matrices, comparison and KAK decomposition over the ricemath-unitary C library with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "files": ["src/autoload.php"]
+    }
+}
