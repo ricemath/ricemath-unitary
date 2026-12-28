@@ -133,7 +133,7 @@ function replay(string $file, bool $f32): array
                 $want = explode(':', $c[5]);
                 $kind = $want[0] === 'NoValue' ? ErrorKind::NoValue : ErrorKind::InvalidInput;
                 check($e->kind === $kind, "$label: kind {$e->kind->name}");
-                check(!isset($want[1]) || $e->field === $want[1], "$label: field {$e->field} not {$want[1]}");
+                check(!isset($want[1]) || $e->field === $want[1], "$label: field {$e->field} not " . ($want[1] ?? ""));
             }
         } else {
             $got = observe($c[0], flat([Unitary::class, $method](...$args)));
