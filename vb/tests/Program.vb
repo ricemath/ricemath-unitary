@@ -91,11 +91,11 @@ Module Program
         End Select
     End Function
 
-    Private Function ReplayFile(file As String, f32 As Boolean) As Integer
+    Private Function ReplayFile(fixture As String, f32 As Boolean) As Integer
         Dim eps As Double = If(f32, Math.Pow(2, -23), Math.Pow(2, -52))
         Dim rows As Integer = 0
         Dim wanted As New HashSet(Of String) From {"rx", "weyl_coordinates", "zyz_angles"}
-        For Each line As String In File.ReadLines(Path.Combine(RepoRoot(), file))
+        For Each line As String In File.ReadLines(Path.Combine(RepoRoot(), fixture))
             If line.StartsWith("#", StringComparison.Ordinal) OrElse line.StartsWith("function" & vbTab, StringComparison.Ordinal) Then
                 Continue For
             End If
@@ -103,7 +103,7 @@ Module Program
             If Not wanted.Contains(c(0)) Then
                 Continue For
             End If
-            Dim label As String = file & " " & c(0) & " " & c(2)
+            Dim label As String = fixture & " " & c(0) & " " & c(2)
             Dim args As Double() = Numbers(c(4))
             rows += 1
             If c(5) <> "-" Then
