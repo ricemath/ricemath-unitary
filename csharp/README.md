@@ -13,7 +13,7 @@ Source: [ricemath-unitary on GitHub](https://github.com/ricemath/ricemath-unitar
 
 ## Install
 
-Until then, build it from the source. The package is not on NuGet yet.
+Until the package is on NuGet, build it from the source. The package is built and tested here, and it is not on nuget.org yet.
 
 1. Build the C library: `cargo build --release -p ricemath-unitary-capi`. The file is `libricemath_unitary_capi.so` on Linux, `libricemath_unitary_capi.dylib` on macOS and `ricemath_unitary_capi.dll` on Windows.
 2. Build the assembly: `dotnet build csharp/src/RiceMath.Unitary.csproj -c Release`.

@@ -417,6 +417,8 @@ cp csharp/tests/*.cs csharp/tests/RiceMath.Unitary.Tests.csproj target/csharp/pk
 dotnet restore target/csharp/pkgtest/RiceMath.Unitary.Tests.csproj -p:PackageVersionUnderTest="$CS_VERSION" -p:RestoreSources="$CS_PKG" -p:RestorePackagesPath="$PWD/target/csharp/pkgcache"
 dotnet build target/csharp/pkgtest/RiceMath.Unitary.Tests.csproj --no-restore -warnaserror -p:PackageVersionUnderTest="$CS_VERSION" -o target/csharp/pkgtest/out
 env -u RICEMATH_UNITARY_LIB -u LD_LIBRARY_PATH dotnet target/csharp/pkgtest/out/RiceMath.Unitary.Tests.dll
+echo "C#: csharp/pack.sh (all platforms of the matrix, package replay)"
+bash csharp/pack.sh
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-unitary-wasm
 mkdir -p target/wasm

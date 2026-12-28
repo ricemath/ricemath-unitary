@@ -10,14 +10,16 @@
     <AssemblyName>RiceMath.Unitary</AssemblyName>
     <Version>0.1.2</Version>
     <PackageId>RiceMath.Unitary</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageTags>quantum;unitary;gate;qubit;matrix;decomposition;native</PackageTags>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ricemath/ricemath-unitary</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- The XML file ships; the per-function comments of the overloads are not all written yet. -->
-    <NoWarn>$(NoWarn);CS1591</NoWarn>    <Description>Quantum gates, their comparison and their decomposition, over the ricemath-unitary C library.</Description>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>Quantum gates, their comparison and their decomposition, over the ricemath-unitary C library.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
   </PropertyGroup>
 
@@ -25,6 +27,8 @@
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- NativeStaging holds runtimes/<rid>/native/<library file>; the pack step sets it. -->
     <None Include="$(NativeStaging)/runtimes/**/*" Pack="true" PackagePath="runtimes" Condition="'$(NativeStaging)' != ''" />
+    <!-- NativeDir holds <rid>/native/<library file>; each file goes to runtimes/<rid>/native/. -->
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 
 </Project>
