@@ -275,7 +275,7 @@ def plain_words(text: str) -> dict[str, str]:
 
 def first_sentence(text: str) -> str:
     """Return the first sentence of a text."""
-    return text.split(". ")[0].rstrip(".") + "."
+    return text.split(". ", maxsplit=1)[0].rstrip(".") + "."
 
 
 TYPES_HEAD = (
@@ -455,7 +455,8 @@ def render_struct(name: str, *, f32: bool) -> str:
     """Return the Swift text of one result struct."""
     suffix, t = ("F" if f32 else ""), real(f32=f32)
     fields = STRUCT_FIELDS[name]
-    lines = [f"\n/// The result type {name}{suffix}.", f"public struct {name}{suffix}: Sendable, Equatable {{"]
+    head = f"public struct {name}{suffix}: Sendable, Equatable {{"
+    lines = [f"\n/// The result type {name}{suffix}.", head]
     lines += [f"    public let {n}: {field_type(k, suffix, t)}" for n, k in fields]
     extra = name == "ChamberReduction"
     if extra:
@@ -786,7 +787,8 @@ def main(argv: list[str]) -> int:
         if old == text:
             continue
         if check:
-            sys.stderr.write(f"gen_swift: {path.relative_to(ROOT)} differs; run tools/gen_swift.py\n")
+            name = path.relative_to(ROOT)
+            sys.stderr.write(f"gen_swift: {name} differs; run tools/gen_swift.py\n")
             status = 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
