@@ -439,10 +439,10 @@ def render_functions(funcs: list[Func], plain: dict[str, str], lib: str) -> str:
     base = [f for f in funcs if f.name not in HANDLED and not f.name.endswith("_f32")]
     sections, rows = [], []
     for f in base:
-        words = plain.get(f.name)
-        if words is None:
-            message = f"docs/pages/functions.md has no plain words for {f.name}"
-            raise KeyError(message)
+        words = plain.get(
+            f.name,
+            f"Calls the C function `{PREFIX}{f.name}`. The function list has no text for it.",
+        )
         both = f.name + "_f32" in names
         call = f"`Unitary::{camel(f.name)}(...)`" + (
             f" and `Unitary::{camel(f.name)}F32(...)`" if both else ""
