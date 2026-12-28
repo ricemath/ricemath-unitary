@@ -30,7 +30,13 @@ fn given_nuget_workflow_when_read_then_it_packs_replays_and_publishes_nothing() 
     assert!(text.contains("contents: read"));
     assert!(text.contains("name: nuget-package"));
     assert!(text.contains("run: bash csharp/pack.sh target/csharp/native"));
-    for os in ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025"] {
+    for os in [
+        "ubuntu-24.04",
+        "ubuntu-24.04-arm",
+        "macos-15-intel",
+        "macos-15",
+        "windows-2025",
+    ] {
         assert!(text.contains(os), "{os}");
     }
 }
