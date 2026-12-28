@@ -10,8 +10,13 @@ PAGE = Path("kotlin/README.md")
 BEGIN = "<!-- functions-table: begin, written by tools/gen_kotlin.py -->"
 END = "<!-- functions-table: end -->"
 SCALARS = {
-    "double": "Double", "float": "Float", "int": "Int", "boolean": "Boolean",
-    "double[]": "DoubleArray", "float[]": "FloatArray", "String": "String",
+    "double": "Double",
+    "float": "Float",
+    "int": "Int",
+    "boolean": "Boolean",
+    "double[]": "DoubleArray",
+    "float[]": "FloatArray",
+    "String": "String",
 }
 METHOD = re.compile(r"^  public static (\S+) (\w+)\(([^)]*)\) \{$")
 RECORD = re.compile(r"^  public record (\w+)\(")
@@ -75,8 +80,13 @@ def parse(text: str) -> tuple[list[str], list[dict[str, object]]]:
         summary, docs = read_docs(lines, number)
         args = [a.strip().rsplit(" ", 1) for a in found.group(3).split(",") if a.strip()]
         methods.append(
-            {"ret": found.group(1), "name": found.group(2), "args": args,
-             "summary": summary, "docs": docs},
+            {
+                "ret": found.group(1),
+                "name": found.group(2),
+                "args": args,
+                "summary": summary,
+                "docs": docs,
+            },
         )
     return records, methods
 
@@ -134,9 +144,9 @@ def table_row(group: list[dict[str, object]]) -> str:
     name = str(method["name"])
     docs: dict[str, str] = method["docs"]  # type: ignore[assignment]
     args: list[list[str]] = method["args"]  # type: ignore[assignment]
-    inputs = ", ".join(
-        f"`{a[1]}: {kotlin_type(a[0])}` ({docs.get(a[1], '')})" for a in args
-    ) or "none"
+    inputs = (
+        ", ".join(f"`{a[1]}: {kotlin_type(a[0])}` ({docs.get(a[1], '')})" for a in args) or "none"
+    )
     ret = kotlin_type(str(method["ret"]))
     result = RESULT_WORDS.get(ret, f"`{ret}`")
     if any(w in name for w in ANGLE_WORDS) and "Array" in ret:
