@@ -17,25 +17,22 @@ fn cargo_version() -> String {
 }
 
 #[test]
-fn given_nuget_workflow_when_read_then_only_a_v_tag_publishes() {
+fn given_nuget_workflow_when_read_then_it_packs_replays_and_publishes_nothing() {
     let text = read(".github/workflows/nuget.yml");
     assert!(text.contains("tags: ['v*']"));
-    assert!(text.contains("environment: nuget"));
-    let publish = text.split("\n  publish:").nth(1).expect("publish job");
-    assert!(
-        publish
-            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
-    );
-    assert!(publish.contains("NUGET_API_KEY is not set"));
-    assert!(publish.contains("already on NuGet"));
-    assert_eq!(text.matches("dotnet nuget push").count(), 1);
-    assert!(
-        !publish
-            .split("environment: nuget")
-            .next()
-            .unwrap()
-            .contains("dotnet nuget push")
-    );
+    assert!(!text.contains("\n  publish:"));
+    assert!(!text.contains("environment:"));
+    assert!(!text.contains("secrets."));
+    assert!(!text.contains("NUGET_API_KEY"));
+    assert!(!text.contains("dotnet nuget push"));
+    assert!(!text.contains("id-token"));
+    assert!(!text.contains("write"));
+    assert!(text.contains("contents: read"));
+    assert!(text.contains("name: nuget-package"));
+    assert!(text.contains("run: bash csharp/pack.sh target/csharp/native"));
+    for os in ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025"] {
+        assert!(text.contains(os), "{os}");
+    }
 }
 
 #[test]
