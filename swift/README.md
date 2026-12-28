@@ -61,7 +61,12 @@ do {
 <!-- expected output of swift/Sources/RiceMathUnitaryExample/main.swift -->
 
 ```text
-PLACEHOLDER
+Weyl coordinates: 0.785398 0.000000 0.000000
+CNOT gates needed: 1
+Defect of rx(pi/2): 0.000000
+Error kind: invalidInput
+Field: theta
+Reason: must be finite
 ```
 
 ## Numbers and matrices
