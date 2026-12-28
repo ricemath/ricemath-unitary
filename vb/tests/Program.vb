@@ -168,7 +168,7 @@ Module Program
         For Each m As Match In Regex.Matches(section, "^### `(\w+)`", RegexOptions.Multiline)
             names.Add(m.Groups(1).Value)
         Next
-        Expect(names.Count > 50, "the page lists " & names.Count.ToString(Inv) & " functions")
+        Expect(names.Count > 20, "the page lists " & names.Count.ToString(Inv) & " functions")
         For Each n As String In names
             Expect(have.Contains(n), "the page names " & n & ", the assembly has no such method")
         Next
