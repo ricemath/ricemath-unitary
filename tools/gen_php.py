@@ -7,6 +7,7 @@ part of php/README.md. Use --check to compare the files with the generated text.
 import re
 import sys
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -232,8 +233,12 @@ def render_method(f: Func, doc: str) -> str:
     # The detail pointer is last in each fallible function.
     if f.params and f.params[-1].name == "detail":
         args.append("FFI::addr($detail)")
-    lines.append(f"        $status = $ffi->{PREFIX}{f.name}({', '.join(args)});")
-    lines.append("        Library::check($ffi, $status, $detail);")
+    lines.extend(
+        (
+            f"        $status = $ffi->{PREFIX}{f.name}({', '.join(args)});",
+            "        Library::check($ffi, $status, $detail);",
+        )
+    )
     reads = [o.read for _, o in plans]
     if len(plans) == 1:
         ret, expr = plans[0][1].php_type, reads[0]
@@ -373,11 +378,12 @@ final readonly class Matrix
 
 def render_results(funcs: list[Func], structs: dict[str, list[Field]]) -> str:
     """Return the text of php/src/Results.php."""
-    classes = [
-        render_struct(n, f)
+    kept = [
+        (n, f)
         for n, f in structs.items()
         if n != PREFIX + "error_detail" and not n.endswith("_f32") and not mat_dim(n)
     ]
+    classes = list(starmap(render_struct, kept))
     wide = [f for f in funcs if len(split_params(f)[1]) > 1 and not f.name.endswith("_f32")]
     multi = [render_multi(f) for f in wide]
     head = f"<?php\n// {BANNER}\ndeclare(strict_types=1);\n\nnamespace RiceMath\\Unitary;\n\n"
