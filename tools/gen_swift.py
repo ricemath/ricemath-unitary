@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import sys
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -469,7 +470,7 @@ def render_struct(name: str, *, f32: bool) -> str:
         at += field_size(k)
     lines += ["        moves = m"] if extra else []
     lines.append("    }")
-    flat = " + ".join(field_flat(n, k) for n, k in fields)
+    flat = " + ".join(starmap(field_flat, fields))
     lines += [f"    public var flat: [Double] {{ {flat} }}", "}"]
     return "\n".join(lines) + "\n"
 
