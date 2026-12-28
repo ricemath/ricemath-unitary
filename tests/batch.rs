@@ -305,15 +305,9 @@ fn stress_lanes_both_floats() {
 #[test]
 fn kernel_names_and_forced_scalar() {
     use ricemath_unitary::force_scalar_kernel;
-    #[cfg(all(target_arch = "x86_64", feature = "std"))]
-    let expected = if std::arch::is_x86_feature_detected!("avx2") {
-        "avx2"
-    } else {
-        "scalar"
-    };
     #[cfg(target_arch = "aarch64")]
     let expected = "neon";
-    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
+    #[cfg(not(target_arch = "aarch64"))]
     let expected = "scalar";
     force_scalar_kernel(false);
     assert_eq!(batch_kernel(), expected);

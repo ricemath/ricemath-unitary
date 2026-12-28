@@ -30,6 +30,8 @@ Release notes for users of `ricemath-unitary`.
 
 - New cargo feature `simd`, off by default. On x86-64 with AVX2, `kron_batch` runs an AVX2 kernel. It gives the same bits as the scalar kernel. `batch_kernel()` then returns `"avx2"`. `force_scalar_kernel` is a test hook.
 
+- The AVX2 `kron` kernel is removed because it was slower than the scalar loop in every measured row at 1000 elements. With `simd` on x86-64, `batch_kernel()` returns `"scalar"`. The public functions and the feature stay. The lint rule for `mod simd` accepts `any(x86_64, aarch64)`, `aarch64` alone or `x86_64` alone.
+
 ## 0.1.1 (2026-12-08, Rust crate)
 
 - The Rust crate `ricemath-unitary` has a page for users, with an install step and an example.
