@@ -28,6 +28,33 @@ fn without_notice_check(text: &str) -> String {
     out.concat()
 }
 
+/// Removes what the c-release workflow adds for the parts list, the build proof and the pkg-config
+/// file: four steps, two permission lines and the list in the upload line. Every other line must
+/// still match the template exactly.
+fn without_proofs(text: &str) -> String {
+    const ADDED: [&str; 4] = [
+        "      - name: Write the pkg-config file\n",
+        "      - name: Parts list\n",
+        "      - name: Build proof\n",
+        "      - name: Proof of the parts list\n",
+    ];
+    let mut out = String::new();
+    let mut skipping = false;
+    for line in text.split_inclusive('\n') {
+        if line.starts_with("      - ") {
+            skipping = ADDED.contains(&line);
+        }
+        let rights = matches!(
+            line,
+            "      id-token: write\n" | "      attestations: write\n"
+        );
+        if !skipping && !rights {
+            out.push_str(&line.replace(" dist/ricemath-unitary-capi.cdx.json", ""));
+        }
+    }
+    out
+}
+
 /// Removes the `cp` lines that stage LICENSE-MIT, LICENSE-APACHE and NOTICE in the wheels workflow,
 /// which the pinned wheels template does not have.
 fn without_licence_copies(text: &str) -> String {
@@ -53,7 +80,7 @@ fn given_pinned_templates_when_adapted_then_release_workflows_match() {
     let expected = for_unitary(&template).replace("  LIB_REPLAY_EXAMPLE: catalog_results\n", "");
     assert_eq!(read(".github/workflows/release-ci.yml"), expected);
     assert_eq!(
-        without_notice_check(&read(".github/workflows/c-release.yml")),
+        without_notice_check(&without_proofs(&read(".github/workflows/c-release.yml"))),
         for_unitary(&read("docs/sources/ci-template/c-release.yml"))
             .replace("catalog_results", "fixture_results")
     );

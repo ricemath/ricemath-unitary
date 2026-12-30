@@ -1,0 +1,1 @@
+- Release: the crate file and the C archives of a release have a parts list (SBOM, CycloneDX) and a build proof; the C archives hold a pkg-config file; `wheels.yml` has the job `publish` for tags `py-v*`.

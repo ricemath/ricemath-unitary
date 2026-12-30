@@ -277,8 +277,8 @@ function checkRelease(workflow) {
   assert.match(publish, /id: exists/);
   assert.match(publish, /https:\/\/index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
   const actions = [...workflow.matchAll(/uses: (.*)/g)].map((match) => match[1]);
-  assert.equal(actions.length, 5);
-  for (const action of actions) assert.match(action, /^[a-z-]+\/[a-z-]+@[0-9a-f]{40} # (v[0-9.]+|stable)$/);
+  assert.equal(actions.length, 8);
+  for (const action of actions) assert.match(action, /^[a-z0-9-]+\/[a-z0-9-]+@[0-9a-f]{40} # (v[0-9.]+|stable)$/);
 }
 
 const RELEASE = () => readFileSync(resolve(".github/workflows/release.yml"), "utf8");
