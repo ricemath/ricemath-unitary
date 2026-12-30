@@ -33,7 +33,8 @@ fn lib_names(text: &str) -> Vec<(String, bool)> {
         let starts = b[i..i + 4] == ['L', 'I', 'B', '_'] && (i == 0 || !is_word(b[i - 1]));
         if starts {
             let mut j = i;
-            while j < b.len() && (b[j].is_ascii_uppercase() || b[j] == '_' || b[j].is_ascii_digit()) {
+            while j < b.len() && (b[j].is_ascii_uppercase() || b[j] == '_' || b[j].is_ascii_digit())
+            {
                 j += 1;
             }
             v.push((b[i..j].iter().collect(), b.get(j) == Some(&':')));
@@ -103,13 +104,16 @@ fn first_call(job: &str, cmd: &str) -> Option<usize> {
 }
 
 fn line_of(job: &str, pred: impl Fn(&str) -> bool) -> Option<usize> {
-    job.lines().position(|l| !l.trim().starts_with('#') && pred(l))
+    job.lines()
+        .position(|l| !l.trim().starts_with('#') && pred(l))
 }
 
 fn check_job(job: &str) -> Vec<String> {
     let mut bad = Vec::new();
     if let Some(c) = first_call(job, "cpanm") {
-        let apt = line_of(job, |l| l.contains("apt-get install") && l.contains("cpanminus"));
+        let apt = line_of(job, |l| {
+            l.contains("apt-get install") && l.contains("cpanminus")
+        });
         let env = line_of(job, |l| l.contains("PERL5LIB=") && l.contains("GITHUB_ENV"));
         if !(apt.is_some_and(|a| a < c) && env.is_some_and(|e| e < c)) {
             bad.push("cpanm is called but not installed with PERL5LIB in an earlier step".into());
@@ -121,7 +125,10 @@ fn check_job(job: &str) -> Vec<String> {
             bad.push("pytest is called but not installed earlier".into());
         }
     }
-    let java = ["javac", "java", "mvn"].iter().filter_map(|c| first_call(job, c)).min();
+    let java = ["javac", "java", "mvn"]
+        .iter()
+        .filter_map(|c| first_call(job, c))
+        .min();
     if let Some(c) = java {
         let setup = line_of(job, |l| l.contains("actions/setup-java@"));
         if !setup.is_some_and(|s| s < c) {
@@ -172,8 +179,13 @@ fn job_check_finds_missing_installs() {
 
 fn step_run(text: &str, step: &str) -> String {
     let lines: Vec<&str> = text.lines().collect();
-    let at = lines.iter().position(|l| l.contains(step)).expect("step present");
-    let run = (at..lines.len()).find(|&i| lines[i].trim() == "run: |").expect("run block");
+    let at = lines
+        .iter()
+        .position(|l| l.contains(step))
+        .expect("step present");
+    let run = (at..lines.len())
+        .find(|&i| lines[i].trim() == "run: |")
+        .expect("run block");
     let indent = lines[run + 1].len() - lines[run + 1].trim_start().len();
     let mut out = String::new();
     for l in &lines[run + 1..] {
@@ -187,7 +199,11 @@ fn step_run(text: &str, step: &str) -> String {
 }
 
 fn run_tag_check(script: &str, tag: &str, tarball: &str) -> bool {
-    let dir = std::env::temp_dir().join(format!("wf_check_{}_{}", std::process::id(), tag.replace('/', "_")));
+    let dir = std::env::temp_dir().join(format!(
+        "wf_check_{}_{}",
+        std::process::id(),
+        tag.replace('/', "_")
+    ));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("dist")).expect("mkdir");
     std::fs::write(dir.join("dist").join(tarball), "").expect("tarball");
@@ -208,15 +224,36 @@ fn run_tag_check(script: &str, tag: &str, tarball: &str) -> bool {
 #[test]
 fn cpan_tag_check_accepts_matching_tags_and_rejects_others() {
     let Some(all) = workflows() else { return };
-    if std::process::Command::new("bash").arg("-c").arg("true").output().is_err() {
+    if std::process::Command::new("bash")
+        .arg("-c")
+        .arg("true")
+        .output()
+        .is_err()
+    {
         println!("no bash here; test skipped");
         return;
     }
-    let text = &all.iter().find(|(n, _)| n == "cpan.yml").expect("cpan.yml").1;
+    let text = &all
+        .iter()
+        .find(|(n, _)| n == "cpan.yml")
+        .expect("cpan.yml")
+        .1;
     let script = step_run(text, "check the tag version against the tarball");
-    for tarball in ["Math-RiceMath-Unitary-v0.2.0.tar.gz", "Math-RiceMath-Unitary-0.2.0.tar.gz"] {
-        assert!(run_tag_check(&script, "v0.2.0", tarball), "v0.2.0 {tarball}");
-        assert!(run_tag_check(&script, "perl-v0.2.0", tarball), "perl-v0.2.0 {tarball}");
-        assert!(!run_tag_check(&script, "v0.2.1", tarball), "v0.2.1 {tarball}");
+    for tarball in [
+        "Math-RiceMath-Unitary-v0.2.0.tar.gz",
+        "Math-RiceMath-Unitary-0.2.0.tar.gz",
+    ] {
+        assert!(
+            run_tag_check(&script, "v0.2.0", tarball),
+            "v0.2.0 {tarball}"
+        );
+        assert!(
+            run_tag_check(&script, "perl-v0.2.0", tarball),
+            "perl-v0.2.0 {tarball}"
+        );
+        assert!(
+            !run_tag_check(&script, "v0.2.1", tarball),
+            "v0.2.1 {tarball}"
+        );
     }
 }
