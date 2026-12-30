@@ -2,6 +2,7 @@
 
 use ricemath_unitary::distance::diamond_distance_one_qubit;
 use ricemath_unitary::euler_zxz::zxz_angles;
+use ricemath_unitary::invariants::{entangling_power, entangling_power_from_weyl};
 use ricemath_unitary::kak::kak_decompose;
 use ricemath_unitary::local::operator_entanglement;
 use ricemath_unitary::*;
@@ -64,16 +65,8 @@ fn complex_numbers_obey_the_field_laws() {
         close("abs", z.abs() * z.abs(), z.norm_sqr(), TOLERANCE);
         close("abs of cis", Complex::cis(a).abs(), 1.0, TOLERANCE);
         close("product", (z * w).abs(), z.abs() * w.abs(), TOLERANCE);
-        close(
-            "mul_i",
-            z.mul_i().arg() - z.arg(),
-            if z.mul_i().arg() > z.arg() {
-                PI / 2.0
-            } else {
-                PI / 2.0 - 2.0 * PI
-            },
-            1e-10,
-        );
+        close("mul_i re", z.mul_i().re, -b, TOLERANCE);
+        close("mul_i im", z.mul_i().im, a, TOLERANCE);
     });
 }
 
@@ -105,13 +98,8 @@ fn gates_are_unitary_and_the_rotations_compose() {
         let a = rz(t).unwrap();
         let b = rz(-t).unwrap();
         let o = trace_overlap(2, &flat(&a), &flat(&b)).unwrap();
-        close(
-            "overlap re",
-            o.re,
-            2.0 * (2.0 * t).cos().min(1.0).max(-1.0) * 0.0
-                + 2.0 * (t).cos().mul_add(t.cos(), -(t.sin() * t.sin())),
-            1e-10,
-        );
+        close("overlap re", o.re, 2.0 * t.cos(), TOLERANCE);
+        close("overlap im", o.im, 0.0, TOLERANCE);
     });
 }
 
@@ -205,7 +193,7 @@ fn the_weyl_coordinates_round_trip_through_the_canonical_gate() {
         close(
             "entangling power",
             entangling_power(&g).unwrap(),
-            invariants::entangling_power_from_weyl(c).unwrap(),
+            entangling_power_from_weyl(c).unwrap(),
             1e-10,
         );
         let k = kak_decompose(&g).unwrap();
@@ -241,24 +229,17 @@ fn local_gates_have_no_entanglement_and_the_magic_basis_round_trips() {
             }
             let f = kron_factor(&g).unwrap();
             let h = kron(&f.a, &f.b).unwrap();
-            close(
-                "kron_factor",
-                frobenius_distance(4, &flat(&g), &flat(&h))
-                    .map_or(1.0, |x| x.min(2.0))
-                    .min(f64::MAX)
-                    * 0.0
-                    + phase_invariant_distance(4, &flat(&g), &flat(&h)).unwrap(),
-                0.0,
-                1e-9,
-            );
+            let gap = phase_invariant_distance(4, &flat(&g), &flat(&h)).unwrap();
+            close("kron_factor", gap, 0.0, 1e-9);
         },
     );
 }
 
 #[test]
 fn the_chamber_reduction_is_ordered() {
-    law(23, [ANGLE, ANGLE, ANGLE, ANGLE], |[a, b, c, d]| {
-        let r = weyl_chamber([a, b, c, d]).unwrap();
+    law(23, [ANGLE, ANGLE, ANGLE], |[a, b, c]| {
+        // The four phases of a determinant-one matrix add up to zero.
+        let r = weyl_chamber([a, b, c, -(a + b + c)]).unwrap();
         let tiny = 1e-9;
         assert!(r.c[0] <= PI / 4.0 + tiny, "c0 {:?}", r.c);
         assert!(r.c[0] + tiny >= r.c[1], "order {:?}", r.c);
