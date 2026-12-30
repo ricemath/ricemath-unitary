@@ -121,7 +121,7 @@ fn check_job(job: &str) -> Vec<String> {
     }
     if let Some(c) = first_call(job, "pytest") {
         let ins = line_of(job, |l| l.contains("pip install") && l.contains(" pytest"));
-        if !ins.is_some_and(|i| i <= c) {
+        if ins.is_none_or(|i| i > c) {
             bad.push("pytest is called but not installed earlier".into());
         }
     }
@@ -131,7 +131,7 @@ fn check_job(job: &str) -> Vec<String> {
         .min();
     if let Some(c) = java {
         let setup = line_of(job, |l| l.contains("actions/setup-java@"));
-        if !setup.is_some_and(|s| s < c) {
+        if setup.is_none_or(|s| s >= c) {
             bad.push("java is used without an earlier setup-java step".into());
         }
     }
@@ -172,9 +172,18 @@ fn programs_are_installed_in_the_job_that_calls_them() {
 
 #[test]
 fn job_check_finds_missing_installs() {
-    assert!(!check_job("    steps:\n      - run: cpanm --notest X\n").is_empty());
-    assert!(!check_job("    steps:\n      - run: javac a.java\n").is_empty());
-    assert!(!check_job("    steps:\n      - run: python -m pytest -q\n").is_empty());
+    assert_eq!(
+        check_job("    steps:\n      - run: cpanm --notest X\n").len(),
+        1
+    );
+    assert_eq!(
+        check_job("    steps:\n      - run: javac a.java\n").len(),
+        1
+    );
+    assert_eq!(
+        check_job("    steps:\n      - run: python -m pytest -q\n").len(),
+        1
+    );
 }
 
 fn step_run(text: &str, step: &str) -> String {
