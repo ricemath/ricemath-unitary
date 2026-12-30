@@ -4,6 +4,7 @@ Release notes for users of `ricemath-unitary`.
 
 ## Unreleased
 
+<!-- parts -->
 - CI: the GitHub check runs with corrected tool versions.
 
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page each that says the package is in preparation and names the page to use now.
