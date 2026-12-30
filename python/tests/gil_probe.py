@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+# Copyright 2026 Kevin J. Rice
+"""Print the state of the GIL before and after the import of the package, in a fresh process."""
+
+import sys
+
+
+def gil_enabled() -> bool:
+    """Return True when the interpreter runs with a global lock."""
+    check = getattr(sys, "_is_gil_enabled", None)
+    return True if check is None else bool(check())
+
+
+def same_or_free(before: bool, after: bool, free_threaded: bool) -> bool:
+    """Return True when the import did not switch the lock on, and a free build has no lock."""
+    if free_threaded:
+        return not before and not after
+    return before == after
+
+
+def main() -> None:
+    """Print `before after` as two words, each `True` or `False`."""
+    before = gil_enabled()
+    import pyrmathunitary  # noqa: F401, PLC0415
+
+    print(before, gil_enabled())
+
+
+if __name__ == "__main__":
+    main()
