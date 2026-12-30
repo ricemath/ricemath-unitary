@@ -1,5 +1,5 @@
-// Runs the self-test of tools/gate_scope.py, which checks the rules of the review gate against
-// tools/gate.sh. The crate package has no tools/ folder, so the test passes with a message then.
+//! Runs the self-test of `tools/gate_scope.py`, which checks the rules of the review gate against
+//! `tools/gate.sh`. The crate package has no tools/ folder, so the test passes with a message then.
 use std::path::Path;
 use std::process::Command;
 
