@@ -62,3 +62,7 @@ First release of `pyrmathunitary` on PyPI. It uses only the standard library and
 ## JavaScript package 0.1.1 (2026-12-12)
 
 First release of `@ricemath/unitary` on npm. It runs the WebAssembly build and gives the same results as the Rust crate.
+
+## Unreleased
+
+- Review runs (SKYBUILD_REVIEW_BASE set) leave out the gate steps of the languages that the change does not touch; the merge gate runs every step.
