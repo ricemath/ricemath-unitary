@@ -36,7 +36,7 @@
 //! fail it.
 
 use crate::complex::Complex;
-use crate::error::{Error, check_dim, check_slice_unitary, check_unitary, invalid};
+use crate::error::{Error, check_dim, check_slice_unitary, check_unitary, invalid, no_nan};
 use crate::float::Float;
 use crate::linalg::{at, put, sat};
 use crate::types::Mat2;
@@ -169,7 +169,7 @@ pub fn phase_invariant_distance<T: Float>(
     for k in 0..d * d {
         sum = sum + (sat(u, k) - w * sat(v, k)).norm_sqr();
     }
-    Ok(sum.sqrt())
+    no_nan(sum.sqrt())
 }
 
 /// The diamond-norm distance of two unitary channels from the eigenphases of `W = U^dagger V`.

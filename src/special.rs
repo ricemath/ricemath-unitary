@@ -11,7 +11,7 @@
 //! `t2 = -a - b - c`, `t3 = -a + b + c`.
 
 use crate::complex::Complex;
-use crate::error::{Error, check_entries, check_unitary};
+use crate::error::{Error, check_entries, check_unitary, no_nan_matrix};
 use crate::float::Float;
 use crate::linalg::{det4, from_magic, polish, to_magic};
 use crate::types::Mat4;
@@ -133,7 +133,7 @@ pub fn special_unitary<T: Float>(u: &Mat4<T>) -> Result<(Mat4<T>, T), Error> {
 /// - Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
     check_entries("u", u)?;
-    Ok(to_magic(u))
+    no_nan_matrix(to_magic(u))
 }
 
 /// Takes a gate that is written in the magic basis and gives it back in the usual basis. You
@@ -181,7 +181,7 @@ pub fn magic_basis<T: Float>(u: &Mat4<T>) -> Result<Mat4<T>, Error> {
 /// - Zhang, J.; Vala, J.; Whaley, K. B.; Sastry, S. (2003), Geometric theory of nonlocal two-qubit operations; see-also; not read.
 pub fn from_magic_basis<T: Float>(y: &Mat4<T>) -> Result<Mat4<T>, Error> {
     check_entries("y", y)?;
-    Ok(from_magic(y))
+    no_nan_matrix(from_magic(y))
 }
 
 #[cfg(test)]
