@@ -1,0 +1,1 @@
+- Release workflows: `cpan.yml` installs `cpanm` with PERL5LIB and PATH before each call, and the tag check strips the v from both sides; `maven.yml` uses `actions/setup-java` (temurin 25) in the jar and publish jobs. The other release workflows (`release.yml`, `npm.yml`, `wheels.yml`, `nuget.yml`) were read: no fault of these kinds was found. New test `tests/workflows_check.rs`.
