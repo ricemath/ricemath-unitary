@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, in a fresh process."""
 
@@ -11,8 +10,9 @@ def gil_enabled() -> bool:
     return True if check is None else bool(check())
 
 
-def same_or_free(before: bool, after: bool, free_threaded: bool) -> bool:
+def same_or_free(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
     """Return True when the import did not switch the lock on, and a free build has no lock."""
+    before, after = pair
     if free_threaded:
         return not before and not after
     return before == after
