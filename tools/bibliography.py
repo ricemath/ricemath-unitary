@@ -19,8 +19,6 @@ READ_WORDS = {"direct": "read directly", "via": "read through another work",
 FN_RE = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(?!.*\bfor\b)(\w+)")
 MARK = "/// # References"
-# The README uses absolute links.
-README_BASE = "https://github.com/ricemath/ricemath-unitary/blob/main/"
 
 
 def public_files(root: Path) -> list[Path]:
@@ -335,41 +333,11 @@ def sources_line(e: dict, works: dict) -> str:
     return base + f". Method: {e['method']}."
 
 
-def counts(funcs: dict, names: set[str]) -> tuple[int, int]:
-    """Return (complete, total)."""
-    return sum(is_complete(funcs, n) for n in names), len(names)
-
-
-def readme_line(funcs: dict, works: dict, names: set[str]) -> str:
-    """Return the README line."""
-    done, total = counts(funcs, names)
-    return (f"<!-- bib --> Sources: {done} of {total} public functions have a complete source and"
-            f" method; the others are listed in docs/missing-citations.txt."
-            f" See [the bibliography]({README_BASE}docs/pages/bibliography.md)"
-            f" ({len(works)} works).")
-
-
-def readme_text(root: Path, line: str) -> str:
-    """Return README.md with the bibliography line."""
-    text = (root / "README.md").read_text(encoding="utf-8").split("\n")
-    for n, x in enumerate(text):
-        if x.startswith("<!-- bib -->"):
-            del text[n:n + (2 if text[n + 1:n + 2] == [""] else 1)]
-            break
-    k = next((n for n, x in enumerate(text) if x.startswith("# ")), -1)
-    text[k + 1:k + 1] = ["", line]
-    if text[k + 3:k + 4] != [""]:
-        text.insert(k + 3, "")
-    return "\n".join(text)
-
-
 def generated(root: Path, works: dict, funcs: dict, fns: dict) -> dict[Path, str]:
     """Return each generated file with its text."""
-    names = set(fns)
     bib = "\n".join(work_bib(k, works[k]) for k in sorted(works))
     out = {root / "docs/bibliography/works.bib": bib,
-           root / "docs/pages/bibliography.md": bib_page(works, funcs) + "\n",
-           root / "README.md": readme_text(root, readme_line(funcs, works, names))}
+           root / "docs/pages/bibliography.md": bib_page(works, funcs) + "\n"}
     fp = functions_page(root, funcs, works)
     if fp is not None:
         out[root / "docs/pages/functions.md"] = fp
@@ -420,6 +388,9 @@ def run_check(root: Path) -> list[str]:
     if errors:
         return errors  # the register is wrong: the generated files cannot be compared yet
     for path, text in generated(root, works, funcs, fns).items():
+        if path.name in {"works.bib", "bibliography.md"}:
+            path.write_text(text, encoding="utf-8")  # not in git: --check writes, not compares
+            continue
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
             errors.append(f"{path.relative_to(root)}: differs from the generated text; run"
                           f" python3 -I tools/bibliography.py --write")
