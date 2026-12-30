@@ -74,10 +74,34 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     }
 }
 
+/// Runs each sweep; the first fault of each function is reported, all together.
 macro_rules! sweeps {
-    ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
-        $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
-    };
+    ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {{
+        let mut faults: Vec<String> = Vec::new();
+        $(
+            let outcome = catch_unwind(AssertUnwindSafe(|| {
+                sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);
+            }));
+            if let Err(why) = outcome {
+                let why = why.downcast_ref::<String>().cloned().unwrap_or_default();
+                faults.push(why.chars().take(300).collect());
+            }
+        )+
+        assert!(faults.is_empty(), "{}", faults.join("\n"));
+    }};
+}
+
+/// An element of a batch that failed makes the batch an error, as a caller sees it.
+fn settled<R: Copy, const N: usize, E: Debug>(
+    done: Result<(), BatchError>,
+    out: [Result<R, E>; N],
+) -> Result<[R; N], String> {
+    done.map_err(|e| format!("{e:?}"))?;
+    let mut values = Vec::new();
+    for item in out {
+        values.push(item.map_err(|e| format!("{e:?}"))?);
+    }
+    values.try_into().map_err(|_| "length".to_string())
 }
 
 fn c(re: f64, im: f64) -> Complex<f64> {
@@ -192,15 +216,15 @@ fn batches() {
     sweeps! {
         frobenius_distance_batch(a = 1.0, b = 0.0, e = 1.0, f = 0.0) => {
             let mut out = [Ok(0.0); 1];
-            frobenius_distance_batch(2, &flat(&m2(a, b, 1.0, 0.0, 0.0, 0.0)), &flat(&m2(1.0, 0.0, e, f, 0.0, 0.0)), &mut out).map(|()| out)
+            settled(frobenius_distance_batch(2, &flat(&m2(a, b, 1.0, 0.0, 0.0, 0.0)), &flat(&m2(1.0, 0.0, e, f, 0.0, 0.0)), &mut out), out)
         };
         trace_overlap_batch(a = 1.0, b = 0.0, e = 1.0, f = 0.0) => {
             let mut out = [Ok(c(0.0, 0.0)); 1];
-            trace_overlap_batch(2, &flat(&m2(a, b, 1.0, 0.0, 0.0, 0.0)), &flat(&m2(1.0, 0.0, e, f, 0.0, 0.0)), &mut out).map(|()| out)
+            settled(trace_overlap_batch(2, &flat(&m2(a, b, 1.0, 0.0, 0.0, 0.0)), &flat(&m2(1.0, 0.0, e, f, 0.0, 0.0)), &mut out), out)
         };
         kron_batch(a = 1.0, b = 0.0, e = 1.0, f = 0.0) => {
             let mut out = [Ok(m4(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)); 1];
-            kron_batch(&[m2(a, b, 1.0, 0.0, 0.0, 0.0)], &[m2(1.0, 0.0, e, f, 0.0, 0.0)], &mut out).map(|()| out)
+            settled(kron_batch(&[m2(a, b, 1.0, 0.0, 0.0, 0.0)], &[m2(1.0, 0.0, e, f, 0.0, 0.0)], &mut out), out)
         };
     }
 }
