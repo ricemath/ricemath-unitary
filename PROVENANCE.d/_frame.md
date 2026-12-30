@@ -11,6 +11,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Tucci (2005), Vatan and Williams (2004), Zhang, Vala, Sastry and Whaley (2003), Makhlin (2002), Nielsen (2002) | as published | papers (cite) | text | the KAK decomposition, the magic basis, the Weyl chamber, the local invariants, the average gate fidelity; not read for the seed (`read: none`) | none |
 | Higham, N. J., Functions of Matrices; Cardoso and Souloumiac (1996) | as published | book and paper (cite) | text | the Newton-Schulz polar iteration, joint Jacobi diagonalization; not read for the seed (`read: none`) | none |
 | Qiskit, Cirq, toqito | not installed | Apache-2.0, Apache-2.0, MIT | nothing | named by the plan as comparison packages; not installed, not read, not called | none |
+<!-- parts -->
 
 The Rust code is written new from the mathematical definitions. The method details (the unitarity rule
 `2^-10`, the Newton-Schulz polish, the joint Jacobi rotation and its stop rule, the chamber steps and the

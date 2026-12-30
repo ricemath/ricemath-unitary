@@ -153,13 +153,14 @@ def test_direct_ref_with_locator_is_complete() -> None:
     assert errors_of(funcs=good, gaps="", first="") == ""
 
 
-def test_generated_file_that_differs_fails() -> None:
-    """Given a generated file that was changed by hand, the check fails."""
+def test_generated_files_not_in_git_are_written_not_compared() -> None:
+    """Given a changed works.bib, the check passes and writes the file again."""
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         make(root)
         (root / "docs/bibliography/works.bib").write_text("changed\n")
-        assert "works.bib: differs from the generated text" in "\n".join(bib.run_check(root))
+        assert "works.bib" not in "\n".join(bib.run_check(root))
+        assert (root / "docs/bibliography/works.bib").read_text() != "changed\n"
 
 
 def test_spec_read_may_not_say_more_than_register() -> None:
