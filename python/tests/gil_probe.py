@@ -1,6 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, in a fresh process."""
 
+import importlib
 import sys
 
 
@@ -21,7 +22,7 @@ def same_or_free(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 def main() -> None:
     """Print `before after` as two words, each `True` or `False`."""
     before = gil_enabled()
-    import pyrmathunitary  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathunitary")
 
     print(before, gil_enabled())
 
