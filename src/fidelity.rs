@@ -38,7 +38,7 @@
 //! directly loses all digits (the fixture case `near` has a tolerance relative to the value).
 
 use crate::complex::Complex;
-use crate::error::Error;
+use crate::error::{Error, no_nan};
 use crate::float::Float;
 use crate::linalg::{at, put, sat};
 use crate::types::MAX_DIM;
@@ -416,9 +416,9 @@ pub fn average_gate_infidelity<T: Float>(
     // Only near equality needs compensated residuals. The phase corrections
     // omit terms quadratic in their rounding-sized errors.
     if sum <= n * T::EPSILON.sqrt() && a > T::ZERO {
-        return Ok(near_infidelity(d, u, v, w, a));
+        return no_nan(near_infidelity(d, u, v, w, a));
     }
-    Ok(((sum * T::HALF) * (n + a)) / (n * (n + T::ONE)))
+    no_nan(((sum * T::HALF) * (n + a)) / (n * (n + T::ONE)))
 }
 
 #[cfg(test)]

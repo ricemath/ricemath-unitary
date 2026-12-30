@@ -40,7 +40,7 @@
 //! For `u = canonical_gate(c0, c1, c2)` both functions give the same values (route P).
 
 use crate::complex::Complex;
-use crate::error::{Error, check_finite, check_unitary};
+use crate::error::{Error, check_finite, check_unitary, no_nan};
 use crate::float::Float;
 use crate::linalg::{at, det4, put, to_magic};
 use crate::types::Mat4;
@@ -189,7 +189,7 @@ pub fn makhlin_from_weyl<T: Float>(c: [T; 3]) -> Result<[T; 3], Error> {
     let s = s1 * s1;
     let g1 = s.scale(T::from_f64(1.0 / 16.0));
     let g2 = (s - s2).re * T::from_f64(1.0 / 4.0);
-    Ok([g1.re, g1.im, g2])
+    Ok([no_nan(g1.re)?, no_nan(g1.im)?, no_nan(g2)?])
 }
 
 /// Returns the entangling power from finite Weyl coordinates, without cancellation near zero.
@@ -231,7 +231,7 @@ pub fn entangling_power_from_weyl<T: Float>(c: [T; 3]) -> Result<T, Error> {
         let s = (T::TWO * x).sin();
         s * s
     });
-    Ok(T::from_f64(2.0 / 9.0) * ((a + b + d) - (a * b + b * d + d * a)))
+    no_nan(T::from_f64(2.0 / 9.0) * ((a + b + d) - (a * b + b * d + d * a)))
 }
 
 /// Returns `(2/9)(1 - |G1|)` from the Makhlin invariants of the supplied entries.

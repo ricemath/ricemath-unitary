@@ -267,10 +267,10 @@ fn extended() -> Result<()> {
             .enumerate()
             .filter(|(_, l)| !l.starts_with('#'));
         let columns: Vec<_> = lines.next().ok_or("header")?.1.split('\t').collect();
-        let fc = columns
-            .iter()
-            .position(|s| *s == "function")
-            .ok_or("function")?;
+        // A file with no `function` column (the pins of tests/plain_api.rs) has no fixture rows.
+        let Some(fc) = columns.iter().position(|s| *s == "function") else {
+            continue;
+        };
         let ac = columns.iter().position(|s| *s == "args").ok_or("args")?;
         for (line, row) in lines {
             let row: Vec<_> = row.split('\t').collect();

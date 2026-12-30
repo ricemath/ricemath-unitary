@@ -1,0 +1,19 @@
+# function	reason: the functions that have no rows in docs/validation-report.json
+abs	a method of Complex with no reference rows; pinned in tests/plain_api.rs and checked in tests/properties.rs
+arg	a method of Complex with no reference rows; pinned in tests/plain_api.rs
+cis	a method of Complex with no reference rows; pinned in tests/plain_api.rs and checked in tests/properties.rs
+conj	a method of Complex with no reference rows; pinned in tests/plain_api.rs
+is_finite	gives a bool; pinned in tests/plain_api.rs
+mul_i	a method of Complex with no reference rows; checked in tests/properties.rs
+new	a constructor of Complex that stores two numbers; pinned in tests/plain_api.rs
+norm_sqr	a method of Complex with no reference rows; checked in tests/properties.rs
+one	a constant of Complex with no argument; pinned in tests/plain_api.rs
+real	a constructor of Complex that stores one number; pinned in tests/plain_api.rs
+scale	a method of Complex with no reference rows; pinned in tests/plain_api.rs
+zero	a constant of Complex with no argument; pinned in tests/plain_api.rs
+batch_kernel	gives a text that names the kernel in use, and it differs by processor
+force_scalar_kernel	a switch for the kernel; it has no result
+version	gives a text; the C function only, the Rust form is the constant VERSION
+error_kind	gives an error code of the C interface only
+error_kind_name	gives a text; the C interface only
+cphase	the oracle has no reference rows for it; the entries are exact cos and sin of one angle, pinned in tests/plain_api.rs

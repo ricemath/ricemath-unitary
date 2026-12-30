@@ -13,7 +13,7 @@
 //! formulas of each function doc.
 
 use crate::complex::Complex;
-use crate::error::{Error, check_entries, check_finite, check_unitary};
+use crate::error::{Error, check_entries, check_finite, check_unitary, no_nan_matrix};
 use crate::float::Float;
 use crate::linalg::{at, put};
 use crate::types::{Mat2, Mat4};
@@ -230,7 +230,7 @@ pub fn u3<T: Float>(theta: T, phi: T, lambda: T) -> Result<Mat2<T>, Error> {
     check_finite("phi", phi)?;
     check_finite("lambda", lambda)?;
     let (c, s) = half(theta);
-    Ok([
+    no_nan_matrix([
         [Complex::real(c), -Complex::cis(lambda).scale(s)],
         [
             Complex::cis(phi).scale(s),
@@ -304,7 +304,7 @@ pub fn canonical_gate<T: Float>(a: T, b: T, c: T) -> Result<Mat4<T>, Error> {
     put(&mut m, 2, 2, inner);
     put(&mut m, 1, 2, inner_x);
     put(&mut m, 2, 1, inner_x);
-    Ok(m)
+    no_nan_matrix(m)
 }
 
 /// Puts two one-qubit gates side by side and gives one two-qubit gate. You need it when two

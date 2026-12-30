@@ -69,6 +69,26 @@ pub(crate) fn check_finite<T: Float>(name: &'static str, x: T) -> Result<(), Err
     }
 }
 
+/// Gives the error [`Error::NoValue`] when a result is NaN: an overflow in the work, not a number.
+pub(crate) fn no_nan<T: Float>(x: T) -> Result<T, Error> {
+    if x.is_nan() {
+        Err(no_value("the result overflows"))
+    } else {
+        Ok(x)
+    }
+}
+
+/// Gives the error [`Error::NoValue`] when an entry of the result is NaN.
+pub(crate) fn no_nan_matrix<T: Float, const N: usize, const M: usize>(
+    m: [[Complex<T>; N]; M],
+) -> Result<[[Complex<T>; N]; M], Error> {
+    if m.iter().flatten().any(|z| z.re.is_nan() || z.im.is_nan()) {
+        Err(no_value("the result overflows"))
+    } else {
+        Ok(m)
+    }
+}
+
 /// Checks that every entry of an `N x N` matrix is finite.
 pub(crate) fn check_entries<T: Float, const N: usize>(
     name: &'static str,
