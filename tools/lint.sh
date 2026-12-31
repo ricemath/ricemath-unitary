@@ -4,10 +4,11 @@
 # A missing tool is an error. The gate runs it with --all.
 set -u
 cd "$(dirname "$0")/.." || exit 1
-for place in "$HOME/.local/bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin"; do
+for place in "$HOME/.local/bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin" "$HOME/.local/go/bin" "$HOME/go/bin"; do
     PATH="$PATH:$place"
 done
-export PATH LC_ALL=C.UTF-8
+PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH PERL5LIB LC_ALL=C.UTF-8
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
