@@ -103,6 +103,7 @@ name = "pyrmathunitary-pyo3"
 version = "0.1.2"
 dependencies = [
  "pyo3",
+ "ricemath-core",
  "ricemath-unitary",
  "ricemath-unitary-capi",
 ]
