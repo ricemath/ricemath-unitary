@@ -537,19 +537,27 @@ assert len(archives) == 1, archives
 names = tarfile.open(archives[0]).getnames()
 tails = {n.split("/", 1)[1] for n in names if "/" in n}
 required = ["Cargo.lock", "python/pyo3/Cargo.lock", "src/lib.rs",
-            "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs"]
+            "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+            "vendor/generated/num-core/Cargo.toml", "vendor/generated/num-core/src/lib.rs"]
 missing = [r for r in required if r not in tails]
 licences = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+# Each crate keeps its own notices; a licence in another directory cannot replace one.
+licence_paths = licences + [f"vendor/generated/num-core/{name}" for name in licences]
+archive_paths = [n.split("/", 1)[1] for n in names if "/" in n]
 wrong_licence_counts = {
-    name: sum(path.rsplit("/", 1)[-1] == name for path in names)
-    for name in licences
+    path: archive_paths.count(path)
+    for path in licence_paths
+    if archive_paths.count(path) != 1
 }
-missing_licences = [name for name in licences if wrong_licence_counts[name] != 1]
+unexpected_licences = [
+    path for path in archive_paths
+    if path.rsplit("/", 1)[-1] in licences and path not in licence_paths
+]
 missing_restored = [name for name in licences if not pathlib.Path("python", name).is_file()]
 banned = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
-if missing or missing_licences or missing_restored or banned:
+if missing or wrong_licence_counts or unexpected_licences or missing_restored or banned:
     sys.exit(f"gate: ERROR: source package: missing {missing}, licence counts {wrong_licence_counts}, "
-             f"not restored {missing_restored}, built files {banned}")
+             f"unexpected licences {unexpected_licences}, not restored {missing_restored}, built files {banned}")
 PYSDIST
 bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 step "Python: pyo3 package checks with the feature free-threaded (normal Python)"

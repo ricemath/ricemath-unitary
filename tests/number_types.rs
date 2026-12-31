@@ -17,11 +17,3 @@ fn pair_one_third_equals_fraction_one_third() {
     assert_eq!((1_i64, 3_i64).to_fraction(), third);
     assert_eq!(third.and_then(ExactNumber::to_f64), Some(1.0 / 3.0));
 }
-
-#[test]
-fn source_package_checks_licences_by_crate() {
-    // Given a source package with a vendored crate, when licences are checked,
-    // then each crate keeps its own licences and unintended duplicates are refused.
-    let gate = include_str!("../tools/gate.sh");
-    assert!(gate.contains("python3 -I tools/python/check_sdist.py target/sdist-out"));
-}
