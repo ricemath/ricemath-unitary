@@ -1267,9 +1267,11 @@ fn mutant_documents_state_measured_result_or_reason() {
 
 /// The downstream manifest. The path goes in a TOML literal string (single quotes),
 /// so backslashes in a Windows path are not read as escapes.
+/// Cargo reads patches only from the workspace root, so each downstream crate
+/// must select the same checked number crate as this repository.
 fn downstream_manifest(name: &str, root: &str) -> String {
     format!(
-        "[package]\nname = \"{name}\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\nricemath-unitary = {{ path = '{root}' }}\n\n[workspace]\n"
+        "[package]\nname = \"{name}\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\nricemath-unitary = {{ path = '{root}' }}\n\n[patch.crates-io]\nricemath-core = {{ path = '{root}/vendor/generated/num-core' }}\n\n[workspace]\n"
     )
 }
 
