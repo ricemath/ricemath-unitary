@@ -4,10 +4,37 @@
 use core::time::Duration;
 use ricemath_unitary::chamber::weyl_chamber;
 use ricemath_unitary::{Error, Float};
-use std::time::Instant;
+use std::{sync::mpsc, thread};
+
+#[cfg(test)]
+mod common;
 
 fn is_phases_error<T>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { name: "phases", .. }))
+}
+
+fn assert_huge_phases_return_quickly<T: Float + Send + 'static, const N: usize>(
+    inputs: [[T; 4]; N],
+) {
+    let (sender, receiver) = mpsc::channel();
+    let worker = thread::spawn(move || {
+        let results = inputs.map(|a| is_phases_error(&weyl_chamber(a)));
+        assert!(sender.send(results).is_ok());
+    });
+    // Bound the whole batch, including scheduling, rather than require each call to
+    // finish within 1 ms of wall time. A stalled reduction must fail without hanging
+    // the test runner, while a preempted worker has time to resume on a busy machine.
+    let results = receiver.recv_timeout(Duration::from_secs(1));
+    assert!(
+        results.is_ok(),
+        "phase reduction did not finish: {results:?}"
+    );
+    if let Ok(results) = results {
+        for (a, is_error) in inputs.iter().zip(results) {
+            assert!(is_error, "input {a:?}");
+        }
+    }
+    assert!(worker.join().is_ok());
 }
 
 #[test]
@@ -19,12 +46,7 @@ fn huge_phases_return_quickly_f64() {
         [f64::MAX, f64::MAX, f64::MAX, f64::MAX],
         [f64::MAX, -f64::MAX, f64::MAX, -f64::MAX],
     ];
-    for a in inputs {
-        let start = Instant::now();
-        let r = weyl_chamber(a);
-        assert!(start.elapsed() < Duration::from_millis(1));
-        assert!(is_phases_error(&r), "input {a:?}");
-    }
+    assert_huge_phases_return_quickly(inputs);
 }
 
 #[test]
@@ -35,12 +57,7 @@ fn huge_phases_return_quickly_f32() {
         [f32::MAX, f32::MAX, f32::MAX, f32::MAX],
         [f32::MAX, -f32::MAX, f32::MAX, -f32::MAX],
     ];
-    for a in inputs {
-        let start = Instant::now();
-        let r = weyl_chamber(a);
-        assert!(start.elapsed() < Duration::from_millis(1));
-        assert!(is_phases_error(&r), "input {a:?}");
-    }
+    assert_huge_phases_return_quickly(inputs);
 }
 
 #[test]

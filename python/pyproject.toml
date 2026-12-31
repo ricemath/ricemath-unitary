@@ -47,3 +47,8 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathunitary._native_pyo3"
 python-source = "."
 features = ["pyo3/extension-module"]
+# The search file of the assistant tools: with maturin it is in the package folder already; this line also puts it in the sdist.
+include = [{ path = "pyrmathunitary/assistant.json", format = ["sdist", "wheel"] }]
+
+[tool.setuptools.package-data]
+pyrmathunitary = ["assistant.json"]

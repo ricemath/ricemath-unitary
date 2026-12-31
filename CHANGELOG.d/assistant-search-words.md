@@ -1,0 +1,2 @@
+- Fixed: the assistant gate checks honor `PYTHONPATH` so they import the repository Python package; a regression test runs both checker modes through the gate fragment.
+- Tested: the installed wheel opens `assistant.json` with `importlib.resources` and matches the documentation copy under isolated Python.
