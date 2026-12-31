@@ -1,0 +1,1 @@
+- Added the worked examples page (docs/pages/examples.md) with three daily-work examples. tests/worked_examples.rs checks each printed result.
