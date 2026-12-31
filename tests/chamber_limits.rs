@@ -13,7 +13,9 @@ fn is_phases_error<T>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { name: "phases", .. }))
 }
 
-fn assert_huge_phases_return_quickly<T: Float + Send + 'static, const N: usize>(inputs: [[T; 4]; N]) {
+fn assert_huge_phases_return_quickly<T: Float + Send + 'static, const N: usize>(
+    inputs: [[T; 4]; N],
+) {
     let (sender, receiver) = mpsc::channel();
     let worker = thread::spawn(move || {
         let results = inputs.map(|a| is_phases_error(&weyl_chamber(a)));
@@ -23,7 +25,10 @@ fn assert_huge_phases_return_quickly<T: Float + Send + 'static, const N: usize>(
     // finish within 1 ms of wall time. A stalled reduction must fail without hanging
     // the test runner, while a preempted worker has time to resume on a busy machine.
     let results = receiver.recv_timeout(Duration::from_secs(1));
-    assert!(results.is_ok(), "phase reduction did not finish: {results:?}");
+    assert!(
+        results.is_ok(),
+        "phase reduction did not finish: {results:?}"
+    );
     if let Ok(results) = results {
         for (a, is_error) in inputs.iter().zip(results) {
             assert!(is_error, "input {a:?}");
