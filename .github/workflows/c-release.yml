@@ -258,7 +258,7 @@ jobs:
             grep -q "include/$LIB_HEADER" listing.txt
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
-                      python - "$f" <<'PYNOTICE'
+            python - "$f" <<'PYNOTICE'
           import pathlib, sys, tarfile, zipfile
 
           archive = pathlib.Path(sys.argv[1])
