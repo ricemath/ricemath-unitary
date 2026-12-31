@@ -32,6 +32,10 @@ PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
 UNITARY_NAME = re.compile(r"\bUNITARY-[A-Z0-9]")
 CAPS_NAME = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){3,}\b")
 ROW_OR_TASK = re.compile(r"\b(?:Row|task)\s+`?[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+`?")
+UNPUBLISHED_REGISTRY = re.compile(
+    r"\b(?:not on|not yet on|not in)\b[^\n]*\b(?:NuGet|nuget\.org|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 CITE_KEY = re.compile(r"^\s*(?:-\s*)?(source|via|read|locator|note):\s*(.*)$")
 
 SKIPPED_PREFIXES = ("docs/planning/", "docs/expansion/", "docs/sources/", "cobol/")
@@ -49,6 +53,8 @@ def problems(line: str) -> list[str]:
         found.append("task name in user text")
     if ROW_OR_TASK.search(line):
         found.append("`Row` or `task` before a task name")
+    if not line.lstrip().startswith("|") and UNPUBLISHED_REGISTRY.search(line):
+        found.append("unpublished registry claim in user text")
     return found
 
 
@@ -141,6 +147,8 @@ def self_test() -> list[str]:
         "the code of RM-ADD-OK in COBOL": False,
         "The specification is in spec/distance.yaml and the tests are in tests/distance.rs.": False,
         "Simplified Technical English, row by row": False,
+        "The package is not on NuGet yet": True,
+        "| FreeBSD | source package | not on PyPI yet |": False,
     }
     for text, bad in expect.items():
         if bool(problems(text)) != bad:
