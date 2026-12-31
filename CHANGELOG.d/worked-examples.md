@@ -1,0 +1,1 @@
+- Added a page of worked examples (`docs/pages/examples.md`). Each result is checked by `tests/worked_examples.rs`.
