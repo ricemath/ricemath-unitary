@@ -6,3 +6,4 @@ The regression reproduced ModuleNotFoundError before the fix. Removed -I from bo
 Native C library build passed offline with two jobs. Ruff and shell syntax checks passed; building the Python wheel offline before running the focused regression and installed-resource checks.
 The checker now imports successfully without isolated mode. The wheel-resource regression uses isolated Python deliberately so the installed package supplies assistant.json rather than the source directory.
 Both checker modes passed: 55 functions and 30 questions. The offline wheel build is still compiling its pyo3 dependencies; the focused regression will run once the wheel is installed locally.
+The offline abi3 wheel built and installed successfully. Running mw-test tests/assistant_gate.mjs checks both source checker modes and importlib.resources against the installed wheel; the full gate remains reserved for merge tests as instructed.
