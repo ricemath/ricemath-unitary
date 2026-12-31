@@ -1,17 +1,17 @@
 //! Runs the Rust code of the worked examples in docs/pages/examples.md and checks each printed line.
 
-use ricemath_unitary::{Complex, average_gate_fidelity, canonical_gate, kron, rx, ry, weyl_coordinates};
+use ricemath_unitary::{
+    Complex, average_gate_fidelity, canonical_gate, kron, rx, ry, weyl_coordinates,
+};
 
 /// Read the page at run time. When the docs folder is not in the packaged crate, say so and pass.
 fn page() -> Option<String> {
     let path = format!("{}/docs/pages/examples.md", env!("CARGO_MANIFEST_DIR"));
-    match std::fs::read_to_string(&path) {
-        Ok(text) => Some(text),
-        Err(_) => {
-            println!("worked_examples: docs/pages/examples.md not in this crate; skipped");
-            None
-        }
-    }
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        println!("worked_examples: docs/pages/examples.md not in this crate; skipped");
+        return None;
+    };
+    Some(text)
 }
 
 /// The page must hold this printed line in a text block of its own.
