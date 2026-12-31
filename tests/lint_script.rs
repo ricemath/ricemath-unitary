@@ -12,7 +12,10 @@ fn script_text() -> Option<String> {
         eprintln!("lint_script: no tools/ folder here (unpacked crate), test skipped");
         return None;
     }
-    Some(fs::read_to_string(root.join("tools/lint.sh")).expect("tools/lint.sh is missing or not readable"))
+    Some(
+        fs::read_to_string(root.join("tools/lint.sh"))
+            .expect("tools/lint.sh is missing or not readable"),
+    )
 }
 
 fn run(dir: &Path, cmd: &str, args: &[&str], path: &str, go_rc: &str) -> Output {
@@ -31,7 +34,11 @@ fn run(dir: &Path, cmd: &str, args: &[&str], path: &str, go_rc: &str) -> Output 
 }
 
 fn text(o: &Output) -> String {
-    format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr))
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    )
 }
 
 fn make_stub(dir: &Path, name: &str, body: &str) {
@@ -47,7 +54,8 @@ fn make_stub(dir: &Path, name: &str, body: &str) {
 #[test]
 fn lint_script_selects_languages_and_reports_findings() {
     let Some(script) = script_text() else { return };
-    let dir: PathBuf = std::env::temp_dir().join(format!("ricemath-lint-test-{}", std::process::id()));
+    let dir: PathBuf =
+        std::env::temp_dir().join(format!("ricemath-lint-test-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     let stubs = dir.join("stubs");
     fs::create_dir_all(&stubs).expect("mkdir");
@@ -62,7 +70,11 @@ fn lint_script_selects_languages_and_reports_findings() {
     for name in ["cc", "c++", "gofmt", "golangci-lint"] {
         make_stub(&stubs, name, "exit 0");
     }
-    make_stub(&stubs, "go", "echo 'fake finding' >&2; exit \"${GO_RC:-0}\"");
+    make_stub(
+        &stubs,
+        "go",
+        "echo 'fake finding' >&2; exit \"${GO_RC:-0}\"",
+    );
     let path = format!("{}:/usr/bin:/bin", stubs.display());
     let git = |args: &[&str]| run(&dir, "git", args, &path, "0");
     if !git(&["--version"]).status.success() {
@@ -74,7 +86,11 @@ fn lint_script_selects_languages_and_reports_findings() {
     assert!(git(&["add", "-A"]).status.success());
     assert!(git(&["commit", "-q", "-m", "start"]).status.success());
     // A shared branch holds the commit: the branch is clean.
-    assert!(git(&["update-ref", "refs/remotes/origin/main", "HEAD"]).status.success());
+    assert!(
+        git(&["update-ref", "refs/remotes/origin/main", "HEAD"])
+            .status
+            .success()
+    );
 
     // Given a clean branch, no language is named.
     let o = run(&dir, "sh", &["tools/lint.sh"], &path, "0");
@@ -98,7 +114,11 @@ fn lint_script_selects_languages_and_reports_findings() {
     fs::create_dir_all(dir.join("matlab")).expect("mkdir");
     let o = run(&dir, "sh", &["tools/lint.sh", "matlab"], &path, "0");
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
-    assert!(text(&o).contains("lint: matlab has findings"), "{}", text(&o));
+    assert!(
+        text(&o).contains("lint: matlab has findings"),
+        "{}",
+        text(&o)
+    );
 
     let _ = fs::remove_dir_all(&dir);
 }
