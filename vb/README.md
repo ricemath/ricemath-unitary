@@ -12,7 +12,7 @@ Source: [ricemath-unitary on GitHub](https://github.com/ricemath/ricemath-unitar
 
 ## Install
 
-The package is not on a package index. Build it from the source.
+Install with `dotnet add package RiceMath.Unitary --version 0.1.2`. If this version is unavailable, build it from the source using the steps in Install above.
 
 1. Build the C library: `cargo build --release -p ricemath-unitary-capi`. The file is `libricemath_unitary_capi.so` on Linux, `libricemath_unitary_capi.dylib` on macOS and `ricemath_unitary_capi.dll` on Windows.
 2. Add a project reference to the assembly in your `.vbproj` file: `<ProjectReference Include="csharp/src/RiceMath.Unitary.csproj" />`.
@@ -284,7 +284,7 @@ Not in this language: force_scalar_kernel, batch_kernel, frobenius_distance_batc
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md) has all the notes.
 
-- **Unreleased:** the first Visual Basic page, with an example project that calls the C# assembly. It is not published to a package index.
+- **Unreleased:** the first Visual Basic page, with an example project that calls the C# assembly. Install with `dotnet add package RiceMath.Unitary --version 0.1.2`. If unavailable, build it from the source using the steps in Install above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

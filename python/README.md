@@ -30,8 +30,8 @@ Each wheel is one abi3 wheel per platform:
 | Platform | Package | State |
 |---|---|---|
 | Linux (x86-64, ARM64), macOS (x86-64, ARM64) and Windows (x86-64 only) | abi3 wheel for Python 3.11 and later | on PyPI |
-| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel built for 3.14t | built by the workflow, not on PyPI yet |
+| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | build from source with `pip install pyrmathunitary` |
+| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel built for 3.14t | install with `pip install pyrmathunitary`; if unavailable, build from source |
 
 A wheel has no runtime dependency. You do not need a Rust toolchain to install it.
 Then add this line to your program:

@@ -620,7 +620,7 @@ The function `rm_unitary_version` is `Unitary.version()`.
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md) has all the notes.
 
-- **Unreleased:** the first Java package. It has every function of the C library, in `double` and `float`, and errors as `UnitaryException`. It is not published to a package index yet.
+- **Unreleased:** the first Java package. It has every function of the C library, in `double` and `float`, and errors as `UnitaryException`. Install with the Maven dependency or Gradle line above. If version 0.1.2 is unavailable, build it from the source using the steps in Install above.
 
 The Java source is at [github.com/ricemath/ricemath-unitary/tree/main/java](https://github.com/ricemath/ricemath-unitary/tree/main/java).
 

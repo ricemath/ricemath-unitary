@@ -623,7 +623,7 @@ The function `rm_unitary_version` is `UnitaryLibrary.Version()`.
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md) has all the notes.
 
-- **Unreleased:** the first C# and .NET assembly. It has every function of the C library, in `double` and `float`, and errors as `UnitaryException`. It is not published to a package index yet.
+- **Unreleased:** the first C# and .NET assembly. It has every function of the C library, in `double` and `float`, and errors as `UnitaryException`. Install with `dotnet add package RiceMath.Unitary --version 0.1.2`. If this version is unavailable, build it from the source using the steps in Install above.
 
 The C# source is at [github.com/ricemath/ricemath-unitary/tree/main/csharp](https://github.com/ricemath/ricemath-unitary/tree/main/csharp).
 
