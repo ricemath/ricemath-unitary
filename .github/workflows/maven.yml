@@ -85,6 +85,10 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: native-*
@@ -155,6 +159,11 @@ jobs:
         with:
           name: jar-root
           path: java/target/native-staging/native
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: env.SKIP != '1'
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and deploy with Maven
         if: env.SKIP != '1'
         run: |
