@@ -4,3 +4,5 @@ I will run focused tests with mw-test where available; the full gate is reserved
 Confirmed that python3 -I ignores the PYTHONPATH assigned by the assistant gate fragment; added a focused Node regression that executes both checker modes through that fragment.
 The regression reproduced ModuleNotFoundError before the fix. Removed -I from both assistant checker calls; added a gate part for regression tests and made the resource test independent of its working directory so it can also verify the installed wheel under isolated Python.
 Native C library build passed offline with two jobs. Ruff and shell syntax checks passed; building the Python wheel offline before running the focused regression and installed-resource checks.
+The checker now imports successfully without isolated mode. The wheel-resource regression uses isolated Python deliberately so the installed package supplies assistant.json rather than the source directory.
+Both checker modes passed: 55 functions and 30 questions. The offline wheel build is still compiling its pyo3 dependencies; the focused regression will run once the wheel is installed locally.
