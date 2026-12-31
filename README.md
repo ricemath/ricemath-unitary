@@ -72,6 +72,8 @@ Put this line in your code to use a function:
 use ricemath_unitary::zyz_angles;
 ```
 
+For daily tasks with numbers and units, see the [worked examples](https://github.com/ricemath/ricemath-unitary/blob/main/docs/pages/examples.md).
+
 ## Quick start
 
 This program calculates the ZYZ Euler angles of a one-qubit gate. Angles are in radians.
