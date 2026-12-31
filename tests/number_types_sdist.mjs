@@ -41,11 +41,15 @@ with tempfile.TemporaryDirectory() as work:
 `;
 
 function runCase(change) {
-  const result = spawnSync("python3", ["-I", "-c", harness, JSON.stringify(change)], {
-    input: check,
-    encoding: "utf8",
-    timeout: 5000,
-  });
+  const result = spawnSync(
+    "python3",
+    ["-I", "-c", harness, JSON.stringify(change)],
+    {
+      input: check,
+      encoding: "utf8",
+      timeout: 5000,
+    },
+  );
   assert.ifError(result.error);
   return result;
 }
@@ -57,7 +61,10 @@ test("Given two crates, when checking their source package, then both licence se
 
 test("Given a missing crate licence, when another path replaces it, then checking fails", () => {
   for (const path of ["LICENSE-MIT", "vendor/generated/num-core/NOTICE"]) {
-    const result = runCase({ remove: [path], add: ["other/" + path.split("/").at(-1)] });
+    const result = runCase({
+      remove: [path],
+      add: ["other/" + path.split("/").at(-1)],
+    });
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /licence counts/);
     assert.ok(result.stderr.includes(path));
@@ -65,7 +72,11 @@ test("Given a missing crate licence, when another path replaces it, then checkin
 });
 
 test("Given duplicate licences, when checking their source package, then checking fails", () => {
-  for (const path of ["LICENSE-MIT", "vendor/generated/num-core/NOTICE", "python/LICENSE-APACHE"]) {
+  for (const path of [
+    "LICENSE-MIT",
+    "vendor/generated/num-core/NOTICE",
+    "python/LICENSE-APACHE",
+  ]) {
     const result = runCase({ add: [path] });
     assert.equal(result.status, 1, result.stderr);
     assert.ok(result.stderr.includes(path));
@@ -73,7 +84,10 @@ test("Given duplicate licences, when checking their source package, then checkin
 });
 
 test("Given missing number-crate sources, when checking their source package, then checking fails", () => {
-  for (const path of ["vendor/generated/num-core/Cargo.toml", "vendor/generated/num-core/src/lib.rs"]) {
+  for (const path of [
+    "vendor/generated/num-core/Cargo.toml",
+    "vendor/generated/num-core/src/lib.rs",
+  ]) {
     const result = runCase({ remove: [path] });
     assert.equal(result.status, 1, result.stderr);
     assert.ok(result.stderr.includes(path));
