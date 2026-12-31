@@ -14,7 +14,7 @@ Source: [ricemath-unitary on GitHub](https://github.com/ricemath/ricemath-unitar
 ## Install
 
 You need PHP 8.2 or later with the extension `ffi`, and the native library `libricemath_unitary_capi` (the file name is `ricemath_unitary_capi.dll` on Windows and `libricemath_unitary_capi.dylib` on macOS).
-The package is not on Packagist. Build it from the source:
+Install with `composer require ricemath/unitary`. If the registry does not have this version, build it from the source:
 
 1. Build the native library once: `cargo build --release -p ricemath-unitary-capi`.
 2. Copy the folder `php/` of the repository into your project, for example to `libs/ricemath-unitary-php`.
@@ -660,7 +660,7 @@ The function `rm_unitary_version` is `Unitary::version()`.
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md) has all the notes.
 
-- **Unreleased:** the first PHP package. It has every function of the C library, in `double` and `float` form, and errors as `UnitaryException`. It is not published to a package index yet.
+- **Unreleased:** the first PHP package. It has every function of the C library, in `double` and `float` form, and errors as `UnitaryException`. Install with `composer require ricemath/unitary`. If unavailable, build it from the source using the steps in Install above.
 
 The PHP source is at [github.com/ricemath/ricemath-unitary/tree/main/php](https://github.com/ricemath/ricemath-unitary/tree/main/php).
 

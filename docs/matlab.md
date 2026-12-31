@@ -17,7 +17,7 @@ This page is for MATLAB and Octave. Each function has its own section below.
 
 ## Install
 
-The package is not in a registry and is not on the MATLAB File Exchange. You build it from a checkout of the repository.
+Build the package from a checkout of the repository with the steps below. The MATLAB File Exchange is a separate distribution route.
 
 - **Octave:** version 8.0.0 or newer. It is built and tested on Linux with Octave.
 - **MATLAB:** build the MEX file with `mex -R2017b`. No MATLAB licence was available, so no MATLAB version is tested here.

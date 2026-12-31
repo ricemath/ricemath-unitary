@@ -1166,7 +1166,7 @@ Each C function gives the same bits as the Rust function of the same precision f
 
 Newest first. This list shows only what a C user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md).
 
-- Unreleased: the C library is in this repository. It has all 56 functions in `double` and `float`. It is not in a package registry.
+- Unreleased: the C library is in this repository. It has all 56 functions in `double` and `float`. Use the C archive install instructions above; if that version is unavailable, build it from source with the steps in Build.
 - 0.1.1 (2026-12-08): the C library has the same version number as the Rust crate.
 - 0.1.0 (2026-12-08): first release of the Rust crate. The C library gives the same results as the crate.
 

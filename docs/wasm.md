@@ -145,7 +145,7 @@ that file (Node: `node:fs/promises` with `new URL(file, import.meta.url)`; brows
 - Core error codes and detail fields equal those of [the C library](c-api.md).
   Invalid wrapper shapes or ABI encodings use the additional `bad_call` code 100.
 - A Rust panic is a `WebAssembly.RuntimeError`.
-- `@ricemath/unitary` in `wasm/js/package.json` is private and not published.
+- Install with `npm install @ricemath/unitary`. If the registry does not have this version, build it from the source using the npm package steps above.
 - Release 0.2 functions that the C library does not export are not in the module yet.
 
 ## Tests and proof of equal bits

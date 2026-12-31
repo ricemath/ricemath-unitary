@@ -13,18 +13,16 @@ Source: [ricemath-unitary on GitHub](https://github.com/ricemath/ricemath-unitar
 
 ## Install
 
-Until the package is on NuGet, build it from the source. The package is built and tested here, and it is not on nuget.org yet.
+```
+dotnet add package RiceMath.Unitary --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library: `cargo build --release -p ricemath-unitary-capi`. The file is `libricemath_unitary_capi.so` on Linux, `libricemath_unitary_capi.dylib` on macOS and `ricemath_unitary_capi.dll` on Windows.
 2. Build the assembly: `dotnet build csharp/src/RiceMath.Unitary.csproj -c Release`.
 3. Add a reference to the project in your own project: `dotnet add reference csharp/src/RiceMath.Unitary.csproj`.
 4. Set the environment variable `RICEMATH_UNITARY_LIB` to the full path of the C library file.
-
-When the package is on NuGet, this command installs it:
-
-```
-dotnet add package RiceMath.Unitary
-```
 
 The assembly targets `net10.0`. The package has no dependency on another package.
 
@@ -625,7 +623,7 @@ The function `rm_unitary_version` is `UnitaryLibrary.Version()`.
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md) has all the notes.
 
-- **Unreleased:** the first C# and .NET assembly. It has every function of the C library, in `double` and `float`, and errors as `UnitaryException`. It is not published to a package index yet.
+- **Unreleased:** the first C# and .NET assembly. It has every function of the C library, in `double` and `float`, and errors as `UnitaryException`. Install with `dotnet add package RiceMath.Unitary --version 0.1.2`. If this version is unavailable, build it from the source using the steps in Install above.
 
 The C# source is at [github.com/ricemath/ricemath-unitary/tree/main/csharp](https://github.com/ricemath/ricemath-unitary/tree/main/csharp).
 
