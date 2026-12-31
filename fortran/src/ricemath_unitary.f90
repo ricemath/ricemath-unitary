@@ -322,6 +322,13 @@ module ricemath_unitary
       type(c_detail), intent(out) :: d
       integer(c_int32_t) :: s
     end function c_fsim
+    function c_cphase(p, o, d) bind(C, name="rm_unitary_cphase") result(s)
+      import
+      real(c_double), value :: p
+      real(c_double), intent(out) :: o(32)
+      type(c_detail), intent(out) :: d
+      integer(c_int32_t) :: s
+    end function c_cphase
     function c_controlled(u, o, d) bind(C, name="rm_unitary_controlled") result(s)
       import
       real(c_double), intent(in) :: u(8)
@@ -493,7 +500,7 @@ module ricemath_unitary
 
   public :: rm_canonical_average_gate_infidelity, rm_canonical_overlap, rm_canonical_process_fidelity, rm_cnot_count
   public :: rm_cnot_count_from_weyl, rm_controlled, rm_diamond_distance_from_phases, rm_diamond_distance_one_qubit
-  public :: rm_entangling_power, rm_entangling_power_from_weyl, rm_fsim, rm_is_perfect_entangler
+  public :: rm_entangling_power, rm_entangling_power_from_weyl, rm_cphase, rm_fsim, rm_is_perfect_entangler
   public :: rm_locally_equivalent, rm_mirror_from_weyl, rm_mirror_weyl_coordinates, rm_operator_entanglement
   public :: rm_operator_entanglement_from_weyl, rm_operator_schmidt_from_weyl, rm_psx_angles, rm_rxx
   public :: rm_ryy, rm_rzz, rm_synthesize, rm_three_cnot_angles
@@ -994,6 +1001,19 @@ contains
     call finish(c_fsim(theta, phi, o, d), d, status, message)
     out = unpack_c(4, o)
   end subroutine rm_fsim
+
+  !> The controlled-phase gate: diag(1, 1, 1, exp(i phi)); phi in radians.
+  subroutine rm_cphase(phi, out, status, message)
+    real(dp), intent(in) :: phi
+    complex(dp), intent(out) :: out(4, 4)
+    integer, intent(out) :: status
+    character(len=*), intent(out), optional :: message
+    real(dp) :: o(32)
+    type(c_detail) :: d
+    o = 0; d%code = 0
+    call finish(c_cphase(phi, o, d), d, status, message)
+    out = unpack_c(4, o)
+  end subroutine rm_cphase
 
   !> The gate u on the second qubit, controlled by the first qubit.
   subroutine rm_controlled(u, out, status, message)

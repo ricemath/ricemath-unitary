@@ -8,7 +8,6 @@ canonical_process_fidelity_f32: cobol excel excel-xll fortran go java matlab r w
 cnot_count_f32: cobol excel excel-xll fortran go java matlab r wasm
 cnot_count_from_weyl_f32: cobol excel excel-xll fortran go java matlab r wasm
 controlled_f32: cobol excel excel-xll fortran go java matlab r wasm
-cphase: fortran
 cphase_f32: cobol excel excel-xll fortran go java matlab r wasm
 diamond_distance_from_phases_f32: cobol excel excel-xll fortran go java matlab r wasm
 diamond_distance_one_qubit_f32: cobol excel excel-xll fortran go java matlab r wasm
@@ -48,7 +47,6 @@ trace_overlap_f32: cobol excel excel-xll fortran java matlab r
 u3_angles_f32: cobol excel excel-xll fortran java matlab r wasm
 u3_f32: cobol excel excel-xll fortran java matlab r wasm
 unitarity_defect_f32: cobol excel excel-xll fortran java matlab r
-version: excel-xll
 weyl_chamber_f32: cobol excel excel-xll fortran java matlab r wasm
 weyl_coordinates_f32: cobol excel excel-xll fortran java matlab r wasm
 xyx_angles_f32: cobol excel excel-xll fortran go java matlab r
