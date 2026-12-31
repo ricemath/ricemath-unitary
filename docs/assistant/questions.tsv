@@ -1,0 +1,30 @@
+How good is the gate my machine ran compared with the one I wanted?	process_fidelity
+What is the error rate of my quantum gate?	average_gate_infidelity
+How many CNOTs do I need for this two-qubit gate?	cnot_count
+Split a two-qubit gate into single-qubit gates and an interaction core	kak_decompose
+Which angles do I need to run this one-qubit gate with Z and Y turns?	zyz_angles
+Where is my two-qubit gate in the Weyl chamber?	weyl_coordinates
+Do two two-qubit gates differ only by single-qubit gates?	locally_equivalent
+How strongly does a gate entangle two qubits on average?	entangling_power
+Is this matrix a valid quantum gate?	unitarity_defect
+Distance between two gates that ignores a global phase	phase_invariant_distance
+Worst-case error between two single-qubit gates over all input states	diamond_distance_one_qubit
+Build a rotation of a qubit about the X axis	rx
+Build a rotation of a qubit about the Z axis	rz
+Make a one-qubit gate from three angles	u3
+Tensor two single-qubit gates into one two-qubit gate	kron
+Remove the global phase so the determinant is one	special_unitary
+Write a gate in the Bell basis with phases	magic_basis
+Rebuild a two-qubit gate from three CNOT gates and single-qubit gates	synthesize
+Angles for a gate made of Z turns and square-root-of-X gates	zsx_angles
+Which three numbers tell if two gates are the same up to local operations?	makhlin_invariants
+Can this gate turn a product state into a maximally entangled state?	is_perfect_entangler
+Gate that adds a phase when both qubits are one	cphase
+Rotation of two qubits about the Y-Y axis	ryy
+Swap part of the state and add a phase, as superconducting chips do	fsim
+Factor a gate that does not entangle into its two single-qubit gates	kron_factor
+Coordinates of a gate followed by a SWAP	mirror_weyl_coordinates
+Average score of my gate over all input states	average_gate_fidelity
+Plain distance between two gates where a global phase counts	frobenius_distance
+Does a two-qubit gate act as a product of one-qubit gates, how entangled is it	operator_entanglement
+Angles for a gate made of X, Z and X turns	xzx_angles
