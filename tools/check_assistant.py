@@ -70,8 +70,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if isinstance(value, tuple) and hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in getattr(value, "_asdict")().items()}
+    method = "_asdict"  # a named tuple has it; the type checker does not know it
+    if isinstance(value, tuple) and hasattr(value, method):
+        return {k: simple(v) for k, v in getattr(value, method)().items()}
     if dataclasses.is_dataclass(value) and not isinstance(value, type):  # records of this package
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if isinstance(value, complex):  # JSON has no complex number
