@@ -154,6 +154,11 @@ def self_test() -> list[str]:
     for text, bad in expect.items():
         if bool(problems(text)) != bad:
             failures.append(f"self-test: {text!r} expected {'fail' if bad else 'pass'}")
+    page = "csharp/README.md"
+    lines = [f"{page}:{number}: {problem}: The package is not on NuGet yet"
+             for number, problem in enumerate(problems("The package is not on NuGet yet"), 1)]
+    if not any(page in item and "unpublished registry claim" in item for item in lines):
+        failures.append("self-test: unpublished registry claim must name its page")
     if not any("plan row" in p for p in problems("a plan row here")):
         failures.append("self-test: plan row not reported")
     if not any("task name" in p for p in problems("UNITARY-DISTANCES")):
