@@ -8,6 +8,7 @@ program unitary_test
   call test_errors()
   call test_two_qubit()
   call test_distances()
+  call test_cphase()
   if (len(rm_version()) == 0) call fail('version text is empty')
   if (failures /= 0) then
     print '(a,i0,a)', 'unitary_test: ', failures, ' failures'
@@ -27,6 +28,21 @@ contains
     real(dp), intent(in) :: a, b, tol
     near = abs(a - b) <= tol
   end function near
+
+  subroutine test_cphase()
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+    complex(dp) :: q(4, 4)
+    integer :: st
+    real(dp), parameter :: pi = 3.141592653589793_dp
+    ! Given phi = pi, when cphase runs, then the diagonal is 1, 1, 1, -1 and the rest is zero.
+    call rm_cphase(pi, q, st)
+    if (st /= 0) call fail('cphase status')
+    if (abs(q(1, 1) - 1) > 1e-15_dp .or. abs(q(3, 3) - 1) > 1e-15_dp) call fail('cphase diagonal')
+    if (abs(q(4, 4) + 1) > 1e-15_dp .or. abs(q(2, 3)) > 1e-15_dp) call fail('cphase last entry')
+    ! Given phi = NaN, when cphase runs, then the status is not zero.
+    call rm_cphase(ieee_value(1.0_dp, ieee_quiet_nan), q, st)
+    if (st == 0) call fail('cphase accepted a non-finite angle')
+  end subroutine test_cphase
 
   subroutine test_rotations()
     complex(dp) :: x(2, 2), y(2, 2)

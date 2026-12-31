@@ -1,0 +1,2 @@
+- Tests: a gate step (`tools/check_language_functions.py`) compares the functions of each language with the C header, and the C header with the C library. The functions that a language does not have yet are in `tools/language_gaps.txt`; the reasons for the others are in `docs/language-coverage.md`.
+- Added: the Fortran routine `rm_cphase`.

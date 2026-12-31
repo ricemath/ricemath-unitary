@@ -510,6 +510,18 @@ These routines are the Fortran form of more functions of the C library. Each one
 
 **It fails when:** `theta` or `phi` is NaN or infinite.
 
+### cphase
+
+**In plain words:** Builds the controlled-phase gate. It adds a phase to the state where both qubits are 1 and leaves the other states as they are.
+
+**Call:** `call rm_cphase(phi, out, status, message)`
+
+**Inputs:** `phi`, real, radians; finite.
+
+**Result:** `out(4,4)` complex, a unitary matrix: the diagonal is 1, 1, 1 and exp(i phi).
+
+**It fails when:** `phi` is NaN or infinite.
+
 ### controlled
 
 **In plain words:** Builds the two-qubit gate that applies a one-qubit gate to the second qubit when the first qubit is 1.

@@ -1,0 +1,57 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+average_gate_fidelity_f32: cobol excel excel-xll fortran java matlab r
+average_gate_infidelity_f32: cobol excel excel-xll fortran java matlab r
+canonical_average_gate_infidelity_f32: cobol excel excel-xll fortran go java matlab r wasm
+canonical_gate_f32: cobol excel excel-xll fortran java matlab r wasm
+canonical_overlap_f32: cobol excel excel-xll fortran go java matlab r wasm
+canonical_process_fidelity_f32: cobol excel excel-xll fortran go java matlab r wasm
+cnot_count_f32: cobol excel excel-xll fortran go java matlab r wasm
+cnot_count_from_weyl_f32: cobol excel excel-xll fortran go java matlab r wasm
+controlled_f32: cobol excel excel-xll fortran go java matlab r wasm
+cphase_f32: cobol excel excel-xll fortran go java matlab r wasm
+diamond_distance_from_phases_f32: cobol excel excel-xll fortran go java matlab r wasm
+diamond_distance_one_qubit_f32: cobol excel excel-xll fortran go java matlab r wasm
+entangling_power_f32: cobol excel excel-xll fortran go java matlab r wasm
+entangling_power_from_weyl_f32: cobol excel excel-xll fortran go java matlab r wasm
+frobenius_distance_f32: cobol excel excel-xll fortran java matlab r
+from_magic_basis_f32: cobol excel excel-xll fortran java matlab r wasm
+fsim_f32: cobol excel excel-xll fortran go java matlab r wasm
+is_perfect_entangler_f32: cobol excel excel-xll fortran go java matlab r wasm
+kak_decompose_f32: cobol excel excel-xll fortran java matlab r wasm
+kron_f32: cobol excel excel-xll fortran java matlab r wasm
+kron_factor_f32: cobol excel excel-xll fortran java matlab r wasm
+locally_equivalent_f32: cobol excel excel-xll fortran go java matlab r wasm
+magic_basis_f32: cobol excel excel-xll fortran java matlab r wasm
+makhlin_from_weyl_f32: cobol excel excel-xll fortran java matlab r wasm
+makhlin_invariants_f32: cobol excel excel-xll fortran java matlab r wasm
+mirror_from_weyl_f32: cobol excel excel-xll fortran go java matlab r wasm
+mirror_weyl_coordinates_f32: cobol excel excel-xll fortran go java matlab r wasm
+operator_entanglement_f32: cobol excel excel-xll fortran go java matlab r wasm
+operator_entanglement_from_weyl_f32: cobol excel excel-xll fortran go java matlab r wasm
+operator_schmidt_from_weyl_f32: cobol excel excel-xll fortran go java matlab r wasm
+phase_invariant_distance_f32: cobol excel excel-xll fortran java matlab r
+process_fidelity_f32: cobol excel excel-xll fortran java matlab r
+psx_angles_f32: cobol excel excel-xll fortran go java matlab r wasm
+rx_f32: cobol excel excel-xll fortran java matlab r wasm
+rxx_f32: cobol excel excel-xll fortran go java matlab r wasm
+ry_f32: cobol excel excel-xll fortran java matlab r wasm
+ryy_f32: cobol excel excel-xll fortran go java matlab r wasm
+rz_f32: cobol excel excel-xll fortran java matlab r wasm
+rzz_f32: cobol excel excel-xll fortran go java matlab r wasm
+special_unitary_f32: cobol excel excel-xll fortran matlab r wasm
+symmetric_unitary_eigen_f32: cobol excel excel-xll fortran java matlab r wasm
+synthesize_f32: cobol excel excel-xll fortran go java matlab r wasm
+three_cnot_angles_f32: cobol excel excel-xll fortran go java matlab r wasm
+three_cnot_circuit_f32: cobol excel excel-xll fortran go java matlab r wasm
+trace_overlap_f32: cobol excel excel-xll fortran java matlab r
+u3_angles_f32: cobol excel excel-xll fortran java matlab r wasm
+u3_f32: cobol excel excel-xll fortran java matlab r wasm
+unitarity_defect_f32: cobol excel excel-xll fortran java matlab r
+weyl_chamber_f32: cobol excel excel-xll fortran java matlab r wasm
+weyl_coordinates_f32: cobol excel excel-xll fortran java matlab r wasm
+xyx_angles_f32: cobol excel excel-xll fortran go java matlab r
+xzx_angles_f32: cobol excel excel-xll fortran go java matlab r
+yzy_angles_f32: cobol excel excel-xll fortran go java matlab r wasm
+zsx_angles_f32: cobol excel excel-xll fortran go java matlab r wasm
+zxz_angles_f32: cobol excel excel-xll fortran java matlab r wasm
+zyz_angles_f32: cobol excel excel-xll fortran java matlab r wasm
