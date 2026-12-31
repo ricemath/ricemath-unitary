@@ -15,6 +15,8 @@
 //! entries, row-major; the fidelity and distance functions take row-major slices of
 //! `d * d` entries, `d` up to [`MAX_DIM`]. Angles are in radians.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! All functions are available at the crate root and through their public modules.
 //!
 //! ```
@@ -70,6 +72,7 @@ mod complex;
 mod error;
 mod float;
 mod linalg;
+mod number;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     target_arch = "aarch64",
@@ -104,6 +107,7 @@ pub use batch::{
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::{
     ChamberMove, ChamberReduction, EulerAngles, KakDecomposition, LocalFactors, MAX_DIM, MAX_MOVES,
     Mat2, Mat4, RealMat4, SymmetricEigen,
