@@ -3,7 +3,9 @@
 
 use std::path::Path;
 
-use ricemath_unitary::{Complex, average_gate_fidelity, canonical_gate, kron, rx, ry, weyl_coordinates};
+use ricemath_unitary::{
+    Complex, average_gate_fidelity, canonical_gate, kron, rx, ry, weyl_coordinates,
+};
 
 /// Heading of example A, the pulse fidelity.
 const HEAD_A: &str = "Check a pulse against the target gate";
@@ -70,24 +72,37 @@ fn page_text() -> Option<String> {
 #[test]
 fn page_results_match_the_code() {
     let Some(page) = page_text() else { return };
-    assert!(matches(&page, HEAD_A, &printed_a()), "example A differs: {}", printed_a());
-    assert!(matches(&page, HEAD_B, &printed_b()), "example B differs: {}", printed_b());
-    assert!(matches(&page, HEAD_C, &printed_c()), "example C differs: {}", printed_c());
+    assert!(
+        matches(&page, HEAD_A, &printed_a()),
+        "example A differs: {}",
+        printed_a()
+    );
+    assert!(
+        matches(&page, HEAD_B, &printed_b()),
+        "example B differs: {}",
+        printed_b()
+    );
+    assert!(
+        matches(&page, HEAD_C, &printed_c()),
+        "example C differs: {}",
+        printed_c()
+    );
 }
 
 #[test]
 fn wrong_number_in_page_fails() {
     let Some(page) = page_text() else { return };
     let wrong = page.replacen(
-        &printed_a().trim().trim_start_matches("average gate fidelity ").to_string(),
+        &printed_a()
+            .trim()
+            .trim_start_matches("average gate fidelity ")
+            .to_string(),
         "0.999900",
         1,
     );
     assert_ne!(wrong, page, "the test must change a number of the page");
-    assert!(!matches(&wrong, HEAD_A, &printed_a()), "a wrong number must fail the check");
-}
-
-#[test]
-fn scratch_print() {
-    print!("{}{}{}", printed_a(), printed_b(), printed_c());
+    assert!(
+        !matches(&wrong, HEAD_A, &printed_a()),
+        "a wrong number must fail the check"
+    );
 }
