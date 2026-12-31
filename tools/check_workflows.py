@@ -67,7 +67,7 @@ def validate_directory(directory: Path, parser: Any) -> list[str]:
 def self_test(parser: Any) -> None:
     """Check the validator accepts good YAML and names each broken input."""
     valid = "jobs:\n  check:\n    steps:\n      - run: echo ok\n      - uses: actions/checkout@0123456789012345678901234567890123456789\n"
-    assert validate_text("valid.yml", valid, parser) == []
+    assert not validate_text("valid.yml", valid, parser)
     cases = [
         ("broken.yml", "jobs:\n  check:\n    steps:\n      - run: [\n"),
         ("no-jobs.yml", "name: missing jobs\n"),
