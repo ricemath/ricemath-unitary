@@ -1,0 +1,1 @@
+- Fixed: the assistant gate checks honor `PYTHONPATH` so they import the repository Python package; a regression test runs both checker modes through the gate fragment.
