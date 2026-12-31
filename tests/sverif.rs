@@ -2351,4 +2351,13 @@ fn manifest_path_with_backslashes_is_written_and_read_back() {
         .find(|l| l.starts_with("ricemath-unitary"))
         .expect("dependency line");
     assert_eq!(line, format!("ricemath-unitary = {{ path = '{win}' }}"));
+    assert!(back.contains("[patch.crates-io]"));
+    let patch = back
+        .lines()
+        .find(|l| l.starts_with("ricemath-core"))
+        .expect("vendored number crate patch");
+    assert_eq!(
+        patch,
+        format!("ricemath-core = {{ path = '{win}/vendor/generated/num-core' }}")
+    );
 }
