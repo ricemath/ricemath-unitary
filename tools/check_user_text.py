@@ -33,7 +33,8 @@ UNITARY_NAME = re.compile(r"\bUNITARY-[A-Z0-9]")
 CAPS_NAME = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){3,}\b")
 ROW_OR_TASK = re.compile(r"\b(?:Row|task)\s+`?[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+`?")
 UNPUBLISHED_REGISTRY = re.compile(
-    r"\b(?:not on|not yet on|not in)\b[^\n]*\b(?:NuGet|nuget\.org|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    r"\b(?:not on|not yet on|not in)\b[^\n]*"
+    r"\b(?:NuGet|nuget\.org|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
     re.IGNORECASE,
 )
 CITE_KEY = re.compile(r"^\s*(?:-\s*)?(source|via|read|locator|note):\s*(.*)$")
