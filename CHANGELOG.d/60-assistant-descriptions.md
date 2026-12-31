@@ -1,0 +1,1 @@
+- Added: `docs/assistant/functions.json` and `docs/assistant/questions.tsv` describe each Python function for assistants (summary, other names, units, example, source), and `tools/check_assistant.py` checks the entries, runs the examples and tests the word search. The wheel carries the copy `pyrmathunitary/assistant.json`.
