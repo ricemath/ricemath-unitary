@@ -14,7 +14,7 @@ Source: [ricemath-unitary on GitHub](https://github.com/ricemath/ricemath-unitar
 
 The package is for the desktop and server JVM, with Java 22 or later. It does not run on Android.
 You need the native library `libricemath_unitary_capi` (the file name is `ricemath_unitary_capi.dll` on Windows and `libricemath_unitary_capi.dylib` on macOS).
-The package is not on a package index. Build it from the source folder with `javac` and `kotlinc`:
+Install with Maven dependency `com.ricemath:ricemath-unitary:0.1.2` and Gradle `implementation("com.ricemath:ricemath-unitary:0.1.2")`. If this version is unavailable, build it from the source folder with `javac` and `kotlinc`:
 
 1. Build the native library once: `cargo build --release -p ricemath-unitary-capi`.
 2. Compile the Java classes: `javac --release 22 -d classes $(find java/src/main/java -name '*.java')`.
@@ -319,7 +319,7 @@ Not in this language: force_scalar_kernel, batch_kernel, frobenius_distance_batc
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-unitary/blob/main/CHANGELOG.md) has all the notes.
 
-- **Unreleased:** the first Kotlin package. It is a layer over the Java package with every function that the Java package has, in `Double` and `Float`. It is not published to a package index.
+- **Unreleased:** the first Kotlin package. It is a layer over the Java package with every function that the Java package has, in `Double` and `Float`. Install with Maven dependency `com.ricemath:ricemath-unitary:0.1.2` and Gradle `implementation("com.ricemath:ricemath-unitary:0.1.2")`. If unavailable, build it from the source using the steps in Install above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -146,7 +146,7 @@ nice -n 10 "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o 
 
 ## Install and unblock
 
-The native XLL supports **64-bit Excel for Windows only**. It is not published.
+The native XLL supports **64-bit Excel for Windows only**. Build and install it from source with the steps below.
 It is never code-signed. The build has no signing step or certificate placeholder.
 
 Do these steps by hand on your computer.

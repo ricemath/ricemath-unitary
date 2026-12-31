@@ -209,7 +209,8 @@ for old in glob.glob(crate_glob):
 # The tests bake in CARGO_MANIFEST_DIR and the unpacked files all have the same mtime, so a build
 # of an earlier (removed) unpacked folder looks fresh. Start from an empty target folder.
 shutil.rmtree(target, ignore_errors=True)
-run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline",
+                      "--config", f"patch.crates-io.ricemath-core.path='{repo}/vendor/generated/num-core'"],
                      capture_output=True, text=True, check=False)
 if run.returncode != 0:
     sys.exit(f"gate: ERROR: cargo package failed: {run.stderr.strip()}")
@@ -239,8 +240,10 @@ try:
     env["CARGO_TARGET_DIR"] = target
     env["CARGO_NET_OFFLINE"] = "true"
     env.pop("RICEMATH_REPO_TESTS", None)
-    test = subprocess.run(["cargo", "test", "--offline"], cwd=unpacked[0], env=env,
-                          capture_output=True, text=True, check=False)
+    core_dir = os.environ.get("RICEMATH_CORE_DIR", os.path.join(repo, "vendor", "generated", "num-core"))
+    test = subprocess.run(["cargo", "test", "--offline", "--config",
+                           f"patch.crates-io.ricemath-core.path='{core_dir}'"],
+                          cwd=unpacked[0], env=env, capture_output=True, text=True, check=False)
     if test.returncode != 0:
         sys.stdout.write(test.stdout)
         sys.stderr.write(test.stderr)
@@ -534,19 +537,27 @@ assert len(archives) == 1, archives
 names = tarfile.open(archives[0]).getnames()
 tails = {n.split("/", 1)[1] for n in names if "/" in n}
 required = ["Cargo.lock", "python/pyo3/Cargo.lock", "src/lib.rs",
-            "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs"]
+            "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+            "vendor/generated/num-core/Cargo.toml", "vendor/generated/num-core/src/lib.rs"]
 missing = [r for r in required if r not in tails]
 licences = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+# Each crate keeps its own notices; a licence in another directory cannot replace one.
+licence_paths = licences + [f"vendor/generated/num-core/{name}" for name in licences]
+archive_paths = [n.split("/", 1)[1] for n in names if "/" in n]
 wrong_licence_counts = {
-    name: sum(path.rsplit("/", 1)[-1] == name for path in names)
-    for name in licences
+    path: archive_paths.count(path)
+    for path in licence_paths
+    if archive_paths.count(path) != 1
 }
-missing_licences = [name for name in licences if wrong_licence_counts[name] != 1]
+unexpected_licences = [
+    path for path in archive_paths
+    if path.rsplit("/", 1)[-1] in licences and path not in licence_paths
+]
 missing_restored = [name for name in licences if not pathlib.Path("python", name).is_file()]
 banned = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
-if missing or missing_licences or missing_restored or banned:
+if missing or wrong_licence_counts or unexpected_licences or missing_restored or banned:
     sys.exit(f"gate: ERROR: source package: missing {missing}, licence counts {wrong_licence_counts}, "
-             f"not restored {missing_restored}, built files {banned}")
+             f"unexpected licences {unexpected_licences}, not restored {missing_restored}, built files {banned}")
 PYSDIST
 bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 step "Python: pyo3 package checks with the feature free-threaded (normal Python)"
