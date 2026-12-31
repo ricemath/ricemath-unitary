@@ -17,3 +17,21 @@ test("assistant gate imports the source package and checks examples and search",
     result.stdout,
   );
 });
+
+test("installed wheel exposes assistant.json equal to the documentation", () => {
+  const result = spawnSync(
+    "target/wheel-venv/bin/python",
+    [
+      "-I",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "python/tests/test_assistant.py",
+    ],
+    { encoding: "utf8", timeout: 50000 },
+  );
+  assert.equal(result.status, 0, String(result.error ?? "") + result.stdout + result.stderr);
+  assert.match(result.stdout, /1 passed/);
+});
