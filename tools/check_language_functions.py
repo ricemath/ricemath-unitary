@@ -173,7 +173,7 @@ def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
     script = 'exec nm --dynamic --defined-only --format=posix "$LIBRARY"'
     env = {"PATH": os.environ.get("PATH", ""), "LIBRARY": library}
-    done = subprocess.run(["sh", "-c", script], env=env, capture_output=True, text=True, check=True)
+    done = subprocess.run(["sh", "-c", script], env=env, capture_output=True, text=True, check=True)  # noqa: S603, S607, RUF100
     there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
