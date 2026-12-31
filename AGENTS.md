@@ -15,7 +15,8 @@
    The plan names Qiskit, Cirq and toqito as comparison packages: they were not installed and not read,
    and a row does not write Qiskit, Cirq, toqito or QuTiP code (for example their KAK or Euler
    decomposers) from memory. numpy and scipy were called for route X values only.
-4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
+4. Dependencies of the library: `libm` and the shared number crate (alias `num_core`, the checked copy in
+   `vendor/generated/num-core/`) (owner decision 2026-11-28). No other dependency, no
    dev-dependency and no other ricemath crate (also not `ricemath-qinfo`) without the owner's approval.
    The complex type, the small matrix helpers and the eigen solver are in the crate (some of them are
    written again on purpose; `PLAN.md` says why). Tests may call `libm`.
