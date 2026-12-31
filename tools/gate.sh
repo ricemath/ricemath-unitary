@@ -209,7 +209,8 @@ for old in glob.glob(crate_glob):
 # The tests bake in CARGO_MANIFEST_DIR and the unpacked files all have the same mtime, so a build
 # of an earlier (removed) unpacked folder looks fresh. Start from an empty target folder.
 shutil.rmtree(target, ignore_errors=True)
-run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline",
+                      "--config", f"patch.crates-io.ricemath-core.path='{repo}/vendor/generated/num-core'"],
                      capture_output=True, text=True, check=False)
 if run.returncode != 0:
     sys.exit(f"gate: ERROR: cargo package failed: {run.stderr.strip()}")
@@ -239,8 +240,10 @@ try:
     env["CARGO_TARGET_DIR"] = target
     env["CARGO_NET_OFFLINE"] = "true"
     env.pop("RICEMATH_REPO_TESTS", None)
-    test = subprocess.run(["cargo", "test", "--offline"], cwd=unpacked[0], env=env,
-                          capture_output=True, text=True, check=False)
+    core_dir = os.environ.get("RICEMATH_CORE_DIR", os.path.join(repo, "vendor", "generated", "num-core"))
+    test = subprocess.run(["cargo", "test", "--offline", "--config",
+                           f"patch.crates-io.ricemath-core.path='{core_dir}'"],
+                          cwd=unpacked[0], env=env, capture_output=True, text=True, check=False)
     if test.returncode != 0:
         sys.stdout.write(test.stdout)
         sys.stderr.write(test.stderr)
