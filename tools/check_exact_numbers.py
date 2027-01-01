@@ -17,7 +17,7 @@ TOKEN = re.compile(
     r"|(?P<number>0[xob][\w]*|[0-9][0-9_]*"
     r"(?:\.[0-9][0-9_]*|\.(?![.\w]))?"
     r"(?:[eE][+-]?[0-9][0-9_]*)?(?:[a-zA-Z][a-zA-Z0-9_]*)?)"
-    r"|(?P<word>[^\W\d]\w*)|(?P<other>[\s\S])",
+    r"|(?P<word>[^\W\d]\w*)|(?P<range>\.\.=?)|(?P<other>[\s\S])",
     re.MULTILINE,
 )
 MARK = re.compile(r"\s*(cited|exact-ok)(-begin|-end)?(?::(.*))?\s*\Z")
@@ -169,6 +169,8 @@ def failing_cases() -> tuple[tuple[str, str, int], ...]:
     return (
         *((literal, literal, 1) for literal in literals),
         ("0.1; // cited:", "0.1", 1),
+        ("0.5..0.1", "0.1", 1),
+        ("0.5..=0.1", "0.1", 1),
         ("0.1; // exact-ok:", "0.1", 1),
         ("// cited-end\n0.1", "0.1", 2),
         ("// cited-begin: source\n0.2\n// cited-end\n0.1", "0.1", 4),
