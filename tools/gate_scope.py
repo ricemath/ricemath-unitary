@@ -55,6 +55,12 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages and text that no language step reads; the checks that read them run in each gate.
+TEXT = re.compile(r"(AGENTS\.md|README\.md|docs/.+)")
+# Gate parts, gap lists and lint files: the words of the file name can name one language.
+PARTS = re.compile(r"tools/(gate\.d|language_gaps|lint)/(.+)")
+# The key "rust" in the kept set keeps the Rust steps (CORE).
+RUST = "rust"
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -64,6 +70,12 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    part = PARTS.fullmatch(name)
+    if part:
+        words = set(re.split(r"[^a-z0-9#+]+", part[2].lower()))
+        found = [lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
+        if len(found) == 1:
+            return found[0]
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -71,6 +83,8 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith("tests/") or TEXT.fullmatch(name):
+        return RUST
     return None
 
 
@@ -80,6 +94,8 @@ def kept(changed: list[str]) -> set[str] | None:
     if None in owners or not any(owners):
         return None
     langs = {str(x) for x in owners if x}
+    if RUST in langs and any(name.startswith(("src/", "capi/")) for name in changed):
+        return None
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
@@ -160,7 +176,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and RUST not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,9 +231,32 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["php/a.php", "tools/php/x.py"], {"php"}),
+            (["tests/a.rs"], {RUST}),
+            (["tests/a.rs", "CHANGELOG.md"], {RUST}),
+            (["tests/a.rs", "src/b.rs"], None),
+            (["capi/a.rs", "tests/a.rs"], None),
+            (["tools/gate.d/35-php-x.sh"], {"php"}),
+            (["tools/gate.d/35-x.sh"], None),
+            (["tools/lint/go-x.py"], {"go"}),
+            (["tools/language_gaps/perl.txt"], {"perl"}),
+            (["tools/lint/check_lints.py"], None),
+            (["README.md"], {RUST}),
+            (["docs/guide/a.md", "AGENTS.md"], {RUST}),
+            (["docs/php.md"], {"php"}),
+            (["unknown.bin"], None),
+            (["perl/a.pm", "unknown.bin"], None),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
     ]
+    short, left_out = shorten(text, {RUST})
+    if not valid(short) or not left_out:
+        errors.append("tests only: the shorter gate is wrong")
+    if any(CORE.match(t) for t in left_out):
+        errors.append("tests only: a Rust step is left out")
+    if not any(language(t) for t in left_out):
+        errors.append("tests only: no language step is left out")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
