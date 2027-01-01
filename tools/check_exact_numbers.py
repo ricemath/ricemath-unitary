@@ -16,7 +16,7 @@ TOKEN = re.compile(
     r"|(?P<char>'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])')"
     r"|(?P<number>0[xob][\w]*|[0-9][0-9_]*"
     r"(?:\.[0-9][0-9_]*|\.(?![.\w]))?"
-    r"(?:[eE][+-]?[0-9][0-9_]*)?(?:[a-zA-Z][a-zA-Z0-9_]*)?)"
+    r"(?:[eE][+-]?_*[0-9][0-9_]*)?(?:[a-zA-Z][a-zA-Z0-9_]*)?)"
     r"|(?P<word>[^\W\d]\w*)|(?P<range>\.\.=?)|(?P<other>[\s\S])",
     re.MULTILINE,
 )
@@ -68,7 +68,7 @@ def decimal_literal(literal: str) -> bool:
         return False
     return bool(
         "." in literal
-        or re.match(r"[0-9_]+[eE][+-]?[0-9]", literal)
+        or re.match(r"[0-9]+[eE][+-]?[0-9]", literal.replace("_", ""))
         or FLOAT_SUFFIX.search(literal)
     )
 
@@ -151,6 +151,7 @@ def passing_cases() -> tuple[str, ...]:
         '"escaped \\" 0.1"; /*\n#[cfg(test)]\n*/ 0.5',
         "0xff_u32 + 0o7_u8 + 0b1_u16 + 7usize + 1..=3",
         "some_0_1 + f64 + r#name + 0.125_f64",
+        "1e_3 + 1e+_0 + 1. + 0.000_f64",
     )
 
 
@@ -170,6 +171,7 @@ def failing_cases() -> tuple[tuple[str, str, int], ...]:
         *((literal, literal, 1) for literal in literals),
         ("0.1; // cited:", "0.1", 1),
         ("0.5..0.1", "0.1", 1),
+        ("1e-_7", "1e-_7", 1),
         ("0.5..=0.1", "0.1", 1),
         ("0.1; // exact-ok:", "0.1", 1),
         ("// cited-end\n0.1", "0.1", 2),
