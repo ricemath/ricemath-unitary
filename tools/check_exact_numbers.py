@@ -9,15 +9,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = re.compile(
-    r'(?P<stop>^[ \t]*#\[cfg\(test\)\][ \t]*\r?$)'
-    r'|(?P<comment>//[^\n]*)|(?P<block>/\*)'
+    r"(?P<stop>^[ \t]*#\[cfg\(test\)\][ \t]*\r?$)"
+    r"|(?P<comment>//[^\n]*)|(?P<block>/\*)"
     r'|(?P<raw>(?:br|cr|r)(?P<hashes>\#*)")'
     r'|(?P<string>"(?:\\[\s\S]|[^"\\])*")'
     r"|(?P<char>'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])')"
-    r'|(?P<number>0[xob][\w]*|[0-9][0-9_]*'
-    r'(?:\.[0-9][0-9_]*|\.(?![.\w]))?'
-    r'(?:[eE][+-]?[0-9][0-9_]*)?(?:[a-zA-Z][a-zA-Z0-9_]*)?)'
-    r'|(?P<word>[^\W\d]\w*)|(?P<other>[\s\S])',
+    r"|(?P<number>0[xob][\w]*|[0-9][0-9_]*"
+    r"(?:\.[0-9][0-9_]*|\.(?![.\w]))?"
+    r"(?:[eE][+-]?[0-9][0-9_]*)?(?:[a-zA-Z][a-zA-Z0-9_]*)?)"
+    r"|(?P<word>[^\W\d]\w*)|(?P<other>[\s\S])",
     re.MULTILINE,
 )
 MARK = re.compile(r"\s*(cited|exact-ok)(-begin|-end)?(?::(.*))?\s*\Z")
@@ -44,7 +44,8 @@ def tokens(text: str) -> Iterator[tuple[str, str, int]]:
     while position < len(text):
         match = TOKEN.match(text, position)
         if match is None:
-            raise RuntimeError("Rust scanner did not advance")
+            message = "Rust scanner did not advance"
+            raise RuntimeError(message)
         kind = match.lastgroup or "other"
         end = match.end()
         if kind == "stop":
@@ -65,7 +66,11 @@ def decimal_literal(literal: str) -> bool:
     """Distinguish decimal float tokens from integer and base-prefixed tokens."""
     if literal.startswith(("0x", "0o", "0b")):
         return False
-    return bool(re.search(r"[.eE]", literal) or FLOAT_SUFFIX.search(literal))
+    return bool(
+        "." in literal
+        or re.match(r"[0-9_]+[eE][+-]?[0-9]", literal)
+        or FLOAT_SUFFIX.search(literal)
+    )
 
 
 def is_exact(literal: str) -> bool:
@@ -118,11 +123,11 @@ def check_text(path: str, text: str) -> list[str]:
     for line in sorted(numbers.keys() | comments.keys()):
         permitted, mark_errors = line_marks(comments.get(line, []), active)
         errors.extend(f"{path}:{line}: {error}" for error in mark_errors)
-        for literal in numbers.get(line, []):
-            if not permitted and not is_exact(literal):
-                errors.append(
-                    f"{path}:{line}: literal {literal} is not exact; use a fraction or mark",
-                )
+        errors.extend(
+            f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
+            for literal in numbers.get(line, [])
+            if not permitted and not is_exact(literal)
+        )
     return errors
 
 
@@ -142,7 +147,7 @@ def passing_cases() -> tuple[str, ...]:
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
         "'a'; '\\x31'; '\\u{31}'; '\\''; b'0'",
-        'br##"0.1 \" # 0.2"##; cr#"0.3"#; b"0.1"; c"0.2"',
+        'br##"0.1 " # 0.2"##; cr#"0.3"#; b"0.1"; c"0.2"',
         '"escaped \\" 0.1"; /*\n#[cfg(test)]\n*/ 0.5',
         "0xff_u32 + 0o7_u8 + 0b1_u16 + 7usize + 1..=3",
         "some_0_1 + f64 + r#name + 0.125_f64",
@@ -152,21 +157,29 @@ def passing_cases() -> tuple[str, ...]:
 def failing_cases() -> tuple[tuple[str, str, int], ...]:
     """List rounded values and their expected diagnostic line and literal."""
     literals = (
-        "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
-        "3.1_41", "1_000.1", "1.1e0",
+        "0.3333333333333333",
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
     )
-    return (*((literal, literal, 1) for literal in literals),
-            ("0.1; // cited:", "0.1", 1),
-            ("0.1; // exact-ok:", "0.1", 1),
-            ("// cited-end\n0.1", "0.1", 2),
-            ("// cited-begin: source\n0.2\n// cited-end\n0.1", "0.1", 4),
-            ("0.1; // note: cited: x", "0.1", 1),
-            ('"// cited: source"; 0.1', "0.1", 1),
-            ('/* #[cfg(test)] */\n0.1', "0.1", 2),
-            ('r#"\n#[cfg(test)]\n"#; 0.1', "0.1", 3),
-            ("/* // cited-begin: source */ 0.1", "0.1", 1),
-            ("'a: loop { break 'a; } 0.1", "0.1", 1),
-            ("// exact-ok-begin: table\n0.1\n// exact-ok-end\n0.2", "0.2", 4))
+    return (
+        *((literal, literal, 1) for literal in literals),
+        ("0.1; // cited:", "0.1", 1),
+        ("0.1; // exact-ok:", "0.1", 1),
+        ("// cited-end\n0.1", "0.1", 2),
+        ("// cited-begin: source\n0.2\n// cited-end\n0.1", "0.1", 4),
+        ("0.1; // note: cited: x", "0.1", 1),
+        ('"// cited: source"; 0.1', "0.1", 1),
+        ("/* #[cfg(test)] */\n0.1", "0.1", 2),
+        ('r#"\n#[cfg(test)]\n"#; 0.1', "0.1", 3),
+        ("/* // cited-begin: source */ 0.1", "0.1", 1),
+        ("'a: loop { break 'a; } 0.1", "0.1", 1),
+        ("// exact-ok-begin: table\n0.1\n// exact-ok-end\n0.2", "0.2", 4),
+    )
 
 
 def self_test() -> None:
@@ -174,14 +187,17 @@ def self_test() -> None:
     for text in passing_cases():
         errors = check_text("case.rs", text)
         if errors:
-            raise SystemExit(f"self-test pass failed: {text!r}: {errors}")
+            message = f"self-test pass failed: {text!r}: {errors}"
+            raise SystemExit(message)
     for text, literal, line in failing_cases():
         expected = f"case.rs:{line}: literal {literal} is not exact; use a fraction or mark"
         if expected not in check_text("case.rs", text):
-            raise SystemExit(f"self-test rejection failed: {text!r}")
+            message = f"self-test rejection failed: {text!r}"
+            raise SystemExit(message)
     for text in ("// cited-begin:", "// exact-ok-begin:", "// cited: ", "// exact-ok:\t"):
         if not check_text("case.rs", text):
-            raise SystemExit(f"self-test empty mark failed: {text!r}")
+            message = f"self-test empty mark failed: {text!r}"
+            raise SystemExit(message)
     print("check_exact_numbers self-test: ok")
 
 
